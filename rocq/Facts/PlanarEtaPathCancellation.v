@@ -134,3 +134,61 @@ Proof.
   set (args := [whole_eq; right_eq; natural; whole; old_whole; right; old_right; h; c; b; a; X; W]).
   prove_pasting Sigma Gamma D K args W_type.
 Qed.
+Local Definition solve_eta_type W X center a d eta beta common :=
+  eqq W X center a eta (chain W X center d a common (reverse W X a d beta)).
+Local Definition solve_eta_parameters :=
+  [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
+   eqm (v 0) (v 1) (v 2) (v 3); eqm (v 0) (v 1) (v 3) (v 4); eqm (v 0) (v 1) (v 2) (v 4);
+   eqq (v 0) (v 1) (v 2) (v 4) (chain (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (v 7)].
+Definition solve_eta W X center a d eta beta common natural :=
+  gencoh solve_eta_parameters (solve_eta_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))
+    [W; X; center; a; d; eta; beta; common; natural].
+Lemma solve_eta_typed Sigma Gamma W X center a d eta beta common natural :
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma center (mapT W X)) -> derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma d (mapT W X)) ->
+  derivable Sigma (j_tm Gamma eta (eqm W X center a)) -> derivable Sigma (j_tm Gamma beta (eqm W X a d)) ->
+  derivable Sigma (j_tm Gamma common (eqm W X center d)) ->
+  derivable Sigma (j_tm Gamma natural (eqq W X center d (chain W X center a d eta beta) common)) ->
+  derivable Sigma (j_tm Gamma (solve_eta W X center a d eta beta common natural) (solve_eta_type W X center a d eta beta common)).
+Proof.
+  intros W_type X_type center_type a_type d_type eta_type beta_type common_type natural_type.
+  set (D := tel_ctx solve_eta_parameters).
+  set (C := solve_eta_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1)).
+  set (args := [natural; common; beta; eta; d; a; center; X; W]).
+  prove_pasting Sigma Gamma D C args W_type.
+Qed.
+
+Local Definition cancel_parameters :=
+  [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
+   eqm (v 0) (v 1) (v 2) (v 3); eqm (v 0) (v 1) (v 2) (v 4);
+   eqm (v 0) (v 1) (v 3) (v 5); eqm (v 0) (v 1) (v 4) (v 5);
+   eqm (v 0) (v 1) (v 2) (v 5); eqm (v 0) (v 1) (v 3) (v 4);
+   eqq (v 0) (v 1) (v 3) (v 4) (v 11) (unary_map_span (v 0) (v 1) (v 2) (v 3) (v 4) (v 6) (v 7));
+   solve_eta_type (v 0) (v 1) (v 2) (v 3) (v 5) (v 6) (v 8) (v 10);
+   solve_eta_type (v 0) (v 1) (v 2) (v 4) (v 5) (v 7) (v 9) (v 10)].
+Local Definition cancel_type W X a b d beta_a beta_b square :=
+  eqq W X a b square (chain W X a d b beta_a (reverse W X b d beta_b)).
+Definition cancel_eta_span W X center a b d eta_a eta_b beta_a beta_b common square comparison natural_a natural_b :=
+  gencoh cancel_parameters (cancel_type (v 0) (v 1) (v 3) (v 4) (v 5) (v 8) (v 9) (v 11))
+    [W; X; center; a; b; d; eta_a; eta_b; beta_a; beta_b; common; square; comparison; natural_a; natural_b].
+Lemma cancel_eta_span_typed Sigma Gamma W X center a b d eta_a eta_b beta_a beta_b common square comparison natural_a natural_b :
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma center (mapT W X)) -> derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) -> derivable Sigma (j_tm Gamma d (mapT W X)) ->
+  derivable Sigma (j_tm Gamma eta_a (eqm W X center a)) -> derivable Sigma (j_tm Gamma eta_b (eqm W X center b)) ->
+  derivable Sigma (j_tm Gamma beta_a (eqm W X a d)) -> derivable Sigma (j_tm Gamma beta_b (eqm W X b d)) ->
+  derivable Sigma (j_tm Gamma common (eqm W X center d)) -> derivable Sigma (j_tm Gamma square (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma comparison (eqq W X a b square (unary_map_span W X center a b eta_a eta_b))) ->
+  derivable Sigma (j_tm Gamma natural_a (solve_eta_type W X center a d eta_a beta_a common)) ->
+  derivable Sigma (j_tm Gamma natural_b (solve_eta_type W X center b d eta_b beta_b common)) ->
+  derivable Sigma (j_tm Gamma (cancel_eta_span W X center a b d eta_a eta_b beta_a beta_b common square comparison natural_a natural_b)
+    (cancel_type W X a b d beta_a beta_b square)).
+Proof.
+  intros W_type X_type center_type a_type b_type d_type eta_a_type eta_b_type beta_a_type beta_b_type common_type
+    square_type comparison_type natural_a_type natural_b_type.
+  set (D := tel_ctx cancel_parameters).
+  set (C := cancel_type (v 14) (v 13) (v 11) (v 10) (v 9) (v 6) (v 5) (v 3)).
+  set (args := [natural_b; natural_a; comparison; square; common; beta_b; beta_a; eta_b; eta_a; d; b; a; center; X; W]).
+  prove_pasting Sigma Gamma D C args W_type.
+Qed.

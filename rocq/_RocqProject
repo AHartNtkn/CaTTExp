@@ -794,6 +794,8 @@ Facts/BundledPullbackEndpointEta.v
 Facts/PlanarEtaPathCancellation.v
 Facts/OrderedTensorPlanarEndpointEta.v
 Facts/BundledPullbackPlanarEndpointEta.v
+Facts/UnaryEqualitySpanPrecomposition.v
+Facts/BundledPullbackSquareEndpoint.v
 Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v
@@ -904,6 +906,7 @@ Soundness/ShapeSelectedPaths.v
 Soundness/ShapeMappingTower.v
 Soundness/ShapeSectionChoices.v
 Soundness/ShapeMappingBoundary.v
+Soundness/ShapeSectionPaths.v
 
 # Part E. Fibrations over groupoids.
 Derived/FibrationCommaTyping.v

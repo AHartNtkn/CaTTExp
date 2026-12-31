@@ -1,6 +1,6 @@
 (* Replacing carrier-rebased endpoint paths by the planar β paths. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ArrowIntervalFormation BundledPullbackEndpointEta CanonicalCylinderEndpointNormalization ContractionReflexivity
+From CaTTExp.Facts Require Import ArrowIntervalFormation CanonicalCylinderEndpointNormalization ContractionReflexivity
   CanonicalCylinderPostcomposition CoherenceSound ContractionReflexivityTyping EqualityTelescopeFormation CylinderEndpointProjection CylinderEndpointSpanComputation
   CylinderEvaluationPostcomposition CylinderPostcomposition DirectedPullbackCylinder OrderedTensorBeta OrderedTensorDirectBeta
   OrderedTensorEta OrderedTensorEtaEndpoint OrderedTensorSources PlanarEtaPathCancellation PlanarPostcompositionTyping Presupposition ResultTypeFormation
@@ -8,7 +8,6 @@ From CaTTExp.Facts Require Import ArrowIntervalFormation BundledPullbackEndpoint
 Import ListNotations.
 Local Abbreviation v := var.
 Local Definition chain := cylinder_endpoint_chain.
-Local Definition reverse := reverse_map_equality.
 Local Definition eta_type := OrderedTensorEtaEndpoint.natural_type.
 Local Definition beta_path := OrderedTensorEtaEndpoint.beta_path.
 Local Definition eval := CylinderEndpointProjection.evaluate.
@@ -125,7 +124,7 @@ Local Definition carrier_map := carrier side W X f.
 Local Definition planar_map := planar side W X f.
 Local Definition refl := reflT (maps (ss side W) X) carrier_map.
 Local Definition backward := equality_span_map (ss side W) X carrier_map planar_map carrier_map (delta side W X f) refl.
-Local Definition carrier_proof := BundledPullbackEndpointEta.planar_to_carrier (ss side W) (V side W) X m f planar_proof.
+Local Definition carrier_proof := planar_to_carrier (ss side W) X f m planar_proof.
 Local Definition refl_image := ap side W I_ X carrier_map carrier_map refl (Iend which).
 Local Definition backward_image := ap side W I_ X planar_map carrier_map backward (Iend which).
 Local Definition planar_image := ap side W I_ X planar_map m planar_proof (Iend which).
@@ -140,7 +139,9 @@ Local Definition backward_cancellation := endpoint_reverse_cancellation W X C P 
 Local Lemma carrier_proof_shape : carrier_proof =
   equality_span_map (ss side W) X planar_map carrier_map m backward planar_proof.
 Proof.
-  unfold carrier_proof, BundledPullbackEndpointEta.planar_to_carrier, planar_map, carrier_map, backward, refl.
+  unfold carrier_proof, planar_to_carrier, reverse_carrier_planar, planar_map, carrier_map, backward, refl,
+    OrderedTensorEtaEndpoint.transport, OrderedTensorEtaEndpoint.planar_map, OrderedTensorEtaEndpoint.comparison,
+    OrderedTensorEtaEndpoint.carrier_refl, OrderedTensorEtaEndpoint.comparison_source, OrderedTensorEtaEndpoint.comparison_generator.
   now rewrite planar_map_shape.
 Qed.
 
@@ -168,13 +169,13 @@ Proof.
   intros registry W_type X_type m_type f_type planar_path.
   destruct (planar_endpoint_data_typed Sigma Gamma side W X m f which registry W_type X_type m_type f_type)
     as [sources_type V_type I_type j_type carrier_type planar_type delta_type D_type C_type P_type Q_type comparison_type post_type].
-  assert (carrier_map_type : derivable Sigma (j_ty Gamma (maps (ss side W) X))).
-  { exact (Logic.proj2 (term_presupposition _ _ _ _ registry carrier_type)). }
-  assert (refl_type : derivable Sigma (j_tm Gamma refl (eqT (maps (ss side W) X) carrier_map carrier_map))).
-  { unfold refl. apply (refl_at_typed Sigma Gamma (length (ss side W)) (maps (ss side W) X) carrier_map carrier_map).
-    exact (equality_type_formation_at_last_gap Sigma Gamma _ _ _ carrier_map_type carrier_type carrier_type). }
-  pose proof (equality_span_map_typed Sigma Gamma (ss side W) X carrier_map planar_map carrier_map (delta side W X f) refl
-    registry carrier_map_type carrier_type planar_type carrier_type delta_type refl_type) as backward_type.
+  rewrite <- planar_map_shape in planar_type, delta_type.
+  destruct (reverse_carrier_planar_typed (ss side W) X f Sigma Gamma registry carrier_type planar_type delta_type)
+    as [refl_type backward_type].
+  change (derivable Sigma (j_tm Gamma refl (eqT (maps (ss side W) X) carrier_map carrier_map))) in refl_type.
+  unfold reverse_carrier_planar, OrderedTensorEtaEndpoint.planar_map, OrderedTensorEtaEndpoint.comparison_source,
+    OrderedTensorEtaEndpoint.comparison_generator in backward_type.
+  rewrite planar_map_shape in planar_type, delta_type, backward_type.
   change (derivable Sigma (j_tm Gamma backward (eqT (maps (ss side W) X) planar_map carrier_map))) in backward_type.
   rewrite input_shape in carrier_type, planar_type, delta_type, refl_type, backward_type, m_type, planar_path.
   pose proof (CanonicalCylinderEndpointNormalization.ap_refl_typed Sigma Gamma side W I_ X carrier_map (Iend which)
@@ -238,12 +239,8 @@ Proof.
   destruct (planar_endpoint_data_typed Sigma Gamma side W X m center which registry W_type X_type m_type center_typed)
     as [_ _ I_type j_type carrier_type planar_type delta_type D_type C_type P_type Q_type comparison_type post_type].
   pose proof (bundle_multimap_carrier_beta_typed Sigma Gamma (ss side W) X m registry sources_typed X_type m_type) as carrier_beta.
-  pose proof (bundle_multimap_direct_beta_typed Sigma Gamma (ss side W) X m registry sources_typed X_type m_type) as planar_beta.
   change (derivable Sigma (j_tm Gamma canonical_carrier_beta (eqT (maps (ss side W) X) carrier_center m))) in carrier_beta.
-  change (derivable Sigma (j_tm Gamma canonical_planar_beta (eqT (maps (ss side W) X)
-    (OrderedTensorDirectBeta.planar_after (ss side W) (V side W) X (generator side W) center) m))) in planar_beta.
-  rewrite planar_map_shape in planar_beta.
-  rewrite input_shape in carrier_type, planar_type, delta_type, carrier_beta, planar_beta, m_type.
+  rewrite input_shape in carrier_type, planar_type, delta_type, carrier_beta, m_type.
   pose proof (cylinder_endpoint_span_comparison_typed Sigma Gamma side W I_ X carrier_center planar_center m
     (delta side W X center) canonical_carrier_beta (Iend which) registry W_type I_type X_type carrier_type planar_type m_type
     delta_type carrier_beta j_type) as beta_eq.
@@ -269,7 +266,7 @@ Section Endpoint.
 Context (side : side) (W X m f beta : tm) (which : bool).
 Local Definition U := V side W.
 Local Definition center := bundle_multimap (ss side W) X m.
-Local Definition carrier_beta := BundledPullbackEndpointEta.planar_to_carrier (ss side W) U X m f beta.
+Local Definition carrier_beta := planar_to_carrier (ss side W) X f m beta.
 Local Definition direct_beta := bundle_multimap_direct_beta (ss side W) X m.
 Local Definition center_end := at_map side W X center which.
 Local Definition f_end := at_map side W X f which.
@@ -289,6 +286,21 @@ Definition planar_eta_endpoint_computation :=
     (tensor_eta_endpoint_computation side W X m f carrier_beta which)
     (supplied_carrier_beta_rebase side W X m f beta which) (canonical_carrier_beta_rebase side W X m which).
 
+Local Lemma tensor_generator_endpoint_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  Forall (fun Y => derivable Sigma (j_tm Gamma Y star)) (ss side W) ->
+  derivable Sigma (j_tm Gamma gen_end (mapT W U)).
+Proof.
+  intros registry W_type sources_type.
+  pose proof (ordered_tensor_generator_typed Sigma Gamma (ss side W) registry (term_context _ _ _ _ W_type) sources_type)
+    as gen_type.
+  pose proof (CylinderEndpointProjection.endpoint_typed Sigma Gamma side W U (generator side W) which registry gen_type) as endpoint.
+  unfold gen_end, OrderedTensorEtaEndpoint.gen_end.
+  change CylinderEndpointProjection.evaluate with CylinderPostcomposition.eval.
+  now rewrite CanonicalCylinderPostcomposition.interval_eval_shape.
+Qed.
+
 Local Opaque replace_endpoint_beta_paths tensor_eta_endpoint_computation planar_endpoint_beta
   supplied_carrier_beta_rebase canonical_carrier_beta_rebase.
 Theorem planar_eta_endpoint_computation_typed Sigma Gamma :
@@ -301,20 +313,16 @@ Theorem planar_eta_endpoint_computation_typed Sigma Gamma :
 Proof.
   intros registry W_type X_type m_type f_type beta_type.
   destruct (planar_endpoint_data_typed Sigma Gamma side W X m f which registry W_type X_type m_type f_type)
-    as [sources_type U_type _ _ _ _ _ m_end_type _ _ f_end_type _ _].
+    as [sources_type U_type _ _ carrier_type planar_type delta_type m_end_type _ _ f_end_type _ _].
   pose proof (bundle_multimap_typed Sigma Gamma (ss side W) X m registry sources_type X_type m_type) as center_type.
-  assert (gen_end_type : derivable Sigma (j_tm Gamma gen_end (mapT W U))).
-  { pose proof (ordered_tensor_generator_typed Sigma Gamma (ss side W) registry (term_context _ _ _ _ W_type) sources_type)
-      as gen_type.
-    pose proof (CylinderEndpointProjection.endpoint_typed Sigma Gamma side W U (generator side W) which registry gen_type) as endpoint.
-    unfold gen_end, OrderedTensorEtaEndpoint.gen_end.
-    change CylinderEndpointProjection.evaluate with CylinderPostcomposition.eval.
-    now rewrite CanonicalCylinderPostcomposition.interval_eval_shape. }
+  pose proof (tensor_generator_endpoint_typed Sigma Gamma registry W_type sources_type) as gen_end_type.
+  rewrite <- planar_map_shape in planar_type, delta_type.
+  pose proof beta_type as planar_beta_type.
+  rewrite <- planar_map_shape in planar_beta_type.
+  pose proof (planar_to_carrier_typed (ss side W) X f Sigma Gamma m beta
+    registry carrier_type planar_type delta_type m_type planar_beta_type) as carrier_beta_type.
   assert (eta_type : derivable Sigma (j_tm Gamma eta (eqm U X center f))).
-  { unfold eta, center. apply ordered_tensor_planar_eta_typed; try assumption.
-    change (derivable Sigma (j_tm Gamma beta
-      (eqT (maps (ss side W) X) (OrderedTensorDirectBeta.planar_after (ss side W) U X (generator side W) f) m))).
-    now rewrite planar_map_shape. }
+  { unfold eta, center. now apply ordered_tensor_carrier_eta_typed. }
   pose proof (wh_typed Sigma Gamma W U X gen_end center f eta registry W_type U_type X_type
     gen_end_type center_type f_type eta_type) as whisk_type.
   pose proof (supplied_carrier_beta_rebase_typed side W X m f beta which Sigma Gamma registry
@@ -326,10 +334,8 @@ Proof.
     as [old_center_type center_path_type].
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry whisk_type)))
     as [center_end_type _].
-  destruct (BundledPullbackEndpointEta.tensor_eta_arguments_typed Sigma Gamma (ss side W) X m f carrier_beta eta_type)
-    as [_ carrier_type].
   pose proof (tensor_eta_endpoint_computation_typed Sigma Gamma side W X m f carrier_beta which
-    registry W_type X_type m_type f_type carrier_type) as natural_type.
+    registry W_type X_type m_type f_type carrier_beta_type) as natural_type.
   unfold planar_eta_endpoint_computation, planar_eta_endpoint_type.
   exact (replace_endpoint_beta_paths_typed Sigma Gamma W X center_end f_end m_end planar_eta_endpoint
     old_f_path f_path old_center_path center_path _ _ _ W_type X_type center_end_type f_end_type m_end_type whisk_type

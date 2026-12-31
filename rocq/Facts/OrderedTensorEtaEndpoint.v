@@ -1,12 +1,93 @@
 (* The tensor η path recovers the chosen binary comparison at an interval endpoint. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution ContractionReflexivity CylinderEndpointProjection
+From CaTTExp.Facts Require Import AmbientLiftFormation CompleteSubstitution ConeSubstitution ContractionReflexivity CylinderEndpointProjection
   CylinderEndpointSpanComputation CylinderEvaluationPostcomposition CylinderPostcomposition DirectedPullbackCylinder OrderedTensorBeta
-  OrderedTensorDirectBeta OrderedTensorEta OrderedTensorSources PasteSubstitution PlanarPostcompositionTyping Presupposition
-  PullbackConeBaseNaturality PullbackConeComparison RunSound SourceSubstitution StructurePairSubstitution SubstitutionContractions SubstitutionJudgment
+  EqualityCongruenceTyping EqualityTelescopeFormation JudgmentPresentations OrderedTensorDirectBeta OrderedTensorEta OrderedTensorSources
+  PasteSubstitution PlanarPostcompositionTyping Presupposition
+  PullbackConeBaseNaturality PullbackConeComparison ResidualFormation ResultTypeFormation RunSound SourceSubstitution StructurePairSubstitution SubstitutionContractions SubstitutionJudgment
   TermFormation UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
+
+Local Lemma tensor_eta_arguments_typed Sigma Gamma ss X m f h :
+  derivable Sigma (j_tm Gamma (ordered_tensor_carrier_eta ss X m f h)
+    (eqT (mapT (ordered_tensor_source ss) X) (bundle_multimap ss X m) f)) ->
+  derivable Sigma (j_tm Gamma f (mapT (ordered_tensor_source ss) X)) /\
+  derivable Sigma (j_tm Gamma h (eqT (maps ss X)
+     (carrier_postcompose ss (ordered_tensor_source ss) X (ordered_tensor_generator ss) f) m)).
+Proof.
+  intro checked. apply term_derivation_iff in checked as (ps & row & premises).
+  unfold ordered_tensor_carrier_eta in row. cbv zeta in row.
+  destruct (con_uses_telescope_contraction _ _ _ _ _ _ _ _ row) as (K & _ & inputs).
+  destruct (Logic.proj1 inputs premises) as [contraction actual].
+  destruct (lift_contraction_inputs Sigma Gamma First (entries (ordered_tensor_signature ss)) [m; X] _ _ contraction)
+    as (_ & _ & frame & _).
+  change (telescope K = OrderedTensorEta.bundle_frame ss X m) in frame.
+  pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail actual)))) as args.
+  rewrite frame, OrderedTensorEta.bundle_frame_shape in args.
+  apply arguments_ext_iff in args as [rest h_type].
+  apply arguments_ext_iff in rest as [_ f_type].
+  rewrite EqualityCongruenceTyping.substitute_empty_type in f_type.
+  split; [exact f_type|].
+  rewrite subst_eqT, OrderedTensorDirectBeta.carrier_after_substitution in h_type.
+  set (actual_sources := sub_args (at_ [f]) (wks (length [f]) ss)).
+  change (derivable Sigma (j_tm Gamma h
+    (eqT (maps actual_sources ((wk 1 X)[! [f]]))
+      (carrier_postcompose actual_sources ((wk 1 (ordered_tensor_source ss))[! [f]]) ((wk 1 X)[! [f]])
+        ((wk 1 (ordered_tensor_generator ss))[! [f]]) f) ((wk 1 m)[! [f]])))) in h_type.
+  unfold actual_sources in h_type.
+  rewrite point_substitution_cancel_wks, !drop_object_weaken in h_type.
+  exact h_type.
+Qed.
+
+Section PlanarComparison.
+Context (ss : list tm) (X f : tm).
+Local Definition comparison_source := ordered_tensor_source ss.
+Local Definition comparison_generator := ordered_tensor_generator ss.
+Local Definition transport := carrier_postcompose ss comparison_source X comparison_generator f.
+Local Definition planar_map := OrderedTensorDirectBeta.planar_after ss comparison_source X comparison_generator f.
+Local Definition comparison := carrier_planar_comparison ss comparison_source X comparison_generator f.
+Local Definition carrier_refl := reflT (maps ss X) transport.
+
+Definition reverse_carrier_planar :=
+  equality_span_map ss X transport planar_map transport comparison carrier_refl.
+
+Definition planar_to_carrier m h :=
+  equality_span_map ss X planar_map transport m reverse_carrier_planar h.
+
+Lemma reverse_carrier_planar_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma transport (maps ss X)) ->
+  derivable Sigma (j_tm Gamma planar_map (maps ss X)) ->
+  derivable Sigma (j_tm Gamma comparison (eqT (maps ss X) transport planar_map)) ->
+  derivable Sigma (j_tm Gamma carrier_refl (eqT (maps ss X) transport transport)) /\
+  derivable Sigma (j_tm Gamma reverse_carrier_planar (eqT (maps ss X) planar_map transport)).
+Proof.
+  intros registry transport_type planar_type comparison_type.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry transport_type)) as formed.
+  assert (refl_type : derivable Sigma (j_tm Gamma carrier_refl (eqT (maps ss X) transport transport))).
+  { unfold carrier_refl. apply (refl_at_typed Sigma Gamma (length ss) (maps ss X) transport transport).
+    exact (equality_type_formation_at_last_gap Sigma Gamma _ _ _ formed transport_type transport_type). }
+  split; [exact refl_type|].
+  unfold reverse_carrier_planar. now apply equality_span_map_typed.
+Qed.
+
+Lemma planar_to_carrier_typed Sigma Gamma m h :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma transport (maps ss X)) ->
+  derivable Sigma (j_tm Gamma planar_map (maps ss X)) ->
+  derivable Sigma (j_tm Gamma comparison (eqT (maps ss X) transport planar_map)) ->
+  derivable Sigma (j_tm Gamma m (maps ss X)) ->
+  derivable Sigma (j_tm Gamma h (eqT (maps ss X) planar_map m)) ->
+  derivable Sigma (j_tm Gamma (planar_to_carrier m h) (eqT (maps ss X) transport m)).
+Proof.
+  intros registry transport_type planar_type comparison_type m_type h_type.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry transport_type)) as formed.
+  destruct (reverse_carrier_planar_typed Sigma Gamma registry transport_type planar_type comparison_type) as [_ backward_type].
+  unfold planar_to_carrier. now apply equality_span_map_typed.
+Qed.
+End PlanarComparison.
+
 Local Definition sources := cylinder_inputs.
 Local Definition tensor s W := ordered_tensor_source (sources s W).
 Local Definition generator s W := ordered_tensor_generator (sources s W).

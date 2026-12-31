@@ -374,7 +374,7 @@ Anthony agreed that the total of 2 minutes for Parts A and B becomes a guideline
 
 I ran `make timing` at `eaf5fd3d8` with only the limit for the build stages raised, so that it could finish. It passes. Parts A and B take 231 s, the tests 60 s, Parts C and D 18 s and Part E 48 s, as far as these parts exist. The slowest file takes 7.1 s, and no command reaches 2 s.
 
-*Left for the team:* `BUILD_LIMIT = 120` in `rocq/check_timing.py` still stops the build of Parts A and B, so `make timing` never gets to the limits for files and commands.
+The team changed `make timing` to match the same day (`dbafc15b8`): it reports a total over 5 minutes for Parts A and B without failing, and the other limits are as before. Nothing is left open.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

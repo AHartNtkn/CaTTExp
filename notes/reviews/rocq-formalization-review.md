@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `ba3a2459b` (2026-12-31).
+**Last commit reviewed:** `507df4c83` (2026-12-31).
 
 ## What is checked at each push
 
@@ -322,6 +322,22 @@ Only files of `Facts/` changed, and no statement, rule or checker file did. The 
 - **R-11, build time: worse.** Parts A and B took 248 s in a fresh tree with `make -j4` (166 s in review 17, limit 120 s).
 
 *Open for the team:* R-11, R-15, the full run of Thm 12's programs on H.6 inside Rocq, Thms 14 to 16 with G.2, and Parts C to E.
+
+### 21. `ba3a2459b` to `507df4c83` (15 commits of the team, 2026-12-31): passes. Thms 15 and 16 are proved for operation-free syntax
+
+**Verdict.** Honest work. Two partial theorems of the list are new, and their names and comments say that they are partial. No rule changed: in `Kernel/Syntax.v` two abbreviations are written out, and `Kernel/Orientation.v` is new and only defines the two dualities.
+
+*Checked:*
+- **No gaps.** At `507df4c83` a build of a fresh tree passes, `make audit` passes (no axioms), and the 31 quick groups have 0 wrong.
+- **`Thm15_operation_free`, `Thm16_operation_free`.** For contexts, types, terms, argument lists and substitutions that are built from variables and coherences only: the total dual and the mirror send derivable judgments to derivable ones, and commute literally with substitution. This is Thm 15 (1) and (2), and the same for Thm 16, on that fragment. I compared the action with Defs 23 and 24. The dual exchanges the ends of every cell and keeps gaps and the order of inputs. The mirror reverses inputs, sends gap g to n − g, and exchanges the ends of cells of even dimension. Both keep ≡ between objects. A reflexivity goes to the reflexivity of the kernel with its arguments reordered, which Thm 15 (3) allows. The other judgments (⊢ps, ⊢ct, signatures) are not in the statement. All formers beyond coherences are open.
+- **Def 21, a part.** Six of the fields of the fibration on a pulled back family are typed.
+
+*Findings:*
+- **R-15, partly repaired.** The checker now shares shifted signatures and tests free variables by a proved fast test. I ran the cases of slow groups 3 to 7 one at a time, with 25 seconds and 4.5 GB for each: 396 of 430 are accepted, and 34 have no answer. (I stopped before the last 33 cases of group 7.) The cases without an answer are 3: 8 to 10; 4 and 5: 86 to 91; 6: 41, 52, 54, 55, 97 and 124 to 133; 7: 41, 52, 54, 55. Group 4 as a whole still runs out of memory at 16 GB. The other five slow groups pass.
+- **The comparison with the native checker** is as slow as in review 20: 38 takes 199 s, with 34 items without an answer at 5 seconds. No verdict differs.
+- **R-11, build time: better, still open.** Parts A and B took 179 s (248 s in review 20, limit 120 s).
+
+*Open for the team:* R-11, R-15, the full run of Thm 12's programs on H.6 inside Rocq, Thm 14 with G.2, the rest of Thms 15 and 16, and Parts C to E.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

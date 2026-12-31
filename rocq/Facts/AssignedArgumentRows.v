@@ -1,4 +1,5 @@
 (* Every row of a represented surviving argument agrees with its assignment diagram. *)
+From CaTTExp.Facts Require Import RepresentedValueRowFacts.
 From CaTTExp.Facts Require Import CoherenceDimensions.
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Lia.
 From CaTTExp.Kernel Require Import Rules.

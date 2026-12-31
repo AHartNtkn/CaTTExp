@@ -1,4 +1,4 @@
-(* SC on the geometric rows of recursively evaluated terms. *)
+(* Def 8 (§2). SC on the geometric rows of recursively evaluated terms. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps PlanarPieces PlanarRowReadout.

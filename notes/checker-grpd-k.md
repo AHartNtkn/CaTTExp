@@ -41,6 +41,8 @@ The steps above need a structure of Δ_k(C), so a cell between maps with one inp
 
 So use_k at every level ℓ ≥ k follows from use_k at level k and one input, and (T-cum) holds as data: ev_{k+1} is a cell of level k + 1 into C, so `Grpd(C, k)` fills a `Grpd(C, k + 1)` parameter. An object with data at two levels uses the lower one, which gives every inverse that the higher one gives (vignette 236, part 4).
 
+Nothing here needs an input: W⃗ can be empty. Then θ lies between points of C, that is maps ( |> C), its name is a point of the residual, and the steps are the same. This holds at k = 1 and for a cone of legs too (vignettes 236 and 260, "points").
+
 ## A cone of legs
 
 Let L be the limit of a cone with legs π_j : L → A_j, for example C × D. If every A_j has a `Grpd` entry at k or below, then every cell θ of level ℓ ≥ max(k, 2) in the last gap of (W⃗ ▸ L) is invertible (`checker/src/grpdlim.rs`, vignette 260). At θ := ev_k this is the grpd_k datum of L. (At k = 1 and ℓ = 1 it is built by Λ on cells, vignette 75.)

@@ -88,7 +88,7 @@ The value of d is a term U(X; Ψ) over Core(X) (sheet §8), and T (`TQ`, vignett
 
 ## 4. From the cubes to C, at n = 1
 
-*Checked terms, vignettes 280 to 286. The check in Rocq is running.*
+*Checked terms, vignettes 280 to 286. The Rocq checker accepts all items of 280 to 284. Vignettes 285 and 286, which hold the induction and the conclusion, have no complete Rocq check: the runs were stopped when this work was paused. Reviewed ([PR 4735](reviews/pr4735-t-hom-pt-n1-and-imports-2026-12-30.md)): it holds.*
 
 > **Theorem** (`tr1C`, `tr1M`, `tr1D`, vignette 286). Let Core(C) → C have truncated homs over ⊤. Then for all arrows f, g : x → y of C, over any object and not only at points,
 > (c) f ≡ g if there is a 2-cell f → g, and
@@ -104,7 +104,7 @@ Let P₃(B) be the object of parallel pairs a, b : f → g of B. Say that B is *
 3. *From n to n + 1* (vignettes 283 and 285, `gsc`, `gsm`). A cube of dimension n + 1 is r(n + 1, c), where c is the cube, and r is the retraction of ℕ × Q onto the cubes of one dimension (vignettes 215 to 224). It is computed from the last side of c: r(n + 1, c) comes from a map into (Q ×_ℕ n) ⊗ I (`sgmE`). So T is thin at Q ×_ℕ (n + 1) if it is thin at Q ×_ℕ n.
 4. *Dimension 0* (`hc0`, `hm0`). A cube over 0 is a corner, so the data are data at points, and this is the theorem of §3.
 5. *All dimensions* (`hQc`, `hQm`). The object of all n with (c) and (m) has a point over 0 and a map over the successor, so by recursion on ℕ and its uniqueness T is thin at every n. As c = r(p c, c) for every c in Q, T is thin at Q.
-6. *C itself.* C → T is monic (`zeta`, §3), so C is thin at Q ×_ℕ n for every n.
+6. *C itself.* C → T is monic (`zeta_234`, §3), so C is thin at Q ×_ℕ n for every n.
 7. *(cubes)* (vignette 286). Let e : P₃(C) → P₃(C) send (x, y, f, g, a, b) to (x, y, f, f, 1, 1). By 6 it fixes every cube of P₃(C), so Cube(e) ≡ 1, and by (cubes) e is an equality. The generic f and g are equal after e, and so are a and b. As e is an equality, f ≡ g and a ≡ b. ∎
 
 So (cubes) is used once, for one endomap, and the tensor and the product differ only by a groupoid factor, where they agree.
@@ -117,4 +117,4 @@ No fibration, no transport, no core of a product and no (img). It uses (cubes), 
 
 ## 6. What is left
 
-*n ≥ 2.* The step of §2 needs (T-lim) at n − 1 ≥ 1 for one diagram, two legs with one arrow between them. It is a checked term at n − 1 = 1 (vignettes 190 to 193), so n = 2 is the next case. §4 then has to be redone with one more layer of cells. Owner: this thread.
+*n ≥ 2.* The step of §2 needs (T-lim) at n − 1 ≥ 1 for one diagram, two legs with one arrow between them. It is a checked term at n − 1 = 1 (vignettes 190 to 193), so n = 2 is the next case. §4 then has to be redone with one more layer of cells. Paused by Anthony, 2026-12-31. The files that vignettes 285 and 286 need for Rocq are exported with `--rocq` (6 to 7 GB of memory each); the replay is what is left.

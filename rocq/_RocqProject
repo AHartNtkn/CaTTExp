@@ -405,6 +405,8 @@ Facts/RecordedMotivePlacement.v
 Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
 Facts/StructuredValueProjectionTyping.v
+Facts/IdentityPullbackComparison.v
+Facts/IdentityPullbackSlice.v
 Facts/StructuredValueInputs.v
 Facts/StructuredValueTransport.v
 Facts/StructuredValueGenericPlacement.v
@@ -643,6 +645,7 @@ Facts/PlanarStrictRelations.v
 FreeStructure/SlotSubcuts.v
 Facts/PlanarTypingProofs.v
 Facts/PlanarStructureMaps.v
+Facts/PlanarStructureMapFacts.v
 FreeStructure/StrictPositiveRelations.v
 Facts/IntrinsicPositiveMaps.v
 Facts/CertifiedStructureSlotLaws.v
@@ -663,9 +666,11 @@ Facts/SemanticTemplateValues.v
 Facts/SemanticTemplateTransport.v
 Facts/TypedSemanticCoherenceValue.v
 Facts/RepresentedValueRows.v
+Facts/RepresentedValueRowFacts.v
 Facts/AssignedArgumentRows.v
 Facts/SelectedTemplateEndpointRows.v
 Facts/NestedSemanticValueDefinitions.v
+Facts/NestedSemanticRowFacts.v
 Facts/TypedCoherenceFullBoundary.v
 Facts/NestedSemanticValues.v
 Facts/ContractedSemanticValues.v
@@ -677,6 +682,7 @@ Facts/ContractedNestedGeometricSC.v
 Facts/ArrowIdentitySemantics.v
 Facts/OrderedTensorSources.v
 Facts/OrderedTensorFamilyRows.v
+Facts/FamilyCommaTransportTyping.v
 Facts/OrderedTensorLastGap.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v

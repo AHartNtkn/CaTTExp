@@ -3,6 +3,7 @@ From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex BasisAtoms Nu PlanarPieces PlanarMaps
   NuStrictMaps SlotGeometry SlotPlugging SlotConnected SlotGrayAction SlotGeneration SlotGeneratedAtoms
   SlotGeneratedPoints SlotSubcuts.
+From CaTTExp.Facts Require Import PlanarStructureMapFacts.
 From CaTTExp.Facts Require Import ConnectedSlotImages PlanarStructureMaps PlanarTypingProofs PlanarUniformAction PlanarMapValues PlanarImageFunctor.
 Import ListNotations.
 Local Open Scope nat_scope.

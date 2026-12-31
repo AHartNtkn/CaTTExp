@@ -2,7 +2,7 @@
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Tests Require Import Common VerifiedCorpus.
-From CaTTExp.Facts Require Import InterchangerRefusal InterchangerValues
+From CaTTExp.Facts Require Import InterchangerRefusal
   PastingDuality PastingDualityGenerators PastingMirrorCells.
 Import ListNotations.
 

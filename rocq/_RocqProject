@@ -572,7 +572,6 @@ Facts/AssignedValueRenaming.v
 Facts/CoherenceRankRenaming.v
 Facts/TypedAssignedValues.v
 Facts/ContractedAssignedValues.v
-Facts/InterchangerTypedRefusal.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
 Facts/BoundaryRelabel.v
@@ -630,7 +629,6 @@ FreeStructure/SlotPadding.v
 FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v
 Facts/InterchangerRefusal.v
-Facts/InterchangerValues.v
 FreeStructure/PieceInterchanger.v
 FreeStructure/TensorAtoms.v
 FreeStructure/GlobeOrder.v

@@ -121,23 +121,23 @@ Fixpoint tr_ty (f : V) (A : ty) {struct A} : ty := match A with
   | star => star
   | maps Xs Z => maps (map (tr_tm f) Xs) (tr_tm f Z)
   | cell k g A t u => cell k g (tr_ty f A) (tr_tm f t) (tr_tm f u) end
-with tr_tm (f : V) (t : tm) {struct t} : tm := let m := map (tr_tm f) in let mm := map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) in match t with
+with tr_tm (f : V) (t : tm) {struct t} : tm := match t with
   | var n => at_var f n
-  | coh D A s => coh D A (m s)
-  | op h s => op h (m s)
-  | con M C p e => con (tr_motive f M) (tr_ty (up (tel_size (motive_tel M)) f) C) (tr_tm f p) (m e)
+  | coh D A s => coh D A (map (tr_tm f) s)
+  | op h s => op h (map (tr_tm f) s)
+  | con M C p e => con (tr_motive f M) (tr_ty (up (tel_size (motive_tel M)) f) C) (tr_tm f p) (map (tr_tm f) e)
   | conb M C p => conb (tr_motive f M) (tr_ty (up (tel_size (motive_tel M)) f) C) (tr_tm f p)
   | inv b g A x y t s s' l r => inv b g (tr_ty f A) (tr_tm f x) (tr_tm f y) (tr_tm f t) (tr_tm f s) (tr_tm f s') (tr_tm f l) (tr_tm f r)
   | gen P i => gen (tr_sg f P) i
-  | lft P s i => lft (tr_sg f P) (m s) i
-  | arr Xs Ys A bs p q r i => arr (m Xs) (m Ys) (tr_tm f A) (mm bs) (tr_tm f p) (tr_tm f q) (tr_tm f r) i
-  | res b A C Ws t i => res b (tr_tm f A) (tr_tm f C) (m Ws) (tr_tm f t) i end
-with tr_tel (f : V) (E : tel) {struct E} : tel := let m := map (tr_tm f) in let mm := map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) in match E with
+  | lft P s i => lft (tr_sg f P) (map (tr_tm f) s) i
+  | arr Xs Ys A bs p q r i => arr (map (tr_tm f) Xs) (map (tr_tm f) Ys) (tr_tm f A) (map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) bs) (tr_tm f p) (tr_tm f q) (tr_tm f r) i
+  | res b A C Ws t i => res b (tr_tm f A) (tr_tm f C) (map (tr_tm f) Ws) (tr_tm f t) i end
+with tr_tel (f : V) (E : tel) {struct E} : tel := match E with
   | ePt b g A u => ePt b g (tr_ty f A) (tr_tm f u)
-  | eLift P s => eLift (tr_sg f P) (m s)
-  | eMor P s => eMor (tr_sg f P) (m s)
-  | eArr Xs Ys A bs p q r => eArr (m Xs) (m Ys) (tr_tm f A) (mm bs) (tr_tm f p) (tr_tm f q) (tr_tm f r)
-  | eRes b A C Ws t => eRes b (tr_tm f A) (tr_tm f C) (m Ws) (tr_tm f t) end
+  | eLift P s => eLift (tr_sg f P) (map (tr_tm f) s)
+  | eMor P s => eMor (tr_sg f P) (map (tr_tm f) s)
+  | eArr Xs Ys A bs p q r => eArr (map (tr_tm f) Xs) (map (tr_tm f) Ys) (tr_tm f A) (map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) bs) (tr_tm f p) (tr_tm f q) (tr_tm f r)
+  | eRes b A C Ws t => eRes b (tr_tm f A) (tr_tm f C) (map (tr_tm f) Ws) (tr_tm f t) end
 with tr_sg (f : V) (P : sg) {struct P} : sg := match P with Sg d es =>
   Sg d ((fix go (es : list entry) : list entry := match es with [] => [] | e :: es' => tr_entry (up (total entry_size es') f) e :: go es' end) es) end
 with tr_entry (f : V) (e : entry) {struct e} : entry := match e with

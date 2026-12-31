@@ -992,6 +992,7 @@ Derived/ChiRightRestrictionPoint.v
 Derived/ChiRightRestrictionNaturality.v
 Derived/ChiRightCoordinate.v
 Derived/ChiLeftCoordinates.v
+Derived/ChiLeftArrowReadout.v
 Derived/ChiTriangleCoordinatePasting.v
 Derived/ChiRestrictionCoordinates.v
 Derived/ChiRightMChange.v

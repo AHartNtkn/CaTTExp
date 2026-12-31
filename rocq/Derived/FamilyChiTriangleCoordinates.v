@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
   FibrationPremiseTyping FibrationUnaryWhiskering ProductProjectionTyping PullbackFormation PullbackLiftTotalArrow ResidualFormation ResultTypeFormation
   SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiLeftCoordinates ChiLeftRestriction ChiPullbackSection ChiRestrictionCoordinates
+From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiLeftArrowReadout ChiLeftCoordinates ChiLeftRestriction ChiPullbackSection ChiRestrictionCoordinates
   ChiRestrictionEquation ChiRightCoordinate ChiRightKNormalization ChiTriangleCoordinatePasting FamilyChiLeftRestriction FamilyChiRestriction
   FamilyChiRestrictionCone FamilyChiRestrictionReverse FibrationCommaTyping.
 Import ListNotations.
@@ -78,6 +78,12 @@ Definition family_chi_first_triangle_transported_arrow :=
     start_path finish_path
     (pre_lift_cell variance side W W E roundtrip first_end (gen J 2) (gen J 3)).
 
+Definition family_chi_reverse_arrow_readout :=
+  left_lift_arrow_readout variance side E V endpoint A reverse_t reverse_z reverse_w.
+
+Definition family_chi_left_restriction_arrow_readout :=
+  left_lift_arrow_readout variance side E T a W left_t (gen J 2) left_w.
+
 Local Lemma transported_arrow_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma A star) ->
@@ -136,7 +142,11 @@ Theorem family_chi_first_triangle_coordinates_typed Sigma Gamma :
     (eqm W V (thenm W W V roundtrip (gen J 1)) (gen J 1))) /\
   derivable Sigma (j_tm Gamma family_chi_first_triangle_total_coordinate
     (eqm W E (thenm W W E roundtrip (gen J 2)) (gen J 2))) /\
-  derivable Sigma (j_tm Gamma family_chi_first_triangle_transported_arrow (arrv variance side W E first_end (gen J 2))).
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_transported_arrow (arrv variance side W E first_end (gen J 2))) /\
+  derivable Sigma (j_tm Gamma family_chi_reverse_arrow_readout
+    (left_lift_arrow_readout_type variance side E V endpoint A reverse_t reverse_z reverse_w)) /\
+  derivable Sigma (j_tm Gamma family_chi_left_restriction_arrow_readout
+    (left_lift_arrow_readout_type variance side E T a W left_t (gen J 2) left_w)).
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as part_type.
@@ -219,8 +229,13 @@ Proof.
     restrict_left (gen L 2) (gen J 2) (family_chi_restriction_second_projection variance side S X t G)
     (reverse_beta false) left_beta registry W_type A_type L_type E_type forward_type backward_type d_type
     restrict_left_type z_L_type z_J_type forward_second backward_second left_second) as total_path.
-  split; [exact comma_path|]. split; [exact total_path|].
-  exact (transported_arrow_typed Sigma Gamma registry W_type A_type V_type E_type forward_type backward_type
-    t_J_type z_J_type restricted_a arrow_type comma_path total_path).
+  split; [exact comma_path|]. split; [exact total_path|]. split.
+  - exact (transported_arrow_typed Sigma Gamma registry W_type A_type V_type E_type forward_type backward_type
+      t_J_type z_J_type restricted_a arrow_type comma_path total_path).
+  - split.
+    + exact (left_lift_arrow_readout_from_map_typed variance side E V endpoint A reverse_t reverse_z reverse_w
+        Sigma Gamma registry V_type E_type restricted_a backward_type).
+    + exact (left_lift_arrow_readout_from_map_typed variance side E T a W left_t (gen J 2) left_w
+        Sigma Gamma registry T_type E_type a_type left_lift_type).
 Qed.
 End Triangle.

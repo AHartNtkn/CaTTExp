@@ -126,14 +126,14 @@ Proof.
   now rewrite (field_prefix_identities_eq d es σ _ t m listed).
 Qed.
 
-Local Definition field_component d es A r σ τ h x y :=
+Definition field_component d es A r σ τ h x y :=
   let atom := Atom A (with_records (inputs (view A)) r) in
   let R := along self_pull d es atom σ τ h [] y in
   let carried := con (ordinary_motive (eMor (Sg d es) σ))
     (gen_C self_pull d es atom σ []) (field_point d es A r σ x) (h ++ τ) in
   eqT (ty_of (hom_of R)) carried (term R).
 
-Local Lemma field_component_eq d es A r σ τ h x y :
+Lemma field_component_eq d es A r σ τ h x y :
   field_component d es A r σ τ h x y =
     comp_at self_pull d es (Atom A (with_records (inputs (view A)) r))
       σ τ h (one_mor d es σ) x y.
@@ -142,34 +142,4 @@ Proof.
   rewrite (field_along_independent d es A r σ τ h (one_mor d es σ) y).
   rewrite (field_gen_C_independent d es A r σ (one_mor d es σ)), field_point_eq.
   reflexivity.
-Qed.
-
-Fixpoint compute_morphism_component_type d es i σ τ h : ty :=
-  match es with
-  | [] => star
-  | e :: rest =>
-      let m := total mor_size rest in
-      if m <=? i then
-        let j := i - m in
-        match e, j with
-        | field A r, 0 =>
-            field_component d rest A r (tl σ) (tl τ) h (hd (var 0) σ) (hd (var 0) τ)
-        | carrier, _ | el _ _, _ => comp_ty d rest e j σ τ h []
-        | _, _ => comp_ty d rest e j σ τ h
-            (skipn (mor_size e - j) (one_mor d es σ))
-        end
-      else compute_morphism_component_type d rest i
-        (skipn (entry_size e) σ) (skipn (entry_size e) τ) h
-  end.
-
-Lemma compute_morphism_component_type_eq d es i σ τ h :
-  compute_morphism_component_type d es i σ τ h = mor_ty d es i σ τ h (one_mor d es σ).
-Proof.
-  revert σ τ. induction es as [|e rest IH]; intros σ τ; [reflexivity|].
-  cbn [compute_morphism_component_type mor_ty]. destruct (total mor_size rest <=? i).
-  - destruct e; try reflexivity.
-    destruct (i - total mor_size rest); [|reflexivity].
-    rewrite field_component_eq. cbn [comp_ty cut part_ty part_sources entry_size mor_size].
-    now destruct σ, τ.
-  - rewrite skipn_one_mor_entry. apply IH.
 Qed.

@@ -72,6 +72,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 - `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types.
 - `Derived/` contains the χ inverse comparisons at identity lifts and the explicit fibration fields for maps into groupoids.
 - `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
+- `Soundness/ShapeSections.v` proves the degree induction for strict sections in Part C.5 (S1). Given degeneracy roots, matching lifts and a prescription whose domain is decidable on nondegenerate data, the section commutes with every shape map and preserves the prescribed values. See [strict sections on diagram shapes](Formalization.md#strict-sections-on-diagram-shapes).
 
 ## Earlier code
 

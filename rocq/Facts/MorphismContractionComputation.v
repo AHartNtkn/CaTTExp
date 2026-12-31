@@ -240,12 +240,13 @@ Qed.
 Definition compute_contraction Γ E :=
   match E with
   | eMor P s =>
-      let n := sg_size P in
-      let ones := contraction_identities (dir_of P) (entries P) s in
       let Δ := sg_ctx (entries P) in
-      let E := delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) ones n ++ Δ in
-      option_map (fun ps => Contraction (j_side (s_any P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
-        E (ones ++ s) (fun C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
+      option_map (fun ps =>
+        let n := sg_size P in
+        let ones := contraction_identities (dir_of P) (entries P) s in
+        let E := delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) ones n ++ Δ in
+        Contraction (j_side (s_any P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
+          E (ones ++ s) (fun C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
   | _ => contracts_to Γ E
   end.
 
@@ -285,10 +286,12 @@ Fixpoint compute_lift_type d es i σ τ h : ty :=
   | e :: rest =>
       let m := total mor_size rest in
       if m <=? i then
-        match e with
-        | carrier | el _ _ | field _ _ => compute_morphism_component_type d es i σ τ h
-        | _ =>
-            let j := i - m in
+        let j := i - m in
+        match e, j with
+        | carrier, _ | el _ _, _ => comp_ty d rest e j σ τ h []
+        | field A r, 0 =>
+            field_component d rest A r (tl σ) (tl τ) h (hd (var 0) σ) (hd (var 0) τ)
+        | _, _ =>
             let ones := preceding_identities d rest e j σ in
             delayed_component d rest e j σ τ h (map (fun t => delay_term (fun _ => t)) ones)
         end
@@ -299,11 +302,20 @@ Lemma compute_lift_type_eq d es i σ τ h :
   compute_lift_type d es i σ τ h = mor_ty d es i σ τ h (one_mor d es σ).
 Proof.
   revert σ τ. induction es as [|e rest IH]; intros σ τ; [reflexivity|].
-  cbn [compute_lift_type mor_ty]. destruct (total mor_size rest <=? i) eqn:found.
-  - destruct e;
-      try solve [rewrite compute_morphism_component_type_eq; cbn [mor_ty]; now rewrite found].
-    all: rewrite delayed_component_eq, map_map.
-    all: cbn [force_term].
-    all: now rewrite map_id, preceding_identities_eq.
+  cbn [compute_lift_type mor_ty]. destruct (total mor_size rest <=? i).
+  - assert (fallback : forall e j,
+        delayed_component d rest e j σ τ h
+          (map (fun t => delay_term (fun _ => t)) (preceding_identities d rest e j σ)) =
+        comp_ty d rest e j σ τ h (skipn (mor_size e - j) (one_mor d (e :: rest) σ))).
+    { intros e' j. rewrite delayed_component_eq, map_map. cbn [force_term].
+      now rewrite map_id, preceding_identities_eq. }
+    destruct e; cbv beta iota zeta.
+    all: try lazymatch goal with
+    | |- delayed_component _ _ _ _ _ _ _ _ = _ => apply fallback
+    | |- comp_ty _ _ _ _ _ _ _ _ = comp_ty _ _ _ _ _ _ _ _ => reflexivity
+    end.
+    destruct (i - total mor_size rest); [|apply fallback].
+    rewrite field_component_eq. cbn [comp_ty cut part_ty part_sources entry_size mor_size].
+    now destruct σ, τ.
   - rewrite skipn_one_mor_entry. apply IH.
 Qed.

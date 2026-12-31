@@ -28,7 +28,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 18 | `Limits.v` · `fib_ty` and `Notions.v` · `fib_map` | Fibration data and maps. |
 | 19 | `Core.v` · `core`, `Operations.v` · `full_entries`, `Img`, `nat_sg`, `Q_sg`, `cubes_sg`, `Cube`, `S_sg`, `Lifts_sg`, `gap_map`, `Im_sg` and `Notions.v` · `free_groupoid_sg` | Fullness over ⋆ open. |
 | 20 | `Operations.v` · `kernel_symbol` and `Rules.v` · `symbol`, `definitions_ok` | [Binary product equations](#binary-product-equations) · G.2.10. |
-| 21 | `Named.v` · `idt`, `seqc`, `whisk`, `mv` and `Limits.v` · `pull` | `Facts/FamilyPullbackCommaTyping.v` · `ordinary_family_pullback_lift_targets_typed` types the total object, projection, chosen lift target α and comparison o for any base map, both variances and both sides. It compares the lift targets along the comma map. `Facts/PullbackLiftProjectedArrowAgreement.v` compares the two projected arrows over the original base using the original lift and its equation. `Facts/PullbackLiftCylinderAgreement.v` derives compatibility of the binary cylinder legs from that comparison, so the canonical pullback cylinder needs no further compatibility premise. `Facts/PullbackLiftCylinderEndpointProjections.v` identifies both projections of each cylinder endpoint. `Facts/CylinderProjectedArrow.v` derives agreement of the evaluated arrow after projection when its two endpoint paths have the prescribed projections. The endpoint paths in the total pullback, the equations identifying their base projections, the two χ witnesses, the full fibration map and descent remain open. |
+| 21 | `Named.v` · `idt`, `seqc`, `whisk`, `mv` and `Limits.v` · `pull` | `Facts/FamilyPullbackCommaTyping.v` · `ordinary_family_pullback_lift_targets_typed` types the total object, projection, chosen lift target α and comparison o for any base map, both variances and both sides. It compares the lift targets along the comma map. `Facts/PullbackLiftProjectedArrowAgreement.v` compares the two projected arrows over the original base using the original lift and its equation. `Facts/PullbackLiftCylinderAgreement.v` derives compatibility of the binary cylinder legs from that comparison, so the canonical pullback cylinder needs no further compatibility premise. `Facts/PullbackLiftCylinderEndpointProjections.v` identifies both projections of each cylinder endpoint. `Facts/PullbackLiftCylinderEndpointPaths.v` constructs both endpoint paths in the total pullback given the commutations of their projected squares. `Facts/PullbackLiftFromEndpointSquares.v` constructs ℓ from those commutations and c from the equations identifying the resulting base paths with the prescribed ones. The two square commutations and two base path agreements, the two χ witnesses, the full fibration map and descent remain open. |
 | 22 | `Notions.v` · `circle_sg`, `streams_sg`, `free_sg` | General shapes, limits, colimits and the full universe open. |
 | 23 | Open | Dual. |
 | 24 | Open | Mirror. |
@@ -57,7 +57,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 15 | Open · duality |
 | 16 | Open · mirror |
 | C.1 | `Soundness/Shapes.v` · `Shape`, `ShapeMap`, `shape_maps_generated`, `shape_factorization_unique` give the diagram shapes, generation by elementary maps and the projection–face factorization. |
-| C.5, S1 | `Soundness/ShapeReedy.v` · `shape_projection_section` splits projections. `Soundness/ShapeEZ.v` · `nondegenerate_decomposition_unique` proves uniqueness for every presheaf. `choose_degeneracy_root_by_equality` computes a root given decidable equality at each shape. General strict sections remain open. |
+| C.5, S1 | `Soundness/ShapeReedy.v` · `shape_projection_section` splits projections. `Soundness/ShapeEZ.v` · `nondegenerate_decomposition_unique` proves uniqueness for every presheaf. `choose_degeneracy_root_by_equality` computes a root given decidable equality at each shape. `Soundness/ShapeSections.v` · `strict_shape_section` builds a section that commutes with every shape map. `extend_strict_shape_section` preserves a prescribed section. See [strict sections on diagram shapes](#strict-sections-on-diagram-shapes). |
 | S1–S13 | Open · all intermediate claims at every shape, Part C.5 |
 | S, S′, S″ | Open · soundness, consequences and adequacy. The model interface is also open. |
 | K, K′ | Open · canonicity and conservativity |
@@ -76,6 +76,12 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 29 | Open · full image |
 | 30 | Open · equivalences on cubes and cells |
 | 31 | Open · products of arbitrary finite arity |
+
+## Strict sections on diagram shapes
+
+`extend_strict_shape_section` takes a choice of degeneracy root for each datum and matching lifts for compatible solutions on the proper faces of nondegenerate data. It also takes a prescribed section on a subpresheaf whose membership is decidable on nondegenerate data. The resulting strict section agrees with the prescribed values at every datum in the subpresheaf. This is the relative degree induction of [Lemma S](../notes/theorem-r-proof.md#3-the-section-lemma-the-one-place-contractibility-is-used), used to preserve the choice at identities in [(nat-β)](../notes/contraction-nat-metatheory.md#2-theorem-r-directly).
+
+`strict_shape_section` uses the empty subpresheaf, and `strict_shape_section_by_equality` obtains the roots from decidable equality. Deriving root choices and matching lifts for arbitrary O1/O2 packages remains open. The semantic (nat-β) package and uniqueness up to equivalence of sections also remain open.
 
 ## Standalone judgments
 

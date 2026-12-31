@@ -237,13 +237,13 @@ Definition right_restriction_return :=
   right_unrestriction_at_cone variance side W E X p T u u' ell V h t s (reflT (mapT W T) s) z
     original_m original_k original_r.
 
-Theorem right_restriction_return_typed Sigma Gamma :
+Local Lemma right_restriction_generators_typed Sigma Gamma :
   definitions_ok Sigma -> derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
   derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
   derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
   derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
-  derivable Sigma (j_tm Gamma right_restriction_return (mapT W W)).
+  derivable Sigma (j_args Gamma [r; k; m; z; t; W] (sg_ctx (entries H))).
 Proof.
   intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type.
   pose proof (thenm_typed Sigma Gamma V T E h u V_type T_type E_type h_type u_type) as restrict_u_type.
@@ -259,6 +259,20 @@ Proof.
   change (sg_size H = 6) in width.
   unfold gens in generated. rewrite width in generated.
   change (derivable Sigma (j_args Gamma [r; k; m; z; t; W] (sg_ctx (entries H)))) in generated.
+  exact generated.
+Qed.
+
+Theorem right_restriction_return_typed Sigma Gamma :
+  definitions_ok Sigma -> derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_tm Gamma right_restriction_return (mapT W W)).
+Proof.
+  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type.
+  pose proof (right_restriction_generators_typed Sigma Gamma registry E_type X_type p_type T_type
+    u_type u'_type ell_type V_type h_type) as generated.
   destruct (read_right_cone Sigma Gamma variance side E X p V (restricted V T E h u) (restricted V T E h u') _
     W t z m k r generated) as (left_fields & _).
   destruct (read_left_cone Sigma Gamma variance side E V (restricted V T E h u) W t z m left_fields)

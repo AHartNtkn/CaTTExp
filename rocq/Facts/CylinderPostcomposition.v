@@ -79,7 +79,7 @@ Proof.
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 40 [] _ empty_context). destruct s; vm_compute; reflexivity. }
-  replace (cylinder_post_arrow_type s W J E X m p i j r) with (C[^ args]) by (now destruct s).
+  replace (cylinder_post_arrow_type s W J E X m p i j r) with (C[^ args]) by (destruct s; lazy; reflexivity).
   change (derivable Σ (j_tm Γ (coh D C args) (C[^ args]))).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 20). destruct s; vm_compute; reflexivity.

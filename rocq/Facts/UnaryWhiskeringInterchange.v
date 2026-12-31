@@ -45,9 +45,9 @@ Proof.
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 36 [] _ empty_context). destruct side; vm_compute; reflexivity. }
-  replace (unary_whiskering_interchange_type side W U E X k a b z p) with (C[^ args]) by (now destruct side).
+  replace (unary_whiskering_interchange_type side W U E X k a b z p) with (C[^ args]) by (destruct side; lazy; reflexivity).
   replace (unary_whiskering_interchange side W U E X k a b z p)
-    with (coh D C args) by (now destruct side).
+    with (coh D C args) by (destruct side; lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 24). destruct side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

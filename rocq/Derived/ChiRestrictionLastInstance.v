@@ -102,7 +102,7 @@ Local Lemma image_m_shape sign s0 E0 X0 p0 T0 f f' a0 W0 t0 z0 w0 :
 Proof.
   pose (whisked := pre W0 t0 (celv sign s0 T0 E0 f f' a0)).
   assert (shape : whisked = celv sign s0 W0 E0 (thenm W0 T0 E0 t0 f) (thenm W0 T0 E0 t0 f') (term whisked)).
-  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold whisked. destruct sign, s0; reflexivity. }
+  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold whisked. destruct sign, s0; lazy; reflexivity. }
   unfold chi_cone_arguments, sequence, ChiRestrictionEquation.seq_, pre_lift_cell. cbn [nth].
   fold whisked. now rewrite <- shape.
 Qed.
@@ -134,7 +134,7 @@ Proof.
     pre_lift_cell, post_lift_cell.
   pose (j := pre W0 t0 (celv s0 s1 T0 E0 f f' a0)).
   assert (pre_shape : j = celv s0 s1 W0 E0 (thenm W0 T0 E0 t0 f) (thenm W0 T0 E0 t0 f') (term j)).
-  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold j. destruct s0, s1; reflexivity. }
+  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold j. destruct s0, s1; lazy; reflexivity. }
   fold j. rewrite <- pre_shape.
   pose (q := postc j X0 p0).
   assert (post_shape : q = celv s0 s1 W0 X0 (thenm W0 E0 X0 (thenm W0 T0 E0 t0 f) p0)

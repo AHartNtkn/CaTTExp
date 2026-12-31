@@ -56,9 +56,9 @@ Proof.
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 35 [] _ empty_context). destruct side; vm_compute; reflexivity. }
   replace (moved_arrow_postcomposition_type side W E X a b A B l r z p) with (C[^ args])
-    by (now destruct side).
+    by (destruct side; lazy; reflexivity).
   replace (moved_arrow_postcomposition side W E X a b A B l r z p)
-    with (coh D C args) by (now destruct side).
+    with (coh D C args) by (destruct side; lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 22). destruct side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

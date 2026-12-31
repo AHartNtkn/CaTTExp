@@ -111,7 +111,7 @@ Proof.
   set (D := tel_ctx (assoc_parameters side)).
   set (C := lower_ty 9 (cylinder_endpoint_assoc_type side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))).
   set (args := [j; p; f; g; X; E; U; J; W]).
-  replace (cylinder_endpoint_assoc_type side W J U E X g f p j) with (C[^ args]) by (now destruct side).
+  replace (cylinder_endpoint_assoc_type side W J U E X g f p j) with (C[^ args]) by (destruct side; lazy; reflexivity).
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   check_endpoint_coherence Sigma Gamma D C args W_type side.
 Qed.
@@ -129,7 +129,7 @@ Proof.
   set (D := tel_ctx (post_parameters side)).
   set (C := lower_ty 9 (cylinder_endpoint_post_eq_type side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))).
   set (args := [j; p; h; b; a; X; E; J; W]).
-  replace (cylinder_endpoint_post_eq_type side W J E X a b h p j) with (C[^ args]) by (now destruct side).
+  replace (cylinder_endpoint_post_eq_type side W J E X a b h p j) with (C[^ args]) by (destruct side; lazy; reflexivity).
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   check_endpoint_coherence Sigma Gamma D C args W_type side.
 Qed.
@@ -148,7 +148,7 @@ Proof.
   set (D := tel_ctx (whisk_parameters side)).
   set (C := lower_ty 9 (cylinder_endpoint_whisk_eq_type side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))).
   set (args := [j; h; g; f; m; X; U; J; W]).
-  replace (cylinder_endpoint_whisk_eq_type side W J U X m f g h j) with (C[^ args]) by (now destruct side).
+  replace (cylinder_endpoint_whisk_eq_type side W J U X m f g h j) with (C[^ args]) by (destruct side; lazy; reflexivity).
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   check_endpoint_coherence Sigma Gamma D C args W_type side.
 Qed.

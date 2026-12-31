@@ -40,8 +40,8 @@ Proof.
   assert (formed : derivable Sigma (j_ty D C)).
   { change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
     apply (run_sound [] 36 [] _ empty_context). destruct forward; vm_compute; reflexivity. }
-  replace (chi_post_map_paste_type forward W R T p a b c e f) with (C[^ args]) by (now destruct forward).
-  replace (chi_post_map_paste forward W R T p a b c e f) with (coh D C args) by (now destruct forward).
+  replace (chi_post_map_paste_type forward W R T p a b c e f) with (C[^ args]) by (destruct forward; lazy; reflexivity).
+  replace (chi_post_map_paste forward W R T p a b c e f) with (coh D C args) by (destruct forward; lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 27). destruct forward; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

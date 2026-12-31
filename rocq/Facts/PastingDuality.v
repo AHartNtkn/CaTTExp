@@ -3,7 +3,7 @@
    have variables at every face and at every input and output. *)
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import GlobeComplex PlanarPieces.
-From CaTTExp.Facts Require Import ContractionIdentity PastingRenaming RenamingSyntax.
+From CaTTExp.Facts Require Import ContractionIdentity GlobularPastingRules PastingRenaming RenamingSyntax.
 Import ListNotations.
 
 Inductive pasting_symmetry := TotalDual | Mirror.
@@ -37,8 +37,7 @@ Fixpoint orient_declaration sym A :=
       end
   end.
 
-Fixpoint path_end (x : nat) (Ps : list (globe * nat)) :=
-  match Ps with [] => x | (_, y) :: tail => path_end y tail end.
+Local Abbreviation path_end := GlobularPastingRules.globe_end_from.
 
 Fixpoint reverse_globe_path (x : nat) (Ps : list (globe * nat)) :=
   match Ps with
@@ -72,15 +71,13 @@ Proof.
   revert x. induction Ps as [|[P y] Ps IH]; intros; cbn; auto.
 Qed.
 
-Local Lemma path_end_snoc x Ps P y :
-  path_end x (Ps ++ [(P, y)]) = y.
-Proof.
-  revert x. induction Ps as [|[Q z] Ps IH]; intro x; cbn; auto.
-Qed.
-
 Local Lemma reverse_path_end x Ps :
   path_end (path_end x Ps) (reverse_globe_path x Ps) = x.
-Proof. destruct Ps as [|[P y] Ps]; [reflexivity|apply path_end_snoc]. Qed.
+Proof.
+  destruct Ps as [|[P y] Ps]; [reflexivity|].
+  exact (GlobularPastingRules.append_branch_end
+    (Glob (path_end y Ps) (reverse_globe_path y Ps)) P x).
+Qed.
 
 Local Lemma declaration_arity_cell k g A x y :
   declaration_arity (cell k g A x y) = declaration_arity A.
@@ -94,18 +91,6 @@ Local Lemma orient_declaration_cell sym k g A x y :
     (if exchange_faces sym (levels A) then x else y).
 Proof.
   destruct A; try contradiction; cbn; destruct (exchange_faces sym _); reflexivity.
-Qed.
-
-Local Lemma path_typed_append D g A x Ps y P z :
-  globulars D g A x Ps ->
-  y = path_end x Ps ->
-  globular D g (cell To g A (var y) (var z)) P ->
-  D z = A ->
-  globulars D g A x (Ps ++ [(P, z)]).
-Proof.
-  intros typed. induction typed; cbn; intros -> last finish.
-  - econstructor; eauto. constructor.
-  - econstructor; eauto.
 Qed.
 
 Local Lemma oriented_globe_typing D sym g :
@@ -140,9 +125,9 @@ Proof.
     cbn [path_end map fst snd reverse_globe_path].
     destruct (exchange_faces sym (levels A)).
     + destruct tail as [finish typed_tail]. split; [exact finish|].
-      eapply path_typed_append; [exact typed_tail| |exact inner|now rewrite start].
+      eapply GlobularPastingRules.globulars_append_branch; [exact typed_tail| |now rewrite start].
       rewrite <- (path_end_map (orient_globe sym (S (levels A))) y Ps).
-      symmetry. apply reverse_path_end.
+      now rewrite reverse_path_end.
     + econstructor; [exact inner|now rewrite y_type|exact tail].
 Qed.
 
@@ -218,14 +203,6 @@ Proof.
       destruct sym; cbn [orient_inputs]; [exact oriented|now apply Forall_rev].
 Qed.
 
-Local Lemma flat_map_reverse_permutation {A B} (f : A -> list B) xs :
-  Permutation (flat_map f (rev xs)) (flat_map f xs).
-Proof.
-  induction xs as [|x xs IH]; [reflexivity|].
-  cbn [rev]. rewrite flat_map_app. cbn [flat_map]. rewrite app_nil_r.
-  etransitivity; [apply Permutation_app_comm|now apply Permutation_app_head].
-Qed.
-
 Theorem orient_pasting_vars sym T :
   Permutation (tree_vars (orient_pasting sym T)) (tree_vars T).
 Proof.
@@ -233,7 +210,8 @@ Proof.
   cbn [orient_pasting tree_vars].
   apply perm_skip, Permutation_app; [apply orient_globe_vars|].
   transitivity (flat_map tree_vars (map (orient_pasting sym) Ts)).
-  - destruct sym; cbn [orient_inputs]; [reflexivity|apply flat_map_reverse_permutation].
+  - destruct sym; cbn [orient_inputs]; [reflexivity|].
+    apply Permutation_flat_map. symmetry. apply Permutation_rev.
   - induction IH as [|T Ts head _ IH]; cbn [map flat_map]; [reflexivity|].
     now apply Permutation_app.
 Qed.

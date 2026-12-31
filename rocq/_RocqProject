@@ -513,6 +513,8 @@ Facts/ContractionCompactContext.v
 Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
 Facts/PastingDuality.v
+Facts/PastingDualityGenerators.v
+Facts/PastingMirrorCells.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v
@@ -749,6 +751,7 @@ Facts/UnaryWhiskeringEquations.v
 Facts/PullbackCommaArrowPaths.v
 Facts/PullbackCommaSourcePathTyping.v
 Facts/LiftArrowTransformEquations.v
+Facts/PullbackSquareProjectionRestriction.v
 Facts/PullbackLiftBaseNormalization.v
 Facts/SingleEndTransports.v
 Facts/PullbackLiftTotalNormalization.v
@@ -803,6 +806,9 @@ Facts/BundledCylinderProjectionEndpoint.v
 Facts/BundledPostBetaEndpoint.v
 Facts/BundledProjectionEndpointCancellation.v
 Facts/BundledPostBetaEndpointCancellation.v
+Facts/BundledPullbackSquareEndpointNormalization.v
+Facts/LiftCylinderCompatibilityEndpoint.v
+Facts/PullbackLiftEndpointCompatibilityReadout.v
 Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v

@@ -459,8 +459,7 @@ Proof.
   { change Sigma with ([] ++ Sigma). apply derivable_registry_extension. exact (generic_comparison_typed first). }
   assert (substitution : derivable Sigma (j_sub Gamma values (tel_ctx parameters))).
   { apply substitution_iff. split.
-    - change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
-      apply (run_sound [] 76 [] _ empty_context). vm_compute. reflexivity.
+    - exact (derivable_registry_extension [] Sigma _ base_point_context_typed).
     - repeat (apply arguments_ext_iff; split; [|assumption]).
       apply arguments_empty_iff. exact (term_context _ _ _ _ E_type). }
   assert (contraction : telescope_contracts Sigma (tel_ctx parameters) (eLift P args) T data_point).

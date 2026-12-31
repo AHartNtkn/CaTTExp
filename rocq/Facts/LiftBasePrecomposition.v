@@ -1,8 +1,8 @@
 (* Naturality of the prescribed base arrow under precomposition. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping FibrationSubstitution
-  LiftBaseEquation NamedTermSubstitution PasteSubstitution Presupposition RunSound
-  Substitution SubstitutionJudgment TermFormation.
+  GenericTemplateInstantiation LiftBaseEquation NamedTermSubstitution PasteSubstitution Presupposition RunSound
+  SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -59,16 +59,15 @@ Theorem lift_base_precomposition_typed Σ Γ variance side W T S h before after 
 Proof.
   intros W_type T_type S_type h_type before_type after_type target_type k_type phi_type.
   set (D := tel_ctx (parameters variance side)).
-  set (C := lower_ty 9 (lift_base_precomposition_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))).
-  set (args := [phi; k; target; after; before; h; S; T; W]).
+  set (args := [W; T; S; h; before; after; target; k; phi]).
+  set (C := lower_ty (length args) (lift_base_precomposition_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))).
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 35 [] _ empty_context). destruct variance, side; vm_compute; reflexivity. }
-  replace (lift_base_precomposition_type variance side W T S h before after target k phi) with (C[^ args])
-    by (unfold C, lower_ty; rewrite ren_ty_as_sub,
-      (sub_ty_comp _ _ _ (fun i => at_ args (8 - i))) by reflexivity;
+  replace (lift_base_precomposition_type variance side W T S h before after target k phi) with (C[^ rev args])
+    by (unfold C; rewrite (template_lower_instance args);
       rewrite precomposition_type_substitution; reflexivity).
-  change (derivable Σ (j_tm Γ (coh D C args) (C[^ args]))).
+  change (derivable Σ (j_tm Γ (coh D C (rev args)) (C[^ rev args]))).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 22). destruct variance, side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

@@ -1,8 +1,8 @@
 (* Whiskering preserves equalities of directed unary cells. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping FibrationSubstitution
-  FibrationUnaryWhiskering PasteSubstitution Presupposition RunSound
-  Substitution SubstitutionJudgment TermFormation.
+  FibrationUnaryWhiskering GenericTemplateInstantiation PasteSubstitution Presupposition RunSound
+  SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -60,17 +60,16 @@ Theorem pre_lift_arrow_equation_typed Σ Γ variance side W T X h a b z z' compa
 Proof.
   intros W_type T_type X_type h_type a_type b_type z_type z'_type comparison_type.
   set (D := tel_ctx (prefix_parameters variance side)).
-  set (C := lower_ty 9 (pre_lift_arrow_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))).
-  set (args := [comparison; z'; z; b; a; h; X; T; W]).
+  set (args := [W; T; X; h; a; b; z; z'; comparison]).
+  set (C := lower_ty (length args) (pre_lift_arrow_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))).
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 33 [] _ empty_context). destruct variance, side; vm_compute; reflexivity. }
-  replace (pre_lift_arrow_equation_type variance side W T X h a b z z') with (C[^ args])
-    by (unfold C, lower_ty; rewrite ren_ty_as_sub,
-      (sub_ty_comp _ _ _ (fun i => at_ args (8 - i))) by reflexivity;
+  replace (pre_lift_arrow_equation_type variance side W T X h a b z z') with (C[^ rev args])
+    by (unfold C; rewrite (template_lower_instance args);
       unfold pre_lift_arrow_equation_type; rewrite subst_eqT, !pre_lift_cell_substitution;
       destruct variance; cbn [arrv cellT sub_ty tr_ty]; fold sub; now rewrite !subst_thenm).
-  change (derivable Σ (j_tm Γ (coh D C args) (C[^ args]))).
+  change (derivable Σ (j_tm Γ (coh D C (rev args)) (C[^ rev args]))).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 24). destruct variance, side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
@@ -88,17 +87,16 @@ Theorem post_lift_arrow_equation_typed Σ Γ variance side W E X p a b z z' comp
 Proof.
   intros W_type E_type X_type p_type a_type b_type z_type z'_type comparison_type.
   set (D := tel_ctx (suffix_parameters variance side)).
-  set (C := lower_ty 9 (post_lift_arrow_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))).
-  set (args := [comparison; z'; z; b; a; p; X; E; W]).
+  set (args := [W; E; X; p; a; b; z; z'; comparison]).
+  set (C := lower_ty (length args) (post_lift_arrow_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))).
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 33 [] _ empty_context). destruct variance, side; vm_compute; reflexivity. }
-  replace (post_lift_arrow_equation_type variance side W E X p a b z z') with (C[^ args])
-    by (unfold C, lower_ty; rewrite ren_ty_as_sub,
-      (sub_ty_comp _ _ _ (fun i => at_ args (8 - i))) by reflexivity;
+  replace (post_lift_arrow_equation_type variance side W E X p a b z z') with (C[^ rev args])
+    by (unfold C; rewrite (template_lower_instance args);
       unfold post_lift_arrow_equation_type; rewrite subst_eqT, !post_lift_cell_substitution;
       destruct variance; cbn [arrv cellT sub_ty tr_ty]; fold sub; now rewrite !subst_thenm).
-  change (derivable Σ (j_tm Γ (coh D C args) (C[^ args]))).
+  change (derivable Σ (j_tm Γ (coh D C (rev args)) (C[^ rev args]))).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 24). destruct variance, side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

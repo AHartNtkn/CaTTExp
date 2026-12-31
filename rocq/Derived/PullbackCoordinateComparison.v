@@ -1,6 +1,6 @@
 (* A pullback cone identifies the two coordinates preserved by its maps. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution PasteSubstitution Presupposition RunSound
+From CaTTExp.Facts Require Import CompleteSubstitution PasteSubstitution PullbackConeBaseNaturality Presupposition RunSound
   SelfPullPasteFormation SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiLeftInverse ChiRightKNormalization.
 Import ListNotations.
@@ -52,6 +52,24 @@ Proof. apply (run_sound [] 80 _ _ frame_typed). vm_compute. reflexivity. Qed.
 
 Definition pullback_coordinate_comparison W Q L R V T g chi q t h projection e d beta_q beta_l square :=
   template[! [square; beta_l; beta_q; d; e; projection; h; t; q; chi; g; T; V; R; L; Q; W]].
+
+Local Lemma coordinate_comparison_substitution f W Q L R V T g chi q t h projection e d beta_q beta_l square :
+  sub f (coordinate_comparison W Q L R V T g chi q t h projection e d beta_q beta_l square) =
+  coordinate_comparison (sub f W) (sub f Q) (sub f L) (sub f R) (sub f V) (sub f T) (sub f g) (sub f chi) (sub f q) (sub f t) (sub f h) (sub f projection) (sub f e) (sub f d) (sub f beta_q) (sub f beta_l) (sub f square).
+Proof.
+  unfold coordinate_comparison, left_leg, right_leg, left_point, right_point, restricted_coordinate,
+    l0, l1, l2, l3, r0, r1, r2, chain_three_maps, ChiRightKNormalization.pair_map_comparison, three.
+  cbv beta iota zeta.
+  repeat first [rewrite subst_glue | rewrite subst_mH | rewrite subst_thenm | rewrite subst_wh | rewrite subst_assoc3
+    | rewrite reverse_map_equality_substitution | rewrite PullbackConeBaseNaturality.unary_post_path_substitution
+    | progress cbn [sub_args map]].
+  reflexivity.
+Qed.
+
+Lemma pullback_coordinate_comparison_shape W Q L R V T g chi q t h projection e d beta_q beta_l square :
+  pullback_coordinate_comparison W Q L R V T g chi q t h projection e d beta_q beta_l square =
+  coordinate_comparison W Q L R V T g chi q t h projection e d beta_q beta_l square.
+Proof. unfold pullback_coordinate_comparison, template. now rewrite coordinate_comparison_substitution. Qed.
 
 Theorem pullback_coordinate_comparison_typed Sigma Gamma W Q L R V T g chi q t h projection e d beta_q beta_l square :
   definitions_ok Sigma ->

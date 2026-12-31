@@ -973,6 +973,7 @@ Derived/ChiPostMapPasting.v
 Derived/ChiPostMapTriple.v
 Derived/FamilyChiRestrictionSquareProjection.v
 Derived/PullbackCoordinateComparison.v
+Derived/ChiProjectedPullbackReturn.v
 Derived/FamilyChiRestrictionReverse.v
 Derived/FamilyChiTriangleCoordinates.v
 Derived/FamilyChiTriangleArrow.v

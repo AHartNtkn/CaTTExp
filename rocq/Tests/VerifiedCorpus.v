@@ -67,18 +67,28 @@ Inductive test_observation :=
 | Inferred_checks (context type : result_)
 | Invalid_inference.
 
-Definition observe_test (check : judgment -> result_)
-    (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
+(* The inference flag records whether both formation checks already passed. *)
+Local Definition observe_test_with_checks (check : judgment -> result_)
+    (infer : list ty -> tm -> (ty * bool) + result_) (t : test) : test_observation :=
   match t tt with
   | Check_judgment J => Test_verdict (check J)
   | Check_refusal J wanted => Refusal_verdict wanted (check J)
   | Infer_term Γ term =>
       match infer Γ term with
-      | inl A => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ A))
+      | inl (_, true) => Inferred_checks fine fine
+      | inl (A, false) => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ A))
       | inr fine => Invalid_inference
       | inr failure => Test_verdict failure
       end
   end.
+
+Definition observe_test (check : judgment -> result_)
+    (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
+  observe_test_with_checks check (fun Γ term =>
+    match infer Γ term with
+    | inl A => inl (A, false)
+    | inr failure => inr failure
+    end) t.
 
 Definition observation_matches (expected : bool) (observed : test_observation) : bool :=
   match observed with
@@ -95,23 +105,21 @@ Definition matches (check : judgment -> result_) (infer : list ty -> tm -> ty + 
 
 Definition verified_matches := matches (check_kernel []) (infer_kernel_result []).
 
-Local Definition verified_observation (t : test) : test_observation :=
-  match t tt with
-  | Infer_term Γ term =>
-      match infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b
-        displayed_natural_depth_b Γ term with
-      | inl (A, true) => Inferred_checks fine fine
-      | inl (A, false) => Inferred_checks (check_kernel [] (j_ctx Γ)) (check_kernel [] (j_ty Γ A))
-      | inr fine => Invalid_inference
-      | inr failure => Test_verdict failure
-      end
-  | subject => observe_test (check_kernel []) (infer_kernel_result []) (fun _ => subject)
-  end.
+Local Definition verified_observation :=
+  observe_test_with_checks (check_kernel [])
+    (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b).
+
+Local Lemma kernel_check_fine J : derivable [] J -> check_kernel [] J = fine.
+Proof.
+  intros valid%(Logic.proj2 (check_kernel_b_spec [] _ no_definitions)).
+  unfold check_kernel_b in valid. now destruct (check_kernel [] J).
+Qed.
 
 Local Lemma verified_observation_eq t :
   verified_observation t = observe_test (check_kernel []) (infer_kernel_result []) t.
 Proof.
-  unfold verified_observation, observe_test. destruct (t tt) as [J|Γ term|J failure]; try reflexivity.
+  unfold verified_observation, observe_test, observe_test_with_checks.
+  destruct (t tt) as [J|Γ term|J failure]; try reflexivity.
   pose proof (infer_ordered_with_checks_result [] first_or_last_depth_b any_signature_depth_b
     displayed_natural_depth_b Γ term) as agrees.
   fold (infer_kernel_result [] Γ term) in agrees.
@@ -121,9 +129,7 @@ Proof.
   apply (infer_ordered_with_checks_sound [] first_or_last_depth_b any_signature_depth_b
     displayed_natural_depth_b first_or_last_depth_b_spec any_signature_depth_b_spec
     displayed_natural_depth_b_spec no_definitions) in inferred as (_ & context & result).
-  apply (Logic.proj2 (check_kernel_b_spec [] _ no_definitions)) in context, result.
-  unfold check_kernel_b in context, result.
-  now destruct (check_kernel [] (j_ctx Γ)), (check_kernel [] (j_ty Γ A)); try discriminate.
+  now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
 Qed.
 
 Definition verified_test (expected : bool) (t : test) : bool * test_observation :=
@@ -183,17 +189,7 @@ Local Lemma stage_infer_with_checks_result Γ t :
 Proof. apply infer_ordered_stage_with_checks_result. Qed.
 
 Definition stage_matches expected t :=
-  observation_matches expected
-    (match t tt with
-    | Infer_term Γ term =>
-        match stage_infer_with_checks Γ term with
-        | inl (_, true) => Inferred_checks fine fine
-        | inl (A, false) => Inferred_checks (stage_check [] (j_ctx Γ)) (stage_check [] (j_ty Γ A))
-        | inr fine => Invalid_inference
-        | inr failure => Test_verdict failure
-        end
-    | subject => observe_test (stage_check []) stage_infer (fun _ => subject)
-    end).
+  observation_matches expected (observe_test_with_checks (stage_check []) stage_infer_with_checks t).
 
 Local Lemma stage_check_definitive Σ J :
   stage_check Σ J <> out_of_fuel -> check_kernel Σ J = stage_check Σ J.
@@ -221,7 +217,8 @@ Qed.
 Local Lemma matches_definitive expected t :
   stage_matches expected t = true -> verified_matches expected t = true.
 Proof.
-  unfold stage_matches, verified_matches, matches, observe_test, observation_matches.
+  unfold stage_matches, verified_matches, matches, observe_test, observe_test_with_checks,
+    observation_matches.
   destruct (t tt) as [J | Γ term | J premise].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
@@ -233,10 +230,7 @@ Proof.
           any_signature_depth_b displayed_natural_depth_b first_or_last_depth_b_spec
           any_signature_depth_b_spec displayed_natural_depth_b_spec no_definitions) in checked
           as (_ & context & type).
-        apply (Logic.proj2 (check_kernel_b_spec [] _ no_definitions)) in context, type.
-        unfold check_kernel_b in context, type.
-        destruct (check_kernel [] (j_ctx Γ)), (check_kernel [] (j_ty Γ A));
-          try discriminate; exact passes.
+        now rewrite (kernel_check_fine _ context), (kernel_check_fine _ type).
       * destruct expected; [|discriminate].
         repeat rewrite andb_true_iff in passes.
         destruct passes as [[_ context] type].

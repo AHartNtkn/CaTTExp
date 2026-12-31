@@ -1,6 +1,6 @@
 (* Paste the coordinate comparisons for a forward map and a reverse lift. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution DirectedEndpointTransportLaws PasteSubstitution PostcompositionSubstitution Presupposition PullbackConeComparison RunSound
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution CylinderEvaluationPostcomposition DirectedEndpointTransportLaws PasteSubstitution PostcompositionSubstitution Presupposition PullbackConeComparison RunSound
   SelfPullDataSubstitution SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -118,6 +118,31 @@ Local Definition regrouping W X a b c d e f p q r s t :=
     (regrouping_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11) (v 12))
     [W; X; a; b; c; d; e; f; p; q; r; s; t].
 
+(* Both groups of four transports retain their original unit paths. *)
+Local Definition operational_paste W A E f m into x0 x1 x3 x4 out l p r q s back :=
+  let x2 := thenm W A E f m in
+  let early := four_endpoint_paths W E into into x4 x3 x2 (reflT (mapT W E) into) l p (reverse_map_equality W E x3 x2 r) in
+  let late := four_endpoint_paths W E x2 x2 x1 x0 out (wh W A E f m m (reflT (mapT A E) m)) q s back in
+  cylinder_endpoint_chain W E out x2 into late early.
+
+Local Definition operational_comparison_type W A E f m into x0 x1 x3 x4 out l p r q s back :=
+  let x2 := thenm W A E f m in
+  let tail := glue (mH W E) [x2; x3; x4; into] [(1, 0, r); (1, 2, p); (2, 3, l)] 0 3 in
+  eqq W E out into (operational_paste W A E f m into x0 x1 x3 x4 out l p r q s back)
+    (four_endpoint_paths W E into x2 x1 x0 out tail q s back).
+Local Definition operational_parameters :=
+  [star; star; star; mapT (v 0) (v 1); mapT (v 1) (v 2);
+   mapT (v 0) (v 2); mapT (v 0) (v 2); mapT (v 0) (v 2); mapT (v 0) (v 2); mapT (v 0) (v 2); mapT (v 0) (v 2);
+   eqm (v 0) (v 2) (v 9) (v 5); eqm (v 0) (v 2) (v 8) (v 9);
+   eqm (v 0) (v 2) (v 8) (thenm (v 0) (v 1) (v 2) (v 3) (v 4));
+   eqm (v 0) (v 2) (v 7) (thenm (v 0) (v 1) (v 2) (v 3) (v 4));
+   eqm (v 0) (v 2) (v 6) (v 7); eqm (v 0) (v 2) (v 10) (v 6)].
+Local Definition compare_operational W A E f m into x0 x1 x3 x4 out l p r q s back :=
+  gencoh operational_parameters
+    (operational_comparison_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10)
+      (v 11) (v 12) (v 13) (v 14) (v 15) (v 16))
+    [W; A; E; f; m; into; x0; x1; x3; x4; out; l; p; r; q; s; back].
+
 Section Return.
 Context (W P U X i b e f k j : tm).
 
@@ -149,6 +174,19 @@ Local Definition coordinate_regrouped_return beta_forward beta_reverse beta_fina
     (chi_triangle_coordinate_return_paste beta_forward beta_reverse beta_final) (reflT (mapT W X) j)
     (regrouping W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final)
     (coordinate_return beta_forward beta_reverse beta_final).
+Definition chi_triangle_coordinate_operational_paste beta_forward beta_reverse beta_final :=
+  let outward := chi_triangle_coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final in
+  operational_paste W P X i (thenm P U X e k) j x0 x1 x3 x4 j beta_final (step3 beta_forward) step2 (step1 beta_reverse)
+    step0 (reverse_map_equality W X x0 j outward).
+Local Definition coordinate_operational_return beta_forward beta_reverse beta_final :=
+  let outward := chi_triangle_coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final in
+  let regroup :=
+    compare_operational W P X i (thenm P U X e k) j x0 x1 x3 x4 j beta_final (step3 beta_forward) step2 (step1 beta_reverse)
+      step0 (reverse_map_equality W X x0 j outward) in
+  PullbackConeComparison.square_chain W X j j
+    (chi_triangle_coordinate_operational_paste beta_forward beta_reverse beta_final)
+    (chi_triangle_coordinate_regrouped_paste beta_forward beta_reverse beta_final) (reflT (mapT W X) j)
+    regroup (coordinate_regrouped_return beta_forward beta_reverse beta_final).
 End Return.
 
 Local Definition return_type :=
@@ -165,6 +203,13 @@ Local Definition regrouped_type :=
 Local Definition regrouped_template :=
   coordinate_regrouped_return (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
 
+Local Definition operational_type :=
+  eqq (v 12) (v 9) (v 3) (v 3)
+    (chi_triangle_coordinate_operational_paste (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3)
+      (v 2) (v 1) (v 0)) (reflT (mapT (v 12) (v 9)) (v 3)).
+Local Definition operational_template :=
+  coordinate_operational_return (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
+
 Local Lemma return_template_typed : derivable [] (j_tm frame return_template return_type).
 Proof.
   assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
@@ -172,6 +217,12 @@ Proof.
 Qed.
 
 Local Lemma regrouped_template_typed : derivable [] (j_tm frame regrouped_template regrouped_type).
+Proof.
+  assert (frame_typed : derivable [] (j_ctx frame)) by (exact (term_context _ _ _ _ return_template_typed)).
+  apply (run_at_sound [] 84 90 _ _ frame_typed). vm_compute. reflexivity.
+Qed.
+
+Local Lemma operational_template_typed : derivable [] (j_tm frame operational_template operational_type).
 Proof.
   assert (frame_typed : derivable [] (j_ctx frame)) by (exact (term_context _ _ _ _ return_template_typed)).
   apply (run_at_sound [] 84 90 _ _ frame_typed). vm_compute. reflexivity.
@@ -215,6 +266,26 @@ Proof.
   reflexivity.
 Qed.
 
+Definition chi_triangle_coordinate_operational_return W P U X i b e f k j beta_forward beta_reverse beta_final :=
+  operational_template[! [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]].
+
+Local Lemma operational_type_instance W P U X i b e f k j beta_forward beta_reverse beta_final :
+  operational_type[^ [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]] =
+  eqq W X j j (chi_triangle_coordinate_operational_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
+    (reflT (mapT W X) j).
+Proof.
+  unfold operational_type, chi_triangle_coordinate_operational_paste, operational_paste, cylinder_endpoint_chain,
+    four_endpoint_paths, x0, x1, x3, x4, step0, step1, step2, step3, p0, p1, p3, p4, chi_triangle_coordinate_pasting.
+  cbv zeta.
+  rewrite subst_eqq, subst_reflT, subst_glue, subst_mH.
+  cbn [sub_args map].
+  rewrite !subst_glue, !subst_mH.
+  cbn [sub_args map].
+  rewrite !reverse_map_equality_substitution, coordinate_pasting_substitution,
+    !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_reflT, !subst_thenm.
+  reflexivity.
+Qed.
+
 Theorem chi_triangle_coordinate_returns_typed Sigma Gamma W P U X i b e f k j beta_forward beta_reverse beta_final :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma P star) ->
@@ -230,6 +301,9 @@ Theorem chi_triangle_coordinate_returns_typed Sigma Gamma W P U X i b e f k j be
       (reflT (mapT W X) j))) /\
   derivable Sigma (j_tm Gamma (chi_triangle_coordinate_regrouped_return W P U X i b e f k j beta_forward beta_reverse beta_final)
     (eqq W X j j (chi_triangle_coordinate_regrouped_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
+      (reflT (mapT W X) j))) /\
+  derivable Sigma (j_tm Gamma (chi_triangle_coordinate_operational_return W P U X i b e f k j beta_forward beta_reverse beta_final)
+    (eqq W X j j (chi_triangle_coordinate_operational_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
       (reflT (mapT W X) j))).
 Proof.
   intros registry W_type P_type U_type X_type i_type b_type e_type f_type k_type j_type left middle last.
@@ -242,7 +316,11 @@ Proof.
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input generic) as result.
   split.
   - unfold args in result. now rewrite return_type_instance in result.
-  - pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input
-      (derivable_registry_extension [] Sigma _ regrouped_template_typed)) as regrouped.
-    unfold args in regrouped. now rewrite regrouped_type_instance in regrouped.
+  - split.
+    + pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input
+        (derivable_registry_extension [] Sigma _ regrouped_template_typed)) as regrouped.
+      unfold args in regrouped. now rewrite regrouped_type_instance in regrouped.
+    + pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input
+        (derivable_registry_extension [] Sigma _ operational_template_typed)) as operational.
+      unfold args in operational. now rewrite operational_type_instance in operational.
 Qed.

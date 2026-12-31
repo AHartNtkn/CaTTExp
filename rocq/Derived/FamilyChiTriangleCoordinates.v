@@ -126,6 +126,17 @@ Definition family_chi_first_triangle_total_regrouped_paste :=
 Local Definition total_regrouped_return_type :=
   eqq W E (gen J 2) (gen J 2) family_chi_first_triangle_total_regrouped_paste (reflT (mapT W E) (gen J 2)).
 
+Definition family_chi_first_triangle_total_operational_paste :=
+  chi_triangle_coordinate_operational_paste W A (gen L 0) E forward backward (gen Q 2) restrict_left (gen L 2) (gen J 2)
+    (family_chi_restriction_second_projection variance side S X t G) (reverse_beta false) left_beta.
+
+Definition family_chi_first_triangle_total_operational_return :=
+  chi_triangle_coordinate_operational_return W A (gen L 0) E forward backward (gen Q 2) restrict_left (gen L 2) (gen J 2)
+    (family_chi_restriction_second_projection variance side S X t G) (reverse_beta false) left_beta.
+
+Local Definition total_operational_return_type :=
+  eqq W E (gen J 2) (gen J 2) family_chi_first_triangle_total_operational_paste (reflT (mapT W E) (gen J 2)).
+
 Definition family_chi_first_triangle_normalized_source_path :=
   chi_triangle_normalized_source_path W V T E roundtrip (gen J 1) h a family_chi_first_triangle_posted_comma_return.
 
@@ -239,7 +250,8 @@ Record first_triangle_checks (Sigma : list opaque) (Gamma : list ty) : Prop := {
     (left_lift_arrow_readout_type variance side E T a W left_t (gen J 2) left_w));
   posted_comma_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_posted_comma_comparison family_chi_first_triangle_posted_comma_comparison_type);
   source_posting_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_source_posting source_posting_type);
-  total_regrouped_return_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_total_regrouped_return total_regrouped_return_type)
+  total_regrouped_return_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_total_regrouped_return total_regrouped_return_type);
+  total_operational_return_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_total_operational_return total_operational_return_type)
 }.
 
 Local Lemma first_triangle_coordinates_and_return_typed Sigma Gamma :
@@ -334,7 +346,7 @@ Proof.
   destruct (chi_triangle_coordinate_returns_typed Sigma Gamma W A (gen L 0) E forward backward (gen Q 2)
     restrict_left (gen L 2) (gen J 2) (family_chi_restriction_second_projection variance side S X t G)
     (reverse_beta false) left_beta registry W_type A_type L_type E_type forward_type backward_type d_type
-    restrict_left_type z_L_type z_J_type forward_second backward_second left_second) as (cancelled & regrouped).
+    restrict_left_type z_L_type z_J_type forward_second backward_second left_second) as (cancelled & regrouped & operational).
   pose proof (chi_triangle_comma_posted_return_comparison_typed Sigma Gamma W A (gen H 0) V T
     forward backward (gen Q 1) restricted_chi (gen H 1) (gen J 1) h
     (family_chi_restriction_projection variance side S X t G) (reverse_beta true) chi_beta
@@ -363,6 +375,7 @@ Proof.
       family_chi_first_triangle_posted_comma_comparison registry W_type V_type T_type E_type roundtrip_type
       t_J_type h_type a_type comma_path normalized_path normalized).
   - exact regrouped.
+  - exact operational.
 Qed.
 
 Theorem family_chi_first_triangle_coordinates_typed Sigma Gamma :
@@ -434,5 +447,16 @@ Theorem family_chi_first_triangle_total_regrouped_return_typed Sigma Gamma :
 Proof.
   intros registry X_type S_type t_type family.
   exact (total_regrouped_return_checked _ _ (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
+Qed.
+Theorem family_chi_first_triangle_total_operational_return_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_total_operational_return total_operational_return_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (total_operational_return_checked _ _ (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
 Qed.
 End Triangle.

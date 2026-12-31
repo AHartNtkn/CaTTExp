@@ -369,3 +369,41 @@ fail "before q ⊗ c, only the ends of q pseudo" (x y : *) (f f' : x -> y) (a : 
   : vc4(tess(a, vc3(cube2(m, c), qt(q, c))), R3(a, cube3(q, c))) -> vc4(L3(a, cube3(q, c)), tess(a, vc3(qs(q, c), cube2(m', c)))) := inv_l(pent(a, cube3(q, c)))
 check "a 4-cell before an interchanger" (x y : *) (f f' : x -> y) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') (w : *) (h h' : z -> w) (c : h -> h') {e : Ps(b)}
   : vc4(mS(q, ich(b, c)), whB(ms(q, ich(b, c)), tess2(n', ich(b, c)))) -> vc4(whA(tess2(n, ich(b, c)), mt(q, ich(b, c))), mT(q, ich(b, c))) := inv_l(tess3(q, ich(b, c)))
+
+-- 9. y between maps without inputs, and coherences written over the separate
+-- inputs of y (S202)
+
+coh ics (U V B : *) (x y : (U, V |> B)) (u : x -> y) (C : *) (F G : B -> C) (al : F -> G)
+  : vcomp(mcomp(al; x), mcomp(G; u)) -> vcomp(mcomp(F; u), mcomp(al; y))
+check "an arrow between points" (B C : *) (x y : ( |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
+  : vcomp(whiskR(u, F), whiskL(y, al)) -> vcomp(whiskL(x, al), whiskR(u, G)) := inv_l(ich(u, al))
+check "the interchanger over separate inputs" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) {e : Ps(al)}
+  : vcomp(mcomp(F; u), mcomp(al; y)) -> vcomp(mcomp(al; x), mcomp(G; u)) := inv_l(ics(u, al))
+coh ics2 (U V B : *) (x y : (U, V |> B)) (u : x -> y) (C : *) (F G : B -> C) (al : F -> G) (H : B -> C) (be : G -> H)
+  : vcomp(mcomp(vcomp(al, be); x), mcomp(H; u)) -> vcomp(mcomp(F; u), mcomp(vcomp(al, be); y))
+check "a composite t, separate inputs" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) (H : B -> C) (be : G -> H) {e : Ps(al)} {e2 : Ps(be)}
+  : vcomp(mcomp(F; u), mcomp(vcomp(al, be); y)) -> vcomp(mcomp(vcomp(al, be); x), mcomp(H; u)) := inv_l(ics2(u, al, be))
+fail "a composite t, separate inputs, one cell pseudo" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) (H : B -> C) (be : G -> H) {e : Ps(al)}
+  : vcomp(mcomp(F; u), mcomp(vcomp(al, be); y)) -> vcomp(mcomp(vcomp(al, be); x), mcomp(H; u)) := inv_l(ics2(u, al, be))
+coh ics3 (U V B : *) (x y : (U, V |> B)) (u : x -> y) (C : *) (F G : B -> C) (al : F -> G) (D : *) (r : C -> D)
+  : vcomp(mcomp(whiskR(al, r); x), mcomp(comp(G, r); u)) -> vcomp(mcomp(comp(F, r); u), mcomp(whiskR(al, r); y))
+check "a map after t, separate inputs" (U V B C D : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G) (r : C -> D) {e : Ps(al)}
+  : vcomp(mcomp(comp(F, r); u), mcomp(whiskR(al, r); y)) -> vcomp(mcomp(whiskR(al, r); x), mcomp(comp(G, r); u)) := inv_l(ics3(u, al, r))
+check "a 3-cell between points" (y : *) (f f' : ( |> y)) (a a' : f -> f') (n : a -> a') (z : *) (g g' : y -> z) (b : g -> g') {e : Ps(b)}
+  : vcomp2(wh2(whiskL(f, b), wR(n, g')), ich(a', b)) -> vcomp2(ich(a, b), wh1(wR(n, g), whiskL(f', b))) := inv_l(cube2(n, b))
+check "a 4-cell between points" (y : *) (f f' : ( |> y)) (a a' : f -> f') (n n' : a -> a') (q : n -> n') (z : *) (g g' : y -> z) (b : g -> g') {e : Ps(b)}
+  : vc3(qs(q, b), cube2(n', b)) -> vc3(cube2(n, b), qt(q, b)) := inv_l(cube3(q, b))
+check "a pseudo modification after points" (y : *) (f f' : ( |> y)) (a : f -> f') (z : *) (g g' : y -> z) (b b' : g -> g') (m : b -> b') {e : Ps(m)}
+  : vcomp2(ich(a, b), wh2(whiskR(a, g), wL(f', m))) -> vcomp2(wh1(wL(f, m), whiskR(a, g')), ich(a, b')) := inv_l(cube(a, m))
+coh icm (U V B : *) (x y : (U, V |> B)) (u : x -> y) (C : *) (F G : B -> C) (al be : F -> G) (m : al -> be)
+  : vcomp2(wh1(mcomp(m; x), mcomp(G; u)), ics(u, be)) -> vcomp2(ics(u, al), wh2(mcomp(F; u), mcomp(m; y)))
+check "a modification, separate inputs" (U V B : *) (x y : (U, V |> B)) (u : x -> y) (C : *) (F G : B -> C) (al be : F -> G) (m : al -> be) {e : Ps(m)}
+  : vcomp2(ics(u, al), wh2(mcomp(F; u), mcomp(m; y))) -> vcomp2(wh1(mcomp(m; x), mcomp(G; u)), ics(u, be)) := inv_l(icm(u, m))
+coh icn (U V B : *) (x y : (U, V |> B)) (u v : x -> y) (n : u -> v) (C : *) (F G : B -> C) (al : F -> G)
+  : vcomp2(ics(u, al), wh1(mcomp(F; n), mcomp(al; y))) -> vcomp2(wh2(mcomp(al; x), mcomp(G; n)), ics(v, al))
+check "a 3-cell y, separate inputs" (U V B : *) (x y : (U, V |> B)) (u v : x -> y) (n : u -> v) (C : *) (F G : B -> C) (al : F -> G) {e : Ps(al)}
+  : vcomp2(wh2(mcomp(al; x), mcomp(G; n)), ics(v, al)) -> vcomp2(ics(u, al), wh1(mcomp(F; n), mcomp(al; y))) := inv_l(icn(n, al))
+fail "the interchanger over separate inputs, not without" (U V B C : *) (x y : (U, V |> B)) (u : x -> y) (F G : B -> C) (al : F -> G)
+  : vcomp(mcomp(F; u), mcomp(al; y)) -> vcomp(mcomp(al; x), mcomp(G; u)) := inv_l(ics(u, al))
+fail "an arrow between points, not without" (B C : *) (x y : ( |> B)) (u : x -> y) (F G : B -> C) (al : F -> G)
+  : af(u, al) -> bf(u, al) := inv_l(ich(u, al))

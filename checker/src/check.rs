@@ -231,6 +231,8 @@ pub struct Checker {
     /// the one cell of a (planar) head's type, over its chain of shapes: its
     /// generators, each one entry of the head for each shape
     pub slot_w: HashMap<HeadId, std::rc::Rc<Vec<Vec<usize>>>>,
+    /// and the values of the ends of its type, lowest first
+    pub slot_f: HashMap<HeadId, std::rc::Rc<Vec<(Vec<Vec<usize>>, Vec<Vec<usize>>)>>>,
     /// an object variable's grpd_k datum (k, c_C, d_C), Inv(ev_k)
     pub grpd_datum: HashMap<VarId, (u32, TmId, TmId)>,
     /// the cones Δ_k(C) of grpdk.rs
@@ -342,6 +344,7 @@ impl Checker {
             trunc_match: HashMap::new(),
             slot_heads: crate::fxmap::HashSet::new(),
             slot_w: HashMap::new(),
+            slot_f: HashMap::new(),
             grpd_datum: HashMap::new(),
             globe_cones: HashMap::new(),
             grpdk_names: HashMap::new(),

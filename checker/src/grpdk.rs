@@ -128,10 +128,10 @@ impl Checker {
         if ps.is_empty() || !self.last_gap(tt, mt) {
             return Ok(None);
         }
-        let Some((ins, c)) = self.op_parts(mt) else { return Ok(None) };
+        let Some((_, c)) = self.op_parts(mt) else { return Ok(None) };
         let Tm::Var(v) = self.st.tmd(c) else { return Ok(None) };
         match self.grpd_datum.get(v) {
-            Some(&(k, _, _)) if k >= 2 && k as usize <= ps.len() && !ins.is_empty() => Ok(Some(k)),
+            Some(&(k, _, _)) if k >= 2 && k as usize <= ps.len() => Ok(Some(k)),
             _ => Ok(None),
         }
     }

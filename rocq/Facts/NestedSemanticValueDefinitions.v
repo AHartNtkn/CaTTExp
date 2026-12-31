@@ -1,4 +1,4 @@
-(* The recursively evaluated cut and rows of a typed value. *)
+(* Def 7 (§2). The recursively evaluated cut and rows of a typed value. *)
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.FreeStructure Require Import PlanarMaps PlanarRowReadout PlanarActions.
@@ -42,10 +42,6 @@ Inductive transported_template_result_rows :
         bound bound' n x right y selected equal profile acted)
       V (semantic_piece_row E U V target cut' g bound' _
         (planar_piece_identity E U V target cut' g bound' n y)).
-Theorem transported_template_result_rows_exists A z w (transported : transport A z w) :
-  exists V rows, transported_template_result_rows A z w transported V rows.
-Proof. destruct transported; eexists _, _; constructor. Qed.
-
 End TransportedRows.
 
 Section RepresentedCut.

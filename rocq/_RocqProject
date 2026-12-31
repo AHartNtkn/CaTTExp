@@ -519,8 +519,10 @@ Facts/PastingDualityUniqueness.v
 Facts/PastingMirrorValues.v
 Facts/PastingVariableAnnotations.v
 Facts/PastingOrientedContractions.v
+Facts/PastingReflexivityReindexing.v
 Facts/PastingOrientedAnnotations.v
 Facts/PastingOrientedCoherence.v
+Facts/PastingOrientedTypedValues.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v
@@ -818,6 +820,10 @@ Facts/LiftCylinderCompatibilityEndpoint.v
 Facts/PullbackLiftEndpointCompatibilityReadout.v
 Facts/BundledLiftSquareEndpointCancellation.v
 Facts/BundledProjectionEndpointPostcomposition.v
+Facts/PullbackEndpointCommutationPasting.v
+Facts/PullbackLiftEndpointCommutation.v
+Facts/FamilyPullbackDirectedLift.v
+Facts/FamilyPullbackLiftFields.v
 Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v

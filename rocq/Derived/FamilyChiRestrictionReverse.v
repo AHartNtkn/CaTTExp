@@ -58,7 +58,17 @@ Local Definition restricted_arrow := PullbackLiftTotalArrow.move_lift_leg varian
   nested_start z restricted_start z source_path (reflT (mapT W E) z) original_arrow.
 Definition family_chi_restriction_reverse := lft restricted_L [restricted_arrow; z; t_V; W] 0.
 
-Theorem family_chi_restriction_reverse_typed Sigma Gamma :
+Record reverse_input_checks (Sigma : list opaque) (Gamma : list ty) : Prop := {
+  original_left_checked : derivable Sigma (j_tm Gamma L0 star);
+  original_projection_checked : derivable Sigma (j_tm Gamma d (mapT W L0));
+  original_source_checked : derivable Sigma (j_tm Gamma (thenm L0 T E (gen L 1) a) (mapT L0 E));
+  original_target_checked : derivable Sigma (j_tm Gamma (gen L 2) (mapT L0 E));
+  original_directed_checked : derivable Sigma
+    (j_tm Gamma (gen L 3) (arrv variance side L0 E (thenm L0 T E (gen L 1) a) (gen L 2)));
+  reverse_source_path_checked : derivable Sigma (j_tm Gamma source_path (eqm W E restricted_start nested_start))
+}.
+
+Local Lemma family_chi_restriction_reverse_fields_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) ->
@@ -66,7 +76,8 @@ Theorem family_chi_restriction_reverse_typed Sigma Gamma :
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
   derivable Sigma (j_tm Gamma family_chi_coordinate_comparison (eqm W T (thenm W V T t_V h) t_T)) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_reverse
-    (mapT W (restricted_family_chi_left variance side S X t G))).
+    (mapT W (restricted_family_chi_left variance side S X t G))) /\
+  reverse_input_checks Sigma Gamma.
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun k => fibration_part_typed Sigma Gamma X variance side G k family) as part_type.
@@ -124,7 +135,38 @@ Proof.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E nested z restricted_start z
     _ (reflT (mapT W E) z) original_arrow W_type E_type nested_type z_type restricted_start_type z_type transport
     (unary_map_refl_typed Sigma Gamma W E z W_type E_type z_type) original) as moved.
-  exact (chi_into_left_typed Sigma Gamma variance side E V restricted_end W t_V z
-    _ registry E_type V_type restricted_end_type W_type t_V_type z_type moved).
+  split.
+  - exact (chi_into_left_typed Sigma Gamma variance side E V restricted_end W t_V z
+      _ registry E_type V_type restricted_end_type W_type t_V_type z_type moved).
+  - constructor; assumption.
+Qed.
+
+Theorem family_chi_restriction_reverse_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_coordinate_comparison (eqm W T (thenm W V T t_V h) t_T)) /\
+  derivable Sigma (j_tm Gamma family_chi_restriction_reverse
+    (mapT W (restricted_family_chi_left variance side S X t G))).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (family_chi_restriction_reverse_fields_typed Sigma Gamma registry X_type S_type t_type family)
+    as (coordinate & reverse_map & _).
+  exact (conj coordinate reverse_map).
+Qed.
+
+Theorem family_chi_restriction_reverse_input_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  reverse_input_checks Sigma Gamma.
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (Logic.proj2 (Logic.proj2
+    (family_chi_restriction_reverse_fields_typed Sigma Gamma registry X_type S_type t_type family))).
 Qed.
 End ReverseCone.

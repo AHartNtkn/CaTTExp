@@ -153,11 +153,21 @@ Proof.
     do 2 (constructor; [apply bounded_var|]). constructor; [exact c_bound|constructor].
   - bound_primitive_signature.
     + apply bounded_image_interface; [unfold symbol_count; lia|]. do 3 (constructor; [apply bounded_var|]). constructor.
-    + intros c c_bound. apply bounded_image_types; [unfold symbol_count; lia|].
+    + intros c c_bound.
+      pose proof (bounded_image_types symbol_count (var 0) (var 1) (var 2) c) as bounded.
+      unfold img_type in bounded.
+      cbn [fst snd] in bounded |- *.
+      unfold image_symbol_inverse, image_symbol_inverse_comparison, image_symbol_signature.
+      apply bounded; [unfold symbol_count; lia|].
       do 3 (constructor; [apply bounded_var|]). constructor; [exact c_bound|constructor].
   - bound_primitive_signature.
     + apply bounded_image_interface; [unfold symbol_count; lia|]. do 3 (constructor; [apply bounded_var|]). constructor.
-    + intros c c_bound. apply bounded_image_types; [unfold symbol_count; lia|].
+    + intros c c_bound.
+      pose proof (bounded_image_types symbol_count (var 0) (var 1) (var 2) c) as bounded.
+      unfold img_type in bounded.
+      cbn [fst snd] in bounded |- *.
+      unfold image_symbol_inverse, image_symbol_inverse_comparison, image_symbol_signature.
+      apply bounded; [unfold symbol_count; lia|].
       do 3 (constructor; [apply bounded_var|]). constructor; [exact c_bound|constructor].
   - exact (bounded_fill_symbol false).
   - exact (bounded_fill_symbol true).

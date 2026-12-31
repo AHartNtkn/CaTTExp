@@ -1,6 +1,6 @@
 (* Literal value and family fields are typed in their ambient context. *)
 From CaTTExp.Kernel Require Import Displays Judgments.
-From CaTTExp.Facts Require Import DisplayValueParameters LastCommaCovariance
+From CaTTExp.Facts Require Import DisplayValueParameters FibrationPremiseTyping LastCommaCovariance
   ResultTypeFormation SignatureProjectionTyping SignatureScope StructuredValueProjectionTyping.
 
 Local Lemma checked_family_parts Σ Γ N v s G :
@@ -9,11 +9,7 @@ Local Lemma checked_family_parts Σ Γ N v s G :
   derivable Σ (j_tm Γ N star) /\ Forall (display_derivable Σ) (map (show_tm Γ) G).
 Proof.
   intros registry width checked.
-  unfold families_ok in checked. cbn [flat_map data variance its_side base] in checked.
-  rewrite app_nil_r, Forall_map, Forall_forall in checked.
-  assert (part : forall j, j < fib_size ->
-    derivable Σ (j_tm Γ (part_of G j) (fib_ty_at v s N G j))).
-  { intros j within. apply checked, in_seq. lia. }
+  pose proof (fun j => fibration_part_typed Σ Γ N v s G j checked) as part.
   split.
   - pose proof (part 1 ltac:(unfold fib_size; lia)) as projection.
     change (derivable Σ (j_tm Γ (part_of G 1) (maps [part_of G 0] N))) in projection.

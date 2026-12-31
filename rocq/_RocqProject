@@ -81,6 +81,7 @@ Facts/PlacesSound.v
 Facts/Presupposition.v
 Facts/TermFormation.v
 Facts/ArrowIntervalFormation.v
+Facts/ArrowIntervalWeakening.v
 Facts/SignaturePrefixes.v
 Facts/RunSound.v
 Facts/RegistrySound.v
@@ -303,6 +304,7 @@ Facts/ResultTypeFormation.v
 Facts/DisplayBoundaries.v
 Facts/DisplayInputs.v
 Facts/DisplayValueParameters.v
+Facts/FibrationPremiseTyping.v
 Facts/DisplayValueFields.v
 Facts/DisplayMotiveFields.v
 Facts/DisplayWeakening.v
@@ -682,10 +684,16 @@ Facts/ContractedNestedGeometricSC.v
 Facts/ArrowIdentitySemantics.v
 Facts/OrderedTensorSources.v
 Facts/OrderedTensorFamilyRows.v
+Facts/FamilyCommaTransportTemplate.v
+Facts/FamilyCommaBeforeTemplates.v
 Facts/FamilyCommaTransportTyping.v
-Facts/OrderedTensorLastGap.v
+Facts/FibrationCommaFormation.v
+Facts/FamilyPullbackLifts.v
+Facts/FamilyPullbackCommaTyping.v
+Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v
+Facts/OrderedTensorFamilyArrows.v
 Facts/LastTensorSources.v
 Facts/OrderedTensorDirectBeta.v
 Facts/OrderedTensorEta.v

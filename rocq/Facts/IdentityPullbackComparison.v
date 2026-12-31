@@ -1,7 +1,7 @@
 (* The total objects of [itself N F] and [pulled N (id_ob N) N F]. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DisplayValueParameters Presupposition ProductProjectionTyping
+From CaTTExp.Facts Require Import DisplayValueParameters FibrationPremiseTyping Presupposition ProductProjectionTyping
   PullbackFormation ResultTypeFormation SelfPullCellComparison SelfPullFormation SelfPullProjectionCoherences
   SignatureProjectionTyping SignatureScope StructuredValueProjectionTyping TermFormation.
 Import ListNotations.
@@ -90,9 +90,8 @@ Lemma checked_family_projection_typed Σ Γ :
 Proof.
   intro registry. fix readback 2. intros N [v s G|[S f M F|M F|Z P]] shape total parts.
   - change (Forall (derivable Σ) (families_ok Γ [Fibration N v s G])) in parts.
-    unfold families_ok in parts. cbn [flat_map data variance its_side base] in parts.
-    rewrite app_nil_r, Forall_map, Forall_forall in parts.
-    pose proof (parts 1 ltac:(apply in_seq; unfold fib_size; lia)) as projection.
+    pose proof (fibration_part_typed Σ Γ N v s G 1 parts ltac:(unfold fib_size; lia))
+      as projection.
     change (derivable Σ (j_tm Γ (part_of G 1) (mapT (part_of G 0) N))) in projection.
     split; [|exact projection].
     pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry projection)) as formed.

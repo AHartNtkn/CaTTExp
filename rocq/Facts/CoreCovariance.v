@@ -1,17 +1,9 @@
 (* The core of a covariant object is covariant in the same visible entries. *)
 From Stdlib Require Import List Lia.
-From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import AmbientOperationFormation CoreFormation FiniteSubstitution LastCommaCovariance RecordedSignatureSyntax RelativePlacementTransport ScopeReflection StructuredValueInputs
+From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Facts Require Import AmbientOperationFormation ArrowIntervalWeakening CoreFormation LastCommaCovariance RecordedSignatureSyntax RelativePlacementTransport StructuredValueInputs
   SliceProjectionSteps SourceSubstitution Substitution.
 Import ListNotations.
-
-Local Lemma wk_interval a : wk a I_ = I_.
-Proof.
-  assert (closed : scoped_tm 0 I_) by (apply check_tm_scope_sound; vm_compute; reflexivity).
-  rewrite wk_as_sub. transitivity (sub var I_).
-  - apply (sub_tm_agree I_ 0 _ _ closed). intros i outside. lia.
-  - apply sub_tm_identity. intro i. reflexivity.
-Qed.
 
 Local Lemma wk_top a : wk a top = top.
 Proof. reflexivity. Qed.

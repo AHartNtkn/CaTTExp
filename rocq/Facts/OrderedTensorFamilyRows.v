@@ -2,7 +2,7 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import AmbientOperationFormation ContractionReflexivityTyping
-  EqualityTelescopeFormation FibrationSubstitution ObjectArrowTyping OrderedTensorSources
+  EqualityTelescopeFormation FibrationPremiseTyping FibrationSubstitution ObjectArrowTyping OrderedTensorSources
   MorphismPrefixFormation PlacesAmbientSyntax Presupposition ProductProjectionTyping PullbackFormation RelativeElAtCut
   RenamingSound ResidualFormation RuleWidths SignaturePartsSubstitution SourceMap SourceSubstitution
   Substitution TermFormation TypedRenaming.
@@ -151,10 +151,8 @@ Local Lemma family_parts_typed Σ Γ es N F :
   derivable Σ (j_tm Γ (fam_map F) (maps [fam_total F] N)).
 Proof.
   intros family premises. destruct (ordinary_family_data _ _ _ family) as (v & s & G & -> & _).
-  change (Forall (derivable Σ)
-    (map (fun i => j_tm Γ (part_of G i) (fib_ty_at v s N G i)) (seq 0 fib_size) ++ [])) in premises.
-  rewrite app_nil_r, Forall_map, Forall_forall in premises.
-  exact (conj (premises 0 (or_introl eq_refl)) (premises 1 (or_intror (or_introl eq_refl)))).
+  split; [apply (fibration_part_typed Σ Γ N v s G 0 premises)|
+    apply (fibration_part_typed Σ Γ N v s G 1 premises)]; unfold fib_size; lia.
 Qed.
 
 Theorem bundled_family_value_typed Σ Γ es sources N F t :
@@ -197,11 +195,8 @@ Proof.
     change (Forall (derivable Σ) (map (fun i => j_tm (A :: Γ) (part_of (map (wk 1) G) i)
       (fib_ty_at v s (wk 1 N) (map (wk 1) G) i)) (seq 0 fib_size) ++ [])).
     rewrite app_nil_r. apply Forall_map, Forall_forall. intros i inside.
-    assert (typed : derivable Σ (j_tm Γ (part_of G i) (fib_ty_at v s N G i))).
-    { eapply Forall_forall; [exact old|].
-      change (In (j_tm Γ (part_of G i) (fib_ty_at v s N G i))
-        (map (fun i => j_tm Γ (part_of G i) (fib_ty_at v s N G i)) (seq 0 fib_size) ++ [])).
-      rewrite app_nil_r. apply in_map_iff. exists i. now split. }
+    apply in_seq in inside as [_ inside].
+    pose proof (fibration_part_typed Σ Γ N v s G i old inside) as typed.
     pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked context typed) as weakened.
     change (derivable Σ (j_tm (A :: Γ) (wk 1 (part_of G i)) (wk_ty 1 (fib_ty_at v s N G i)))) in weakened.
     unfold wk_ty in weakened. rewrite ren_ty_as_sub, fib_ty_at_substitution in weakened by exact width.

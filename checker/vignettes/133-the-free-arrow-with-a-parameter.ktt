@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 133 (S162, notes/associativity-from-connection.md §6). The free arrow with a
 -- parameter object A, in the two forms that the map out of the family over V needs.
 --   VI(A) : the free arrow y0 -> y1 between maps out of A (vignette 94).

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 245 (S196, notes/inert-maps-and-directed-attachments.md §3). An arrow that is
 -- attached to an object is not invertible, over any part of its source.
 --   AT(B, P, s, t) : B with an arrow r : s(p) -> t(p) attached for every point p of P. B, P,

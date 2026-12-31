@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 230 (S94, S74, sheet §§8, 9, (T-hom-pt)). Pullbacks Ps(M, T, N, s, q) of q : T -> N
 -- along s : M -> N, for a 0-truncated N and an s with a retraction.
 --   pm, lff, laE : the leg to T is monic for ==, and full and faithful up to dimension 2

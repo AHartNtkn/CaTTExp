@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 106 (S162, notes/associativity-from-connection.md §6). The map phq of
 -- vignette 105 is the identity on the end Z of the family, for every q:
 -- comp(iZ, phq) == id(Z), with no hypotheses. Vignette 105 has its other value:

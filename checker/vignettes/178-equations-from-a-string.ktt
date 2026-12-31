@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 178 (S162, notes/associativity-from-connection.md §6). An equation between composites of a string of arrows
 -- goes from the string itself to every object. Here for two equations of the associativity cell asW (vignette 122):
 --   pt_T : the triangle. If it holds in the string 0 -> 1 -> 2, it holds for any arrows q1, q2 of any object Z.

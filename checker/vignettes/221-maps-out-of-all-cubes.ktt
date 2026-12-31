@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 221 (S94, fourth step to (E′)). Q is the object of all cubes. Part 1: maps
 -- out of Q with their equations, and Qu, that they are unique. Part 2: a point of an
 -- object is a map from T0, and what it means for the last or first input. Part 3:

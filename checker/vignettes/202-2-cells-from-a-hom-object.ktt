@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 202 (S94, S74, sheet §9). 2-cells between arrows h;u -> h;v, read in the object
 -- S := LI(u, v) of points h of L with an arrow h;u -> h;v (vignette 193). For L = top, u and v
 -- are points x, y of B and S is Hom_B(x, y).

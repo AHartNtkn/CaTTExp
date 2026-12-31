@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 161 (S162, notes/associativity-from-connection.md §6). The arrow NZ of vignette 160
 -- is, for Z = T, an arrow N : id(T) -> dz of maps T -> T, where T = I (x) T0 and dz is the
 -- constant map 1.

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 257 (S94, notes/checker-use1-higher-levels.md, (S4″)). Maps out of the comma over a
 -- pushout. P = PoU is the pushout of j : U -> A and k : U -> A', and c : P -> B.
 -- 1. `PRE` : the map A -> Pi(p, Z) that classifies v' : CC(p, x') -> Z, restricted along

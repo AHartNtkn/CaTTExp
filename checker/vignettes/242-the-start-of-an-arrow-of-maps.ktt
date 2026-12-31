@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 242 (S94, notes/checker-use1-higher-levels.md, step (S3) for inner gaps).
 -- The end 0 of I ⊗ U, for any object U: `end0`. Let y : z0 -> z1 be an arrow in the
 -- first gap between maps U -> B, and p : E -> B a map such that no arrow z1(u) -> p(e)

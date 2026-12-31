@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 251 (S94, notes/checker-use1-higher-levels.md, step (S4′) for inner gaps).
 -- Four tools for maps into a groupoid.
 -- 1. A multimap (V, I |> B) is a map VI(V) -> B: `uVG`.

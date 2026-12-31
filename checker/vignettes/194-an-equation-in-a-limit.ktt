@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 194 (S94, S74, sheet §9). (T-lim) at n = 1 for an equation in a diagram: if L and B
 -- have the cells c and m of vignette 187, so has the object eLI of points h of L with a cell
 -- h;u == h;v (edLI). The proof is that of vignette 193, part 2, with KB in place of uPB.

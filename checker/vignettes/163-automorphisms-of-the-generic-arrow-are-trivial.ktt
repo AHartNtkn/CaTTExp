@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 163 (S162, notes/associativity-from-connection.md §6). Every cell u : pp == pp is trivial,
 -- where pp : p0 -> p1 are the two points T0 -> T of T = I (x) T0 and the arrow between them (AUT).
 --

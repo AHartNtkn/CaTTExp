@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 155 (S162, notes/associativity-from-connection.md §6). An exact factorisation
 -- through the lift in a pullback. Vignette 119 has it up to a loop at each end.
 --   xfpx0, xfpx1, xfpxu : two arrows w, w' of a pullback PB(E, A) with the same parts agree up to a

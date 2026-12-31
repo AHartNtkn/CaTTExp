@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 130 (S162, notes/associativity-from-connection.md §6). Vignette 128 one level
 -- up: a cell == between two arrows of maps into a residual Y/J, or between two arrows of
 -- maps out of a tensor, is determined by its value, and every value is taken.

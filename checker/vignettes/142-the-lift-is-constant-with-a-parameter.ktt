@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 142 (S162, notes/associativity-from-connection.md §6). The lift of an arrow,
 -- transported to its end, is constant: the statement with a parameter A. Vignettes 140 and
 -- 141 are put together.

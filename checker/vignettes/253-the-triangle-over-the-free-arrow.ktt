@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 253 (S94, notes/checker-use1-higher-levels.md, "What is left of (S4)").
 -- 1. The equality gcE of an arrow t of a groupoid D, now with both halves of the datum:
 --    its arrow is t (`gcA`), it is refl at an identity (`gcI`), and it is natural in the

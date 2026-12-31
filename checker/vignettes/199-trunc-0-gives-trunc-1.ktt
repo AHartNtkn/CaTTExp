@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 199 (S94, S74, sheet §9). (T-cum) from level 0 to level 1: if A has a datum of
 -- Trunc(A, 0), then A has the datum of trunc 1 (dT).
 --   uhE : parallel 2-cells u, v : f -> g over V are equal, if the arrows uh(u) and uh(v) of

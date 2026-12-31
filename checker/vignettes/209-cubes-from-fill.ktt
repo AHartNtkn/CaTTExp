@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 209 (S94). (cubes) of the sheet (§11) derived from (fill): a map
 -- f : X → Y is invertible if Cube(f) is. Part 1: the map Im(G, H, a) → H is
 -- invertible if a has a section. Part 2: the map gap(1) : C × ℕ → Lifts(1) has

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 164 (S162, notes/associativity-from-connection.md §6). A factor of a lift through itself
 -- is invertible, also in a pullback.
 --   iu, iul, iur : F a family over X, l2 a lift, u an arrow of its end with l2 ; u == l2 over an identity

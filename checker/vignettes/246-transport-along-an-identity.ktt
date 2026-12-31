@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 246 (S200, notes/inert-maps-and-directed-attachments.md §7). In every family F over X,
 -- transport along an identity is the identity.
 --   zeta(X, F) : F.E -> F.E moves a point e along the identity of its image (vignette 106).

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 218 (S94). First of seven files that derive (E′) from (cubes); the
 -- statement and an outline are at the end, in vignette 224.
 -- Two cells c, c' : x == y with the same underlying arrow are equal: mK(e) : c == c'

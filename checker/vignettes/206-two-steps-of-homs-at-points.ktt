@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 206 (S94, S74, sheet §§9, 11, (T-hom-pt)). The step of vignette 205 twice: from C to
 -- R := rres(C, I) and to rres(R, I), the object of squares of C.
 import "205-homs-of-an-object-of-arrows-over-a-base.ktt"

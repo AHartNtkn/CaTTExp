@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 240 (S94, notes/checker-use1-higher-levels.md, step (S3) for inner gaps).
 -- Three lemmas on maps, with no hypotheses.
 -- 1. If V has a map to the empty object, any two maps V -> Z are equal, and so are any

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 185 (S94, notes/nat-is-a-set-by-recursion.md, "Other signatures"). Lists
 -- of A, from recursion and families. If A has the datum of trunc 0, then List(A) has
 -- it: two parallel arrows of List(A) are equal (`parL`), every arrow is an equality

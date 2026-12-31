@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 92 (S162, notes/associativity-from-connection.md §4h). The family
 -- Z -> top whose chosen lifts are identities, with all its data: any two maps,
 -- arrows and cells == into top agree, and the comparison chi of sheet §7 is

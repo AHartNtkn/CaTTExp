@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 256 (S94, notes/checker-use1-higher-levels.md, (S4″)). The commas CC(p, x) along
 -- composites. A map l : U -> A with i' : l ; x' == x gives cm(l, i') : CC(p, x) -> CC(p, x').
 -- 1. `cbC` : cm(l ; h) == cm(l) ; cm(h). It is made by induction on h (`cbN`).

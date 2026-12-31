@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 154 (S162, notes/associativity-from-connection.md §6). An arrow w : s -> t of
 -- multimaps (I, T0 |> Y), read with a constant bottom. s and t are arrows of Y, and w has
 -- a side at 0, a side at 1 and a directed cell. Let c be constant at the end t(1).

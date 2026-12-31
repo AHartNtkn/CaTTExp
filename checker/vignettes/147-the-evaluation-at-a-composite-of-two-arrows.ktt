@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 147 (S162, notes/associativity-from-connection.md §6). The two arrows
 -- through which the comparison map is computed, and the value of the evaluation at
 -- their composite. F is a family over X, a : const z0 -> const z an arrow between

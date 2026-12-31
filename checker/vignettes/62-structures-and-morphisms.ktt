@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 62 (rebuild item 4, slice 2). Structures, morphisms and the
 -- rules of sheet §6: (lift), (unit), (unit-β), (nat), (nat-β).
 --

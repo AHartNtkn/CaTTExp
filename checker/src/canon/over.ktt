@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Points of a pullback Pb(p, d) of a family F : Fib(X) (p : F.E -> X), and how
 -- they move. Read by the canonicity evaluator (canon/over.rs); the checker
 -- checks it like any other file. Written for the side `before`. For the other

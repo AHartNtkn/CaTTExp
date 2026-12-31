@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 158 (S162, notes/associativity-from-connection.md §6). The reading of lambda is
 -- lambda followed by one arrow. Let F be a family over X whose fibre over z0 is top, a an
 -- arrow const z0 -> const z of maps A -> X, Q the pullback of F along the map from the free

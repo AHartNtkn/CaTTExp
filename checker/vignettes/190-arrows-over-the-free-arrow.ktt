@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 190 (S94, S74, sheet §9). Arrows between maps out of (V, I), I the free arrow,
 -- into an object B with the cells c and m of vignette 187 are given by their ends.
 --   sqE : two arrows s -> t before I with the same values at the ends of I are equal (m);

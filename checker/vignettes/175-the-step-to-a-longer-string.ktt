@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 175 (S162, notes/associativity-from-connection.md §6). The step from a string to a string one arrow longer.
 -- Z is an object with a point z and an arrow M : const z -> 1 whose value at z is an identity (Ez). For a point x of Z
 -- the value of M at x is an arrow m : z -> x (Ex). W = W4(Z, z) is Z with a new first point o and an arrow a : o -> z.

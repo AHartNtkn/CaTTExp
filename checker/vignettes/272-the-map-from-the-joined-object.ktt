@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 272 (S200). The object kK that joins B to C by an arrow b -> i(b) for each b of B. It is the
 -- total object of the family of vignette 269 over the free arrow D.
 --   dG, gd  : for an arrow a : z0 -> z1 of X with its map u : D -> X, the arrow from u to the constant map

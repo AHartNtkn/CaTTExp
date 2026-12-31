@@ -138,6 +138,15 @@ The same holds for maps into `Last{ … }`, on the other side. Uniqueness of the
 
 *Limits.* The ends p and q have to be words of maps with one input (an entry that is a cell between maps with several inputs is refused), and r is a cell of dimension 2. For the other entries the user writes r⟨h⟩ as the kernel shows it.
 
+**The strict surface is the default** (2026-12-30). A file is read strictly unless it says `-- kcheck: kernel` (it is written in kernel terms, and its definitions are used as they are) or `-- kcheck: insert` (any coherence that fits is put in, and indexes are not normalised). What turning it on in all vignettes showed:
+
+- *Repaired.* A hole `?` now takes an interchange or an inverse law on the strict surface too, as §10.2 of the spec says; gaps that nobody asks for do not. A cell of an inner gap is moved to another bracketing by ≡ at its ends, since it does not compose with the cells of the last gap (vignette 290). The same for an argument of that kind in the middle of a composite. A map made with cells, such as a value moved along ≡, is no longer read as a word of maps.
+- *Kept.* The body or the type of a definition elaborated again at given arguments is kept. In §6 of 2026-12-30 this saved nothing, because few files were strict; in a chain of strict definitions the work doubled with each step.
+- *Each file on its own.* With the imports in kernel terms, 224 of 248 vignettes pass strictly and as fast as before. Of the other 24, one is slower and the rest have items that fail. In those that were looked at, a long composite of cells of type ≡, written by hand for the literal indexes, no longer fits after the indexes are normalised, and no single coherence closes the gap; in vignette 97 a signature over Core is refused.
+- *All at once.* A definition that leaves the normal form is elaborated again at each new list of arguments, with everything it uses. In the libraries for truncation and for families, where chains are 100 definitions long, that is 10 to 50 times slower or runs out of memory, also with results kept.
+
+So the files that others import, and the 24, say `-- kcheck: kernel`. The others are strict.
+
 **Q0.3 is settled by the evidence of this section (2026-12-30): the surface is strict.** The comparison was:
 
 | | the surface is strict | the elaborator inserts |

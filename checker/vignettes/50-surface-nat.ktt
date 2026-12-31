@@ -1,4 +1,3 @@
--- kcheck: surface
 -- Vignette 50. Vignette 5 (associativity of addition on ℕ) as a user writes it
 -- under the surface relation ≈: every associator and unitor of vignette 5 is
 -- left out, and the elaborator inserts it (approx.rs gates each gap by NF′).

@@ -62,6 +62,7 @@ is taken by main or by an open PR renames its file before merging.
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
 | 272–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 290 | cells of an inner gap in another bracketing | thread "Fill in more proof steps automatically" |
 
 ## The second check
 
@@ -263,8 +264,14 @@ legs in another order than on the sheet.
   head is read from them (sheet §10); the body is never read. `--unfold-opaque` unfolds every opaque
   head in each check and re-checks it (`19-opaque`, `20-opaque-refactor`).
 
-- **T₁ (coherence insertion, untrusted producer).** With the line
-  `-- kcheck: insert` in a file, a head argument or a declared type that
+- **T₁ (coherence insertion, untrusted producer).** On by default. The surface
+  is strict (`../spec/10-surface.md` §10.2): what differs by associativity, units
+  and whisker distribution is one thing, and nothing else is put in unasked. A
+  file can opt out. `-- kcheck: kernel` is for a file written in the terms of the
+  kernel, with every coherence spelled out; its definitions are used as they
+  are. `-- kcheck: insert` closes a gap by any coherence that fits, and does
+  not normalise indexes. Each file has its own mode, also when it is
+  imported. A head argument or a declared type that
   disagrees at its top boundary is closed by inserted coherence heads:
   one generalised head coh_Δ(ũ → ũ′)[σ], Δ a pasting context found by
   anti-unification, or a composite p ; t ; q. Every inserted head goes through
@@ -566,9 +573,9 @@ end S
     an arrow a map between the values of its ends with its cell.
     `gluemap(S; G)` is the map S → G, and `fam(S; G)` the family over S
     (vignette 216, `notes/surface-producers.md` §7).
-  - With `-- kcheck: surface`, two objects whose signatures differ by
-    associativity, units and whisker distribution are one object
-    (vignette 244, `notes/surface-producers.md` §6).
+  - Two objects whose signatures differ by
+    associativity, units and whisker distribution are one object, unless the file
+    says `-- kcheck: kernel` or `-- kcheck: insert` (vignette 244, `notes/surface-producers.md` §6).
 
 ## Files
 

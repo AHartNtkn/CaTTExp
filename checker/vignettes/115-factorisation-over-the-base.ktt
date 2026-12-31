@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 115 (S162, notes/associativity-from-connection.md §6). Factorisation
 -- through the chosen lift, with its cell over the base. Let F be a family over
 -- X, t : V -> FT a point of its total object with an arrow g of X out of it,

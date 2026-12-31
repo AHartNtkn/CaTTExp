@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 122 (S162, notes/associativity-from-connection.md §6). A map takes the
 -- associativity cell to the associativity cell. asV is the cell of vignette 114
 -- at the free string of three arrows between maps V -> Y, moved along the map

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 229 (S94, S74, sheet §§8, 9, (T-hom-pt)). The family C, [I, C], [I, [I, C]], ... as one
 -- object TQ(C) with a map qQ(C) to N. ZF is one signature: a base X with a point z over C and a
 -- map d : Core(X) -> X, whose value at x is the object of arrows of the fibre over x. TQ is the

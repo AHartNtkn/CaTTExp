@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 55 (experimental, local branch). Planar cells by the one
 -- pasting rule (notes/one-pasting-rule.md §1). A context is a planar tree
 -- whose vertices are globular pasting contexts of cells between parallel

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Maps out of the family EJ(Z, z) over the walking arrow, to any object (S162). See notes/associativity-from-connection.md, section 6.
 -- PH(Z, z, Y, i, s, q) : EJ(Z, z) -> Y for i : Z -> Y and q : s ->[0] comp(z, i). It is i on the end Z (PHu), s on the other end (Yo), and q on the lift (PHa).
 import "120-another-arrow-respects-composites.ktt"

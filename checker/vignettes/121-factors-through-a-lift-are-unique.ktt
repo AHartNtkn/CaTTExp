@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 121 (S162, notes/associativity-from-connection.md §6). Factors through
 -- a lift are unique. Let F be a family over X, l_t the lift at a point t of FT,
 -- and w, w' arrows out of its end. If l_t ; w == m == l_t ; w' and

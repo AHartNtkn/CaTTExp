@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 177 (S162, notes/associativity-from-connection.md §6). In the string 0 -> 1 -> 2 every arrow 0 -> 2 is the
 -- composite, and in the string 0 -> 1 -> 2 -> 3 every arrow 0 -> 3 is the composite. No hypotheses.
 -- Each is the step of vignette 176, with its two conditions from vignette 173 (the free arrow has one arrow 0 -> 1) and

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 149 (S162, notes/associativity-from-connection.md §6). A map between two
 -- pullbacks of E -> B, and its value on an arrow.
 -- P1 is the pullback of p : E -> B and x1 : A1 -> B, P2 the one of p and x2 : A2 -> B.

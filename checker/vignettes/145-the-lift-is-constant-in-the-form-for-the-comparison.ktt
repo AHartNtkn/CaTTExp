@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 145 (S162, notes/associativity-from-connection.md §6). The lift of an arrow with
 -- the parameter A is constant, in the form that the comparison map needs. The data: a family
 -- F over X whose fibre at z0 is top, an arrow a from const z0 to const z of maps A -> X, and

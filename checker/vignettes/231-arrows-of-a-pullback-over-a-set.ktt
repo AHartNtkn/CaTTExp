@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 231 (S94, S74, sheet §§6, 8, 9, (T-hom-pt)). Let T be the pullback of s : E -> K along
 -- g : N -> K, with N 0-truncated. An arrow of T is constant in N, so it is a point of N with an arrow
 -- of E over it. AA(E, K, s) is the object of arrows of E over a point of K, Z its pullback along g.

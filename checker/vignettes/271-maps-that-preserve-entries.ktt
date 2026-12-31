@@ -1,4 +1,3 @@
--- kcheck: surface
 -- A map h out of an object given by its universal property, and an entry r of
 -- its index. The kernel states "h preserves r" with r⟨h⟩, the move of r along
 -- h, which is given by (nat). The user writes the composite r ; T(h) instead:

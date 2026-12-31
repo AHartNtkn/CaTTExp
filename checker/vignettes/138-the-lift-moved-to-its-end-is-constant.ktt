@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 138 (S162, notes/associativity-from-connection.md §6). The lift of an arrow,
 -- transported to its end, is constant. Let F be a family over X, a : z0 -> z1 an arrow
 -- between points of X, e0 a point over z0 and Z the fibre over z1.

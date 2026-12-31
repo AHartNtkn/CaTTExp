@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 237 (S94, notes/checker-use1-higher-levels.md, inner gaps, step 1). The
 -- free arrow has no arrow from its end back to its start: noback gives a map
 -- V -> 0 from an arrow const a1 -> const a0 of maps V -> Ar, where Ar is the free

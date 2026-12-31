@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 157 (S162, notes/associativity-from-connection.md §6). Exact factors through any
 -- arrow that is a lift. Vignettes 119 and 155 factor an arrow n of a pullback Q of a family
 -- F.E -> X through the lift nl that is built there. Here the arrow ln : e -> h1 of Q is any

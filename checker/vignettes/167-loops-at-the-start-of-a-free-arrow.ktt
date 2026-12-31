@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 167 (S162, notes/associativity-from-connection.md §6). Loops at an arrow out of the start. T = I (x) T0,
 -- M = MM : const 0 -> id is vignette 163's arrow, i = pp : 0 -> 1 in T.
 --   cb_167, ch'  : an arrow of maps out of I with a trivially squared reading is trivially squared (converse of 166's bh).

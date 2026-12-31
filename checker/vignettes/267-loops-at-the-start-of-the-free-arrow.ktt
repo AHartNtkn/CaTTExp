@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 267 (S200, notes/inert-maps-and-directed-attachments.md §7). D is the free arrow
 -- j0 -> j1. Any two cells == from a map g : V -> D to the constant map at j0 are equal, for every V.
 -- Vignette 116 has loops at the first point of a string, without the parameter V.

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 148 (S162, notes/associativity-from-connection.md §6). Two arrows of a
 -- pullback with the same parts are equal, also when their ends are different maps.
 -- An arrow w : h0 -> h1 of the pullback PB has a part e in E (its image is a1, after

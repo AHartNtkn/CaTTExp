@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 160 (S162, notes/associativity-from-connection.md §6). The arrow nuL of vignette
 -- 158 (lma ; nuL == BG(lma)) comes from the fibre. Let Z be the fibre of F over z, by an
 -- equivalence i1. Then there are a map mZ : Z -> Q and an arrow NZ of maps T -> Z with

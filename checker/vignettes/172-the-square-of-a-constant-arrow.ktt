@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 172 (S162, notes/associativity-from-connection.md §6). The square of a constant arrow is trivial:
 --   csh : for v : a -> b between maps ⊤ -> Y, the square of const v at the arrow i of I is an identity cell.
 -- Vignette 166 uses it. The proof contracts I -> ⊤:

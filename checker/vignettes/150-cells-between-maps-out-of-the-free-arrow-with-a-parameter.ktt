@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 150 (S162, notes/associativity-from-connection.md §6). Cells == between maps
 -- out of WV(A), the free arrow ob with parameter A between two points o0 and o1.
 --   WB  : the cell from a map h : WV(A) -> X to the chosen map Wm with the same data.

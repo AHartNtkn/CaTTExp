@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 275 (S200). DUP(M) is the product of M with the object Two of two points. A map into it is a
 -- map b into M with a map d into Two (tp2). Maps out of it are given by cases, although it is defined by
 -- maps into it:

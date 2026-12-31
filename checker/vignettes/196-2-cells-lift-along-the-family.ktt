@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 196 (S94, S74, sheet §9). 2-cells lift along r1: for arrows f, g of G1 and
 -- u : f;r1 -> g;r1 there is L2(u) : f -> g with L2(u);r1 ≡ u (L2v). No truncation is assumed.
 --   uh(u)  : a 2-cell u : f -> g over V read as an arrow Vm(g) -> Vm(f) over VI(V), whose

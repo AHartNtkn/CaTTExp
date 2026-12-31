@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 128 (S162, notes/associativity-from-connection.md §6). Arrows into an object
 -- of maps, and arrows out of a tensor, are determined by their values.
 --   rc_128, rcb, ra_128 : an arrow F -> G of maps into Y/J is the same as an arrow of the

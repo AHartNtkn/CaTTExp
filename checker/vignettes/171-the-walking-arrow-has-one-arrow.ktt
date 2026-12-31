@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 171 (S162, notes/associativity-from-connection.md §6, Lemma Z). The walking arrow T = (0 -> 1) has one
 -- arrow 0 -> 1:
 --   THIN : (t : p0 -> p1) : t == pp.

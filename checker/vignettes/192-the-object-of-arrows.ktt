@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 192 (S94, S74, sheet §9). If B has the cells c and m of vignette 187, so has the
 -- object of arrows R := rres(B, I) of B (cR_192, mR).
 --   KB       : a cell == between maps out of PB(V), the free pair of parallel 2-cells, is

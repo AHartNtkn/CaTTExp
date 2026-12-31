@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 184 (S94, S74, notes/nat-is-a-set-by-recursion.md). ℕ is a set, from recursion
 -- and two families, in the last gap. Part 1: the comma of p : E -> B and
 -- x : A -> B, and Pi_184(p, Z), the last object over B whose points over x are maps

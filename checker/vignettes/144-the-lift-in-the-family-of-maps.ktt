@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 144 (S162, notes/associativity-from-connection.md §6). The arrow LAM from a map
 -- to its transport.
 --   LSuy : the first component of the uniqueness of maps into a comma object (vignette 106

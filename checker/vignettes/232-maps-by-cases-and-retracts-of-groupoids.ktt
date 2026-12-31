@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 232 (S94, S74, sheet §§6, 9, 11, (T-hom-pt)). Two tools for the points over successors.
 --   cases, casesE : a map out of any G over N, given over 0 and over the successors, and its value
 --                   over the successors

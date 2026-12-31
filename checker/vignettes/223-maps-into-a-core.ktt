@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 223 (S94, sixth step to (E′)). CU0: a map h : W -> Core(Y), for W with the
 -- entries of a core, is the lift of h ; incl. So two maps from a core into Core(Y)
 -- are equal if they are equal after incl (CM). Part 14: the cells of h at the

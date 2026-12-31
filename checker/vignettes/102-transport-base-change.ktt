@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 102 (S150, S156). Transport commutes with base change. For a
 -- family F over X, an arrow r : u -> w of maps S -> X and h : S' -> S,
 --   carry(h ◃ r; F) == b_h ; carry(r; F)        (bct)

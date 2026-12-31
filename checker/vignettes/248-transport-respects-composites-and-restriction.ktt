@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 248 (S200, notes/inert-maps-and-directed-attachments.md §7). Transport in a family F over X.
 --   TRc, TRcx : transport along f ; g is transport along f and then along g, over the base. This is
 --               vignette 123, for the transports themselves.

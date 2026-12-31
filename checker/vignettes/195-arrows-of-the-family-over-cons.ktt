@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 195 (S94, S74, sheet §9). Let G1 -> List(A) be the family over List(A) of
 -- vignette 185 that lives over cons (r1, a mono). Two arrows of G1 with the same image under
 -- r1 are equal (afa), and the equality has the given image (afav). No truncation is assumed.

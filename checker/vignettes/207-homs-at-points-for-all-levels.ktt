@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 207 (S94, S74, sheet §§9, 11, (T-hom-pt)). The step of vignette 205 for all levels at
 -- once, by induction over N. Let q : T -> N be a family of objects T_n, with points e : K -> T.
 -- The data say that T_(n+1) is the object of arrows of T_n: Z is an object that stands for the

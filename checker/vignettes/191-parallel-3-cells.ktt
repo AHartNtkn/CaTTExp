@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 191 (S94, S74, sheet §9). If B has the cells c and m of vignette 187, then two
 -- parallel 3-cells of B are equal (gpar3), and so are two parallel 2-cells before I between
 -- maps (V, I |> B) (gpar2M). The second is m for the object of arrows of B.

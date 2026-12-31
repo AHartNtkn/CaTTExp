@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 186 (S94, S74, sheet §9 and §11, (T-trunc)). The truncations ‖A‖₀, ‖A‖₋₁
 -- and ‖A‖₋₂ are first structures whose entries say that the carrier is truncated, and
 -- they have the datum. In place of s and ε the signatures have simpler entries that

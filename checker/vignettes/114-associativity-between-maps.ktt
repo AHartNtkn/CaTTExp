@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 114 (S168, S162; notes/associativity-from-connection.md §6).
 -- Associativity of arrows between maps V -> Z, from vignette 109, which has it
 -- between points T0 -> Z. A map V -> Z is curried to a point of the residual

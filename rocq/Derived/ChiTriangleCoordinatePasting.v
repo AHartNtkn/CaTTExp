@@ -1,6 +1,6 @@
 (* Paste the coordinate comparisons for a forward map and a reverse lift. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution PasteSubstitution PostcompositionSubstitution Presupposition RunSound
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution DirectedEndpointTransportLaws PasteSubstitution PostcompositionSubstitution Presupposition PullbackConeComparison RunSound
   SelfPullDataSubstitution SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -91,6 +91,10 @@ Local Definition return_paste W X a b c d e f p q r s t back :=
   glue (mH W X) [f; a; b; c; d; e; f]
     [(0, 1, back); (1, 2, p); (2, 3, q); (4, 3, r); (4, 5, s); (5, 6, t)] 0 6.
 
+Local Definition regrouped_paste W X a b c d e f p q r s t back :=
+  let tail := glue (mH W X) [c; d; e; f] [(1, 0, r); (1, 2, s); (2, 3, t)] 0 3 in
+  four_endpoint_paths W X f c b a f tail q p back.
+
 Local Definition return_parameters :=
   [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
    mapT (v 0) (v 1); mapT (v 0) (v 1);
@@ -103,6 +107,15 @@ Local Definition return_comparison_type W X a b c d e f p q r s t :=
 Local Definition return_comparison W X a b c d e f p q r s t :=
   gencoh return_parameters
     (return_comparison_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11) (v 12))
+    [W; X; a; b; c; d; e; f; p; q; r; s; t].
+
+Local Definition regrouping_type W X a b c d e f p q r s t :=
+  let back := reverse_map_equality W X a f (five_path W X a b c d e f p q r s t) in
+  eqq W X f f (regrouped_paste W X a b c d e f p q r s t back)
+    (return_paste W X a b c d e f p q r s t back).
+Local Definition regrouping W X a b c d e f p q r s t :=
+  gencoh return_parameters
+    (regrouping_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11) (v 12))
     [W; X; a; b; c; d; e; f; p; q; r; s; t].
 
 Section Return.
@@ -123,8 +136,19 @@ Definition chi_triangle_coordinate_return_paste beta_forward beta_reverse beta_f
   let outward := chi_triangle_coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final in
   return_paste W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final
     (reverse_map_equality W X x0 j outward).
+Definition chi_triangle_coordinate_regrouped_paste beta_forward beta_reverse beta_final :=
+  let outward := chi_triangle_coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final in
+  regrouped_paste W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final
+    (reverse_map_equality W X x0 j outward).
+
 Local Definition coordinate_return beta_forward beta_reverse beta_final :=
   return_comparison W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final.
+Local Definition coordinate_regrouped_return beta_forward beta_reverse beta_final :=
+  PullbackConeComparison.square_chain W X j j
+    (chi_triangle_coordinate_regrouped_paste beta_forward beta_reverse beta_final)
+    (chi_triangle_coordinate_return_paste beta_forward beta_reverse beta_final) (reflT (mapT W X) j)
+    (regrouping W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final)
+    (coordinate_return beta_forward beta_reverse beta_final).
 End Return.
 
 Local Definition return_type :=
@@ -134,10 +158,23 @@ Local Definition return_type :=
 Local Definition return_template :=
   coordinate_return (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
 
+Local Definition regrouped_type :=
+  eqq (v 12) (v 9) (v 3) (v 3)
+    (chi_triangle_coordinate_regrouped_paste (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3)
+      (v 2) (v 1) (v 0)) (reflT (mapT (v 12) (v 9)) (v 3)).
+Local Definition regrouped_template :=
+  coordinate_regrouped_return (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
+
 Local Lemma return_template_typed : derivable [] (j_tm frame return_template return_type).
 Proof.
   assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
   apply (run_sound [] 80 [] _ empty). vm_compute. reflexivity.
+Qed.
+
+Local Lemma regrouped_template_typed : derivable [] (j_tm frame regrouped_template regrouped_type).
+Proof.
+  assert (frame_typed : derivable [] (j_ctx frame)) by (exact (term_context _ _ _ _ return_template_typed)).
+  apply (run_at_sound [] 84 90 _ _ frame_typed). vm_compute. reflexivity.
 Qed.
 
 Definition chi_triangle_coordinate_return W P U X i b e f k j beta_forward beta_reverse beta_final :=
@@ -158,7 +195,27 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem chi_triangle_coordinate_return_typed Sigma Gamma W P U X i b e f k j beta_forward beta_reverse beta_final :
+Definition chi_triangle_coordinate_regrouped_return W P U X i b e f k j beta_forward beta_reverse beta_final :=
+  regrouped_template[! [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]].
+
+Local Lemma regrouped_type_instance W P U X i b e f k j beta_forward beta_reverse beta_final :
+  regrouped_type[^ [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]] =
+  eqq W X j j (chi_triangle_coordinate_regrouped_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
+    (reflT (mapT W X) j).
+Proof.
+  unfold regrouped_type, chi_triangle_coordinate_regrouped_paste, regrouped_paste, four_endpoint_paths, x0, x1, x2, x3, x4,
+    step0, step1, step2, step3, p0, p1, p2, p3, p4, chi_triangle_coordinate_pasting.
+  cbv zeta.
+  rewrite subst_eqq, subst_reflT, !subst_glue, !subst_mH.
+  cbn [sub_args map].
+  rewrite subst_glue, subst_mH.
+  cbn [sub_args map].
+  rewrite reverse_map_equality_substitution, coordinate_pasting_substitution,
+    !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
+  reflexivity.
+Qed.
+
+Theorem chi_triangle_coordinate_returns_typed Sigma Gamma W P U X i b e f k j beta_forward beta_reverse beta_final :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma P star) ->
   derivable Sigma (j_tm Gamma U star) -> derivable Sigma (j_tm Gamma X star) ->
@@ -170,6 +227,9 @@ Theorem chi_triangle_coordinate_return_typed Sigma Gamma W P U X i b e f k j bet
   derivable Sigma (j_tm Gamma beta_final (eqm W X (thenm W U X f k) j)) ->
   derivable Sigma (j_tm Gamma (chi_triangle_coordinate_return W P U X i b e f k j beta_forward beta_reverse beta_final)
     (eqq W X j j (chi_triangle_coordinate_return_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
+      (reflT (mapT W X) j))) /\
+  derivable Sigma (j_tm Gamma (chi_triangle_coordinate_regrouped_return W P U X i b e f k j beta_forward beta_reverse beta_final)
+    (eqq W X j j (chi_triangle_coordinate_regrouped_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
       (reflT (mapT W X) j))).
 Proof.
   intros registry W_type P_type U_type X_type i_type b_type e_type f_type k_type j_type left middle last.
@@ -180,5 +240,9 @@ Proof.
     repeat (apply arguments_ext_iff; split; [|assumption]).
     apply arguments_empty_iff. exact (term_context _ _ _ _ W_type). }
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input generic) as result.
-  unfold args in result. now rewrite return_type_instance in result.
+  split.
+  - unfold args in result. now rewrite return_type_instance in result.
+  - pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input
+      (derivable_registry_extension [] Sigma _ regrouped_template_typed)) as regrouped.
+    unfold args in regrouped. now rewrite regrouped_type_instance in regrouped.
 Qed.

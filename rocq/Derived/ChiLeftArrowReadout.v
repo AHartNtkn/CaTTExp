@@ -26,11 +26,13 @@ Definition left_lift_arrow_source_path :=
   glue (mH W E) [new_start; flat_start; old_start]
     [(1, 0, assoc3 W U T E k f u); (1, 2, posted)] 0 2.
 
+Definition left_lift_arrow_moved :=
+  PullbackLiftTotalArrow.move_lift_leg variance side W E old_start z new_start new_finish
+    left_lift_arrow_source_path (cone_beta L args 2) m.
+
 Definition left_lift_arrow_readout_type :=
   eqT (arrv variance side W E new_start new_finish)
-    (pre_lift_cell variance side W U E k (thenm U T E f u) g (gen L 3))
-    (PullbackLiftTotalArrow.move_lift_leg variance side W E old_start z new_start new_finish
-      left_lift_arrow_source_path (cone_beta L args 2) m).
+    (pre_lift_cell variance side W U E k (thenm U T E f u) g (gen L 3)) left_lift_arrow_moved.
 
 Local Definition h1 := lft L args 1.
 Local Definition first := part_at L args 1.
@@ -48,8 +50,7 @@ Local Definition readout := lax_comma_projection_transport variance side T E u W
 Definition left_lift_arrow_readout :=
   directed_arrow_equality_chain variance side W E new_start new_finish
     (pre_lift_cell variance side W U E k (thenm U T E f u) g (gen L 3)) natural_arrow
-    (PullbackLiftTotalArrow.move_lift_leg variance side W E old_start z new_start new_finish
-      left_lift_arrow_source_path (cone_beta L args 2) m) readout
+    left_lift_arrow_moved readout
     (directed_endpoint_transport_congruence variance side W E old_start z new_start new_finish
       natural_source (cone_beta L args 2) left_lift_arrow_source_path (cone_beta L args 2) m m
       source_comparison (reflT (eqm W E new_finish z) (cone_beta L args 2))
@@ -90,6 +91,48 @@ Qed.
 
 Local Opaque thenm.
 
+Local Lemma source_comparison_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma t (mapT W T)) ->
+  derivable Sigma (j_tm Gamma U star) -> derivable Sigma (j_tm Gamma f (mapT U T)) ->
+  derivable Sigma (j_tm Gamma k (mapT W U)) ->
+  derivable Sigma (j_tm Gamma source_comparison (eqq W E new_start old_start natural_source left_lift_arrow_source_path)).
+Proof.
+  intros registry T_type E_type u_type W_type t_type U_type f_type k_type.
+  destruct (lax_comma_map_components_typed variance side T E u W t z m Sigma Gamma k_type) as (h1_type & _).
+  destruct (pull_first_part_drop_typed Sigma Gamma T E u W t z m U k
+    registry T_type W_type t_type U_type k_type) as (carried_type & drop_type).
+  pose proof (pasted_pullback_leg_comparison_typed Sigma Gamma W U T E k f u carried t h1 drop
+    W_type U_type T_type E_type k_type f_type u_type carried_type t_type h1_type drop_type) as source_comparison_typed.
+  now rewrite source_comparison_shape in source_comparison_typed.
+Qed.
+
+Theorem left_lift_arrow_paths_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma t (mapT W T)) ->
+  derivable Sigma (j_tm Gamma z (mapT W E)) ->
+  derivable Sigma (j_tm Gamma m (arrv variance side W E old_start z)) ->
+  derivable Sigma (j_tm Gamma left_lift_arrow_source_path (eqm W E new_start old_start)) /\
+  derivable Sigma (j_tm Gamma (cone_beta L args 2) (eqm W E new_finish z)).
+Proof.
+  intros registry T_type E_type u_type W_type t_type z_type m_type.
+  destruct (lax_comma_generators_typed Sigma Gamma variance side T E u registry T_type E_type u_type)
+    as (U_type & f_type & _).
+  destruct (fibration_comma_lift_typed Sigma Gamma variance side T E u W t z m registry
+    T_type E_type u_type W_type t_type z_type m_type) as (k_type & _ & finish).
+  pose proof (source_comparison_typed Sigma Gamma registry T_type E_type u_type W_type t_type U_type f_type k_type)
+    as comparison.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry comparison)) as formed.
+  change (derivable Sigma (j_ty Gamma (cell Eq 1 (eqm W E new_start old_start)
+    natural_source left_lift_arrow_source_path))) in formed.
+  destruct (reflexivity_cell_premises _ _ _ _ _ _ _ formed) as (_ & _ & start & _).
+  exact (conj start finish).
+Qed.
+
 Theorem left_lift_arrow_readout_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma T star) ->
@@ -106,12 +149,8 @@ Proof.
     as (U_type & f_type & g_type & _).
   destruct (fibration_comma_lift_typed Sigma Gamma variance side T E u W t z m registry
     T_type E_type u_type W_type t_type z_type m_type) as (k_type & _ & finish).
-  destruct (lax_comma_map_components_typed variance side T E u W t z m Sigma Gamma k_type) as (h1_type & _).
-  destruct (pull_first_part_drop_typed Sigma Gamma T E u W t z m U k
-    registry T_type W_type t_type U_type k_type) as (carried_type & drop_type).
-  pose proof (pasted_pullback_leg_comparison_typed Sigma Gamma W U T E k f u carried t h1 drop
-    W_type U_type T_type E_type k_type f_type u_type carried_type t_type h1_type drop_type) as source_comparison_typed.
-  rewrite source_comparison_shape in source_comparison_typed.
+  pose proof (source_comparison_typed Sigma Gamma registry T_type E_type u_type W_type t_type U_type f_type k_type)
+    as source_comparison_typed.
   pose proof (lax_comma_projection_transport_typed variance side T E u W t z m Sigma Gamma
     registry T_type E_type u_type W_type t_type z_type m_type) as raw.
   rewrite readout_shape in raw.

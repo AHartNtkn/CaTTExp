@@ -975,6 +975,7 @@ Derived/FamilyChiRestrictionCone.v
 Derived/PullbackCoordinateComparison.v
 Derived/FamilyChiRestrictionReverse.v
 Derived/FamilyChiTriangleCoordinates.v
+Derived/FamilyChiTriangleArrow.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopChange.v
 Derived/WeightedArrowComparison.v
@@ -994,6 +995,8 @@ Derived/ChiRightCoordinate.v
 Derived/ChiLeftCoordinates.v
 Derived/ChiLeftArrowReadout.v
 Derived/ChiTriangleCoordinatePasting.v
+Derived/ChiTriangleArrowPasting.v
+Derived/MovedArrowPrecomposition.v
 Derived/ChiRestrictionCoordinates.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v

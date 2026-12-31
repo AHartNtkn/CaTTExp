@@ -190,12 +190,12 @@ Proof.
   destruct (family_chi_restriction_reverse_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
     as (_ & backward_type).
   destruct (left_lift_coordinate_pair_typed variance side E V (thenm V T E h a) Sigma Gamma A reverse_t reverse_z reverse_w
-    registry V_type E_type backward_type) as (backward_first & backward_second).
+    registry V_type E_type restricted_a backward_type) as (backward_first & backward_second).
   fold J in backward_first, backward_second.
   rewrite <- backward_shape in backward_first, backward_second.
   pose proof restrict_left_type as left_lift_type. fold restrict_left in left_lift_type. rewrite left_restriction_shape in left_lift_type.
   destruct (left_lift_coordinate_pair_typed variance side E T a Sigma Gamma W left_t (gen J 2) left_w
-    registry T_type E_type left_lift_type) as (_ & left_second).
+    registry T_type E_type a_type left_lift_type) as (_ & left_second).
   fold L in left_second. rewrite <- left_restriction_shape in left_second.
   pose proof (chi_first_coordinate_typed variance side E X p V (thenm V T E h u) (thenm V T E h a)
     (pre_lift_cell variance side V T E h u a ell) Sigma Gamma V_type registry H_signed H_args) as chi_first.

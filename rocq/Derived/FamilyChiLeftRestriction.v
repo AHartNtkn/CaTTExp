@@ -64,15 +64,15 @@ Qed.
 
 Local Definition restricted_image := ChiRestrictionBoundary.restricted_image variance side E X p T u a ell V h W f z w.
 Local Definition Q := restricted_chi_right variance side E X p T u a ell V h.
-Local Definition restricted_chi := chi variance side E X p V (thenm V T E h u) (thenm V T E h a)
+Definition family_restricted_chi := chi variance side E X p V (thenm V T E h u) (thenm V T E h a)
   (pre_lift_cell variance side V T E h u a ell).
-Local Definition right_composite := thenm W (gen Q 0) (gen R 0) restricted_chi
+Local Definition right_composite := thenm W (gen Q 0) (gen R 0) family_restricted_chi
   (chi_right_restriction variance side E X p T u a ell V h).
 Local Lemma right_composite_shape :
   right_restriction_composite variance side E X p T u a ell V h W f z
     (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0)) = right_composite.
 Proof.
-  unfold right_restriction_composite, right_composite, restricted_chi. rewrite chi_at_generators.
+  unfold right_restriction_composite, right_composite, family_restricted_chi. rewrite chi_at_generators.
   unfold chi_cone_lift, restricted_image, ChiRestrictionBoundary.restricted_image, ChiRestrictionBoundary.restricted_end,
     ChiRestrictionBoundary.restricted_arrow, W, f, z, w, L, restricted_chi_left, Q, restricted_chi_right.
   unfold chi_cone_arguments. reflexivity.
@@ -116,6 +116,7 @@ Theorem family_chi_left_restriction_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_restriction_carrier
     (eqm W (gen R 0) (lft R [old_r; old_k; old_m; z; f_old; W] 0)
       (chi_cone_lift variance side E X p T u a ell W f_old z w_old))) /\
+  derivable Sigma (j_tm Gamma family_restricted_chi (mapT W (gen Q 0))) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_square (eqm W (gen R 0) right_composite left_composite)).
 Proof.
   intros registry X_type S_type t_type family.
@@ -158,6 +159,7 @@ Proof.
     pose proof (chi_cone_lift_typed Sigma Gamma variance side E X p V (thenm V T E h u) (thenm V T E h a)
       (pre_lift_cell variance side V T E h u a ell) W f z w registry E_type X_type p_type V_type
       restricted_u restricted_a restricted_ell W_type f_type z_type w_type) as restricted_lift.
+    pose proof restricted_lift as restricted_map.
     unfold chi_cone_lift in restricted_lift.
     apply term_derivation_iff in restricted_lift as (ps & row & premises).
     destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & restricted_args).
@@ -192,6 +194,8 @@ Proof.
         (lft R [new_r; new_k; new_m; z; f_old; W] 0)))) in carrier.
     rewrite <- original_lift_shape in carrier.
     split; [exact carrier|].
+    split.
+    { unfold family_restricted_chi. rewrite chi_at_generators. exact restricted_map. }
     rewrite <- right_point_shape in carrier.
     pose proof (right_restriction_lift_naturality_typed variance side E X p T u a ell V h Sigma Gamma W f z
       (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0))

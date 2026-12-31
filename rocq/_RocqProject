@@ -971,6 +971,7 @@ Derived/ChiRestrictionLast.v
 Derived/ChiRestrictionBoundary.v
 Derived/ChiRestrictionLastInstance.v
 Derived/FamilyChiLeftRestriction.v
+Derived/FamilyChiRestrictionCone.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopChange.v
 Derived/WeightedArrowComparison.v

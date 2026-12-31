@@ -14,7 +14,8 @@ build_proofs() {
     PlacesAmbientCounterexample PlacesAmbientBareStructure AmbientFixedPullback
     CoreSliceProjectionPremises PieceFillerDecisions RawCoherenceChoices StructuralValueTotals
     NestedTotalTargets OrderedCheckerRank DetachedElCuts OrdinaryLastLift TwoBases
-    StandaloneJudgments ContractionValueCounterexample SubstitutionVariables SubstitutionJudgments
+    StandaloneJudgments ContractionValueCounterexample PastingContractionOrientation
+    SubstitutionVariables SubstitutionJudgments
     VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases TestCorpus VerifiedCorpus
     InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases
     VerifiedH6FamilyRefusal VerifiedStarLift OpaqueUnfolding VerifiedOpaqueLifts

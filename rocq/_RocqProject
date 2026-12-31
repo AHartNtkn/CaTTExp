@@ -517,6 +517,10 @@ Facts/PastingDualityGenerators.v
 Facts/PastingMirrorCells.v
 Facts/PastingDualityUniqueness.v
 Facts/PastingMirrorValues.v
+Facts/PastingVariableAnnotations.v
+Facts/PastingOrientedContractions.v
+Facts/PastingOrientedAnnotations.v
+Facts/PastingOrientedCoherence.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v
@@ -803,6 +807,7 @@ Facts/BundledPullbackPlanarEndpointEta.v
 Facts/UnaryEqualitySpanPrecomposition.v
 Facts/BundledPullbackSquareEndpoint.v
 Facts/CylinderEndpointPostcompositionCoherences.v
+Facts/PullbackConeSquareEndpointRebase.v
 Facts/CylinderEndpointBinaryChain.v
 Facts/BundledCylinderProjectionEndpoint.v
 Facts/BundledPostBetaEndpoint.v

@@ -972,6 +972,8 @@ Derived/ChiRestrictionBoundary.v
 Derived/ChiRestrictionLastInstance.v
 Derived/FamilyChiLeftRestriction.v
 Derived/FamilyChiRestrictionCone.v
+Derived/PullbackCoordinateComparison.v
+Derived/FamilyChiRestrictionReverse.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopChange.v
 Derived/WeightedArrowComparison.v
@@ -987,6 +989,8 @@ Derived/ChiRightKNormalization.v
 Derived/ChiRightConeCarrierComparison.v
 Derived/ChiRightRestrictionPoint.v
 Derived/ChiRightRestrictionNaturality.v
+Derived/ChiRightCoordinate.v
+Derived/ChiRestrictionCoordinates.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v
 Derived/GroupoidFibration.v

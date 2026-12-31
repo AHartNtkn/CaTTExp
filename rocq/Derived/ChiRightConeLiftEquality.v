@@ -188,9 +188,13 @@ Proof.
   - exact (variable_derivable [] Γ 11 (mapT (v 1) (v 4)) context eq_refl).
   - unfold Γ. destruct variance, side; exact (variable_derivable [] _ 10 _ context eq_refl).
 Qed.
-Local Lemma refl_lift_checked : derivable [] refl_lift_judgment.
+Local Lemma refl_lift_inputs :
+  let r' := rebase_at_refl variance side E X p T u u' a W t z m k r in
+  derivable [] (j_args Γ [k; m; z; t; W] (skipn 1 (sg_ctx (entries R)))) /\
+  derivable [] (j_ty Γ C) /\ derivable [] (j_tm Γ r C) /\ derivable [] (j_tm Γ r' C) /\
+  derivable [] (j_tm Γ (rebase_unit variance side E X p T u u' a W t z m k r) (eqT C r r')).
 Proof.
-  assert (registry : definitions_ok []) by constructor.
+  cbv zeta. assert (registry : definitions_ok []) by constructor.
   pose proof (change_context_typed variance side) as context.
   pose proof unit_typed as unit.
   unfold rebase_unit_type in unit. cbv zeta in unit. fold Γ in unit.
@@ -205,6 +209,12 @@ Proof.
   rewrite ChiRightConeTopChange.right_cone_comparison_shape in equality_formed.
   destruct (right_comparison_fields [] Γ variance side _ _ _ _ _ _ _ _ equality_formed) as (formed & source & target).
   rewrite <- ChiRightConeTopChange.right_cone_comparison_shape in formed, source, target.
+  exact (conj tail (conj formed (conj source (conj target h_type)))).
+Qed.
+Local Lemma refl_lift_checked : derivable [] refl_lift_judgment.
+Proof.
+  assert (registry : definitions_ok []) by constructor.
+  destruct refl_lift_inputs as (tail & formed & source & target & h_type).
   exact (right_cone_top_change_typed [] Γ variance side E X p T u u' a W t z m k r _ _
     registry signature_typed tail formed source target h_type).
 Qed.
@@ -263,6 +273,47 @@ Proof.
   cbn [sub tr_tm]. fold sub sub_sg. now rewrite rsg_substitution.
 Qed.
 
+Lemma right_cone_rebase_arguments_typed Sigma Gamma variance side E X p T u u' a W t z m k r m' k' mp kp :
+  let M := arrv variance side W E (thenm W T E t u) z in
+  let K := right_cone_base_type variance side E X p T u' W t z in
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
+  derivable Sigma (j_tm Gamma a (arrv variance side T E u u')) ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma t (mapT W T)) ->
+  derivable Sigma (j_tm Gamma z (mapT W E)) -> derivable Sigma (j_tm Gamma m M) ->
+  derivable Sigma (j_tm Gamma k K) ->
+  derivable Sigma (j_tm Gamma r (right_cone_comparison_type variance side E X p T u u' a W t z m k)) ->
+  derivable Sigma (j_tm Gamma m' M) -> derivable Sigma (j_tm Gamma k' K) ->
+  derivable Sigma (j_tm Gamma mp (eqT M m m')) -> derivable Sigma (j_tm Gamma kp (eqT K k k')) ->
+  derivable Sigma (j_sub Gamma [kp; k'; mp; m'; r; k; m; z; t; W; a; u'; u; T; p; X; E] (change_context variance side)).
+Proof.
+  intros M K E_type X_type p_type T_type u_type u'_type a_type W_type t_type z_type m_type k_type r_type
+    m'_type k'_type mp_type kp_type.
+  apply substitution_iff. split.
+  - exact (derivable_registry_extension [] Sigma _ (change_context_typed variance side)).
+  - unfold change_context, change_parameters, declarations.
+    destruct variance, side.
+    all: apply arguments_ext_iff; split; [|exact kp_type].
+    all: apply arguments_ext_iff; split; [|exact k'_type].
+    all: apply arguments_ext_iff; split; [|exact mp_type].
+    all: apply arguments_ext_iff; split; [|exact m'_type].
+    all: apply arguments_ext_iff; split; [|exact r_type].
+    all: apply arguments_ext_iff; split; [|exact k_type].
+    all: apply arguments_ext_iff; split; [|exact m_type].
+    all: apply arguments_ext_iff; split; [|exact z_type].
+    all: apply arguments_ext_iff; split; [|exact t_type].
+    all: apply arguments_ext_iff; split; [|exact W_type].
+    all: apply arguments_ext_iff; split; [|exact a_type].
+    all: apply arguments_ext_iff; split; [|exact u'_type].
+    all: apply arguments_ext_iff; split; [|exact u_type].
+    all: apply arguments_ext_iff; split; [|exact T_type].
+    all: apply arguments_ext_iff; split; [|exact p_type].
+    all: apply arguments_ext_iff; split; [|exact X_type].
+    all: apply arguments_ext_iff; split; [|exact E_type].
+    all: apply arguments_empty_iff; exact (term_context _ _ _ _ E_type).
+Qed.
+
 Theorem right_cone_rebase_lift_typed Sigma Gamma variance side E X p T u u' a W t z m k r m' k' mp kp :
   let M := arrv variance side W E (thenm W T E t u) z in
   let K := right_cone_base_type variance side E X p T u' W t z in
@@ -284,29 +335,9 @@ Proof.
   intros M K registry E_type X_type p_type T_type u_type u'_type a_type W_type t_type z_type m_type k_type r_type
     m'_type k'_type mp_type kp_type.
   pose proof (derivable_registry_extension [] Sigma _ (lift_rebase_template variance side)) as template.
-  set (args := [kp; k'; mp; m'; r; k; m; z; t; W; a; u'; u; T; p; X; E]).
-  assert (input : derivable Sigma (j_sub Gamma args (change_context variance side))).
-  { apply substitution_iff. split; [exact (term_context _ _ _ _ template)|].
-    unfold args, change_context, change_parameters, declarations.
-    destruct variance, side.
-    all: apply arguments_ext_iff; split; [|exact kp_type].
-    all: apply arguments_ext_iff; split; [|exact k'_type].
-    all: apply arguments_ext_iff; split; [|exact mp_type].
-    all: apply arguments_ext_iff; split; [|exact m'_type].
-    all: apply arguments_ext_iff; split; [|exact r_type].
-    all: apply arguments_ext_iff; split; [|exact k_type].
-    all: apply arguments_ext_iff; split; [|exact m_type].
-    all: apply arguments_ext_iff; split; [|exact z_type].
-    all: apply arguments_ext_iff; split; [|exact t_type].
-    all: apply arguments_ext_iff; split; [|exact W_type].
-    all: apply arguments_ext_iff; split; [|exact a_type].
-    all: apply arguments_ext_iff; split; [|exact u'_type].
-    all: apply arguments_ext_iff; split; [|exact u_type].
-    all: apply arguments_ext_iff; split; [|exact T_type].
-    all: apply arguments_ext_iff; split; [|exact p_type].
-    all: apply arguments_ext_iff; split; [|exact X_type].
-    all: apply arguments_ext_iff; split; [|exact E_type].
-    all: apply arguments_empty_iff; exact (term_context _ _ _ _ E_type). }
+  pose proof (right_cone_rebase_arguments_typed Sigma Gamma variance side E X p T u u' a W t z m k r m' k' mp kp
+    E_type X_type p_type T_type u_type u'_type a_type W_type t_type z_type m_type k_type r_type
+    m'_type k'_type mp_type kp_type) as input.
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input template) as result.
   rewrite lift_change_type_substitution, right_cone_rebase_substitution in result. exact result.
 Qed.

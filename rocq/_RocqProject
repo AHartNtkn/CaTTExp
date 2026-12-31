@@ -1003,7 +1003,10 @@ Derived/ChiRestrictionCoordinates.v
 Derived/ChiForwardCoordinateNaturality.v
 Derived/ChiRightRestrictionCoordinateNaturality.v
 Derived/RelativeMapPathEquations.v
+Derived/RelativeMapPathPasting.v
 Derived/ChiRightTopCoordinateProjection.v
+Derived/ChiRightRebaseCoordinateProjection.v
+Derived/ChiRightCarrierCoordinateProjection.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v
 Derived/GroupoidFibration.v

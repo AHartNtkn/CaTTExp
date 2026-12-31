@@ -1,6 +1,21 @@
 (* Signature and lift regressions for the complete kernel decision procedures. *)
 From CaTTExp.Kernel Require Import Notions Rules.
+From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import KernelDecidable.
+
+Example long_carrier_signature_accepted :
+  check_kernel_b [] (j_side (s_signature (Sg First (repeat carrier 64)))) = true.
+Proof. lazy. reflexivity. Qed.
+
+Example single_carrier_signature_accepted :
+  check_kernel_b [] (j_side (s_signature (Sg First [carrier]))) = true.
+Proof. lazy. reflexivity. Qed.
+
+Local Definition malformed_projection := j_side (s_signature (Sg First [proj (var 0)])).
+
+Example projection_without_carrier_refused :
+  check_kernel [] malformed_projection = side_fails malformed_projection.
+Proof. lazy. reflexivity. Qed.
 
 Local Definition mixed_carriers :=
   Sg First [el Cart Before; carrier; el Cocart After; carrier].
@@ -72,4 +87,16 @@ Proof. lazy. reflexivity. Qed.
 Example object_base_and_star_base_refused :
   check_kernel_b [] (j_side (s_signature
     (Sg First [el Cocart After; proj (wk 1 top); carrier]))) = false.
+Proof. lazy. reflexivity. Qed.
+
+(* The two endpoints are distinct variables of the same equality type. *)
+Local Definition parallel_equalities :=
+  let A := maps [var 0] (var 1) in
+  let C := cell Eq 1 A (var 2) (var 3) in
+  tel_ctx [star; star; A; A; C; C].
+
+Example arrow_between_equalities_refused :
+  let C := cell Eq 1 (maps [var 5] (var 4)) (var 3) (var 2) in
+  check_kernel [] (j_ty parallel_equalities (cell To 1 C (var 1) (var 0))) =
+    side_fails (j_side (s_gap To 1 C)).
 Proof. lazy. reflexivity. Qed.

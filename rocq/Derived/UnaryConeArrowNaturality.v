@@ -4,6 +4,7 @@ From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import CompleteSubstitution ConePartsSubstitution ConeSubstitution
   PasteSubstitution Presupposition PullConeSubstitution RunSound SourceSubstitution
   StructureSourceSubstitution SubstitutionJudgment TermFormation.
+From CaTTExp.Facts Require Import UnaryArrowTransport.
 From CaTTExp.Derived Require Import FibrationCommaTyping UnaryCellConeComparisons UnaryDirectedTransport.
 Import ListNotations.
 Local Abbreviation v := var.

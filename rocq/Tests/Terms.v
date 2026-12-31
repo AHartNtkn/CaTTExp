@@ -72,7 +72,7 @@ Definition inverses (_ : unit) : list test := inverse_examples 0 1.
 Definition wrong_inverse_gaps (_ : unit) : list test := inverse_examples 1 0.
 (* the identity morphism at El, and the objects of (prod), (img) and (fill). The type of the symbol h is formed over its arity *)
 Definition symbols hs : list test :=
-  map (fun h _ => let '(Γ, A) := kernel_symbol h in inl (j_ty Γ A)) hs.
+  map (fun h => let '(Γ, A) := kernel_symbol h in J (j_ty Γ A)) hs.
 Definition objects (_ : unit) : list test :=
   (let Γ := G [star; star; maps [v 0] (v 1)] in [T Γ (fst (self_pull (v 2) (v 1) (v 0))); T Γ (snd (self_pull (v 2) (v 1) (v 0)))]) ++
   map (T (G [star; star])) [proj1 (v 1) (v 0); proj2 (v 1) (v 0); can (v 1) (v 0)] ++ gens_ok (G [star]) (core_sg (v 0)) ++ gens_ok [] S_sg ++ gens_ok [] Q_sg ++ symbols [0; 1; 2; 3].

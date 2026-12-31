@@ -1,8 +1,7 @@
-(* Run the program of Thm 12 inside Rocq, on the same corpus as the extracted runner (All.v). *)
-From CaTTExp.Tests Require Import TestCorpus.
+(* Execute the verified checker on the common test corpus. *)
 From CaTTExp.Tests Require Import Common.
 From CaTTExp.Facts Require Import KernelDecidable OrderedFastPath OrderedChecker OrderedSchedule.
-From CaTTExp.Facts Require Import PlacementDepthComplete NaturalityCheckComplete.
+From CaTTExp.Facts Require Import PlacementDepthComplete NaturalityCheckComplete Equality.
 
 Definition verified_result (expected : bool) (verdict : result_) : bool :=
   match verdict with
@@ -11,21 +10,95 @@ Definition verified_result (expected : bool) (verdict : result_) : bool :=
   | rank_blocked _ _ | out_of_fuel => false
   end.
 
-Definition matches (check : judgment -> result_) (infer : list ty -> tm -> ty + result_)
-    (expected : bool) (t : test) : bool :=
+(* These regressions compare the entire failed judgment, including the
+   context, type, and family annotation of the naturality premise. *)
+Local Definition same_failure_judgment (wanted found : judgment) : bool :=
+  match wanted, found with
+  | j_side (s_signature P), j_side (s_signature Q) => eqsg P Q
+  | j_natural Γ P C no_families, j_natural Δ Q D no_families =>
+      ctx_eqb Γ Δ && eqsg P Q && eqty C D
+  | j_natural Γ P C (displayed_families sources variance F G),
+    j_natural Δ Q D (displayed_families sources' variance' F' G') =>
+      ctx_eqb Γ Δ && eqty C D &&
+      eq_motive (family_motive P [] sources variance F G)
+        (family_motive Q [] sources' variance' F' G')
+  | _, _ => false
+  end.
+
+Local Lemma same_failure_judgment_sound wanted found :
+  same_failure_judgment wanted found = true -> wanted = found.
+Proof.
+  destruct wanted, found;
+    repeat match goal with
+    | s : side_condition |- _ => destruct s
+    | d : natural_data |- _ => destruct d
+    end;
+    cbn [same_failure_judgment ctx_eqb]; try discriminate.
+  - now rewrite eqsg_eq; intros ->.
+  - repeat rewrite andb_true_iff.
+    rewrite (leqb_eq _ eqty_eq), eqsg_eq, eqty_eq. now intros [[-> ->] ->].
+  - repeat rewrite andb_true_iff.
+    destruct syntax_eqb_eq as (_ & _ & _ & _ & _ & _ & _ & motive_eq & _).
+    rewrite (leqb_eq _ eqty_eq), eqty_eq, motive_eq.
+    intros [[-> ->] same]. now injection same as -> -> -> -> ->.
+Qed.
+
+Local Definition expected_side_refusal (wanted : judgment) (result : result_) : bool :=
+  match result with
+  | side_fails found => same_failure_judgment wanted found
+  | _ => false
+  end.
+
+Lemma expected_side_refusal_sound wanted result :
+  expected_side_refusal wanted result = true -> result = side_fails wanted.
+Proof.
+  destruct result; try discriminate.
+  cbn [expected_side_refusal]. now intros <-%same_failure_judgment_sound.
+Qed.
+
+(* A term whose type was inferred must also have a valid context and type.
+   Keep these verdicts separate from a refusal returned by inference. *)
+Inductive test_observation :=
+| Test_verdict (verdict : result_)
+| Side_refusal_verdict (premise : judgment) (verdict : result_)
+| Inferred_checks (context type : result_)
+| Invalid_inference.
+
+Definition observe_test (check : judgment -> result_)
+    (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
   match t tt with
-  | inl J => verified_result expected (check J)
-  | inr (Γ, term) =>
+  | Check_judgment J => Test_verdict (check J)
+  | Check_side_refusal J premise => Side_refusal_verdict premise (check J)
+  | Infer_term Γ term =>
       match infer Γ term with
-      | inl A =>
-          expected && verified_result true (check (j_ctx Γ)) &&
-          verified_result true (check (j_ty Γ A))
-      | inr fine => false
-      | inr failure => verified_result expected failure
+      | inl A => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ A))
+      | inr fine => Invalid_inference
+      | inr failure => Test_verdict failure
       end
   end.
 
+Definition observation_matches (expected : bool) (observed : test_observation) : bool :=
+  match observed with
+  | Test_verdict verdict => verified_result expected verdict
+  | Side_refusal_verdict premise verdict => negb expected && expected_side_refusal premise verdict
+  | Inferred_checks context type =>
+      expected && verified_result true context && verified_result true type
+  | Invalid_inference => false
+  end.
+
+Definition matches (check : judgment -> result_) (infer : list ty -> tm -> ty + result_)
+    (expected : bool) (t : test) : bool :=
+  observation_matches expected (observe_test check infer t).
+
 Definition verified_matches := matches (check_kernel []) (infer_kernel_result []).
+
+Definition verified_test (expected : bool) (t : test) : bool * test_observation :=
+  let observed := observe_test (check_kernel []) (infer_kernel_result []) t in
+  (observation_matches expected observed, observed).
+
+Lemma verified_test_verdict expected t :
+  fst (verified_test expected t) = verified_matches expected t.
+Proof. reflexivity. Qed.
 
 Fixpoint mismatched_tests (verdict : bool -> test -> bool) (expected : bool) (ts : list test) (n : nat) : list nat :=
   match ts with
@@ -58,9 +131,8 @@ Fixpoint mismatched_groups verdict (groups : list (bool * (unit -> list test))) 
 (* Compute the fast branch without asking the VM to link the rank. A
    definitive verdict from this branch is the public checker's verdict. *)
 Definition stage_check (Σ : list opaque) (J : judgment) :=
-  check_scheduled_fast_at
-    (ordered_row Σ first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b)
-    concrete_ordered_schedule ordered_fast_depth (J, 0).
+  check_ordered_stage Σ first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b
+    ordered_fast_depth J.
 
 Local Definition stage_infer :=
   infer_ordered_stage [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
@@ -71,7 +143,7 @@ Local Lemma stage_check_definitive Σ J :
   stage_check Σ J <> out_of_fuel -> check_kernel Σ J = stage_check Σ J.
 Proof.
   unfold check_kernel, check_ordered_fast, check_ordered_with_fast_depth, stage_check.
-  destruct check_scheduled_fast_at; congruence.
+  destruct check_ordered_stage; congruence.
 Qed.
 
 Lemma verified_acceptance_from_stage Σ J :
@@ -93,8 +165,8 @@ Qed.
 Local Lemma matches_definitive expected t :
   stage_matches expected t = true -> verified_matches expected t = true.
 Proof.
-  unfold stage_matches, verified_matches, matches.
-  destruct (t tt) as [J | [Γ term]].
+  unfold stage_matches, verified_matches, matches, observe_test, observation_matches.
+  destruct (t tt) as [J | Γ term | J premise].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
   - intro passes. rewrite stage_infer_definitive.
@@ -107,6 +179,9 @@ Proof.
       * intro exhausted. rewrite exhausted in type. discriminate.
       * intro exhausted. rewrite exhausted in context. discriminate.
     + intro exhausted. rewrite exhausted in passes. discriminate.
+  - intro passes. rewrite stage_check_definitive; [exact passes|].
+    apply andb_true_iff in passes as [_ refusal].
+    apply expected_side_refusal_sound in refusal. rewrite refusal. discriminate.
 Qed.
 
 Local Lemma verified_tests_from_stage expected tests n :

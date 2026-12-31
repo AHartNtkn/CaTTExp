@@ -19,7 +19,7 @@ Theorem run_at_sound side_fuel fuel known J :
 Proof.
   revert known J. induction fuel as [|fuel IH]; [discriminate|].
   intros known J known_ok.
-  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run_at run_rows checker_row side_result_at].
+  destruct J as [Γ|Γ A|Γ t A|Γ s Δ|Γ s Δ|s|Γ P A D]; cbn [run_at checker_row side_result_at].
   - destruct (ctx_eqb Γ known) eqn:same.
     + intros _. apply (leqb_eq eqty eqty_eq) in same. now subst Γ.
     + (* The context loop also recurses on the length at this fuel. *)
@@ -71,19 +71,5 @@ Qed.
 Theorem run_sound fuel known J :
   derivable Σ (j_ctx known) -> run Σ fuel known J = fine -> derivable Σ J.
 Proof. apply run_at_sound. Qed.
-
-Theorem check_sound Γ t A : check Σ Γ t A = fine -> derivable Σ (j_tm Γ t A).
-Proof.
-  unfold check. destruct (run Σ default_fuel [] (j_ctx Γ)) eqn:context; try discriminate.
-  apply run_sound. eapply run_sound; [|exact context].
-  eapply derive; [apply r_empty|constructor].
-Qed.
-
-Theorem check__sound Γ t :
-  check_ Σ Γ t = fine -> exists A, infer Σ Γ t = Some A /\ derivable Σ (j_tm Γ t A).
-Proof.
-  unfold check_. destruct (infer Σ Γ t) as [A|] eqn:inferred; [|discriminate].
-  intro accepted. exists A. split; [reflexivity|now apply check_sound].
-Qed.
 
 End RunSoundness.

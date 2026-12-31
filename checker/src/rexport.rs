@@ -1,11 +1,11 @@
 //! Export of checked items to the Rocq kernel (`rocq/Kernel/`), for
-//! `cross-check.sh`: `rocq/Tests/replay.ml` reads the file and runs the table
-//! of `rocq/Kernel/Rules.v` on it.
+//! `cross-check.sh`: `rocq/Tests/replay.ml` reads the file and runs the
+//! verified Rocq checker on it.
 //!
-//! The export is not trusted. A wrong translation gives a term that the Rocq
-//! table refuses, or a term of another type, and both count as a failure.
-//! What this file does decide is which statement is checked: the context and
-//! the type of an item are translated by the same functions as its term.
+//! Replay checks the exported term against the exported context and type.
+//! A disagreement can expose a translation error. Agreement alone cannot
+//! establish faithfulness, since a translation error could produce another
+//! valid judgment.
 //!
 //! The file has one line for each node, and a line refers to earlier lines by
 //! their numbers. Contexts and argument lists are in the order of the checker;
@@ -14,6 +14,8 @@
 //! ```text
 //! v n                 a variable, as a de Bruijn index
 //! c k T₁…T_k A a₁…    coh_{Θ,A}[a]
+//! post T w Z p       the cell w : T postcomposed with p into Z
+//! based T w q o      w : T with its projection q and comparison o
 //! g S i   l S i a₁…   the entry i of the universal structure, and of a lift
 //! n S C k σ₁…σ_k p e…       (con) at (mor); N … p for conβ
 //! nv S C B F/f G/g k σ₁…σ_k p e…    (con) with families over B; Nv … p for conβ
@@ -29,7 +31,8 @@
 //! Types are `*`, `m Z X₁…` and `t g A x y`, `e g A x y`; a signature is
 //! `S first|last e₁…` with entries `X`, `P/B`, `V/w`, `F/A/r₁,…` (rᵢ the part of
 //! the signature recorded with the source i of A, a number of entries, or `-`
-//! for over Γ: unfolding keeps it, sheet §6), and over ⋆ `E/v/s`,
+//! for over Γ: unfolding keeps it, sheet §6), or `core-sg Z` for the
+//! canonical signature of Core(Z). Entries over ⋆ use `E/v/s`,
 //! `W/w/r`, `C/w/c/i,…/r`, `T/k/F/G/r/s:t,…`, and `W1/w/r`, `C1/w/r`,
 //! `T1/F/G/r/s:t,…` for the first part alone. A family and a term of ⋆ are
 //! nodes too: `f v s G₁…G₈`, `p S t N F` and `h N F`. The items are
@@ -371,6 +374,45 @@ impl RExport {
         Ok(self.line(format!("{}{}", s, join(&xs))))
     }
 
+    /// Translate the named operations used by slice projections directly to their
+    /// Rocq constructors. Regeneration checks the source operation and its arguments.
+    fn export_coherence(&mut self, ck: &mut Checker, sc: &Scope, t: TmId, h: HeadId, a: &[TmId]) -> R<usize> {
+        if let [_, _, f, _, g] = a {
+            if ck.st.head_named(h, &|name| name == "comp") && ck.comp(*f, *g).ok() == Some(t) {
+                return self.comp(ck, sc, &[*g, *f]);
+            }
+        }
+        if let [w, q, o] = &a[a.len().saturating_sub(3)..] {
+            if ck.st.head_named(h, &|name| name == "based") && ck.based(*w, *q, *o).ok() == Some(t) {
+                let a = ck.infer(*w)?;
+                let ty = self.ty(ck, sc, a)?;
+                let args = self.args(ck, sc, &[*w, *q, *o])?;
+                return Ok(self.line(format!("based {}{}", ty, join(&args))));
+            }
+            if ck.st.head_named(h, &|name| name == "whisk≡" || name == "whiskR" || name == "whiskR2")
+                && ck.whisk1(*w, *o, false).ok() == Some(t)
+            {
+                let a = ck.infer(*w)?;
+                let ty = self.ty(ck, sc, a)?;
+                let args = self.args(ck, sc, &[*w, *q, *o])?;
+                return Ok(self.line(format!("post {}{}", ty, join(&args))));
+            }
+        }
+        if let [_, _, f, .., w] = a {
+            if ck.st.head_named(h, &|name| matches!(name, "whisk≡" | "whiskL" | "whiskLk"))
+                && ck.whisk1(*w, *f, true).ok() == Some(t)
+            {
+                let source = ck.infer(*w)?;
+                let source = self.ty(ck, sc, source)?;
+                let map_type = ck.infer(*f)?;
+                let map_type = self.ty(ck, sc, map_type)?;
+                let (cell, map) = (self.tm(ck, sc, *w)?, self.tm(ck, sc, *f)?);
+                return Ok(self.line(format!("w {} {} {}/{}", source, cell, map_type, map)));
+            }
+        }
+        self.coh(ck, sc, h, a)
+    }
+
     /// A context without multimap types and with cells between maps, which is
     /// one coherence for each gap
     fn has_cells(&mut self, ck: &mut Checker, c: CtxId) -> bool {
@@ -444,7 +486,16 @@ impl RExport {
         if let Some(&l) = self.sigs.get(&key) {
             return self.again(l);
         }
-        let l = self.meeting(|me| me.sig_(ck, sc, last, es, rec, stars))?;
+        let l = self.meeting(|me| {
+            if last && stars.is_empty() {
+                let object = ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
+                if let Some(z) = ck.core_arg(object) {
+                    let base = me.tm(ck, sc, z)?;
+                    return Ok(me.line(format!("core-sg {}", base)));
+                }
+            }
+            me.sig_(ck, sc, last, es, rec, stars)
+        })?;
         self.sigs.insert(key, l);
         Ok(l.0)
     }
@@ -673,7 +724,7 @@ impl RExport {
                 [x] => Ok(x),
                 _ => Err("a list of inputs as an object".into()),
             },
-            Tm::Coh(h, a) => self.coh(ck, sc, h, &a),
+            Tm::Coh(h, a) => self.export_coherence(ck, sc, t, h, &a),
             Tm::Des(k, x) => {
                 let r = match k {
                     DesKind::GivC => ck.inv_coh(x)?.0,

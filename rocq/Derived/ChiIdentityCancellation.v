@@ -5,7 +5,8 @@ From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionRef
   FibrationSubstitution JudgmentPresentations NamedTermSubstitution PasteSubstitution
   PostcompositionSubstitution Presupposition ProductProjectionTyping RunSound Substitution
   SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import GroupoidArrowRestriction InvertibleUnaryLift UnaryDirectedTransport
+From CaTTExp.Facts Require Import UnaryArrowTransport.
+From CaTTExp.Derived Require Import GroupoidArrowRestriction InvertibleUnaryLift
   UnaryInverseTransport.
 Import ListNotations.
 Local Abbreviation v := var.

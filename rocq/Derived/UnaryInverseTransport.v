@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Presupposition RunSound
   SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import UnaryDirectedTransport.
+From CaTTExp.Facts Require Import UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
 

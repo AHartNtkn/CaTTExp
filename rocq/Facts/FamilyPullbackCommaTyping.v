@@ -82,6 +82,8 @@ Theorem family_pullback_comma_typed Σ Γ o s E S X p t :
   derivable Σ (j_tm Γ (gen Q 2) (mapT W S)) /\
   derivable Σ (j_tm Γ (gen R 2) (mapT T X)) /\
   derivable Σ (j_tm Γ h (mapT W T)) /\
+  derivable Σ (j_tm Γ (cone_beta R (pullback_comma_args o s E S X p t) 1)
+    (eqm W E (thenm W T E h (gen R 1)) (thenm W (gen P 0) E (gen Q 1) (gen P 1)))) /\
   derivable Σ (j_tm Γ (cone_beta R (pullback_comma_args o s E S X p t) 2)
     (eqm W X (thenm W T X h (gen R 2)) (thenm W S X (gen Q 2) t))).
 Proof.
@@ -101,7 +103,7 @@ Proof.
     p t (gen P 3) (gen Q 2) (gen Q 3) registry W_type B_type total source base
     g_type e_type q_type projection change_base square_type f_type phi_type) as cell.
   destruct (fibration_comma_lift_typed Σ Γ o s E X p W _ _ _ registry total base projection W_type
-    into_total into_base cell) as [comma_map base_comparison].
+    into_total into_base cell) as (comma_map & total_comparison & base_comparison).
   repeat split; assumption.
 Qed.
 
@@ -126,7 +128,7 @@ Theorem family_pullback_lift_targets_typed Σ Γ o s E S X p t a k :
 Proof.
   intros registry total source base project change_base R lift over P Q W target.
   destruct (family_pullback_comma_typed Σ Γ o s E S X p t registry total source base project change_base)
-    as (W_type & R_type & target_type & old_target_type & comma_map & comma_over).
+    as (W_type & R_type & target_type & old_target_type & comma_map & _ & comma_over).
   now apply family_pullback_lift_targets_from_comma.
 Qed.
 

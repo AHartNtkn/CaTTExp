@@ -61,7 +61,7 @@ impl Checker {
         self.mcomp_canon(vec![q, p])
     }
     /// z, if y is Core(z)
-    fn core_arg(&mut self, y: TmId) -> Option<TmId> {
+    pub(crate) fn core_arg(&mut self, y: TmId) -> Option<TmId> {
         let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(y).clone() else { return None };
         let z = self.second_entry(b).filter(|_| a.is_empty())?;
         if self.core_of(z).ok()? == y { Some(z) } else { None }

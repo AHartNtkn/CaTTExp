@@ -41,9 +41,17 @@ Example first_star_morphism_preserves_finite_identity :
 Proof. vm_compute. reflexivity. Qed.
 
 Example first_star_morphism_accepted :
-  check_ [] prefix_ambient prefix_term = fine.
-Proof. vm_compute. reflexivity. Qed.
+  run [] 400 [] (j_ctx prefix_ambient) = fine /\
+  match rule_tm [] prefix_ambient prefix_term with
+  | Some (_, A) => run [] 400 prefix_ambient (j_tm prefix_ambient prefix_term A) = fine
+  | None => False
+  end.
+Proof. vm_compute. now split. Qed.
 
 Example first_star_morphism_rejects_unscoped_total_face :
-  check_ [] prefix_ambient (prefix_term_with (v 11)) <> fine.
-Proof. vm_compute. discriminate. Qed.
+  let t := prefix_term_with (v 11) in
+  match rule_tm [] prefix_ambient t with
+  | Some (_, A) => run [] 400 prefix_ambient (j_tm prefix_ambient t A) <> fine
+  | None => True
+  end.
+Proof. vm_compute. first [discriminate | exact I]. Qed.

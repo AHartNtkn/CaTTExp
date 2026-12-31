@@ -1,0 +1,82 @@
+(* Whiskering preserves equalities of directed unary cells. *)
+From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering
+  Presupposition RunSound SubstitutionJudgment TermFormation.
+Import ListNotations.
+Local Abbreviation v := var.
+
+Local Definition prefix_parameters variance side :=
+  [star; star; star; mapT (v 0) (v 1); mapT (v 1) (v 2); mapT (v 1) (v 2);
+   arrv variance side (v 1) (v 2) (v 4) (v 5); arrv variance side (v 1) (v 2) (v 4) (v 5);
+   eqT (arrv variance side (v 1) (v 2) (v 4) (v 5)) (v 6) (v 7)].
+Local Definition suffix_parameters variance side :=
+  [star; star; star; mapT (v 1) (v 2); mapT (v 0) (v 1); mapT (v 0) (v 1);
+   arrv variance side (v 0) (v 1) (v 4) (v 5); arrv variance side (v 0) (v 1) (v 4) (v 5);
+   eqT (arrv variance side (v 0) (v 1) (v 4) (v 5)) (v 6) (v 7)].
+
+Definition pre_lift_arrow_equation_type variance side W T X h a b z z' :=
+  eqT (arrv variance side W X (thenm W T X h a) (thenm W T X h b))
+    (pre_lift_cell variance side W T X h a b z) (pre_lift_cell variance side W T X h a b z').
+Definition post_lift_arrow_equation_type variance side W E X p a b z z' :=
+  eqT (arrv variance side W X (thenm W E X a p) (thenm W E X b p))
+    (post_lift_cell variance side W E X a b z p) (post_lift_cell variance side W E X a b z' p).
+
+Definition pre_lift_arrow_equation variance side W T X h a b z z' comparison :=
+  gencoh (prefix_parameters variance side)
+    (pre_lift_arrow_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))
+    [W; T; X; h; a; b; z; z'; comparison].
+Definition post_lift_arrow_equation variance side W E X p a b z z' comparison :=
+  gencoh (suffix_parameters variance side)
+    (post_lift_arrow_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7))
+    [W; E; X; p; a; b; z; z'; comparison].
+
+Local Lemma empty_context : derivable [] (j_ctx []).
+Proof. eapply derive; [apply r_empty|constructor]. Qed.
+
+Theorem pre_lift_arrow_equation_typed Σ Γ variance side W T X h a b z z' comparison :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ T star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ h (mapT W T)) -> derivable Σ (j_tm Γ a (mapT T X)) -> derivable Σ (j_tm Γ b (mapT T X)) ->
+  derivable Σ (j_tm Γ z (arrv variance side T X a b)) -> derivable Σ (j_tm Γ z' (arrv variance side T X a b)) ->
+  derivable Σ (j_tm Γ comparison (eqT (arrv variance side T X a b) z z')) ->
+  derivable Σ (j_tm Γ (pre_lift_arrow_equation variance side W T X h a b z z' comparison)
+    (pre_lift_arrow_equation_type variance side W T X h a b z z')).
+Proof.
+  intros W_type T_type X_type h_type a_type b_type z_type z'_type comparison_type.
+  set (D := tel_ctx (prefix_parameters variance side)).
+  set (C := pre_lift_arrow_equation_type variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1)).
+  set (args := [comparison; z'; z; b; a; h; X; T; W]).
+  assert (formed : derivable Σ (j_ty D C)).
+  { change Σ with ([] ++ Σ). apply derivable_registry_extension.
+    apply (run_sound [] 33 [] _ empty_context). destruct variance, side; vm_compute; reflexivity. }
+  replace (pre_lift_arrow_equation_type variance side W T X h a b z z') with (C[^ args]) by (now destruct variance, side).
+  replace (pre_lift_arrow_equation variance side W T X h a b z z' comparison) with (coh D C args) by (now destruct variance, side).
+  apply reflexivity_apply_coherence; [exact formed| |].
+  - apply (coherent_b_sound 24). destruct variance, side; vm_compute; reflexivity.
+  - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
+    destruct variance, side; repeat (apply arguments_ext_iff; split; [|assumption]);
+      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
+Qed.
+
+Theorem post_lift_arrow_equation_typed Σ Γ variance side W E X p a b z z' comparison :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ a (mapT W E)) -> derivable Σ (j_tm Γ b (mapT W E)) ->
+  derivable Σ (j_tm Γ z (arrv variance side W E a b)) -> derivable Σ (j_tm Γ z' (arrv variance side W E a b)) ->
+  derivable Σ (j_tm Γ comparison (eqT (arrv variance side W E a b) z z')) ->
+  derivable Σ (j_tm Γ (post_lift_arrow_equation variance side W E X p a b z z' comparison)
+    (post_lift_arrow_equation_type variance side W E X p a b z z')).
+Proof.
+  intros W_type E_type X_type p_type a_type b_type z_type z'_type comparison_type.
+  set (D := tel_ctx (suffix_parameters variance side)).
+  set (C := post_lift_arrow_equation_type variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1)).
+  set (args := [comparison; z'; z; b; a; p; X; E; W]).
+  assert (formed : derivable Σ (j_ty D C)).
+  { change Σ with ([] ++ Σ). apply derivable_registry_extension.
+    apply (run_sound [] 33 [] _ empty_context). destruct variance, side; vm_compute; reflexivity. }
+  replace (post_lift_arrow_equation_type variance side W E X p a b z z') with (C[^ args]) by (now destruct variance, side).
+  replace (post_lift_arrow_equation variance side W E X p a b z z' comparison) with (coh D C args) by (now destruct variance, side).
+  apply reflexivity_apply_coherence; [exact formed| |].
+  - apply (coherent_b_sound 24). destruct variance, side; vm_compute; reflexivity.
+  - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
+    destruct variance, side; repeat (apply arguments_ext_iff; split; [|assumption]);
+      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
+Qed.

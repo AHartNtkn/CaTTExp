@@ -18,31 +18,27 @@ Theorem lift_substitution_regression :
     derivable [] (j_tm [] (tlift[! σlift]) (A[^ σlift])) /\
     derivable [] (j_ty [] (A[^ σlift])).
 Proof.
-  assert (accepted : check_ [] Γlift tlift = fine) by (vm_compute; reflexivity).
-  assert (substituted : check_ [] [] (tlift[! σlift]) = fine) by (vm_compute; reflexivity).
-  destruct (check__sound [] _ _ accepted) as (A & inferred & typed).
-  destruct (check__sound [] _ _ substituted) as (B & inferred_sub & typed_sub).
-  assert (same :
-    match infer [] Γlift tlift, infer [] [] (tlift[! σlift]) with
-    | Some A0, Some B0 => eqty (A0[^ σlift]) B0 = true
+  assert (context : derivable [] (j_ctx Γlift)).
+  { apply (run_sound [] 400 [] _ empty_context). vm_compute. reflexivity. }
+  assert (checks :
+    match rule_tm [] Γlift tlift, rule_tm [] [] (tlift[! σlift]) with
+    | Some (_, A), Some (_, B) =>
+        eqty (A[^ σlift]) B = true /\
+        run [] 400 Γlift (j_tm Γlift tlift A) = fine /\
+        run [] 400 [] (j_tm [] (tlift[! σlift]) B) = fine /\
+        run [] 400 [] (j_ty Γlift A) = fine /\
+        run [] 400 [] (j_ty [] B) = fine
     | _, _ => False
-    end) by (vm_compute; reflexivity).
-  rewrite inferred, inferred_sub in same. apply eqty_eq in same.
-  assert (formed :
-    match infer [] Γlift tlift with
-    | Some A0 => run [] 400 [] (j_ty Γlift A0) = fine
-    | None => False
-    end) by (vm_compute; reflexivity).
-  assert (formed_sub :
-    match infer [] [] (tlift[! σlift]) with
-    | Some B0 => run [] 400 [] (j_ty [] B0) = fine
-    | None => False
-    end) by (vm_compute; reflexivity).
-  rewrite inferred in formed. rewrite inferred_sub in formed_sub.
-  exists A. repeat split; try assumption.
+    end) by (vm_compute; repeat split).
+  destruct (rule_tm [] Γlift tlift) as [[ps A]|],
+    (rule_tm [] [] (tlift[! σlift])) as [[qs B]|]; try contradiction.
+  destruct checks as (same & typed & typed_sub & formed & formed_sub).
+  apply eqty_eq in same.
+  exists A. repeat split.
+  - exact (run_sound [] 400 Γlift _ context typed).
   - exact (run_sound [] 400 [] _ empty_context formed).
   - apply (run_sound [] 400 [] _ empty_context). vm_compute. reflexivity.
-  - now rewrite same.
+  - rewrite same. exact (run_sound [] 400 [] _ empty_context typed_sub).
   - rewrite same. exact (run_sound [] 400 [] _ empty_context formed_sub).
 Qed.
 

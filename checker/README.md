@@ -24,7 +24,7 @@ cargo build --release
 ./target/release/kcheck --canon FILE                     # evaluate the file's points to canonical form and its closed cells to words, each with a checked cell to the value
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./check-readme.sh                                     # check the examples in the main README
-./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 5 min)
+./cross-check.sh                                      # replay exported items with the verified Rocq checker
 CANON=1 ./cross-check.sh FILE.ktt                     # the same with the cells that --canon makes
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ./bench/pictures/run.sh                               # random tests of string diagrams (S198)
@@ -81,62 +81,37 @@ context in which a type names an entry that is not before it (`own_vars`, `own_c
 
 ## The second check
 
-`cross-check.sh` exports every check, every `let` and every coherence of the
-numbered vignettes, with its context and its type, as terms of the Rocq kernel
-(`src/rexport.rs`). `rocq/Tests/replay.ml` then runs the table of
-`rocq/Kernel/Rules.v`, extracted to OCaml, on them. An item passes if the table
-gives the term the same type and all its premises hold, or if both refuse it.
-Two terms or types count as the same if they differ only in the order of the
-entries in the contexts of coherences. This is a change that `replay.ml` makes to
-the equality of the extracted table, and Rocq has no proof about it.
+`cross-check.sh` exports checks, `let` declarations and coherences from the
+numbered vignettes as Rocq terms with their contexts and types. The replay runs
+the extracted `check_kernel` and compares each definitive verdict with kcheck's.
+It uses the Rocq kernel's syntactic equality. The exporter gives recognized Core
+signatures and slice comparisons the canonical Rocq constructors. Other
+differences in coherence-context order can show up as divergences. `LIMIT` sets seconds per item
+and `ONLY` selects comma-separated judgment names. A missing selection or a file
+with no exported judgments fails the run. The summary counts timeouts and
+opaque definition admissions separately from matching verdicts. Set `OUT` to
+an empty directory to retain the exports and per-file reports.
+`SHOW` and `DEPTH` expand diagnostics. An optional `MEM` limits virtual memory in
+GB per process for the shell run.
 
-Run `./check-slice-replay.sh` for the two Core slice regressions at side fuel
-400. It requires both checkers to accept `97-over-core.ktt:17` and
-`99-two-bases.ktt:28` (a map over Γ into Core(Z) in place of the projection,
-S177). An absent export, timeout or exhausted budget fails the
-check. The higher cell at line 17 exercises the replay adapter's coherence
-ordering. The pure Rocq checker uses syntactic equality against the comparison
-it generates in canonical order.
+Run `./check-slice-replay.sh` to require definite, matching verdicts for the
+selected Core-slice cases, including the higher cell at `97-over-core.ktt:17`
+and the ambient map at `99-two-bases.ktt:28`. Export and replay are separate
+programs. Agreement compares the supplied translations with kcheck's verdicts.
 
-A `let` is an item like a check: its context, its type and its elaborated body
-(S174). Each file exports its own lets, not those of the files it imports, and
-the summary of `cross-check.sh` ends with how many lets were exported.
+A `let` is exported with its context, type and elaborated body. The summary
+counts exported lets. Each file exports its own lets. The script also includes
+imports from `client.ktt`, from `core.ktt` in vignette 100 and from `trunc1.ktt`
+in vignette 22. Exports of more than 200 MB run one at a time.
 
-Result on 2026-12-30, on all 178 files, with vignettes 177 and 179 (PR 4584): 58,537
-items accepted by both, 284 refused by both, none where the two differ (`replay-known.txt`
-lists none), and 86 without an answer from the table in 20 seconds (51 different ones).
-3,467 of the 3,469 lets are exported; the other two, of `24-sources`, use a former that
-the table does not have. The run took 30 minutes with four files at a time in 16 GB. The opaque files are in the list
-with their lets. A vignette that imports `client.ktt` exports its lets too, and
-vignette 100 exports the lets of `core.ktt`, which cannot be checked alone. A check or let under a grpd₁ datum is exported with that datum,
-and a variable's Inv is written as the derivation from it. A coherence that several
-files import is counted in each, and so is an item without an answer. Most items
-without an answer are large bodies of vignettes 100 to 164 that take longer than
-20 seconds. Those of the run for S170 and those of
-vignettes 165 to 179 are accepted by both when given up to 8 minutes.
-The proofs of the lemmas in vignettes 196, 197, 200, 205 and 213 are opaque definitions, so an
-export holds each of them once. Before that the export of 201 needed more than 12 GB; now it has
-360 MB. In vignettes 195 to 203, 205 to 207, 213 and 229 to 235 all items are accepted, but 197 and 200 have proofs that take 1 to 3 minutes
-(`opaque:c1L`, `opaque:l1Uv`, `opaque:m1L`, `opaque:m0L`), 198:70 takes 5, and 234:35 takes 6.
-`ONLY=NAME,… LIMIT=1500 MEM=9 replay FILE.rx` runs single items, here with 1500
-seconds and 9 GB for each. MEM is counted above what the file needs once it is read.
-Exports of more than 200 MB (vignettes 192 to 203, 205 to 207, 213 and 229 to 234) run one at a time.
+The [2026-12-30 results](https://github.com/AHartNtkn/CaTTExp/blob/4e52bfba5/checker/README.md#the-second-check)
+used the bounded table. They do not measure the extracted Theorem 12 checker.
 
-**What it shows.** `kcheck` and the Rocq table were written separately from the
-sheet, and on these terms they agree. A slip in one of them that these terms
-reach would show. The first run found two in the Rocq table: the type of mv was
-ill formed when the free arrow is not the last input, and X ↓ N had its two
-legs in another order than on the sheet.
+### Export forms
 
-**What it does not show.**
-
-- It does not show that the rules are sound, or that `kcheck` is right on other
-  terms.
-- The program that decides the side conditions, `rocq/Checker/`, is not proved,
-  and it is run after extraction. So an accepted item is not a theorem of Rocq.
-- The export is not proved either. A wrong translation of an accepted item is
-  refused by the table, but an item that both refuse can be refused for two
-  different reasons.
+- For left whiskering the exporter reconstructs the native application and
+  requires exact agreement before writing a `w` node. The reader uses the
+  cell and map in that node to construct Rocq’s whisker in its declaration order.
 - The checker's coherence c[i] is translated to another term of the table. mv(c[i]; κ₀, κ₁)
   is one coherence in both at every j, as on the sheet, and is exported as it is (S178(a)).
 - (eqv) for t : x →[g] y between maps, with g before the last gap, gives x ≡ y in the
@@ -146,8 +121,7 @@ legs in another order than on the sheet.
   (S173, vignette 127).
 - An opaque definition is an operation symbol of the table (§10 of the sheet). It is
   checked once, over the definitions before it, and an item that uses it does not see
-  its body. An item can rest on a definition that got no answer, and the replay prints
-  those by name (`opaque:NAME`). §10 has no blocks. So a definition that the type of
+  its body. Replay stops the file when a definition is refused or unresolved. §10 has no blocks. So a definition that the type of
   another one in its block mentions (`sFy` in vignette 176) is unfolded everywhere, and
   for those opacity is not checked. A head of `con` is written as the term `Con{…}`
   that it stands for.

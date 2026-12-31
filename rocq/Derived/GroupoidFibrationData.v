@@ -2,8 +2,7 @@
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import ProductProjectionTyping.
-From CaTTExp.Derived Require Import FibrationCommaTyping GroupoidUnaryArrow InvertibleUnaryLift
-  UnaryDirectedTransport.
+From CaTTExp.Derived Require Import FibrationCommaTyping GroupoidUnaryArrow InvertibleUnaryLift.
 Import ListNotations.
 
 Section LiftFields.

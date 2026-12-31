@@ -4,6 +4,7 @@ From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping ResidualFormation
   HigherArrowTyping LiftRenaming PasteSubstitution Presupposition ProductProjectionTyping
   PullbackMorphismFormation SourceSubstitution TermFormation.
+From CaTTExp.Facts Require Import UnaryArrowTransport.
 From CaTTExp.Derived Require Import FibrationCommaTyping GroupoidArrowRestriction UnaryCellConeComparisons
   UnaryConeArrowNaturality UnaryDirectedTransport UnaryInverseTransport.
 Import ListNotations.

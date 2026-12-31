@@ -321,64 +321,45 @@ Definition checker_row Σ (side : side_condition -> result_)
   | j_natural Γ P C D => match natural Γ P C D with Some ps => inl ps | None => inr (side_fails J) end
   end.
 
+Definition side_result_at side_fuel s :=
+  if side_budget_short side_fuel s then out_of_fuel
+  else if side_b_at side_fuel s then fine else side_fails (j_side s).
+
 Section Run.
 Context (Σ : list opaque).
 
-(* With [Some known], all declarations of [known] have already been checked.
-   The cache-free runner follows the table directly and needs no such witness. *)
-Fixpoint run_rows side natural (descends : judgment -> judgment -> bool)
-    (n : nat) (known : option (list ty)) (J : judgment) : result_ :=
+(* All declarations of [known] have already been checked. *)
+Fixpoint run_at (side_fuel n : nat) (known : list ty) (J : judgment) : result_ :=
   match n with
   | 0 => out_of_fuel
   | S n =>
-      let call cache P := if descends P J then run_rows side natural descends n cache P
-                          else rank_blocked J P in
-      match J, known with
-      | j_ctx Γ, Some known =>
+      let call := run_at side_fuel n in
+      match J with
+      | j_ctx Γ =>
           if ctx_eqb Γ known then fine else
           (fix go Γ := match Γ with
            | [] => fine
            | A :: Δ => if ctx_eqb Γ known then fine else
-               match go Δ with fine => call (Some Δ) (j_ty Δ A) | failure => failure end
+               match go Δ with fine => call Δ (j_ty Δ A) | failure => failure end
            end) Γ
-      | _, _ => match checker_row Σ side natural J with
+      | _ => match checker_row Σ (side_result_at side_fuel) (natural_premises_at side_fuel) J with
         | inr failure => failure
         | inl ps => all_fine (fun P =>
-            match J, known, P with
-            | j_tm _ _ _, Some _, j_ty Δ _ =>
-                match call known (j_ctx Δ) with fine => call (Some Δ) P | failure => failure end
-            | _, _, _ => call known P
+            match J, P with
+            | j_tm _ _ _, j_ty Δ _ =>
+                match call known (j_ctx Δ) with fine => call Δ P | failure => failure end
+            | _, _ => call known P
             end) ps
         end
       end
   end.
 
-Definition side_result_at side_fuel s :=
-  if side_budget_short side_fuel s then out_of_fuel
-  else if side_b_at side_fuel s then fine else side_fails (j_side s).
-
-Definition run_at (side_fuel n : nat) (known : list ty) (J : judgment) :=
-  run_rows (side_result_at side_fuel) (natural_premises_at side_fuel) (fun _ _ => true) n (Some known) J.
-
 Lemma run_at_side side_fuel fuel known s :
   run_at side_fuel (S fuel) known (j_side s) = side_result_at side_fuel s.
 Proof.
-  cbn [run_at run_rows checker_row]. now destruct (side_result_at side_fuel s).
+  cbn [run_at checker_row]. now destruct (side_result_at side_fuel s).
 Qed.
 (* Each premise shares the initial side-checking budget, independently of
    how much of the judgment recursion budget remains. *)
 Definition run n := run_at n n.
-Definition default_fuel := 400.
-Definition check (Γ : list ty) (t : tm) (A : ty) : result_ :=
-  match run default_fuel [] (j_ctx Γ) with
-  | fine => run default_fuel Γ (j_tm Γ t A)
-  | r => r
-  end.
-Definition premise_arity (J : judgment) : bool := match J with
-  | j_args _ s Δ | j_sub _ s Δ => length s =? length Δ
-  | _ => true end.
-Definition infer (Γ : list ty) (t : tm) : option ty := match rule_tm Σ Γ t with
-  | Some (ps, A) => if forallb premise_arity ps then Some A else None
-  | None => None end.
-Definition check_ (Γ : list ty) (t : tm) : result_ := match infer Γ t with Some A => check Γ t A | None => no_rule (j_tm Γ t star) end.
 End Run.

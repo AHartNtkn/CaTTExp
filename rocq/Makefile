@@ -1,4 +1,4 @@
-.PHONY: all parts-ab parts-cd part-e check-project check-stages audit tests tests-verified timing clean
+.PHONY: all parts-ab parts-cd part-e check-project check-stages audit tests tests-verified replay timing clean
 
 # Serialize the stage drivers even with -j4. Each Rocq submake uses the jobserver.
 .NOTPARALLEL:
@@ -27,6 +27,13 @@ tests: parts-ab
 
 tests-verified: parts-ab
 	bash Tests/run.sh verified
+
+replay: Makefile.rocq
+	+$(MAKE) -f Makefile.rocq Kernel/Notions.vo Facts/RegistrySound.vo
+	mkdir -p Tests/_build/replay
+	rocq compile -native-compiler no -w none -Q . CaTTExp -output-directory Tests/_build/replay Tests/Replay.v
+	cp Tests/diagnostics.ml Tests/replay.ml Tests/_build/replay
+	cd Tests/_build/replay && ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg kernel.mli kernel.ml diagnostics.ml replay.ml -o replay
 
 timing: check-project
 	python3 -B check_timing.py

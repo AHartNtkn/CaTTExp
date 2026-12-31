@@ -4,6 +4,7 @@ From CaTTExp.Tests Require Import ContractionDomain Naturality Pasting Coherence
 From CaTTExp.Tests Require Import CutScopeProbe TwoBases CoreSliceMorphisms FamilyCellTargets.
 From CaTTExp.Tests Require Import PlacesAmbientTypedProjection NestedCoreChecks.
 From CaTTExp.Tests Require Import RawCoherenceChoices.
+From CaTTExp.Tests Require Import VerifiedH6OverValue H6NestedContractions.
 Local Definition substitution_context := [maps [v 0] (v 0); star].
 Local Definition open_argument_type := maps [v 1] (v 1).
 Local Definition accepted_substitutions (_ : unit) :=
@@ -20,8 +21,12 @@ Definition groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun 
   (true, accepted_substitutions); (false, refused_substitutions); (true, contraction_domain_tests);
   (false, wrong_inverse_gaps); (true, accepted_prefixes); (false, refused_prefixes); (true, image_and_fill_symbols);
   (true, symbol_applications); (true, accepted_family_cell_targets); (false, refused_family_cell_targets);
-  (true, nested_core_acceptances); (false, nested_core_refusals)].
+  (true, nested_core_acceptances); (false, nested_core_refusals);
+  (true, fun _ => [noninvertible_over_value To]);
+  (false, fun _ => [noninvertible_over_value Eq]);
+  (true, nested_core_signature_tests); (false, nested_core_premise_refusals)].
 Definition slow_groups (_ : unit) : list (bool * (unit -> list test)) := [(true, image_and_fill_symbols); (true, fun _ => larger tt); (true, fun _ => arrow_morphisms tt);
   (true, fun _ => universe_morphisms tt);
   (true, core_slice_contractions Cocart After false); (true, core_slice_contractions Cart Before false);
-  (true, core_slice_contractions Cocart After true); (true, core_slice_contractions Cart Before true)].
+  (true, core_slice_contractions Cocart After true); (true, core_slice_contractions Cart Before true);
+  (true, nested_core_contraction_acceptances); (false, nested_core_contraction_refusals)].

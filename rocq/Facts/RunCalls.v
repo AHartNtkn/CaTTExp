@@ -47,7 +47,7 @@ Lemma run_at_term_premises Σ side_fuel fuel known Γ t A ps :
   run_at Σ side_fuel (S fuel) known (j_tm Γ t A) =
     all_fine (run_term_premise Σ side_fuel fuel known) ps.
 Proof.
-  intros row. cbn [run_at run_rows checker_row side_result_at]. rewrite row.
+  intros row. cbn [run_at checker_row]. rewrite row.
   rewrite (Logic.proj2 (eqty_eq A A) eq_refl). reflexivity.
 Qed.
 
@@ -86,7 +86,7 @@ Lemma run_at_natural_premises Σ side_fuel fuel known Γ P C D ps :
   natural_premises_at side_fuel Γ P C D = Some ps ->
   run_at Σ side_fuel (S fuel) known (j_natural Γ P C D) =
     all_fine (run_at Σ side_fuel fuel known) ps.
-Proof. intro row. cbn [run_at run_rows checker_row side_result_at]. now rewrite row. Qed.
+Proof. intro row. cbn [run_at checker_row]. now rewrite row. Qed.
 
 Definition checker_calls_at Σ side_fuel fuel known (P J : judgment) : Prop :=
   match J with

@@ -135,15 +135,16 @@ Module OrdinaryBase.
        field (maps [gen (inner_shape with_el) 0] (var 1)) [Some 2]; proj (var 1); carrier].
 
   Example nested_over_an_object :
-    check [] [star] (gen (outer_shape false) 0) star = fine.
-  Proof. vm_compute. reflexivity. Qed.
+    run [] 400 [] (j_ctx [star]) = fine /\
+    run [] 400 [star] (formed_carrier [star] (outer_shape false)) = fine.
+  Proof. vm_compute. now split. Qed.
 
   Example place_of_two_bases :
     side_b_at 60 (s_signature (outer_shape true)) = true.
   Proof. vm_compute. reflexivity. Qed.
 
   Example nested_two_bases_refused :
-    check [] [star] (gen (outer_shape true) 0) star = invalid_signature (inner_shape true).
+    run [] 400 [star] (formed_carrier [star] (outer_shape true)) = invalid_signature (inner_shape true).
   Proof. vm_compute. reflexivity. Qed.
 End OrdinaryBase.
 
@@ -189,11 +190,11 @@ Example nested_different_core_with_el_lacks_slice_projection :
 Proof. split; vm_compute; reflexivity. Qed.
 
 (* Reflexivity requires the full type of the lift, including its (nat) terms. *)
-Local Definition reflexive_lift Γ P i : test := fun _ =>
+Local Definition reflexive_lift Γ P i : test :=
   let s := gens P in
   let t := lft P s i in
   let A := mor_ty First (entries P) i s s (lifts P s i) (one_mor First (entries P) s) in
-  inl (j_tm Γ (reflT A t) (eqT A t t)).
+  J (j_tm Γ (reflT A t) (eqT A t t)).
 
 Definition nested_core_acceptances (_ : unit) : list test :=
   [reflexive_lift [] relative_outer 2;
@@ -203,4 +204,5 @@ Definition nested_core_acceptances (_ : unit) : list test :=
    T sliced_context (gen (sliced_outer true) 0)].
 
 Definition nested_core_refusals (_ : unit) : list test :=
-  [J (formed_carrier sliced_context (sliced_outer false))].
+  let P := sliced_outer false in
+  [refuses_at (formed_carrier sliced_context P) (j_side (s_signature P))].

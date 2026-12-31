@@ -1,4 +1,5 @@
-From CaTTExp.Tests Require Import Common.
+From CaTTExp.Tests Require Import Common Refused.
+From CaTTExp.Facts Require Import KernelDecidable.
 
 Local Definition identity_type := maps [var 0] (var 0).
 Local Definition malformed_type := maps [coh [] star []; var 0] (var 0).
@@ -74,3 +75,21 @@ Example one_arrow_candidate_requires_three_copies :
   find_cell arrow_lookup arrow_names 0 [4] 3 1 arrow_sources arrow_targets =
     Some (repeat arrow_candidate 3).
 Proof. split; reflexivity. Qed.
+
+Local Definition parallel_arrow_context :=
+  let A := maps [var 0] (var 1) in
+  tel_ctx [star; star; A; A; cell To 1 A (var 2) (var 3)].
+
+Example coherence_in_the_other_gap_refused :
+  let Γ := parallel_arrow_context in
+  let C := cell To 0 (maps [var 4] (var 3)) (var 2) (var 1) in
+  let t := coh Γ C (vs 0 (length Γ)) in
+  check_kernel [] (j_tm Γ t C) = side_fails (j_side (s_coherent Γ C)).
+Proof. lazy. reflexivity. Qed.
+
+Example coherence_over_horizontally_composable_cells_refused :
+  let Γ := tel_ctx two2 in
+  let C := lower_ty (length Γ) HH in
+  let t := coh Γ C (vs 0 (length Γ)) in
+  check_kernel [] (j_tm Γ t C) = side_fails (j_side (s_coherent Γ C)).
+Proof. lazy. reflexivity. Qed.

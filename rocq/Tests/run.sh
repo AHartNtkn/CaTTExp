@@ -1,5 +1,5 @@
 #!/bin/bash
-# The tests: run.sh, run.sh slow, or run.sh one GROUP TEST (see main.ml). Build the kernel first (rocq/README.md)
+# Run the default, slow or selected verified corpus. Build the kernel first (rocq/README.md).
 set -e
 cd "$(dirname "$0")"
 [ ! -f ../env.sh ] || . ../env.sh
@@ -34,23 +34,25 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneDecisions.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp ContractionValueCounterexample.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionJudgments.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6OverValue.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp H6NestedContractions.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TestCorpus.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedCorpus.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp InterchangerDirections.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TernaryInterchangers.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedFastPath.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedSignatureCases.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6Contractions.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6FamilyRefusal.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedStarLift.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp OpaqueUnfolding.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedOpaqueLifts.v
 if [ "${1-}" = verified ]; then
   shift
-  if [ "$#" = 0 ]; then
-    rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedOpaqueLifts.v
-  fi
   exec bash verify.sh "$@"
 fi
-rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" All.v
-cp share.ml run.ml main.ml "$out"; bash sharing.sh "$out/kernel.ml"; cd "$out"
-ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg share.ml kernel.mli kernel.ml run.ml main.ml -o tests
-ulimit -s unlimited 2>/dev/null || true
+rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" ExtractTests.v
+cp diagnostics.ml main.ml "$out"
+cd "$out"
+ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg kernel.mli kernel.ml diagnostics.ml main.ml -o tests
 exec ./tests "$@"

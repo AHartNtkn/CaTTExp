@@ -108,6 +108,40 @@ Proof.
   unfold sg_ok. constructor; [now exists (sg_ctx (entries P))|apply entry_rows_over_ambient].
 Qed.
 
+Lemma generator_row_shape Σ Γ P i ps A :
+  rule_tm Σ Γ (gen P i) = Some (ps, A) ->
+  ps = j_side (s_signature P) :: sg_ok Γ P.
+Proof. cbn [rule_tm]. destruct (i <? sg_size P); congruence. Qed.
+
+Lemma lift_row_shape Σ Γ P s i ps A :
+  rule_tm Σ Γ (lft P s i) = Some (ps, A) ->
+  ps = j_side (s_signature P) :: sg_ok Γ P ++ [j_args Γ s (sg_ctx (entries P))].
+Proof.
+  cbn [rule_tm]. destruct (i <? sg_mor P); [|discriminate].
+  destruct (dir_of P); congruence.
+Qed.
+
+Lemma lift_premises_over_ambient Γ P s :
+  Forall (over_ambient Γ) (sg_ok Γ P ++ [j_args Γ s (sg_ctx (entries P))]).
+Proof.
+  apply Forall_app. split; [apply signature_row_over_ambient|].
+  constructor; [ambient|constructor].
+Qed.
+
+Lemma generator_row_over_ambient Σ Γ P i ps A :
+  rule_tm Σ Γ (gen P i) = Some (ps, A) ->
+  Forall (over_ambient Γ) ps.
+Proof.
+  intros ->%generator_row_shape. constructor; [ambient|apply signature_row_over_ambient].
+Qed.
+
+Lemma lift_row_over_ambient Σ Γ P s i ps A :
+  rule_tm Σ Γ (lft P s i) = Some (ps, A) ->
+  Forall (over_ambient Γ) ps.
+Proof.
+  intros ->%lift_row_shape. constructor; [ambient|apply lift_premises_over_ambient].
+Qed.
+
 Local Lemma flattened_row_over_ambient Γ s Δ ps :
   subst_ok Γ s Δ = Some ps ->
   Forall (over_ambient Γ) ps.
@@ -308,14 +342,9 @@ Proof.
   - eapply inherited_cache_in; [exact cached| |exact member].
     destruct B; injection computed as <- _; repeat constructor; ambient.
   - eapply inherited_cache_in; [exact cached| |exact member].
-    cbn [rule_tm] in computed. destruct (i <? sg_size P); [|discriminate].
-    injection computed as <- _. constructor; [ambient|apply signature_row_over_ambient].
+    exact (generator_row_over_ambient _ _ _ _ _ _ computed).
   - eapply inherited_cache_in; [exact cached| |exact member].
-    cbn [rule_tm] in computed. destruct (i <? sg_mor P); [|discriminate].
-    destruct (dir_of P); injection computed as <- _.
-    all: constructor; [ambient|];
-      change (Forall (over_ambient Γ) (sg_ok Γ P ++ [j_args Γ s (sg_ctx (entries P))]));
-      apply Forall_app; split; [apply signature_row_over_ambient|repeat constructor; ambient].
+    exact (lift_row_over_ambient _ _ _ _ _ _ _ computed).
   - eapply inherited_cache_in; [exact cached| |exact member].
     cbn [rule_tm] in computed. destruct (i <? 4); [|discriminate].
     injection computed as <- _. repeat constructor; ambient.

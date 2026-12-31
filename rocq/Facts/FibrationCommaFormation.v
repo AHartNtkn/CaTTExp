@@ -1,7 +1,8 @@
 (* Formation of the comma of a projection and its cone lift. *)
+From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution InverseResidualSubstitution
-  PasteSubstitution Presupposition RunSound SignatureOverCellPartsSubstitution
+  PasteSubstitution Presupposition PullConeSubstitution RunSound SignatureOverCellPartsSubstitution
   SubstitutionJudgment TermFormation.
 Import ListNotations.
 
@@ -70,16 +71,32 @@ Proof.
   exact (conj a (conj b (conj c d))).
 Qed.
 
+Local Lemma first_beta_substitution f variance side E X p args :
+  length args = 4 ->
+  sub f (cone_beta (comma_sg variance side E X p) args 1) =
+  cone_beta (comma_sg variance side (sub f E) (sub f X) (sub f p)) (sub_args f args) 1.
+Proof.
+  intro width. rewrite <- FibrationSubstitution.comma_sig_substitution.
+  apply PullConeSubstitution.cone_beta_carrier_cone_substitution.
+  - apply SignatureOverCellPartsSubstitution.comma_signature_carrier_cone.
+  - rewrite width. now destruct variance, side.
+  - destruct variance, side; change (0 < 1 < 4); lia.
+Qed.
+
 Local Lemma comma_lift_template o s :
   let E := v 6 in let X := v 5 in let p := v 4 in
   let W := v 3 in let e := v 2 in let f := v 1 in let phi := v 0 in
   let Q := comma_sg o s E X p in let args := [phi; f; e; W] in
   derivable [] (j_tm (lift_parameters o s) (lft Q args 0) (mapT W (gen Q 0))) /\
+  derivable [] (j_tm (lift_parameters o s) (cone_beta Q args 1)
+    (eqm W E (thenm W (gen Q 0) E (lft Q args 0) (gen Q 1)) e)) /\
   derivable [] (j_tm (lift_parameters o s) (cone_beta Q args 2)
     (eqm W X (thenm W (gen Q 0) X (lft Q args 0) (gen Q 2)) f)).
 Proof.
-  cbn zeta. split; apply (run_sound [] 50 [] _ empty_context);
-    destruct o, s; vm_compute; reflexivity.
+  cbn zeta. repeat split.
+  - apply (run_sound [] 50 [] _ empty_context). destruct o, s; vm_compute; reflexivity.
+  - apply (run_sound [] 50 [] _ empty_context). destruct o, s; vm_compute; reflexivity.
+  - apply (run_sound [] 50 [] _ empty_context). destruct o, s; vm_compute; reflexivity.
 Qed.
 
 Theorem fibration_comma_lift_typed Σ Γ o s E X p W e f phi :
@@ -93,11 +110,13 @@ Theorem fibration_comma_lift_typed Σ Γ o s E X p W e f phi :
   derivable Σ (j_tm Γ phi (arrv o s W X (thenm W E X e p) f)) ->
   let Q := comma_sg o s E X p in let args := [phi; f; e; W] in
   derivable Σ (j_tm Γ (lft Q args 0) (mapT W (gen Q 0))) /\
+  derivable Σ (j_tm Γ (cone_beta Q args 1)
+    (eqm W E (thenm W (gen Q 0) E (lft Q args 0) (gen Q 1)) e)) /\
   derivable Σ (j_tm Γ (cone_beta Q args 2)
     (eqm W X (thenm W (gen Q 0) X (lft Q args 0) (gen Q 2)) f)).
 Proof.
   intros checked total base project source first second arrow Q args.
-  destruct (comma_lift_template o s) as [map_template over_template].
+  destruct (comma_lift_template o s) as (map_template & first_template & second_template).
   pose proof (derivable_registry_extension [] Σ _ map_template) as template.
   assert (arguments : derivable Σ (j_sub Γ [phi; f; e; W; p; X; E] (lift_parameters o s))).
   { apply substitution_iff. split.
@@ -109,13 +128,16 @@ Proof.
   { intros t A typed. eapply substitute_complete_term; [exact checked|exact arguments|].
     now apply (derivable_registry_extension [] Σ). }
   specialize (run _ _ map_template) as a.
-  specialize (run _ _ over_template) as b.
-  cbv zeta in a, b.
+  specialize (run _ _ first_template) as b.
+  specialize (run _ _ second_template) as c.
+  cbv zeta in a, b, c.
   unfold mapT in a. rewrite InverseResidualSubstitution.subst_maps in a.
-  rewrite SignatureOverCellPartsSubstitution.comma_cone_beta_substitution in b by reflexivity.
-  rewrite subst_eqm, subst_thenm in b.
-  rewrite !SignatureOverCellPartsSubstitution.lft_comma_substitution in a, b.
+  rewrite first_beta_substitution in b by reflexivity.
+  rewrite SignatureOverCellPartsSubstitution.comma_cone_beta_substitution in c by reflexivity.
+  rewrite subst_eqm, subst_thenm in b, c.
+  rewrite !SignatureOverCellPartsSubstitution.lft_comma_substitution in a, b, c.
   repeat rewrite SignatureOverCellPartsSubstitution.gen_comma_substitution in a.
   repeat rewrite SignatureOverCellPartsSubstitution.gen_comma_substitution in b.
-  exact (conj a b).
+  repeat rewrite SignatureOverCellPartsSubstitution.gen_comma_substitution in c.
+  exact (conj a (conj b c)).
 Qed.

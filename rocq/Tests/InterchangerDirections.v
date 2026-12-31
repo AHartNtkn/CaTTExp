@@ -42,7 +42,7 @@ Proof. apply verified_groups_from_stage. vm_compute. reflexivity. Qed.
 
 Local Definition rejects_at_coherence (t : test) : bool :=
   match t tt with
-  | inl (j_tm _ (coh Γ A _) _ as J) =>
+  | Check_judgment (j_tm _ (coh Γ A _) _ as J) =>
       match stage_check [] J with
       | side_fails (j_side (s_coherent D B)) => ctx_eqb Γ D && eqty A B
       | _ => false

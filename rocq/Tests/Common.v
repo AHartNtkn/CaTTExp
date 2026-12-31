@@ -2,9 +2,15 @@
 From CaTTExp.Kernel Require Export Notions.
 From CaTTExp.Checker Require Export Check.
 Abbreviation v := var.
-Definition test := unit -> judgment + (list ty * tm).
-Definition J (J : judgment) : test := fun _ => inl J.
-Definition T (Γ : list ty) (t : tm) : test := fun _ => inr (Γ, t).
+Inductive test_case :=
+| Check_judgment (subject : judgment)
+| Infer_term (context : list ty) (subject : tm)
+| Check_side_refusal (subject expected_failure : judgment).
+Definition test := unit -> test_case.
+Definition J (subject : judgment) : test := fun _ => Check_judgment subject.
+Definition T (Γ : list ty) (t : tm) : test := fun _ => Infer_term Γ t.
+Definition refuses_at (subject premise : judgment) : test :=
+  fun _ => Check_side_refusal subject premise.
 Definition G (D : list ty) := tel_ctx D.                                                     (* a context written with levels *)
 Definition both {A} (f : sign -> side -> list A) := f Cocart After ++ f Cart Before.
 Definition all_four {A} (f : sign -> side -> list A) := both f ++ f Cocart Before ++ f Cart After.

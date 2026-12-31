@@ -4,7 +4,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Facts Require Import EntryChecks Equality PlaceChecks
   PlacementBaseTransport PlacementCheckSteps PlacementDepth PlacementDepthInterface PlacementSliceBounds
   PlacesAmbientFamilies
-  PlacesAmbientSyntax PlacesSound PullbackOriginComplete SliceWitnesses
+  PlacesAmbientSyntax PlacesSound PullbackOriginComplete SideChecks SliceWitnesses
   SourceMap SourceSubstitution.
 Import ListNotations.
 
@@ -359,19 +359,32 @@ Proof.
   eapply (bounded_entries fuel (placement_bounds_complete fuel)); [intros; reflexivity|exact all|exact enough].
 Qed.
 
-Definition first_or_last_depth_b P := first_or_last_b (first_or_last_depth P) P.
-Definition any_signature_depth_b P := any_signature_b (any_signature_depth P) P.
+(* A successful placement check needs no upper bound on the depth. Try
+   a small budget before traversing the full displayed syntax to find one. *)
+Local Definition initial_placement_budget := 32.
+
+Definition first_or_last_depth_b P :=
+  if first_or_last_b initial_placement_budget P then true
+  else first_or_last_b (first_or_last_depth P) P.
+
+Definition any_signature_depth_b P :=
+  if any_signature_b initial_placement_budget P then true
+  else any_signature_b (any_signature_depth P) P.
 
 Theorem first_or_last_depth_b_spec P :
   first_or_last_depth_b P = true <-> first_or_last P.
 Proof.
-  apply first_or_last_b_at_depth.
-  reflexivity.
+  unfold first_or_last_depth_b.
+  destruct (first_or_last_b initial_placement_budget P) eqn:decided.
+  - split; [intros _; now apply first_or_last_b_sound in decided|reflexivity].
+  - apply first_or_last_b_at_depth. reflexivity.
 Qed.
 
 Theorem any_signature_depth_b_spec P :
   any_signature_depth_b P = true <-> any_signature P.
 Proof.
-  apply any_signature_b_at_depth.
-  reflexivity.
+  unfold any_signature_depth_b.
+  destruct (any_signature_b initial_placement_budget P) eqn:decided.
+  - split; [intros _; now apply any_signature_b_sound in decided|reflexivity].
+  - apply any_signature_b_at_depth. reflexivity.
 Qed.

@@ -1,7 +1,10 @@
-(* The table of rules as an OCaml program, for replay.ml, with the functions that name terms in the export of kcheck *)
-From CaTTExp.Kernel Require Export Notions.
-From CaTTExp.Checker Require Export Check.
+(* Extract the verified checker and definition admission for replay. *)
+From CaTTExp.Kernel Require Import Notions.
+From CaTTExp.Checker Require Import Check.
+From CaTTExp.Facts Require Import KernelDecidable RegistrySound.
 From Stdlib Require Extraction.
 From Stdlib Require Import ExtrOcamlBasic ExtrOcamlNatInt.
+
 Set Warnings "-extraction".
-Extraction "kernel.ml" rule_tm default_fuel side_budget_short side_b_at natural_premises_at eqty eqtm eqentry record whisk view thenm at_arrow arr_part tensor_sg resid res_sg top_sg.
+Extraction "kernel.ml" check_kernel check_kernel_definition eqty eqtm eqentry
+  whisk view at_arrow tensor_sg res_sg core_sg based postc.

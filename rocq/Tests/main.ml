@@ -1,58 +1,83 @@
-(* The tests. The checker is in run.ml.
-
-     main            the groups of tests, with the total time of each group. Exits with 1 if a verdict is wrong
-     main slow       the slow groups
-     main group G    the group G only
-     main one G I    the test I of the group G, with the first difference of the types if it fails. "slow" may stand before "group" and "one" *)
+(* Compare the shared corpus with the extracted verified checker. *)
 open Kernel
-open Run
+open Diagnostics
 
-let run_test side_fuel t =
-  let run = run ~side_fuel in
-  match t () with Inl j -> run j
-  | Inr (g, t) -> run (J_ctx g); (match rule_tm [] g t with None -> raise (Bad (No_rule (J_tm (g, t, Star)))) | Some (_, a) -> run (J_tm (g, t, a)); run (J_ty (g, a)))
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
   "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures";
   "result types of (img) and (fill)"; "the image object and applications of operation symbols";
-  "accepted targets of family cells"; "refused targets of family cells"; "nested Core lift types and slice formation"; "refused nested Core slice formation"]
+  "accepted targets of family cells"; "refused targets of family cells"; "nested Core lift types and slice formation"; "refused nested Core slice formation";
+  "noninvertible family over-value at an arrow"; "noninvertible family over-value at an equality";
+  "pointed-Core signature"; "refused pointed-Core contraction motives"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
   "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
-  "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷"]
-let stopped = "stopped at the time limit"                 (* wrong in every group, also where a test must be refused *)
-let exhausted = "signature side check ran out of fuel"
-let signature_budget_regression () =
-  let signature = Sg (First, List.init 64 (fun _ -> Carrier)) in
-  let judgment = J_side (S_signature signature) in
-  run ~side_fuel:66 judgment;
-  let short = J_side (S_signature (Sg (First, [Carrier]))) in
-  run ~side_fuel:65 short;
-  (try run ~side_fuel:65 judgment; failwith "short signature check unexpectedly succeeded"
-   with Exhausted -> ());
-  run ~side_fuel:66 judgment;
-  let malformed = J_side (S_signature (Sg (First, [Proj (Var 0)]))) in
-  (try run ~side_fuel:66 malformed; failwith "malformed signature unexpectedly succeeded"
-   with Bad (Side_fails _) -> ())
+  "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷";
+  "fibrewise pointed-Core contractions"; "refused pointed-Core contractions"]
 
-let verdict side_fuel limit t =
-  tidy ();
-  Share.reset (); Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> Share.stop := Some Slow)); ignore (Unix.alarm limit);
-  let r = (try run_test side_fuel t; Ok () with
-    Bad e -> Error (show e) | Exhausted -> Error exhausted | Slow -> Error stopped) in ignore (Unix.alarm 0); r
-let () =
-  let args = List.tl (Array.to_list Sys.argv) in
-  let (slow, args) = match args with "slow" :: r -> (true, r) | r -> (false, r) in
-  let side_fuel = configured_side_fuel () in
-  let limit = try int_of_string (Sys.getenv "LIMIT") with Not_found -> if slow then 1500 else 60 in
-  let groups = List.combine (if slow then slow_names else names) ((if slow then slow_groups else groups) ()) in
+let describe = function
+  | Test_verdict verdict -> show verdict
+  | Side_refusal_verdict (premise, verdict) ->
+      Printf.sprintf "got %s\n   expected %s" (show verdict) (show (Side_fails premise))
+  | Inferred_checks (Fine, Fine) -> "ok"
+  | Inferred_checks (Fine, failure) -> show failure
+  | Inferred_checks (failure, _) -> show failure
+  | Invalid_inference -> "inference returned an invalid result"
+
+let verdict limit expected test =
+  try
+    let passed, observation = with_time_limit limit (fun () -> verified_test expected test) in
+    (passed, fun () -> describe observation)
+  with
+  | Timeout -> (false, fun () -> "stopped at the time limit")
+  | Stack_overflow -> (false, fun () -> "checker exhausted the stack")
+  | Out_of_memory -> (false, fun () -> "checker exhausted memory")
+
+let select what items index =
+  match List.nth_opt items (nonnegative what index) with
+  | Some item -> item
+  | None -> invalid_arg ("no such " ^ what ^ " " ^ index)
+
+let run_group limit index name (expected, tests) =
+  let started = Unix.gettimeofday () in
+  let tests = tests () in
+  let wrong = ref 0 in
+  List.iteri (fun index_in_group test ->
+    let passed, message = verdict limit expected test in
+    if not passed then begin
+      incr wrong;
+      let message = message () in
+      let message = if message = "ok" then "accepted, and it must be refused" else message in
+      Printf.printf "  %d, test %d: %s\n%!" index index_in_group
+        (String.sub message 0 (min 300 (String.length message)))
+    end) tests;
+  Printf.printf "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!"
+    index name (List.length tests) !wrong (Unix.gettimeofday () -. started);
+  !wrong = 0
+
+let suite slow =
+  if slow then List.combine slow_names (slow_groups ()) else List.combine names (groups ())
+
+let limit slow = setting "LIMIT" (if slow then 1500 else 60)
+
+let run_suite slow =
+  List.mapi (fun index (name, group) -> run_group (limit slow) index name group) (suite slow)
+  |> List.for_all Fun.id
+
+let main args =
+  let slow, args = match args with "slow" :: rest -> true, rest | _ -> false, args in
   match args with
-  | ["signature-budget"] -> signature_budget_regression ()
-  | "one" :: g :: i :: r -> (match r with d :: _ -> pd := int_of_string d | [] -> ());
-      print_endline (match verdict side_fuel limit (List.nth (snd (snd (List.nth groups (int_of_string g))) ()) (int_of_string i)) with Ok () -> "ok" | Error e -> e)
-  | _ -> signature_budget_regression (); let wrong = ref 0 in let only = match args with ["group"; g] -> Some (int_of_string g) | _ -> None in
-      List.iteri (fun k (name, (expected, tests)) -> if only = None || only = Some k then let t0 = Unix.gettimeofday () in let tests = tests () in let bad = ref 0 in
-        List.iteri (fun i t -> let r = verdict side_fuel limit t in if (r = Ok ()) <> expected || r = Error stopped || r = Error exhausted then begin incr bad;
-          Printf.printf "  %d, test %d: %s\n%!" k i (match r with Ok () -> "accepted, and it must be refused" | Error e -> String.sub e 0 (min 300 (String.length e))) end) tests;
-        wrong := !wrong + !bad;
-        Printf.printf "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!" k name (List.length tests) !bad (Unix.gettimeofday () -. t0)) groups;
-      if !wrong > 0 then exit 1
+  | [] -> run_suite slow
+  | ["group"; index] ->
+      let name, group = select "group" (suite slow) index in
+      run_group (limit slow) (int_of_string index) name group
+  | ["one"; group; index] | ["one"; group; index; _] ->
+      (match args with ["one"; _; _; depth] -> pd := nonnegative "depth" depth | _ -> ());
+      let _, (expected, tests) = select "group" (suite slow) group in
+      let passed, message = verdict (limit slow) expected (select "test" (tests ()) index) in
+      print_endline (message ());
+      passed
+  | _ -> invalid_arg "usage: Tests/run.sh [slow] [group G | one G I [DEPTH]]"
+
+let () =
+  try if not (main (List.tl (Array.to_list Sys.argv))) then exit 1
+  with Invalid_argument reason -> prerr_endline reason; exit 2

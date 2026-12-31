@@ -305,18 +305,15 @@ Proof.
       destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted; [|discriminate].
       injection computed as <- _.
       exact (staged_beta_call Σ Γ M K C p A k child before after within contracted order passed).
-    + assert (tail : ps = j_side (s_signature P) :: sg_ok Γ P).
-      { cbn [rule_tm] in computed. destruct (i <? sg_size P); [now injection computed|discriminate]. }
+    + pose proof (generator_row_shape _ _ _ _ _ _ computed) as tail.
       subst ps. eapply staged_signature_member_rank;
         [exact within|apply signature_row_over_ambient| |exact order|exact passed].
       intros placed. exact (Logic.proj1 (placed_signature_typing_rules_decrease Σ _ P placed) i Γ A _ computed).
-    + assert (tail : ps = j_side (s_signature P) :: sg_ok Γ P ++ [j_args Γ s (sg_ctx (entries P))]).
-      { cbn [rule_tm] in computed. destruct (i <? sg_mor P); [|discriminate].
-        destruct (dir_of P); now injection computed. }
+    + pose proof (lift_row_shape _ _ _ _ _ _ _ computed) as tail.
       subst ps. eapply (staged_signature_member_rank Σ Γ (lft P s i) A k P
         (sg_ok Γ P ++ [j_args Γ s (sg_ctx (entries P))]) child before after);
         [exact within| | |exact order|exact passed].
-      * apply Forall_app. split; [apply signature_row_over_ambient|constructor; [same_ambient|constructor]].
+      * apply lift_premises_over_ambient.
       * intros placed. exact (Logic.proj2 (placed_signature_typing_rules_decrease Σ _ P placed) s i Γ A _ computed).
   - cbn [ordered_row checker_row] in computed.
     destruct (subst_ok Γ s Δ) as [qs|] eqn:flattened; [|discriminate].

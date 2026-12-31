@@ -1,20 +1,22 @@
 (* Both fast verdicts and exhaustion into the total checker are exercised. *)
 From CaTTExp.Tests Require Import Common.
-From CaTTExp.Facts Require Import KernelDecidable OrderedFastPath OrderedChecker OrderedSchedule.
+From CaTTExp.Facts Require Import KernelDecidable OrderedFastPath.
 From CaTTExp.Facts Require Import PlacementDepthComplete NaturalityCheckComplete.
 
 Local Definition refusal := j_tm [] (var 0) star.
 Local Definition run_at :=
   check_ordered_with_fast_depth [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
 
-Local Definition stage_at fuel J :=
-  check_scheduled_fast_at
-    (ordered_row [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b)
-    concrete_ordered_schedule fuel (J, 0).
+Local Definition stage_at :=
+  check_ordered_stage [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
 
 Example fast_stage_completes_at_depth_one :
   stage_at 1 (j_ctx []) = fine /\ stage_at 1 refusal = no_rule refusal.
 Proof. lazy. auto. Qed.
+
+Example fast_stage_certifies_earlier_declarations :
+  stage_at 4 (j_ctx [star; star]) = fine.
+Proof. lazy. reflexivity. Qed.
 
 Example fast_stage_exhausts_at_depth_zero :
   stage_at 0 (j_ctx []) = out_of_fuel /\ stage_at 0 refusal = out_of_fuel.

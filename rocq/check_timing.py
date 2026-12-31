@@ -86,7 +86,7 @@ def timing_environment(build):
         "MAKEFLAGS", "MFLAGS", "GNUMAKEFLAGS", "MAKEOVERRIDES", "MAKEFILES",
         "MAKELEVEL", "MAKE_RESTARTS", "MAKE", "SHELL", "BASH_ENV", "ENV",
         "TIMING", "TIMED", "TIMECMD", "TIMEFMT", "STDTIME", "OPT", "BEFORE", "AFTER",
-        "LIMIT", "OUT", "SIDE_FUEL",
+        "LIMIT", "OUT",
     }
 
     def clean(env):

@@ -1,5 +1,4 @@
-(* The lift checks also use the opaque registry, and take longer than the
-   corresponding signature checks in the default tests. *)
+(* The lift at e is checked before and after expanding the opaque source. *)
 From CaTTExp.Tests Require Import Common VerifiedCorpus OpaqueUnfolding.
 From CaTTExp.Facts Require Import KernelDecidable.
 

@@ -3,18 +3,10 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationSubstitution
   NamedTermSubstitution Presupposition RunSound Substitution SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import UnaryDirectedTransport UnaryInverseTransport.
+From CaTTExp.Facts Require Import UnaryArrowTransport.
+From CaTTExp.Derived Require Import UnaryInverseTransport.
 Import ListNotations.
 Local Abbreviation v := var.
-
-Local Definition reverse_map_equality T X a b e :=
-  gencoh [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); eqm (v 0) (v 1) (v 2) (v 3)]
-    (eqm (v 0) (v 1) (v 3) (v 2)) [T; X; a; b; e].
-
-Local Lemma reverse_map_equality_substitution f T X a b e :
-  sub f (reverse_map_equality T X a b e) =
-  reverse_map_equality (sub f T) (sub f X) (sub f a) (sub f b) (sub f e).
-Proof. reflexivity. Qed.
 
 Definition identity_lift_projection (sign : sign) T X a b e :=
   match sign with Cocart => e | Cart => reverse_map_equality T X b a e end.
@@ -71,17 +63,7 @@ Lemma identity_lift_projection_typed Σ Γ sign T X x y e :
   derivable Σ (j_tm Γ (identity_lift_projection sign T X x y e) (eqm T X x y)).
 Proof.
   intros T_typed X_typed x_typed y_typed e_typed. destruct sign; [exact e_typed|].
-  set (D := [eqm (v 3) (v 2) (v 1) (v 0); mapT (v 2) (v 1); mapT (v 1) (v 0); star; star]).
-  set (C := eqm (v 4) (v 3) (v 1) (v 2)). set (s := [e; x; y; X; T]).
-  change (derivable Σ (j_tm Γ (coh D C s) (C[^ s]))).
-  assert (formed : derivable Σ (j_ty D C)).
-  { change Σ with ([] ++ Σ). apply derivable_registry_extension.
-    apply (run_sound [] 15 [] _ empty_context). vm_compute. reflexivity. }
-  apply reflexivity_apply_coherence; [exact formed| |].
-  - apply (coherent_b_sound 10). vm_compute. reflexivity.
-  - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
-    repeat (apply arguments_ext_iff; split; [|assumption]).
-    apply arguments_empty_iff. exact (term_context _ _ _ _ T_typed).
+  now apply reverse_map_equality_typed.
 Qed.
 
 Local Lemma identity_lift_face_type_substitution f sign side E X p T a b phi e :

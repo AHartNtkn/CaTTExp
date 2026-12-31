@@ -961,6 +961,9 @@ Derived/ChiReverseNaturality.v
 Derived/ChiLeftInverse.v
 Derived/LastRelativeMapNaturality.v
 Derived/ChiForwardNaturality.v
+Derived/ChiLeftRestriction.v
+Derived/ChiRestrictionBoundary.v
+Derived/FamilyChiLeftRestriction.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopChange.v
 Derived/WeightedArrowComparison.v

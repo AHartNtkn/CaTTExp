@@ -59,23 +59,45 @@ Definition family_chi_reverse_second_projection :=
 
 Local Opaque thenm assoc3 wh postc glue cone_beta.
 
+Local Lemma reverse_source_shape :
+  FamilyChiRestrictionReverse.source_path variance side S X t G =
+    ChiReverseLeftArrow.first A T E a point_coordinate loc rs ns coord reassociate_source reassociate_old.
+Proof.
+  unfold FamilyChiRestrictionReverse.source_path, FamilyChiRestrictionReverse.start_path, FamilyChiRestrictionReverse.end_path,
+    FamilyChiRestrictionReverse.original_start, FamilyChiRestrictionReverse.through_T, ChiReverseLeftArrow.first,
+    ChiReverseLeftArrow.reverse_source, ChiReverseLeftArrow.right.
+  reflexivity.
+Qed.
+
+Local Lemma reverse_arrow_shape :
+  w = ChiReverseLeftArrow.partial variance side A T E a point_coordinate loc rs ns z
+    coord reassociate_source reassociate_old w_d.
+Proof.
+  unfold FamilyChiTriangleCoordinates.reverse_w, FamilyChiRestrictionReverse.restricted_arrow,
+    ChiReverseLeftArrow.partial, ChiReverseLeftArrow.r.
+  now rewrite reverse_source_shape.
+Qed.
+
+Local Lemma restored_arrow_shape :
+  restored_arrow = ChiReverseLeftArrow.restored variance side A T E a point_coordinate loc rs ns z
+    coord reassociate_source reassociate_old w_d.
+Proof.
+  unfold restored_arrow, restrict_m, ChiRestrictionEquation.source, ChiRestrictionEquation.target,
+    ChiRestrictionEquation.restrict, ChiRestrictionEquation.tt_, ChiRestrictionEquation.reassociate,
+    ChiReverseLeftArrow.restored, ChiReverseLeftArrow.src, ChiReverseLeftArrow.left, ChiReverseLeftArrow.r.
+  now rewrite reverse_arrow_shape.
+Qed.
+
 Local Lemma point_arrow_type :
   ChiCommaReturn.directed_cone_type variance side T E a A point_coordinate z restored_arrow d beta_point beta_total =
   chi_reverse_left_arrow_type variance side A T E a point_coordinate loc rs ns z coord reassociate_source reassociate_old w_d.
 Proof.
-  unfold chi_reverse_left_arrow_type, ChiCommaReturn.directed_cone_type, ChiCommaReturn.restricted_arrow, ChiCommaReturn.start,
-    ChiCommaReturn.finish, ChiCommaReturn.new_source, ChiCommaReturn.source_of_generator, ChiCommaReturn.new_target,
-    ChiCommaReturn.old_source, chi_comma_source_back, ChiReverseLeftArrow.direct, ChiReverseLeftArrow.restored,
-    ChiReverseLeftArrow.partial, ChiReverseLeftArrow.src, ChiReverseLeftArrow.point, ChiReverseLeftArrow.reversed_r,
-    ChiReverseLeftArrow.r, ChiReverseLeftArrow.first, ChiReverseLeftArrow.point_source, ChiReverseLeftArrow.reverse_source,
-    restored_arrow, restrict_m, ChiRestrictionEquation.target, ChiRestrictionEquation.source, ChiRestrictionEquation.tt_,
-    ChiRestrictionEquation.restrict, ChiRestrictionEquation.reassociate, point_coordinate, beta_point, beta_total,
-    reassociate_source, reassociate_old, FamilyChiTriangleCoordinates.reverse_t, FamilyChiTriangleCoordinates.reverse_z,
-    FamilyChiTriangleCoordinates.reverse_w, FamilyChiRestrictionReverse.restricted_arrow, FamilyChiRestrictionReverse.source_path,
-    FamilyChiRestrictionReverse.start_path, FamilyChiRestrictionReverse.end_path, FamilyChiRestrictionReverse.through_T,
-    FamilyChiRestrictionReverse.original_start, FamilyChiRestrictionReverse.restricted_start, FamilyChiRestrictionReverse.nested_start,
-    FamilyChiRestrictionReverse.original_arrow, FamilyChiRestrictionReverse.restricted_end, FamilyChiRestrictionReverse.t_T,
-    FamilyChiRestrictionReverse.z, FamilyChiRestrictionReverse.d, ChiReverseLeftArrow.left, ChiReverseLeftArrow.right.
+  rewrite restored_arrow_shape.
+  unfold chi_reverse_left_arrow_type, ChiCommaReturn.directed_cone_type, ChiCommaReturn.restricted_arrow,
+    ChiCommaReturn.start, ChiCommaReturn.finish, ChiCommaReturn.new_source, ChiCommaReturn.source_of_generator,
+    ChiCommaReturn.new_target, ChiCommaReturn.old_source, chi_comma_source_back, ChiReverseLeftArrow.direct,
+    ChiReverseLeftArrow.src, ChiReverseLeftArrow.point, ChiReverseLeftArrow.reversed_r, ChiReverseLeftArrow.r,
+    ChiReverseLeftArrow.point_source, ChiReverseLeftArrow.left, ChiReverseLeftArrow.right.
   reflexivity.
 Qed.
 

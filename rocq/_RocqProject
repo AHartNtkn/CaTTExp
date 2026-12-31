@@ -993,6 +993,7 @@ Derived/FamilyChiFirstTriangle.v
 Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v
 Derived/FamilyChiReverseSecondProjection.v
+Derived/FamilyChiReverseRightPaths.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

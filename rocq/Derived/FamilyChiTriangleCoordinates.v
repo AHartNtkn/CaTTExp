@@ -3,9 +3,9 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluationPostcomposition PullbackEndpointProjectionPasting PullbackConeComparison LiftArrowTransformEquations FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
   FibrationPremiseTyping FibrationUnaryWhiskering ProductProjectionTyping PullbackFormation PullbackLiftTotalArrow ResidualFormation ResultTypeFormation
-  SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport.
+  SelfPullCellCoherences SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiLeftArrowReadout ChiLeftCoordinates ChiLeftRestriction ChiPullbackSection ChiRestrictionCoordinates
-  ChiRestrictionEquation ChiRightCoordinate ChiRightKNormalization ChiTriangleCoordinatePasting ChiTriangleCommaReturn ChiTriangleSourcePosting ChiTriangleSourceReturn ChiPostMapPasting FamilyChiLeftRestriction FamilyChiRestriction
+  ChiRestrictionEquation ChiRightCoordinate ChiRightKNormalization ChiTriangleCoordinatePasting ChiTriangleCommaReturn ChiTriangleSourcePosting ChiTriangleSourceReturn ChiTriangleUpperSource ChiPostMapPasting FamilyChiLeftRestriction FamilyChiRestriction
   FamilyChiRestrictionCone FamilyChiRestrictionReverse FamilyChiRestrictionSquareProjection FibrationCommaTyping.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -155,6 +155,36 @@ Local Definition lower_source_type :=
   chi_triangle_lower_source_type W A (gen L 0) T E forward (gen Q 2) (gen L 1) left_t restrict_left a first_end
     (family_chi_restriction_second_projection variance side S X t G) (left_beta true) lower_source_last.
 
+Definition family_chi_first_triangle_upper_source :=
+  chi_triangle_upper_source W A W V T E (gen L 0) forward backward (gen J 1) reverse_t h a (gen Q 2) (gen L 1)
+    (gen J 1) (reverse_beta true) (family_chi_coordinate_comparison variance side S X t G) left_return.
+Local Definition upper_source_type :=
+  chi_triangle_upper_source_type W A W V T E (gen L 0) forward backward (gen J 1) reverse_t h a (gen Q 2) (gen L 1)
+    (gen J 1) (reverse_beta true) (family_chi_coordinate_comparison variance side S X t G) left_return.
+
+Local Definition upper_loop_piece :=
+  ChiTriangleUpperSource.actual W A W V T E (gen L 0) forward backward (gen J 1) reverse_t h a (gen Q 2) (gen L 1)
+    (gen J 1) (reverse_beta true) (family_chi_coordinate_comparison variance side S X t G) left_return.
+Local Definition lower_loop_piece :=
+  chi_triangle_lower_source_path W A (gen L 0) T E forward (gen Q 2) (gen L 1) left_t restrict_left a first_end
+    (family_chi_restriction_second_projection variance side S X t G) (left_beta true) lower_source_last.
+Local Definition old_coordinate := thenm A (gen L 0) T (gen Q 2) (gen L 1).
+Local Definition old_flat := thenm A T E old_coordinate a.
+Local Definition old_nested := thenm A (gen L 0) E (gen Q 2) (thenm (gen L 0) T E (gen L 1) a).
+Local Definition old_input := thenm W A E forward old_nested.
+Local Definition posted_left_return := PullbackEndpointProjectionPasting.post_path W T E a comma_post_left comma_post_end left_return.
+Local Definition old_associate := assoc3 W A T E forward old_coordinate a.
+Local Definition old_whisker := wh W A E forward old_flat old_nested (assoc3 A (gen L 0) T E (gen Q 2) (gen L 1) a).
+
+Definition family_chi_first_triangle_source_loop :=
+  chi_triangle_source_loop W E first_end old_input upper_loop_piece lower_loop_piece.
+Definition family_chi_first_triangle_source_return :=
+  chi_triangle_source_return W E first_end (thenm W T E left_t a) (thenm W T E comma_post_left a)
+    (thenm W A E forward old_flat) old_input lower_source_last posted_left_return old_associate old_whisker
+    upper_loop_piece lower_loop_piece family_chi_first_triangle_upper_source family_chi_first_triangle_lower_source.
+Local Definition source_return_type :=
+  eqq W E first_end first_end family_chi_first_triangle_source_loop (reflT (mapT W E) first_end).
+
 Definition family_chi_first_triangle_transported_arrow :=
   PullbackLiftTotalArrow.move_lift_leg variance side W E carried_start carried_finish first_end (gen J 2)
     start_path finish_path
@@ -260,7 +290,9 @@ Record first_triangle_checks (Sigma : list opaque) (Gamma : list ty) : Prop := {
   source_posting_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_source_posting source_posting_type);
   total_regrouped_return_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_total_regrouped_return total_regrouped_return_type);
   total_operational_return_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_total_operational_return total_operational_return_type);
-  lower_source_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_lower_source lower_source_type)
+  lower_source_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_lower_source lower_source_type);
+  upper_source_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_upper_source upper_source_type);
+  source_return_checked : derivable Sigma (j_tm Gamma family_chi_first_triangle_source_return source_return_type)
 }.
 
 Local Lemma first_triangle_coordinates_and_return_typed Sigma Gamma :
@@ -311,7 +343,7 @@ Proof.
   destruct (family_chi_restriction_cone_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
     as (forward_type & forward_first & forward_second).
   destruct (family_chi_restriction_reverse_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
-    as (_ & backward_type).
+    as (pullback_coordinate & backward_type).
   destruct (left_lift_coordinate_pair_typed variance side E V (thenm V T E h a) Sigma Gamma A reverse_t reverse_z reverse_w
     registry V_type E_type restricted_a backward_type) as (backward_first & backward_second).
   fold J in backward_first, backward_second.
@@ -368,6 +400,56 @@ Proof.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ formed) as (_ & _ & normalized_path & _).
   pose proof (thenm_typed Sigma Gamma W A W forward backward W_type A_type W_type forward_type backward_type)
     as roundtrip_type.
+  pose proof (thenm_typed Sigma Gamma W V T (gen J 1) h W_type V_type T_type t_J_type h_type) as left_t_type.
+  pose proof (thenm_typed Sigma Gamma W V E (gen J 1) endpoint W_type V_type E_type t_J_type restricted_a) as first_end_type.
+  pose proof (assoc3_typed Sigma Gamma W V T E (gen J 1) h a W_type V_type T_type E_type t_J_type h_type a_type)
+    as last_path.
+  change (derivable Sigma (j_tm Gamma (left_beta true) (eqm W T (thenm W (gen L 0) T restrict_left (gen L 1)) left_t)))
+    in left_first.
+  pose proof (chi_triangle_lower_source_typed Sigma Gamma W A (gen L 0) T E forward (gen Q 2) (gen L 1) left_t restrict_left a
+    first_end (family_chi_restriction_second_projection variance side S X t G) (left_beta true) lower_source_last
+    registry W_type A_type L_type T_type E_type forward_type d_type t_L_type left_t_type restrict_left_type a_type
+    first_end_type forward_second left_first last_path) as lower_source.
+  destruct (FamilyChiRestrictionSquareProjection.pair_inputs variance side S X t G Sigma Gamma T
+    comma_post_start comma_post_corner comma_post_end comma_post_prefix _
+    normalized_path) as (_ & _ & _ & _ & tail_typed).
+  destruct (FamilyChiRestrictionSquareProjection.pair_inputs variance side S X t G Sigma Gamma T
+    comma_post_corner comma_post_left comma_post_end pulled_middle left_return tail_typed)
+    as (_ & _ & _ & _ & left_return_typed).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry backward_first)) as backward_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ backward_formed) as (_ & _ & reverse_t_type & _).
+  pose proof (chi_triangle_upper_source_typed Sigma Gamma W A W V T E (gen L 0) forward backward (gen J 1)
+    reverse_t h a (gen Q 2) (gen L 1) (gen J 1) (reverse_beta true)
+    (family_chi_coordinate_comparison variance side S X t G) left_return registry
+    W_type A_type W_type V_type T_type E_type L_type forward_type backward_type t_J_type reverse_t_type h_type a_type
+    d_type t_L_type t_J_type backward_first pullback_coordinate left_return_typed) as upper_source.
+  pose proof (thenm_typed Sigma Gamma A (gen L 0) T (gen Q 2) (gen L 1) A_type L_type T_type d_type t_L_type)
+    as old_coordinate_type.
+  pose proof (thenm_typed Sigma Gamma A T E old_coordinate a A_type T_type E_type old_coordinate_type a_type) as old_flat_type.
+  pose proof (thenm_typed Sigma Gamma (gen L 0) T E (gen L 1) a L_type T_type E_type t_L_type a_type) as old_L_type.
+  pose proof (thenm_typed Sigma Gamma A (gen L 0) E (gen Q 2) (thenm (gen L 0) T E (gen L 1) a)
+    A_type L_type E_type d_type old_L_type) as old_nested_type.
+  pose proof (thenm_typed Sigma Gamma W A E forward old_nested W_type A_type E_type forward_type old_nested_type) as old_input_type.
+  pose proof (thenm_typed Sigma Gamma W A E forward old_flat W_type A_type E_type forward_type old_flat_type) as old_whiskered_type.
+  pose proof (assoc3_typed Sigma Gamma A (gen L 0) T E (gen Q 2) (gen L 1) a A_type L_type T_type E_type d_type t_L_type a_type)
+    as old_reverse_assoc.
+  pose proof (wh_typed Sigma Gamma W A E forward old_flat old_nested _
+    registry W_type A_type E_type forward_type old_flat_type old_nested_type old_reverse_assoc) as old_whisker_type.
+  pose proof (assoc3_typed Sigma Gamma W A T E forward old_coordinate a W_type A_type T_type E_type forward_type
+    old_coordinate_type a_type) as old_associate_type.
+  pose proof (thenm_typed Sigma Gamma W A T forward old_coordinate W_type A_type T_type forward_type old_coordinate_type)
+    as over_left_type.
+  pose proof (thenm_typed Sigma Gamma W T E comma_post_left a W_type T_type E_type over_left_type a_type)
+    as posted_old_type.
+  pose proof (thenm_typed Sigma Gamma W T E left_t a W_type T_type E_type left_t_type a_type) as posted_left_type.
+  pose proof (sphere_post_equation_typed Sigma Gamma W T E comma_post_left comma_post_end left_return a
+    registry W_type T_type E_type over_left_type left_t_type left_return_typed a_type) as posted_return_type.
+  pose proof (chi_triangle_source_return_typed Sigma Gamma W E first_end (thenm W T E left_t a)
+    (thenm W T E comma_post_left a) (thenm W A E forward old_flat) old_input lower_source_last posted_left_return
+    old_associate old_whisker upper_loop_piece lower_loop_piece family_chi_first_triangle_upper_source
+    family_chi_first_triangle_lower_source registry W_type E_type first_end_type posted_left_type posted_old_type
+    old_whiskered_type old_input_type last_path posted_return_type old_associate_type old_whisker_type upper_source lower_source)
+    as source_return.
   constructor.
   - exact cancelled.
   - exact comma_path.
@@ -385,16 +467,9 @@ Proof.
       t_J_type h_type a_type comma_path normalized_path normalized).
   - exact regrouped.
   - exact operational.
-  - pose proof (thenm_typed Sigma Gamma W V T (gen J 1) h W_type V_type T_type t_J_type h_type) as left_t_type.
-    pose proof (thenm_typed Sigma Gamma W V E (gen J 1) endpoint W_type V_type E_type t_J_type restricted_a) as first_end_type.
-    pose proof (assoc3_typed Sigma Gamma W V T E (gen J 1) h a W_type V_type T_type E_type t_J_type h_type a_type)
-      as last_path.
-    change (derivable Sigma (j_tm Gamma (left_beta true) (eqm W T (thenm W (gen L 0) T restrict_left (gen L 1)) left_t)))
-      in left_first.
-    exact (chi_triangle_lower_source_typed Sigma Gamma W A (gen L 0) T E forward (gen Q 2) (gen L 1) left_t restrict_left a
-      first_end (family_chi_restriction_second_projection variance side S X t G) (left_beta true) lower_source_last
-      registry W_type A_type L_type T_type E_type forward_type d_type t_L_type left_t_type restrict_left_type a_type
-      first_end_type forward_second left_first last_path).
+  - exact lower_source.
+  - exact upper_source.
+  - exact source_return.
 Qed.
 
 Theorem family_chi_first_triangle_coordinates_typed Sigma Gamma :
@@ -488,5 +563,27 @@ Theorem family_chi_first_triangle_lower_source_typed Sigma Gamma :
 Proof.
   intros registry X_type S_type t_type family.
   exact (lower_source_checked _ _ (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
+Qed.
+Theorem family_chi_first_triangle_upper_source_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_upper_source upper_source_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (upper_source_checked _ _ (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
+Qed.
+Theorem family_chi_first_triangle_source_return_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_source_return source_return_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (source_return_checked _ _ (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
 Qed.
 End Triangle.

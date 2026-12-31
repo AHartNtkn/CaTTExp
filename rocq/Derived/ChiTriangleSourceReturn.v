@@ -1,9 +1,9 @@
 (* The lower four source transports factor through the left comma-coordinate return. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution DirectedEndpointTransportLaws CylinderEvaluationPostcomposition PasteSubstitution
-  Presupposition PullbackConeBaseNaturality PullbackEndpointProjectionPasting RunSound SelfPullDataSubstitution
+From CaTTExp.Facts Require Import CompleteSubstitution ContractionReflexivityTyping ConeSubstitution DirectedEndpointTransportLaws CylinderEvaluationPostcomposition PasteSubstitution
+  Presupposition ResultTypeFormation PullbackConeBaseNaturality PullbackConeComparison PullbackEndpointProjectionPasting RunSound SelfPullDataSubstitution
   SubstitutionJudgment TermFormation UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiForwardCoordinateReturn ChiLeftInverse.
+From CaTTExp.Derived Require Import ChiForwardCoordinateReturn ChiLeftInverse ChiPostMapPasting.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.
@@ -105,4 +105,87 @@ Proof.
     apply arguments_empty_iff. exact (term_context _ _ _ _ W_type). }
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input generic) as checked.
   unfold args in checked. now rewrite template_instance in checked.
+Qed.
+
+Local Definition cancellation_parameters :=
+  [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
+   eqm (v 0) (v 1) (v 3) (v 2); eqm (v 0) (v 1) (v 4) (v 3); eqm (v 0) (v 1) (v 4) (v 5);
+   eqm (v 0) (v 1) (v 5) (v 6)].
+Local Definition source_inward W E c b f g d l m n p :=
+  glue (mH W E) [d; g; f; b; c] [(1, 0, p); (2, 1, n); (2, 3, m); (3, 4, l)] 0 4.
+Local Definition source_outward W E c b f g d l m n p :=
+  glue (mH W E) [c; b; f; g; d] [(1, 0, l); (2, 1, m); (2, 3, n); (3, 4, p)] 0 4.
+Local Definition cancellation_type W E c b f g d l m n p :=
+  eqq W E c c (cylinder_endpoint_chain W E c d c (source_outward W E c b f g d l m n p) (source_inward W E c b f g d l m n p))
+    (reflT (mapT W E) c).
+
+Local Definition source_cancellation W E c b f g d l m n p :=
+  gencoh cancellation_parameters
+    (cancellation_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10))
+    [W; E; c; b; f; g; d; l; m; n; p].
+Local Lemma source_cancellation_typed Sigma Gamma W E c b f g d l m n p :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma c (mapT W E)) -> derivable Sigma (j_tm Gamma b (mapT W E)) ->
+  derivable Sigma (j_tm Gamma f (mapT W E)) -> derivable Sigma (j_tm Gamma g (mapT W E)) ->
+  derivable Sigma (j_tm Gamma d (mapT W E)) ->
+  derivable Sigma (j_tm Gamma l (eqm W E b c)) -> derivable Sigma (j_tm Gamma m (eqm W E f b)) ->
+  derivable Sigma (j_tm Gamma n (eqm W E f g)) -> derivable Sigma (j_tm Gamma p (eqm W E g d)) ->
+  derivable Sigma (j_tm Gamma (source_cancellation W E c b f g d l m n p) (cancellation_type W E c b f g d l m n p)).
+Proof.
+  intros registry W_type E_type c_type b_type f_type g_type d_type l_type m_type n_type p_type.
+  set (D := tel_ctx cancellation_parameters).
+  set (A := cancellation_type (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
+  set (args := [p; n; m; l; d; g; f; b; c; E; W]).
+  assert (generic : derivable [] (j_tm D (source_cancellation (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4)
+    (v 3) (v 2) (v 1) (v 0)) A)).
+  { assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
+    apply (run_sound [] 76 [] _ empty). vm_compute. reflexivity. }
+  pose proof (derivable_registry_extension [] Sigma _ generic) as typed.
+  assert (input : derivable Sigma (j_sub Gamma args D)).
+  { apply substitution_iff. split; [exact (term_context _ _ _ _ typed)|].
+    repeat (apply arguments_ext_iff; split; [|assumption]).
+    apply arguments_empty_iff. exact (term_context _ _ _ _ W_type). }
+  pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input typed) as result.
+  assert (instance : cancellation_type W E c b f g d l m n p = A[^ args]) by (lazy; reflexivity).
+  now rewrite <- instance in result.
+Qed.
+
+Definition chi_triangle_source_loop W E c d up down := cylinder_endpoint_chain W E c d c up down.
+Definition chi_triangle_source_return W E c b f g d l m n p up down up_eq down_eq :=
+  let up' := source_outward W E c b f g d l m n p in
+  let down' := source_inward W E c b f g d l m n p in
+  PullbackConeComparison.square_chain W E c c (chi_triangle_source_loop W E c d up down)
+    (chi_triangle_source_loop W E c d up' down') (reflT (mapT W E) c)
+    (chi_map_paste_congruence W E c d c up up' down down' up_eq down_eq)
+    (source_cancellation W E c b f g d l m n p).
+
+Theorem chi_triangle_source_return_typed Sigma Gamma W E c b f g d l m n p up down up_eq down_eq :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma c (mapT W E)) -> derivable Sigma (j_tm Gamma b (mapT W E)) ->
+  derivable Sigma (j_tm Gamma f (mapT W E)) -> derivable Sigma (j_tm Gamma g (mapT W E)) ->
+  derivable Sigma (j_tm Gamma d (mapT W E)) ->
+  derivable Sigma (j_tm Gamma l (eqm W E b c)) -> derivable Sigma (j_tm Gamma m (eqm W E f b)) ->
+  derivable Sigma (j_tm Gamma n (eqm W E f g)) -> derivable Sigma (j_tm Gamma p (eqm W E g d)) ->
+  derivable Sigma (j_tm Gamma up_eq (eqq W E c d up (source_outward W E c b f g d l m n p))) ->
+  derivable Sigma (j_tm Gamma down_eq (eqq W E d c down (source_inward W E c b f g d l m n p))) ->
+  derivable Sigma (j_tm Gamma (chi_triangle_source_return W E c b f g d l m n p up down up_eq down_eq)
+    (eqq W E c c (chi_triangle_source_loop W E c d up down) (reflT (mapT W E) c))).
+Proof.
+  intros registry W_type E_type c_type b_type f_type g_type d_type l_type m_type n_type p_type upper lower.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry upper)) as upper_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ upper_formed) as (_ & up_type & up'_type & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry lower)) as lower_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ lower_formed) as (_ & down_type & down'_type & _).
+  pose proof (chi_map_paste_congruence_typed Sigma Gamma W E c d c _ _ _ _ _ _
+    W_type E_type c_type d_type c_type up_type up'_type down_type down'_type upper lower) as normalized.
+  pose proof (source_cancellation_typed Sigma Gamma W E c b f g d l m n p registry
+    W_type E_type c_type b_type f_type g_type d_type l_type m_type n_type p_type) as cancelled.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry normalized)) as normalized_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ normalized_formed) as (_ & original_type & normalized_type & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry cancelled)) as cancelled_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ cancelled_formed) as (_ & _ & identity_type & _).
+  exact (PullbackConeComparison.square_chain_typed Sigma Gamma W E c c _ _ _ _ _
+    W_type E_type c_type c_type original_type normalized_type identity_type normalized cancelled).
 Qed.

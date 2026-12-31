@@ -972,6 +972,7 @@ Derived/ChiRestrictionBoundary.v
 Derived/ChiRestrictionLastInstance.v
 Derived/FamilyChiLeftRestriction.v
 Derived/FamilyChiRestrictionCone.v
+Derived/FamilyChiRestrictionSquareProjection.v
 Derived/PullbackCoordinateComparison.v
 Derived/FamilyChiRestrictionReverse.v
 Derived/FamilyChiTriangleCoordinates.v

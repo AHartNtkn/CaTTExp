@@ -1,9 +1,9 @@
 (* Project each edge of a three-edge map pasting. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping GenericTemplateInstantiation JudgmentPresentations
-  PasteSubstitution PostcompositionSubstitution Presupposition RunSound SelfPullPasteFormation
+  PasteSubstitution PostcompositionSubstitution PullbackEndpointProjectionPasting Presupposition RunSound SelfPullPasteFormation
   SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import ChiLeftInverse ChiPostMapPasting.
+From CaTTExp.Derived Require Import ChiLeftInverse.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -15,13 +15,13 @@ Definition chi_map_triple (reverse_last : bool) W R a b c d e f g :=
 
 Definition chi_post_map_triple_path reverse_last W R T p a b c d e f g :=
   let image m := thenm W R T m p in
-  let post := chi_post_map_path W R T p in
+  let post := PullbackEndpointProjectionPasting.post_path W R T p in
   chi_map_triple reverse_last W T (image a) (image b) (image c) (image d)
     (post a b e) (post b c f) (if reverse_last then post d c g else post c d g).
 
 Definition chi_post_map_triple_type (forward : bool) reverse_last W R T p a b c d e f g :=
   let source := thenm W R T a p in let target := thenm W R T d p in
-  let before := chi_post_map_path W R T p a d (chi_map_triple reverse_last W R a b c d e f g) in
+  let before := PullbackEndpointProjectionPasting.post_path W R T p a d (chi_map_triple reverse_last W R a b c d e f g) in
   let after := chi_post_map_triple_path reverse_last W R T p a b c d e f g in
   if forward then eqq W T source target before after else eqq W T source target after before.
 
@@ -47,20 +47,15 @@ Local Lemma triple_inputs Sigma Gamma reverse_last W R a b c d e f g :
 Proof.
   intro typed.
   apply term_derivation_iff in typed as (premises & row & derived).
-  destruct reverse_last.
-  - change (Some ([j_ty SelfPullPasteFormation.three_domain SelfPullPasteFormation.three_codomain; j_side (s_coherent SelfPullPasteFormation.three_domain SelfPullPasteFormation.three_codomain);
+  destruct reverse_last;
+  [ change (Some ([j_ty SelfPullPasteFormation.three_domain SelfPullPasteFormation.three_codomain; j_side (s_coherent SelfPullPasteFormation.three_domain SelfPullPasteFormation.three_codomain);
         j_sub Gamma [g; f; e; d; c; b; a; R; W] SelfPullPasteFormation.three_domain], eqm W R a d) =
-      Some (premises, eqm W R a d)) in row.
-    inversion row; subst premises;
-    pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail derived))) as arguments;
-    apply substitution_iff in arguments as [_ arguments];
-    repeat (apply arguments_ext_iff in arguments as [arguments ?]);
-    repeat split; assumption.
-  - change (Some ([j_ty ChiLeftInverse.chain_domain ChiLeftInverse.chain_codomain;
+      Some (premises, eqm W R a d)) in row
+  | change (Some ([j_ty ChiLeftInverse.chain_domain ChiLeftInverse.chain_codomain;
         j_side (s_coherent ChiLeftInverse.chain_domain ChiLeftInverse.chain_codomain);
         j_sub Gamma [g; f; e; d; c; b; a; R; W] ChiLeftInverse.chain_domain], eqm W R a d) =
-      Some (premises, eqm W R a d)) in row.
-    inversion row; subst premises;
+      Some (premises, eqm W R a d)) in row ].
+  all: inversion row; subst premises;
     pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail derived))) as arguments;
     apply substitution_iff in arguments as [_ arguments];
     repeat (apply arguments_ext_iff in arguments as [arguments ?]);
@@ -68,8 +63,8 @@ Proof.
 Qed.
 
 Local Lemma post_path_substitution sigma W R T p a b e :
-  sub sigma (chi_post_map_path W R T p a b e) =
-  chi_post_map_path (sub sigma W) (sub sigma R) (sub sigma T) (sub sigma p) (sub sigma a) (sub sigma b) (sub sigma e).
+  sub sigma (PullbackEndpointProjectionPasting.post_path W R T p a b e) =
+  PullbackEndpointProjectionPasting.post_path (sub sigma W) (sub sigma R) (sub sigma T) (sub sigma p) (sub sigma a) (sub sigma b) (sub sigma e).
 Proof.
   pose proof (f_equal term (postc_substitution sigma (Hm W R a b) e T p ltac:(discriminate))) as comparison.
   now rewrite subst_hm in comparison.

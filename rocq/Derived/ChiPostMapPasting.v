@@ -1,14 +1,9 @@
 (* Postcomposition distributes over a pasted pair of map equations. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Presupposition RunSound
+From CaTTExp.Facts Require Import CoherenceSound CylinderEvaluationPostcomposition PullbackEndpointProjectionPasting ContractionReflexivityTyping Presupposition RunSound
   SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.
-
-Definition chi_map_paste W X a b c e f :=
-  glue (mH W X) [a; b; c] [(0, 1, e); (1, 2, f)] 0 2.
-
-Definition chi_post_map_path W R T p a b e := term (postc (Cel (Hm W R a b) e) T p).
 
 Local Definition parameters :=
   [star; star; star; mapT (v 1) (v 2); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
@@ -16,9 +11,9 @@ Local Definition parameters :=
 
 Definition chi_post_map_paste_type (forward : bool) W R T p a b c e f :=
   let image x := thenm W R T x p in
-  let paste_then_post := chi_post_map_path W R T p a c (chi_map_paste W R a b c e f) in
-  let post_then_paste := chi_map_paste W T (image a) (image b) (image c)
-    (chi_post_map_path W R T p a b e) (chi_post_map_path W R T p b c f) in
+  let paste_then_post := PullbackEndpointProjectionPasting.post_path W R T p a c (cylinder_endpoint_chain W R a b c e f) in
+  let post_then_paste := cylinder_endpoint_chain W T (image a) (image b) (image c)
+    (PullbackEndpointProjectionPasting.post_path W R T p a b e) (PullbackEndpointProjectionPasting.post_path W R T p b c f) in
   if forward then eqq W T (image a) (image c) paste_then_post post_then_paste
   else eqq W T (image a) (image c) post_then_paste paste_then_post.
 
@@ -61,7 +56,7 @@ Local Definition congruence_parameters :=
    eqq (v 0) (v 1) (v 2) (v 3) (v 5) (v 6);
    eqq (v 0) (v 1) (v 3) (v 4) (v 7) (v 8)].
 Local Definition congruence_type W X a b c e e' f f' :=
-  eqq W X a c (chi_map_paste W X a b c e f) (chi_map_paste W X a b c e' f').
+  eqq W X a c (cylinder_endpoint_chain W X a b c e f) (cylinder_endpoint_chain W X a b c e' f').
 
 Definition chi_map_paste_congruence W X a b c e e' f f' he hf :=
   gencoh congruence_parameters (congruence_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))

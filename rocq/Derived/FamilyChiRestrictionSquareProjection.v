@@ -1,9 +1,9 @@
 (* Project the ordinary χ pullback square comparison to the original comma object. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping FamilyPullbackCommaTyping FamilyPullbackLifts
+From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluationPostcomposition FamilyPullbackCommaTyping FamilyPullbackLifts
   FibrationCommaFormation FibrationPremiseTyping LiftArrowTransformEquations PastedSquareCancellation PullbackConeCenterComputation PullbackSquareProjectionCompatibility
-  ProductProjectionTyping PullbackConeComparison PullbackFormation PullbackSquareProjectionRestriction
+  ProductProjectionTyping PullbackConeComparison PullbackEndpointProjectionPasting PullbackFormation PullbackSquareProjectionRestriction
   ResidualFormation ResultTypeFormation SphereBridgeTyping.
 From CaTTExp.Derived Require Import ChiConeStructures ChiPostMapPasting ChiPostMapTriple ChiPullbackSection ChiRestrictionCoordinates FamilyChiLeftRestriction
   FamilyChiRestriction FamilyChiRestrictionCone FibrationCommaTyping.
@@ -44,16 +44,15 @@ Local Definition nested_right := thenm W A R forward (thenm A H R (gen Q 1) righ
 Local Definition nested_left := thenm W A R forward (thenm A L R (gen Q 2) old_chi).
 Local Definition beta_first := family_chi_restriction_projection variance side S X t G.
 Local Definition beta_second := family_chi_restriction_second_projection variance side S X t G.
-Local Definition posted_first := term (postc (sphere_map_equation W H first new_chi beta_first) R right_restriction).
-Local Definition posted_second := term (postc (sphere_map_equation W L second left_restriction beta_second) R old_chi).
+Local Definition posted_first := PullbackEndpointProjectionPasting.post_path W H R right_restriction first new_chi beta_first.
+Local Definition posted_second := PullbackEndpointProjectionPasting.post_path W L R old_chi second left_restriction beta_second.
 Local Definition carried_square := wh W A R forward
   (thenm A H R (gen Q 1) right_restriction) (thenm A L R (gen Q 2) old_chi) (gen Q 3).
-Local Definition square_on_projections := glue (mH W R) [source; nested_right; nested_left; via_left]
-  [(0, 1, assoc3 W A H R forward (gen Q 1) right_restriction); (1, 2, carried_square);
-   (3, 2, assoc3 W A L R forward (gen Q 2) old_chi)] 0 3.
-Local Definition left_route := glue (mH W R) [source; via_right; target] [(0, 1, posted_first); (1, 2, given)] 0 2.
-Local Definition right_route :=
-  glue (mH W R) [source; via_left; target] [(0, 1, square_on_projections); (1, 2, posted_second)] 0 2.
+Local Definition square_on_projections := three (mH W R) source nested_right nested_left via_left
+  (assoc3 W A H R forward (gen Q 1) right_restriction) carried_square
+  (assoc3 W A L R forward (gen Q 2) old_chi).
+Local Definition left_route := cylinder_endpoint_chain W R source via_right target posted_first given.
+Local Definition right_route := cylinder_endpoint_chain W R source via_left target square_on_projections posted_second.
 Local Definition ordinary :=
   pullback_square_projection_compatibility H L R right_restriction old_chi W new_chi left_restriction given.
 
@@ -63,10 +62,10 @@ Definition family_chi_restriction_projected_square_type :=
   PullbackConeCenterComputation.post_equation_type W R T pi source target left_route right_route.
 
 Local Definition project m := thenm W R T m pi.
-Local Definition post a b e := chi_post_map_path W R T pi a b e.
-Local Definition distributed_left := chi_map_paste W T (project source) (project via_right) (project target)
+Local Definition post a b e := PullbackEndpointProjectionPasting.post_path W R T pi a b e.
+Local Definition distributed_left := cylinder_endpoint_chain W T (project source) (project via_right) (project target)
   (post source via_right posted_first) (post via_right target given).
-Local Definition distributed_right := chi_map_paste W T (project source) (project via_left) (project target)
+Local Definition distributed_right := cylinder_endpoint_chain W T (project source) (project via_left) (project target)
   (post source via_left square_on_projections) (post via_left target posted_second).
 Local Definition project_left := chi_post_map_paste false W R T pi source via_right target posted_first given.
 Local Definition project_right := chi_post_map_paste true W R T pi source via_left target square_on_projections posted_second.
@@ -110,9 +109,9 @@ Local Definition ordinary_projected_edges :=
 Local Definition post_first := post source via_right posted_first.
 Local Definition post_second := post via_left target posted_second.
 Local Definition fully_projected_left :=
-  chi_map_paste W T (project source) (project via_right) (project target) post_first supplied_projected_edges.
+  cylinder_endpoint_chain W T (project source) (project via_right) (project target) post_first supplied_projected_edges.
 Local Definition fully_projected_right :=
-  chi_map_paste W T (project source) (project via_left) (project target) ordinary_projected_edges post_second.
+  cylinder_endpoint_chain W T (project source) (project via_left) (project target) ordinary_projected_edges post_second.
 Local Definition left_edges_return :=
   chi_post_map_triple false false W R T pi via_right right_point left_point target
     right_naturality carrier_change left_naturality.
@@ -149,51 +148,10 @@ Proof.
     PullbackSquareProjectionCompatibility.args source target left_route right_route square_on_projections carried_square
     nested_right nested_left via_right via_left posted_first posted_second first second beta_first beta_second
     family_chi_restriction_projection family_chi_restriction_second_projection family_chi_restriction_cone
-    into_pull family_chi_restriction_pullback Q A forward sphere_map_equation].
+    into_pull family_chi_restriction_pullback Q A forward three cylinder_endpoint_chain PullbackEndpointProjectionPasting.post_path].
   reflexivity.
 Qed.
 
-Theorem family_chi_restriction_projected_square_typed Sigma Gamma :
-  definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma S star) ->
-  derivable Sigma (j_tm Gamma t (mapT S X)) ->
-  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
-  derivable Sigma (j_tm Gamma family_chi_restriction_projected_square family_chi_restriction_projected_square_type).
-Proof.
-  intros registry X_type S_type t_type family.
-  destruct (family_chi_left_restriction_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
-    as (left_type & _ & _ & _ & _ & _ & new_chi_type & square_type).
-  destruct (family_chi_restriction_pullback_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
-    as (right_type & _).
-  destruct (chosen_chi_inverse_data_typed variance side X G Sigma Gamma registry X_type family)
-    as (L_type & R_type & old_chi_type & _).
-  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] H)
-    (Logic.proj2 (term_presupposition _ _ _ _ registry new_chi_type))) as (_ & H_type & W_source).
-  pose proof (Forall_inv W_source) as W_type.
-  rewrite FamilyChiRestrictionCone.square_shape in square_type.
-  pose proof (pullback_square_projection_compatibility_typed H L R right_restriction old_chi W new_chi left_restriction
-    given Sigma Gamma registry H_type L_type R_type right_type old_chi_type W_type new_chi_type left_type square_type)
-    as ordinary_typed.
-  rewrite square_routes_shape in ordinary_typed.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry ordinary_typed)) as formed.
-  change (derivable Sigma (j_ty Gamma (cell Eq 1 (eqm W R source target) left_route right_route))) in formed.
-  destruct (reflexivity_cell_premises _ _ _ _ _ _ _ formed) as (paths & left_path & right_path & _).
-  destruct (reflexivity_cell_premises _ _ _ _ _ _ _ paths) as (_ & source_type & target_type & _).
-  pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as parts.
-  pose proof (parts 0 ltac:(cbv; lia)) as E_type.
-  pose proof (parts 1 ltac:(cbv; lia)) as p_type.
-  pose proof (parts 2 ltac:(cbv; lia)) as a_type.
-  pose proof (parts 4 ltac:(cbv; lia)) as ell_type.
-  destruct (fibration_comma_typed Sigma Gamma variance side E X p registry E_type X_type p_type)
-    as (T_type & u_type & _).
-  destruct (family_pullback_comma_typed Sigma Gamma variance side E S X p t registry
-    E_type S_type X_type p_type t_type) as (V_type & _ & _ & _ & h_type & _).
-  destruct (chi_restriction_coordinates_typed variance side E X p T u a ell V h Sigma Gamma registry
-    E_type X_type p_type T_type u_type a_type ell_type V_type h_type) as (_ & pi_type & _).
-  exact (PullbackConeCenterComputation.post_equation_typed Sigma Gamma W R T pi source target left_route right_route
-    ordinary W_type R_type T_type pi_type source_type target_type left_path right_path ordinary_typed).
-Qed.
 Local Lemma square_ends Sigma Gamma U m n l r e :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma e (eqq W U m n l r)) ->
@@ -212,13 +170,13 @@ Local Lemma normalized_square_and_edges_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma S star) ->
   derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_restriction_projected_square family_chi_restriction_projected_square_type) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_distributed_square family_chi_restriction_distributed_square_type) /\
   (derivable Sigma (j_tm Gamma family_chi_supplied_square_posted_edges family_chi_supplied_square_posted_edges_type) /\
    derivable Sigma (j_tm Gamma family_chi_ordinary_square_posted_edges family_chi_ordinary_square_posted_edges_type)) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_normalized_square family_chi_restriction_normalized_square_type).
 Proof.
   intros registry X_type S_type t_type family.
-  pose proof (family_chi_restriction_projected_square_typed Sigma Gamma registry X_type S_type t_type family) as comparison.
   destruct (family_chi_left_restriction_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
     as (left_type & _ & _ & _ & _ & _ & new_chi_type & square_type).
   destruct (family_chi_restriction_pullback_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
@@ -263,6 +221,15 @@ Proof.
     E_type S_type X_type p_type t_type) as (V_type & _ & _ & _ & h_type & _).
   destruct (chi_restriction_coordinates_typed variance side E X p T u a ell V h Sigma Gamma registry
     E_type X_type p_type T_type u_type a_type ell_type V_type h_type) as (_ & pi_type & _).
+  pose proof (pullback_square_projection_compatibility_typed H L R right_restriction old_chi W new_chi left_restriction
+    given Sigma Gamma registry H_type L_type R_type right_type old_chi_type W_type new_chi_type left_type square_type)
+    as ordinary_typed.
+  rewrite square_routes_shape in ordinary_typed.
+  destruct (square_ends Sigma Gamma R source target left_route right_route ordinary registry ordinary_typed)
+    as (left_path & right_path).
+  pose proof (PullbackConeCenterComputation.post_equation_typed Sigma Gamma W R T pi source target left_route right_route
+    ordinary W_type R_type T_type pi_type source_type target_type left_path right_path ordinary_typed) as comparison.
+  split; [exact comparison|].
   pose proof (chi_post_map_paste_typed Sigma Gamma false W R T pi source via_right target posted_first given
     W_type R_type T_type pi_type source_type via_right_type target_type first_leg square_type) as left_expanded.
   pose proof (chi_post_map_paste_typed Sigma Gamma true W R T pi source via_left target square_on_projections posted_second
@@ -323,6 +290,20 @@ Proof.
     projected_target fully_left_type distributed_right_type fully_right_type partial expanded_right).
 Qed.
 
+Theorem family_chi_restriction_projected_square_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_restriction_projected_square family_chi_restriction_projected_square_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)
+    as (typed & _).
+  exact typed.
+Qed.
+
 Theorem family_chi_restriction_distributed_square_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -332,7 +313,9 @@ Theorem family_chi_restriction_distributed_square_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_restriction_distributed_square family_chi_restriction_distributed_square_type).
 Proof.
   intros registry X_type S_type t_type family.
-  exact (Logic.proj1 (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)).
+  destruct (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & typed & _).
+  exact typed.
 Qed.
 
 Theorem family_chi_restriction_square_posted_edges_typed Sigma Gamma :
@@ -345,8 +328,11 @@ Theorem family_chi_restriction_square_posted_edges_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_ordinary_square_posted_edges family_chi_ordinary_square_posted_edges_type).
 Proof.
   intros registry X_type S_type t_type family.
-  exact (Logic.proj1 (Logic.proj2 (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family))).
+  destruct (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & _ & typed & _).
+  exact typed.
 Qed.
+
 Theorem family_chi_restriction_normalized_square_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -356,6 +342,8 @@ Theorem family_chi_restriction_normalized_square_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_restriction_normalized_square family_chi_restriction_normalized_square_type).
 Proof.
   intros registry X_type S_type t_type family.
-  exact (Logic.proj2 (Logic.proj2 (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family))).
+  destruct (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & _ & _ & typed).
+  exact typed.
 Qed.
 End Project.

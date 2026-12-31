@@ -237,8 +237,24 @@ Proof.
   intro t. change (wk (i + n) t = wk i (wk n t)). symmetry. apply wk_add.
 Qed.
 
+Local Lemma wks_zero ts : wks 0 ts = ts.
+Proof.
+  unfold wks. induction ts as [|t ts IH]; [reflexivity|].
+  cbn [map]. now rewrite wk_zero, IH.
+Qed.
+
 Definition compute_contraction Γ E :=
   match E with
+  | eLift P s =>
+      let Δ := sg_ctx (entries P) in
+      let d := dir_of P in
+      let u := gens P in
+      let '(σ, τ) := match d with First => (u, s) | Last => (s, u) end in
+      option_map (fun ps =>
+        let ones := contraction_identities d (entries P) σ in
+        Contraction (j_side (s_signature P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
+          (delayed_morphism_context P σ τ ones 0) (lifts P s (sg_mor P))
+          (fun C => j_side (s_maps C))) (shared_subst_ok Γ s Δ)
   | eMor P s =>
       let Δ := sg_ctx (entries P) in
       option_map (fun ps =>
@@ -252,9 +268,12 @@ Definition compute_contraction Γ E :=
 
 Lemma compute_contraction_eq Γ E : compute_contraction Γ E = contracts_to Γ E.
 Proof.
-  destruct E; try reflexivity.
-  cbn [compute_contraction contracts_to sg_ok].
-  now rewrite delayed_morphism_context_eq, contraction_identities_eq, shared_subst_ok_eq.
+  destruct E as [|P args|P args| | ]; try reflexivity.
+  - cbn [compute_contraction contracts_to sg_ok].
+    destruct (dir_of P);
+      now rewrite delayed_morphism_context_eq, wks_zero, contraction_identities_eq, shared_subst_ok_eq.
+  - cbn [compute_contraction contracts_to sg_ok].
+    now rewrite delayed_morphism_context_eq, contraction_identities_eq, shared_subst_ok_eq.
 Qed.
 
 

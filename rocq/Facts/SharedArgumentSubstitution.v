@@ -1,4 +1,4 @@
-(* Share each argument's weakening across occurrences at the same binder depth. *)
+(* Share each argument's weakening across occurrences and expected types at the same binder depth. *)
 From Stdlib Require Import Lia Streams.
 From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import SourceSubstitution Substitution.
@@ -20,18 +20,33 @@ Proof.
   rewrite IH. f_equal. lia.
 Qed.
 
-Local Definition shifted_arguments s :=
-  tabulate (fun depth =>
-    tabulate (fun i => delay_term (fun _ => wk depth (at_ s i))) 0) 0.
+Local Definition argument_shifts t :=
+  tabulate (fun depth => delay_term (fun _ => wk depth t)) 1.
+
+Local CoFixpoint shifted_arguments s : Stream (Stream suspended_term) :=
+  match s with
+  | [] => Cons (argument_shifts (var 0)) (shifted_arguments [])
+  | t :: rest => Cons (argument_shifts t) (shifted_arguments rest)
+  end.
+
+Local Lemma shifted_arguments_at s i :
+  i < length s -> Str_nth i (shifted_arguments s) = argument_shifts (at_ s i).
+Proof.
+  revert s. induction i as [|i IH]; intros [|t s] inside; try solve [cbn in inside; lia].
+  - reflexivity.
+  - change (Str_nth i (shifted_arguments s) =
+      argument_shifts (nth i s (var (i - length s)))).
+    apply IH. cbn in inside. lia.
+Qed.
 
 Local Definition shared_arg_at s width shifts depth n :=
   match depth with
   | 0 => at_ s n
-  | S _ =>
+  | S d =>
       if n <? depth then var n
       else
         let i := n - depth in
-        if i <? width then force_term (Str_nth i (Str_nth depth shifts))
+        if i <? width then force_term (Str_nth d (Str_nth i shifts))
         else var (n - width)
   end.
 
@@ -43,7 +58,8 @@ Proof.
     rewrite Nat.sub_0_r. symmetry. apply wk_zero.
   - unfold shared_arg_at, up_sub. destruct (n <? S depth) eqn:bound; [reflexivity|].
     destruct (n - S depth <? length s) eqn:inside.
-    + unfold shifted_arguments. rewrite !tabulate_at, !Nat.add_0_r. reflexivity.
+    + apply Nat.ltb_lt in inside. rewrite shifted_arguments_at by exact inside.
+      unfold argument_shifts. now rewrite tabulate_at, Nat.add_1_r.
     + apply Nat.ltb_ge in bound, inside. unfold at_.
       rewrite nth_overflow by exact inside. cbn [wk ren tr_tm].
       f_equal. lia.
@@ -68,13 +84,11 @@ Proof.
       now replace (n - a - b) with (n - (a + b)) by lia.
 Qed.
 
-Local Definition shared_sub_ty_at s width A :=
-  let shifted := shifted_arguments s in
-  tr_ty nat (shared_arg_at s width shifted) Nat.add 0 A.
+Local Definition traverse_shared_ty s width shifts :=
+  tr_ty nat (shared_arg_at s width shifts) Nat.add 0.
 
-Definition shared_sub_ty s A := shared_sub_ty_at s (length s) A.
-
-Lemma shared_sub_ty_eq s A : shared_sub_ty s A = sub_ty (at_ s) A.
+Local Lemma traverse_shared_ty_eq s A :
+  traverse_shared_ty s (length s) (shifted_arguments s) A = sub_ty (at_ s) A.
 Proof.
   set (agree := fun depth (identity : nat -> tm) (substitution : nat -> tm) =>
     (forall i, identity i = var i) /\
@@ -99,27 +113,48 @@ Proof.
   { split; [reflexivity|]. intro i. unfold up_sub.
     rewrite (Logic.proj2 (Nat.ltb_ge i 0)) by lia. rewrite Nat.sub_0_r. symmetry. apply wk_zero. }
   specialize (traverse initial).
-  change (sub_ty var (shared_sub_ty s A) = sub_ty (at_ s) A) in traverse.
+  change (sub_ty var (traverse_shared_ty s (length s) (shifted_arguments s) A) = sub_ty (at_ s) A) in traverse.
   now rewrite sub_ty_identity in traverse.
 Qed.
 
-Local Fixpoint shared_subst_ok_at Γ width s Δ : option (list judgment) :=
+Local Definition shared_sub_ty_at s width shifts A :=
+  match s with
+  | [] => A
+  | _ => traverse_shared_ty s width shifts A
+  end.
+
+Definition shared_sub_ty s A := shared_sub_ty_at s (length s) (shifted_arguments s) A.
+
+Lemma shared_sub_ty_eq s A : shared_sub_ty s A = sub_ty (at_ s) A.
+Proof.
+  destruct s as [|t s]; [|apply traverse_shared_ty_eq].
+  symmetry. apply sub_ty_identity. intro i.
+  unfold at_. cbn [length]. rewrite Nat.sub_0_r. now destruct i.
+Qed.
+
+(* Each tail can keep the same shift tables for the surviving arguments. *)
+Local Fixpoint shared_subst_ok_at Γ width s (shifts : Stream (Stream suspended_term)) Δ
+    : option (list judgment) :=
   match s, Δ with
   | [], [] => Some [j_ctx Γ]
   | t :: s, A :: Δ =>
+      let shifts := Streams.tl shifts in
       let width := Nat.pred width in
-      option_map (cons (j_tm Γ t (shared_sub_ty_at s width A))) (shared_subst_ok_at Γ width s Δ)
+      option_map (cons (j_tm Γ t (shared_sub_ty_at s width shifts A)))
+        (shared_subst_ok_at Γ width s shifts Δ)
   | _, _ => None
   end.
 
-Definition shared_subst_ok Γ s Δ := shared_subst_ok_at Γ (length s) s Δ.
+Definition shared_subst_ok Γ s Δ :=
+  shared_subst_ok_at Γ (length s) s (shifted_arguments s) Δ.
 
 Lemma shared_subst_ok_eq Γ s Δ : shared_subst_ok Γ s Δ = subst_ok Γ s Δ.
 Proof.
   unfold shared_subst_ok. revert Δ.
   induction s as [|t s IH]; intros [|A Δ]; try reflexivity.
   cbn [shared_subst_ok_at length Nat.pred subst_ok].
-  change (option_map (cons (j_tm Γ t (shared_sub_ty s A))) (shared_subst_ok_at Γ (length s) s Δ) =
+  change (option_map (cons (j_tm Γ t (shared_sub_ty s A)))
+    (shared_subst_ok_at Γ (length s) s (shifted_arguments s) Δ) =
     option_map (cons (j_tm Γ t (sub_ty (at_ s) A))) (subst_ok Γ s Δ)).
   now rewrite shared_sub_ty_eq, IH.
 Qed.

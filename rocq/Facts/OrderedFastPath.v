@@ -709,6 +709,10 @@ Qed.
 
 Local Definition shared_rule_tm Σ Γ t : option (list judgment * ty) :=
   match t with
+  | coh Θ A args =>
+      Some ([j_ty Θ A; j_side (s_coherent Θ A); j_sub Γ args Θ], shared_sub_ty args A)
+  | op h args =>
+      option_map (fun '(Δ, A) => ([j_sub Γ args Δ], shared_sub_ty args A)) (symbol Σ h)
   | gen P i =>
       if i <? sg_size P then
         let '(Δ, ps) := signature_context_and_premises Γ (entries P) in
@@ -746,6 +750,8 @@ Proof.
   destruct t as [n|Θ A args|h args|M C p e|M C p|b g B x y t s s' l r
     |P i|P args i|Xs Ys X bs p q r i|lf X C Ws t i];
     try reflexivity; cbn [shared_rule_tm rule_tm].
+  - now rewrite shared_sub_ty_eq.
+  - destruct (symbol Σ h) as [[Δ B]|]; cbn [option_map]; [now rewrite shared_sub_ty_eq|reflexivity].
   - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));
       [now rewrite !shared_sub_ty_eq|reflexivity].
   - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));

@@ -3,11 +3,12 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 Import ListNotations.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
-  ContractionReflexivityTyping FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation
+  ContractionReflexivityTyping CylinderEvaluationPostcomposition FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation
   ProductProjectionTyping ResidualFormation ResultTypeFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiConeAction ChiForwardNaturality ChiLeftInverse ChiLeftRestriction ChiPullbackSection
   ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLastInstance ChiRightConeCarrierComparison
-  ChiRightCarrierCoordinateProjection ChiRightRestriction ChiRightRestrictionNaturality ChiRightRestrictionPoint FibrationCommaTyping.
+  ChiCoordinateEdgePasting ChiForwardCoordinateNaturality ChiRestrictionCoordinates ChiRightCoordinate ChiRightCarrierCoordinateProjection
+  ChiRightRestrictionCoordinateNaturality ChiRightTopCoordinateProjection ChiRightRestriction ChiRightRestrictionNaturality ChiRightRestrictionPoint FibrationCommaTyping LastMapNaturality LastRelativeMapEquations RelativeMapPathEquations.
 
 Section Restriction.
 Context (variance : sign) (side : side) (S X t : tm) (G : list tm).
@@ -75,6 +76,21 @@ Definition family_restricted_chi := chi variance side E X p V (thenm V T E h u) 
   (pre_lift_cell variance side V T E h u a ell).
 Local Definition right_composite := thenm W (gen Q 0) (gen R 0) family_restricted_chi
   (chi_right_restriction variance side E X p T u a ell V h).
+Local Definition image_m := nth 2 restricted_image (var 0).
+Local Definition image_k := nth 1 restricted_image (var 0).
+Local Definition image_r := nth 0 restricted_image (var 0).
+Local Definition image_fields := [image_r; image_k; image_m; z; f; W].
+Local Definition left_fields := [w_old; z; f_old; W].
+Local Definition old_coordinate :=
+  right_coordinate_beta variance side E X p T u a ell W f_old z old_m old_k old_r.
+Local Definition new_coordinate :=
+  right_coordinate_beta variance side E X p T u a ell W f_old z new_m new_k new_r.
+Local Definition right_relative_coordinate :=
+  natural_last_map Q image_fields (gens Q) (lifts Q image_fields 6) T
+    (ChiRightRestrictionCoordinateNaturality.coordinate T V h).
+Local Definition left_relative_coordinate :=
+  natural_last_map (Lsg variance side T E a) left_fields (gens (Lsg variance side T E a))
+    (lifts (Lsg variance side T E a) left_fields 4) T (var 2).
 Local Lemma right_composite_shape :
   right_restriction_composite variance side E X p T u a ell V h W f z
     (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0)) = right_composite.
@@ -96,11 +112,63 @@ Qed.
 Local Definition left_point := chi_cone_lift variance side E X p T u a ell W f_old z w_old.
 Local Definition right_naturality := right_restriction_lift_naturality variance side E X p T u a ell V h W f z
   (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0)).
+Local Lemma restricted_chi_image :
+  family_restricted_chi = lft Q image_fields 0.
+Proof.
+  unfold family_restricted_chi. rewrite chi_at_generators.
+  change (chi_cone_lift variance side E X p V (thenm V T E h u) (thenm V T E h a)
+    (pre_lift_cell variance side V T E h u a ell) W f z w = lft Q image_fields 0).
+  unfold chi_cone_lift, image_fields, image_m, image_k, image_r, restricted_image, Q,
+    ChiRestrictionBoundary.restricted_image, ChiRestrictionBoundary.restricted_end,
+    ChiRestrictionBoundary.restricted_arrow, restricted_chi_right, ChiRestrictionEquation.restrict, ChiRestrictionEquation.arrow.
+  cbn [chi_cone_arguments nth]. reflexivity.
+Qed.
+
+Definition family_chi_right_restriction_coordinate_naturality :=
+  right_restriction_coordinate_naturality variance side E X p T u a ell V h W f z image_m image_k image_r.
+Definition family_chi_right_restriction_coordinate_naturality_type :=
+  relative_map_equation_naturality_type W (gen Q 0) (gen R 0) T family_restricted_chi (gen R 1)
+    right_point (chi_right_restriction variance side E X p T u a ell V h)
+    f_old (thenm (gen Q 0) V T (gen Q 1) h) old_coordinate
+    (chi_restriction_first_coordinate variance side E X p T u a ell V h) right_naturality right_relative_coordinate.
+Definition family_chi_left_restriction_coordinate_naturality :=
+  chi_left_lift_coordinate_naturality variance side E X p T u a ell W f_old z w_old.
+Definition family_chi_left_restriction_coordinate_naturality_type :=
+  relative_map_equation_naturality_type W (gen (Lsg variance side T E a) 0) (gen R 0) T
+    family_chi_left_restriction (gen R 1) left_point (chi variance side E X p T u a ell)
+    f_old (gen (Lsg variance side T E a) 1) new_coordinate
+    (chi_first_coordinate variance side E X p T u a ell) family_chi_left_composite left_relative_coordinate.
+
+Local Definition right_coordinate_route :=
+  relative_map_equation_right W (gen Q 0) (gen R 0) T family_restricted_chi (gen R 1)
+    (chi_right_restriction variance side E X p T u a ell V h)
+    f_old (thenm (gen Q 0) V T (gen Q 1) h)
+    (chi_restriction_first_coordinate variance side E X p T u a ell V h) right_relative_coordinate.
+Local Definition left_coordinate_route :=
+  relative_map_equation_right W (gen (Lsg variance side T E a) 0) (gen R 0) T family_chi_left_restriction (gen R 1)
+    (chi variance side E X p T u a ell) f_old (gen (Lsg variance side T E a) 1)
+    (chi_first_coordinate variance side E X p T u a ell) left_relative_coordinate.
+
+Definition family_chi_supplied_coordinate_bridge :=
+  chi_coordinate_bridge W (gen R 0) T (gen R 1) right_composite left_composite f_old
+    right_coordinate_route left_coordinate_route.
+
+Definition family_chi_supplied_coordinate_bridge_comparison :=
+  chi_coordinate_edge_pasting W (gen R 0) T (gen R 1) right_composite right_point left_point left_composite f_old
+    right_naturality family_chi_restriction_carrier family_chi_left_composite old_coordinate new_coordinate
+    right_coordinate_route left_coordinate_route family_chi_right_restriction_coordinate_naturality
+    family_chi_restriction_carrier_coordinate family_chi_left_restriction_coordinate_naturality.
+
+Definition family_chi_supplied_coordinate_bridge_comparison_type :=
+  chi_coordinate_edge_pasting_type W (gen R 0) T (gen R 1) right_composite right_point left_point left_composite f_old
+    right_naturality family_chi_restriction_carrier family_chi_left_composite right_coordinate_route left_coordinate_route.
+
 Definition family_chi_restriction_square :=
   chain_three_maps W (gen R 0) right_composite right_point left_point left_composite
     right_naturality family_chi_restriction_carrier
     (reverse_map_equality W (gen R 0) left_composite left_point family_chi_left_composite).
 
+Local Opaque thenm cylinder_endpoint_chain.
 Local Lemma family_chi_left_restriction_and_coordinate_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -125,6 +193,12 @@ Local Lemma family_chi_left_restriction_and_coordinate_typed Sigma Gamma :
       (chi_cone_lift variance side E X p T u a ell W f_old z w_old))) /\
   derivable Sigma (j_tm Gamma family_restricted_chi (mapT W (gen Q 0))) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_carrier_coordinate family_chi_restriction_carrier_coordinate_type) /\
+  derivable Sigma (j_tm Gamma family_chi_right_restriction_coordinate_naturality
+    family_chi_right_restriction_coordinate_naturality_type) /\
+  derivable Sigma (j_tm Gamma family_chi_left_restriction_coordinate_naturality
+    family_chi_left_restriction_coordinate_naturality_type) /\
+  derivable Sigma (j_tm Gamma family_chi_supplied_coordinate_bridge_comparison
+    family_chi_supplied_coordinate_bridge_comparison_type) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_square (eqm W (gen R 0) right_composite left_composite)).
 Proof.
   intros registry X_type S_type t_type family.
@@ -204,11 +278,25 @@ Proof.
     split; [exact carrier|].
     split.
     { unfold family_restricted_chi. rewrite chi_at_generators. exact restricted_map. }
-    split.
-    { exact (right_cone_carrier_coordinate_projection_typed variance side E X p T u a ell W f_old z old_m old_k old_r
-        new_m new_k new_r family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last Sigma Gamma
-        registry E_type X_type p_type T_type u_type a_type ell_type old_source old_k_type old_r_type
-        new_source new_k_type m_path k_path final_path). }
+    pose proof (right_cone_carrier_coordinate_projection_typed variance side E X p T u a ell W f_old z old_m old_k old_r
+      new_m new_k new_r family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last Sigma Gamma
+      registry E_type X_type p_type T_type u_type a_type ell_type old_source old_k_type old_r_type
+      new_source new_k_type m_path k_path final_path) as carrier_coordinate.
+    pose proof (right_restriction_coordinate_naturality_typed variance side E X p T u a ell V h Sigma Gamma
+      W f z image_m image_k image_r registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type
+      restricted_args) as right_coordinates.
+    assert (right_projected : derivable Sigma (j_tm Gamma family_chi_right_restriction_coordinate_naturality
+        family_chi_right_restriction_coordinate_naturality_type)).
+    { unfold family_chi_right_restriction_coordinate_naturality_type.
+      rewrite restricted_chi_image.
+      unfold right_restriction_coordinate_naturality_type in right_coordinates. exact right_coordinates. }
+    pose proof (chi_left_lift_coordinate_naturality_typed variance side E X p T u a ell Sigma Gamma W f_old z w_old
+      registry E_type X_type p_type T_type u_type a_type ell_type left_args) as left_coordinates.
+    split; [exact carrier_coordinate|].
+    split; [exact right_projected|].
+    assert (left_projected : derivable Sigma (j_tm Gamma family_chi_left_restriction_coordinate_naturality
+        family_chi_left_restriction_coordinate_naturality_type)) by exact left_coordinates.
+    split; [exact left_projected|].
     rewrite <- right_point_shape in carrier.
     pose proof (right_restriction_lift_naturality_typed variance side E X p T u a ell V h Sigma Gamma W f z
       (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0))
@@ -221,6 +309,37 @@ Proof.
     destruct (reflexivity_cell_premises _ _ _ _ _ _ _ right_eq) as (map_formed & right_type & right_point_type & _).
     destruct (reflexivity_cell_premises _ _ _ _ _ _ _ left_eq) as (_ & left_type & left_point_type & _).
     destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] (gen R 0)) map_formed) as (_ & R_type & _).
+    split.
+    { destruct (chi_restriction_coordinates_typed variance side E X p T u a ell V h Sigma Gamma registry
+        E_type X_type p_type T_type u_type a_type ell_type V_type h_type) as (_ & pi_type & _).
+      pose proof (right_coordinate_beta_from_lift_typed Sigma Gamma variance side E X p T u a ell
+        W f_old z old_m old_k old_r registry T_type right_point_type) as beta_old.
+      pose proof (right_coordinate_beta_from_lift_typed Sigma Gamma variance side E X p T u a ell
+        W f_old z new_m new_k new_r registry T_type left_point_type) as beta_new.
+      change (derivable Sigma (j_tm Gamma family_chi_right_restriction_coordinate_naturality
+        (map_path_projection_type W (gen R 0) T (gen R 1) right_composite right_point f_old
+          right_coordinate_route old_coordinate right_naturality))) in right_projected.
+      change (derivable Sigma (j_tm Gamma family_chi_left_restriction_coordinate_naturality
+        (map_path_projection_type W (gen R 0) T (gen R 1) left_composite left_point f_old
+          left_coordinate_route new_coordinate family_chi_left_composite))) in left_projected.
+      change (derivable Sigma (j_tm Gamma family_chi_restriction_carrier_coordinate
+        (map_path_projection_type W (gen R 0) T (gen R 1) right_point left_point f_old
+          old_coordinate new_coordinate family_chi_restriction_carrier))) in carrier_coordinate.
+      pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry right_projected)) as right_formed.
+      pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry left_projected)) as left_formed.
+      destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ right_formed) as (_ & _ & right_route & _).
+      destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ left_formed) as (_ & _ & left_route & _).
+      change (derivable Sigma (j_tm Gamma right_coordinate_route
+        (eqm W T (thenm W (gen R 0) T right_composite (gen R 1)) f_old))) in right_route.
+      change (derivable Sigma (j_tm Gamma left_coordinate_route
+        (eqm W T (thenm W (gen R 0) T left_composite (gen R 1)) f_old))) in left_route.
+      exact (chi_coordinate_edge_pasting_typed Sigma Gamma W (gen R 0) T (gen R 1)
+        right_composite right_point left_point left_composite f_old right_naturality family_chi_restriction_carrier
+        family_chi_left_composite old_coordinate new_coordinate right_coordinate_route left_coordinate_route
+        family_chi_right_restriction_coordinate_naturality family_chi_restriction_carrier_coordinate
+        family_chi_left_restriction_coordinate_naturality W_type R_type T_type pi_type right_type right_point_type
+        left_point_type left_type f_old_type right_natural carrier left_natural beta_old beta_new right_route left_route
+        right_projected carrier_coordinate left_projected). }
     pose proof (reverse_map_equality_typed Sigma Gamma W (gen R 0) left_composite left_point family_chi_left_composite
       W_type R_type left_type left_point_type left_natural) as left_reverse.
     exact (chain_three_maps_typed Sigma Gamma W (gen R 0) right_composite right_point left_point left_composite
@@ -255,7 +374,7 @@ Theorem family_chi_left_restriction_typed Sigma Gamma :
 Proof.
   intros registry X_type S_type t_type family.
   destruct (family_chi_left_restriction_and_coordinate_typed Sigma Gamma registry X_type S_type t_type family)
-    as (left & composite & m_path & k_path & last & carrier & chi_typed & _ & square).
+    as (left & composite & m_path & k_path & last & carrier & chi_typed & _ & _ & _ & _ & square).
   repeat split; assumption.
 Qed.
 
@@ -271,5 +390,37 @@ Proof.
   destruct (family_chi_left_restriction_and_coordinate_typed Sigma Gamma registry X_type S_type t_type family)
     as (_ & _ & _ & _ & _ & _ & _ & coordinate & _).
   exact coordinate.
+Qed.
+
+Theorem family_chi_restriction_outer_coordinates_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_right_restriction_coordinate_naturality
+    family_chi_right_restriction_coordinate_naturality_type) /\
+  derivable Sigma (j_tm Gamma family_chi_left_restriction_coordinate_naturality
+    family_chi_left_restriction_coordinate_naturality_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (family_chi_left_restriction_and_coordinate_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & _ & _ & _ & _ & _ & _ & _ & right_coordinate & left_coordinate & _).
+  exact (conj right_coordinate left_coordinate).
+Qed.
+
+Theorem family_chi_supplied_coordinate_bridge_comparison_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_supplied_coordinate_bridge_comparison
+    family_chi_supplied_coordinate_bridge_comparison_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (family_chi_left_restriction_and_coordinate_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & bridge & _).
+  exact bridge.
 Qed.
 End Restriction.

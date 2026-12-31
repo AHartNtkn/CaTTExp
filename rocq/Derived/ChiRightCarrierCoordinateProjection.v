@@ -1,6 +1,5 @@
 (* Project the complete carrier path for changing a right cone. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping ResidualFormation ResultTypeFormation.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRightConeCarrierComparison
   ChiRightConeLiftEquality ChiRightConeTopChange ChiRightCoordinate ChiRightFrameSupport
   ChiRightRebaseCoordinateProjection ChiRightTopCoordinateProjection RelativeMapPathEquations RelativeMapPathPasting.
@@ -47,32 +46,11 @@ Theorem right_cone_carrier_coordinate_projection_typed Sigma Gamma :
 Proof.
   intros M K registry E_type X_type p_type T_type u_type u'_type a_type source k_type r_type
     target k'_type mp_type kp_type rp_type.
-  destruct (read_left_cone Sigma Gamma variance side E T u W t z m source) as (W_type & t_type & z_type & m_type).
-  destruct (read_left_cone Sigma Gamma variance side E T u W t z m' target) as (_ & _ & _ & m'_type).
-  pose proof (right_cone_rebase_lift_typed Sigma Gamma variance side E X p T u u' a W t z m k r m' k' mp kp
-    registry E_type X_type p_type T_type u_type u'_type a_type W_type t_type z_type m_type k_type r_type
-    m'_type k'_type mp_type kp_type) as arrows.
-  change (derivable Sigma (j_tm Gamma change_arrows (eqm W (gen R 0) lift0 lift1))) in arrows.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry rp_type)) as last_equality.
-  rewrite ChiRightConeTopChange.right_cone_comparison_shape in last_equality.
-  destruct (right_comparison_fields Sigma Gamma variance side _ _ _ _ _ _ _ _ last_equality)
-    as (C_type & rebased_type & r'_type).
-  rewrite <- ChiRightConeTopChange.right_cone_comparison_shape in C_type, rebased_type, r'_type.
-  destruct (chi_right_structure Sigma Gamma variance side E X p T u u' a registry
-    E_type X_type p_type T_type u_type u'_type a_type) as (signed & _).
-  pose proof (ChiRightConeTyping.right_cone_tail_args Sigma Gamma variance side E X p T u u' a W t z m' k'
-    target k'_type) as tail.
-  pose proof (right_cone_top_change_typed Sigma Gamma variance side E X p T u u' a W t z m' k' r_rebased r' rp
-    registry signed tail C_type rebased_type r'_type rp_type) as last.
-  change (derivable Sigma (j_tm Gamma change_last (eqm W (gen R 0) lift1 lift2))) in last.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry arrows)) as left_equality.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry last)) as right_equality.
-  destruct (reflexivity_cell_premises _ _ _ _ _ _ _ left_equality) as (map_formed & lift0_type & lift1_type & _).
-  destruct (reflexivity_cell_premises _ _ _ _ _ _ _ right_equality) as (_ & _ & lift2_type & _).
-  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] (gen R 0)) map_formed) as (_ & R_type & _).
-  pose proof (right_cone_rebase_arguments_typed Sigma Gamma variance side E X p T u u' a W t z m k r m' k' mp kp
-    E_type X_type p_type T_type u_type u'_type a_type W_type t_type z_type m_type k_type r_type
-    m'_type k'_type mp_type kp_type) as input.
+  destruct (right_cone_carrier_parts_typed variance side E X p T u u' a W t z m k r m' k' r' mp kp rp Sigma Gamma
+    registry E_type X_type p_type T_type u_type u'_type a_type source k_type r_type
+    target k'_type mp_type kp_type rp_type)
+    as (W_type & t_type & R_type & signed & tail & C_type & rebased_type & r'_type & input
+      & lift0_type & lift1_type & lift2_type & arrows & last).
   pose proof (right_cone_rebase_projection_typed Sigma Gamma variance side E X p T u u' a W t z m k r m' k' mp kp
     registry input) as first_projection.
   pose proof (chi_right_top_coordinate_projection_typed variance side E X p T u u' a W t z m' k'

@@ -1,7 +1,7 @@
 (* Share the closed built-in declarations between their uses. *)
 From CaTTExp.Kernel Require Import Rules.
 
-Local CoInductive suspended {A : Type} := suspension (value : A).
+CoInductive suspended {A : Type} := suspension (value : A).
 
 Local CoFixpoint delay {A} (make : unit -> A) : @suspended A := suspension (make tt).
 Local Definition force {A} (entry : @suspended A) :=

@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import AmbientOperationFormation CarrierSourceFormati
   LiftCarrierFormation LiftRenaming MorphismTelescopeFormation OrdinaryMorphismFormation
   RecordedSignatureSyntax RenamingSound RenamingSyntax RuleWidths SourceSubstitution SubstitutionJudgment
   TypedRenaming.
-From CaTTExp.Derived Require Import LastCarrierUnits LastMapNaturality.
+From CaTTExp.Derived Require Import LastCarrierUnits LastMapNaturality LastRelativeMapEquations.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -64,16 +64,19 @@ Proof.
   now rewrite right.
 Qed.
 
-Theorem last_relative_map_naturality Σ Γ σ U F :
+Local Lemma last_relative_map_frame_typed Σ Γ σ :
   definitions_ok Σ -> operation_entries es -> signature_over Σ Γ Last es ->
-  derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_tm Γ U star) ->
-  derivable Σ (j_tm Γ (F[! σ]) (mapT (nth (n - 1) σ (v 0)) U)) ->
-  derivable Σ (j_tm (sg_ctx es ++ Γ) F (mapT (v (n - 1)) (wk n U))) ->
-  derivable Σ (j_tm Γ (natural_last_map P σ (gens P) (lifts P σ m) U F)
-    (eqm (nth (n - 1) σ (v 0)) U
-      (thenm (nth (n - 1) σ (v 0)) (gen P 0) U (lft P σ 0) (F[! gens P])) (F[! σ]))).
+  derivable Σ (j_args Γ σ (sg_ctx es)) ->
+  telescope_contracts Σ Γ (eMor P σ) (morphism_frame P σ) (morphism_point P σ) /\
+  derivable Σ (j_args Γ (lifts P σ m ++ gens P) (morphism_frame P σ)) /\
+  derivable Σ (j_tm Γ (nth (n - 1) σ (v 0)) star) /\
+  derivable Σ (j_tm (morphism_frame P σ ++ Γ) (v (k - 1)) star) /\
+  derivable Σ (j_tm (morphism_frame P σ ++ Γ) (v (m - 1))
+    (mapT (wk k (nth (n - 1) σ (v 0))) (v (k - 1)))) /\
+  (forall U F, derivable Σ (j_tm (sg_ctx es ++ Γ) F (mapT (v (n - 1)) (wk n U))) ->
+    derivable Σ (j_tm (morphism_frame P σ ++ Γ) (wk m F) (mapT (v (k - 1)) (wk k U)))).
 Proof.
-  intros checked fragment signed source U_typed Fσ F_typed.
+  intros checked fragment signed source.
   assert (σ_width : length σ = n) by (rewrite (arguments_length _ _ _ _ source), sg_ctx_length; reflexivity).
   destruct (last_operation_lift_morphism Σ Γ es σ checked fragment signed source)
     as (contract & frame & lift_args).
@@ -86,13 +89,7 @@ Proof.
   { unfold H, m. now rewrite mor_ctx_length, RuleWidths.wk_signature_mor_length. }
   assert (shifted_frame : derivable Σ (j_ctx (H ++ (sg_ctx es ++ Γ)))).
   { rewrite app_assoc. exact frame. }
-  pose proof (weaken_typed_term_aligned Σ (sg_ctx es ++ Γ) H _ _ checked shifted_frame F_typed) as full_F.
-  rewrite H_width, app_assoc in full_F.
-  change (derivable Σ (j_tm (morphism_frame P σ ++ Γ) (wk m F)
-    (mapT (v (m + (n - 1))) (wk m (wk n U))))) in full_F.
-  rewrite wk_add, (Nat.add_comm m n) in full_F.
   assert (index : m + (n - 1) = k - 1) by (unfold k; rewrite n_first; lia).
-  rewrite index in full_F. fold k in full_F.
   assert (W' : derivable Σ (j_tm (morphism_frame P σ ++ Γ) (v (k - 1)) star)).
   { change (derivable Σ (j_tm (morphism_frame P σ ++ Γ) (v (k - 1)) (wk_ty (S (k - 1)) star))).
     apply variable_derivable; [exact frame|].
@@ -112,6 +109,31 @@ Proof.
     rewrite <- shifted. apply variable_derivable; [exact frame|].
     rewrite nth_error_app1 by (rewrite morphism_frame_width; change (m - 1 < k); unfold k; rewrite n_first; lia).
     now apply last_frame_first_morphism. }
+  repeat split; try assumption.
+  intros U F F_typed.
+  pose proof (weaken_typed_term_aligned Σ (sg_ctx es ++ Γ) H _ _ checked shifted_frame F_typed) as full_F.
+  rewrite H_width, app_assoc in full_F.
+  change (derivable Σ (j_tm (morphism_frame P σ ++ Γ) (wk m F)
+    (mapT (v (m + (n - 1))) (wk m (wk n U))))) in full_F.
+  rewrite wk_add, (Nat.add_comm m n) in full_F.
+  rewrite index in full_F. fold k in full_F.
+  exact full_F.
+Qed.
+
+Theorem last_relative_map_naturality Σ Γ σ U F :
+  definitions_ok Σ -> operation_entries es -> signature_over Σ Γ Last es ->
+  derivable Σ (j_args Γ σ (sg_ctx es)) -> derivable Σ (j_tm Γ U star) ->
+  derivable Σ (j_tm Γ (F[! σ]) (mapT (nth (n - 1) σ (v 0)) U)) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) F (mapT (v (n - 1)) (wk n U))) ->
+  derivable Σ (j_tm Γ (natural_last_map P σ (gens P) (lifts P σ m) U F)
+    (eqm (nth (n - 1) σ (v 0)) U
+      (thenm (nth (n - 1) σ (v 0)) (gen P 0) U (lft P σ 0) (F[! gens P])) (F[! σ]))).
+Proof.
+  intros checked fragment signed source U_typed Fσ F_typed.
+  assert (σ_width : length σ = n) by (rewrite (arguments_length _ _ _ _ source), sg_ctx_length; reflexivity).
+  destruct (last_relative_map_frame_typed Σ Γ σ checked fragment signed source)
+    as (contract & lift_args & W_typed & W' & h & relative).
+  pose proof (relative U F F_typed) as full_F.
   pose proof (natural_last_map_typed Σ Γ P σ (gens P) (lifts P σ m) U F checked) as comp.
   unfold LastMapNaturality.first_structure, LastMapNaturality.first_morphism, LastMapNaturality.natural_width in comp.
   fold k n m in comp. rewrite LiftRenaming.gens_length, LiftRenaming.lifts_length in comp.
@@ -126,5 +148,35 @@ Proof.
   replace (m - 1) with (total mor_size later) by (rewrite m_first; lia).
   replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).
   exact (last_first_carrier_identity later σ).
+Qed.
+
+Theorem last_relative_map_equation_identity_typed Σ Γ σ R X p F G e :
+  definitions_ok Σ -> operation_entries es -> signature_over Σ Γ Last es ->
+  derivable Σ (j_args Γ σ (sg_ctx es)) ->
+  derivable Σ (j_tm Γ R star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT R X)) ->
+  let W := nth (n - 1) σ (v 0) in
+  derivable Σ (j_tm Γ (F[! σ]) (mapT W R)) ->
+  derivable Σ (j_tm Γ (G[! σ]) (mapT W X)) ->
+  derivable Σ (j_tm Γ e (eqm W X (thenm W R X (F[! σ]) p) (G[! σ]))) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) F (mapT (v (n - 1)) (wk n R))) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) G (mapT (v (n - 1)) (wk n X))) ->
+  derivable Σ (j_tm Γ (natural_last_map_equation_identity P σ R X p F G e)
+    (relative_map_equation_naturality_type W W R X (id_ob W) p (F[! σ]) (F[! σ]) (G[! σ]) (G[! σ])
+      e e (natural_last_map_identity P σ R F) (natural_last_map_identity P σ X G))).
+Proof.
+  intros checked fragment signed source R_type X_type p_type W Fσ Gσ e_type F_type G_type.
+  assert (σ_width : length σ = n) by (rewrite (arguments_length _ _ _ _ source), sg_ctx_length; reflexivity).
+  destruct (last_relative_map_frame_typed Σ Γ σ checked fragment signed source)
+    as (contract & _ & W_type & W' & h & relative).
+  pose proof (natural_last_map_equation_identity_typed Σ Γ P σ R X p F G e checked) as comparison.
+  unfold LastMapNaturality.first_structure, LastMapNaturality.first_morphism, LastMapNaturality.natural_width in comparison.
+  fold k n m in comparison.
+  apply comparison; try assumption; try (rewrite ?n_first, ?m_first; lia).
+  - replace (m - 1) with (total mor_size later) by (rewrite m_first; lia).
+    replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).
+    exact (last_first_carrier_identity later σ).
+  - exact (relative R F F_type).
+  - exact (relative X G G_type).
 Qed.
 End LastRelative.

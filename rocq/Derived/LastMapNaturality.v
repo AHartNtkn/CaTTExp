@@ -83,13 +83,12 @@ Proof.
   now rewrite first_object, first_map, applied.
 Qed.
 
-Theorem natural_last_map_typed Σ Γ P σ τ h U F :
+Local Lemma natural_last_map_rules_typed Σ Γ P σ U F :
   definitions_ok Σ ->
   0 < sg_size P -> 0 < sg_mor P ->
   telescope_contracts Σ Γ (eMor P σ) (morphism_frame P σ) (morphism_point P σ) ->
-  length σ = sg_size P -> length τ = sg_size P -> length h = sg_mor P ->
+  length σ = sg_size P ->
   first_morphism P (one_mor (dir_of P) (entries P) σ) = id_ob (first_structure P σ) ->
-  derivable Σ (j_args Γ (h ++ τ) (morphism_frame P σ)) ->
   derivable Σ (j_tm Γ (first_structure P σ) star) ->
   derivable Σ (j_tm Γ U star) ->
   derivable Σ (j_tm Γ (F[! σ]) (mapT (first_structure P σ) U)) ->
@@ -97,12 +96,15 @@ Theorem natural_last_map_typed Σ Γ P σ τ h U F :
   derivable Σ (j_tm Δ (v (k - 1)) star) ->
   derivable Σ (j_tm Δ (v (sg_mor P - 1)) (mapT (wk k (first_structure P σ)) (v (k - 1)))) ->
   derivable Σ (j_tm Δ (wk (sg_mor P) F) (mapT (v (k - 1)) (wk k U))) ->
-  derivable Σ (j_tm Γ (natural_last_map P σ τ h U F)
-    (eqm (first_structure P σ) U
-      (thenm (first_structure P σ) (first_structure P τ) U (first_morphism P h) (F[! τ])) (F[! σ]))).
+  let C := natural_map_type P σ U F in
+  let point := unit_l (first_structure P σ) U (F[! σ]) in
+  derivable Σ (j_tm Γ (conb (ordinary_motive (eMor P σ)) C point)
+    (eqT (C[^ morphism_point P σ]) (con (ordinary_motive (eMor P σ)) C point (morphism_point P σ)) point)) /\
+  (forall args, derivable Σ (j_args Γ args (morphism_frame P σ)) ->
+    derivable Σ (j_tm Γ (con (ordinary_motive (eMor P σ)) C point args) (C[^ args]))).
 Proof.
-  intros checked size_pos mor_pos contract widthσ widthτ widthh point_first actual W_typed U_typed source Δ k
-    target_carrier morphism_carrier target.
+  intros checked size_pos mor_pos contract widthσ point_first W_typed U_typed source Δ k
+    target_carrier morphism_carrier target C center.
   pose proof (term_context _ _ _ _ target) as frame.
   set (es := morphism_frame P σ).
   assert (width : length es = k) by apply morphism_frame_width.
@@ -128,8 +130,68 @@ Proof.
     ((natural_map_type P σ U F)[^ morphism_point P σ]))).
   { unfold morphism_point. rewrite natural_map_instance, point_first by (try assumption; apply one_mor_length).
     now apply left_unit_typed. }
-  destruct (ordinary_morphism_contraction_rules Σ Γ P σ _ _ contract motive guard point) as [_ apply_natural].
+  exact (ordinary_morphism_contraction_rules Σ Γ P σ _ _ contract motive guard point).
+Qed.
+
+Theorem natural_last_map_typed Σ Γ P σ τ h U F :
+  definitions_ok Σ ->
+  0 < sg_size P -> 0 < sg_mor P ->
+  telescope_contracts Σ Γ (eMor P σ) (morphism_frame P σ) (morphism_point P σ) ->
+  length σ = sg_size P -> length τ = sg_size P -> length h = sg_mor P ->
+  first_morphism P (one_mor (dir_of P) (entries P) σ) = id_ob (first_structure P σ) ->
+  derivable Σ (j_args Γ (h ++ τ) (morphism_frame P σ)) ->
+  derivable Σ (j_tm Γ (first_structure P σ) star) ->
+  derivable Σ (j_tm Γ U star) ->
+  derivable Σ (j_tm Γ (F[! σ]) (mapT (first_structure P σ) U)) ->
+  let Δ := morphism_frame P σ ++ Γ in let k := natural_width P in
+  derivable Σ (j_tm Δ (v (k - 1)) star) ->
+  derivable Σ (j_tm Δ (v (sg_mor P - 1)) (mapT (wk k (first_structure P σ)) (v (k - 1)))) ->
+  derivable Σ (j_tm Δ (wk (sg_mor P) F) (mapT (v (k - 1)) (wk k U))) ->
+  derivable Σ (j_tm Γ (natural_last_map P σ τ h U F)
+    (eqm (first_structure P σ) U
+      (thenm (first_structure P σ) (first_structure P τ) U (first_morphism P h) (F[! τ])) (F[! σ]))).
+Proof.
+  intros checked size_pos mor_pos contract widthσ widthτ widthh point_first actual W_typed U_typed source Δ k
+    target_carrier morphism_carrier target.
+  destruct (natural_last_map_rules_typed Σ Γ P σ U F checked size_pos mor_pos contract widthσ point_first
+    W_typed U_typed source target_carrier morphism_carrier target) as [_ apply_natural].
   rewrite <- (natural_map_instance P σ τ h U F size_pos mor_pos widthτ widthh). now apply apply_natural.
+Qed.
+
+Definition natural_last_map_identity P σ U F :=
+  natural_last_map P σ σ (one_mor (dir_of P) (entries P) σ) U F.
+
+Definition natural_last_map_identity_computation P σ U F :=
+  conb (ordinary_motive (eMor P σ)) (natural_map_type P σ U F) (unit_l (first_structure P σ) U (F[! σ])).
+
+Theorem natural_last_map_identity_computation_typed Σ Γ P σ U F :
+  definitions_ok Σ ->
+  0 < sg_size P -> 0 < sg_mor P ->
+  telescope_contracts Σ Γ (eMor P σ) (morphism_frame P σ) (morphism_point P σ) ->
+  length σ = sg_size P ->
+  first_morphism P (one_mor (dir_of P) (entries P) σ) = id_ob (first_structure P σ) ->
+  derivable Σ (j_tm Γ (first_structure P σ) star) ->
+  derivable Σ (j_tm Γ U star) ->
+  derivable Σ (j_tm Γ (F[! σ]) (mapT (first_structure P σ) U)) ->
+  let Δ := morphism_frame P σ ++ Γ in let k := natural_width P in
+  derivable Σ (j_tm Δ (v (k - 1)) star) ->
+  derivable Σ (j_tm Δ (v (sg_mor P - 1)) (mapT (wk k (first_structure P σ)) (v (k - 1)))) ->
+  derivable Σ (j_tm Δ (wk (sg_mor P) F) (mapT (v (k - 1)) (wk k U))) ->
+  let W := first_structure P σ in let f := F[! σ] in
+  derivable Σ (j_tm Γ (natural_last_map_identity_computation P σ U F)
+    (eqq W U (thenm W W U (id_ob W) f) f (natural_last_map_identity P σ U F) (unit_l W U f))).
+Proof.
+  intros checked size_pos mor_pos contract widthσ point_first W_typed U_typed source Δ k
+    target_carrier morphism_carrier target W f.
+  destruct (natural_last_map_rules_typed Σ Γ P σ U F checked size_pos mor_pos contract widthσ point_first
+    W_typed U_typed source target_carrier morphism_carrier target) as (beta & _).
+  cbv zeta in beta.
+  change (derivable Σ (j_tm Γ (natural_last_map_identity_computation P σ U F)
+    (eqT ((natural_map_type P σ U F)[^ morphism_point P σ])
+      (natural_last_map_identity P σ U F) (unit_l W U f)))) in beta.
+  unfold morphism_point in beta.
+  rewrite natural_map_instance, point_first in beta by (try assumption; apply one_mor_length).
+  exact beta.
 Qed.
 
 Theorem last_operation_lift_morphism Σ Γ es σ :

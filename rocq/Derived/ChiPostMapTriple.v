@@ -1,7 +1,7 @@
 (* Project each edge of a three-edge map pasting. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping GenericTemplateInstantiation JudgmentPresentations
-  PasteSubstitution PostcompositionSubstitution PullbackEndpointProjectionPasting Presupposition RunSound SelfPullPasteFormation
+  PasteSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting Presupposition RunSound SelfPullPasteFormation
   SubstitutionJudgment TermFormation.
 From CaTTExp.Derived Require Import ChiLeftInverse.
 Import ListNotations.
@@ -62,14 +62,6 @@ Proof.
     repeat split; assumption.
 Qed.
 
-Local Lemma post_path_substitution sigma W R T p a b e :
-  sub sigma (PullbackEndpointProjectionPasting.post_path W R T p a b e) =
-  PullbackEndpointProjectionPasting.post_path (sub sigma W) (sub sigma R) (sub sigma T) (sub sigma p) (sub sigma a) (sub sigma b) (sub sigma e).
-Proof.
-  pose proof (f_equal term (postc_substitution sigma (Hm W R a b) e T p ltac:(discriminate))) as comparison.
-  now rewrite subst_hm in comparison.
-Qed.
-
 Local Lemma triple_substitution sigma reverse_last W R a b c d e f g :
   sub sigma (chi_map_triple reverse_last W R a b c d e f g) =
   chi_map_triple reverse_last (sub sigma W) (sub sigma R) (sub sigma a) (sub sigma b)
@@ -84,7 +76,9 @@ Local Lemma post_triple_type_substitution sigma forward reverse_last W R T p a b
     (sub sigma a) (sub sigma b) (sub sigma c) (sub sigma d) (sub sigma e) (sub sigma f) (sub sigma g).
 Proof.
   destruct forward, reverse_last; unfold chi_post_map_triple_type, chi_post_map_triple_path; cbv beta iota zeta;
-    now rewrite subst_eqq, !triple_substitution, !post_path_substitution, !triple_substitution, !subst_thenm.
+    rewrite subst_eqq, !triple_substitution;
+    unfold PullbackEndpointProjectionPasting.post_path;
+    now rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !triple_substitution, !subst_thenm.
 Qed.
 
 Theorem chi_post_map_triple_typed Sigma Gamma forward reverse_last W R T p a b c d e f g :

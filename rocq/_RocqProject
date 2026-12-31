@@ -960,6 +960,7 @@ Derived/LastCarrierUnits.v
 Derived/ChiConeAction.v
 Derived/ChiReverseNaturality.v
 Derived/ChiLeftInverse.v
+Derived/LastRelativeMapEquations.v
 Derived/LastRelativeMapNaturality.v
 Derived/ChiForwardNaturality.v
 Derived/ChiLeftRestriction.v

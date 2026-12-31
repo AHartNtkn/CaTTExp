@@ -67,8 +67,6 @@ struct Scope {
     id: usize,
     /// the gap of the cells of a coherence that the checker writes in the last gap
     gap: Option<usize>,
-    /// all cells ≡ between maps stand in the first gap (see `item`)
-    first: bool,
 }
 
 /// The number of a line, and whether an opaque definition was unfolded on
@@ -98,9 +96,6 @@ fn first_gap(ck: &Checker, es: &[Entry], stars: &[Star], j: usize) -> bool {
         }
 }
 
-/// why a term is first not written with ≡ in the last gap
-const FIRST: &str = "a cell u ≡ v between maps in the first gap";
-
 /// `symbol_count` of rocq/Kernel/Operations.v: the symbols of src/core.ktt,
 /// which is read only when a file needs it
 const KERNEL_SYMBOLS: usize = 8;
@@ -122,7 +117,7 @@ pub struct RExport {
     /// The line of a term, by the places of the variables in `met`, counted
     /// from the innermost one, the gap of the scope, and the grpd₁ data of the
     /// item, from which Inv of a variable is written. It is kept for all items
-    placed: HashMap<(TmId, (Option<usize>, bool), Vec<usize>, usize), Line>,
+    placed: HashMap<(TmId, Option<usize>, Vec<usize>, usize), Line>,
     /// the number of the grpd₁ data that an item has, and that of this item
     data: HashMap<Vec<(VarId, u32, TmId, TmId)>, usize>,
     datum: usize,
@@ -130,7 +125,7 @@ pub struct RExport {
     /// and its number of objects, or the gap that is set. Equal numbers are
     /// equal scopes
     chain: HashMap<(usize, VarId, usize), usize>,
-    heads: HashMap<(HeadId, Vec<usize>, Option<usize>, bool), String>,
+    heads: HashMap<(HeadId, Vec<usize>, Option<usize>), String>,
     unfolded_heads: HashSet<HeadId>,
     /// an opaque definition was unfolded in the item
     unfolded: bool,
@@ -197,7 +192,7 @@ impl RExport {
     /// `sc` with another gap. The empty scope has the number 0, so all contexts
     /// with one gap start with one number, and `push` tells them apart
     fn with_gap(&mut self, sc: Scope, gap: Option<usize>) -> Scope {
-        let id = self.step(sc.id, VarId::MAX, 2 * gap.map_or(0, |g| g + 1) + sc.first as usize);
+        let id = self.step(sc.id, VarId::MAX, gap.map_or(0, |g| g + 1));
         Scope { id, gap, ..sc }
     }
 
@@ -280,7 +275,6 @@ impl RExport {
         let slots = slots.map(|(s, last)| {
             let g = match (gap, sc.gap) {
                 (Some(g), _) => s[g as usize],
-                _ if sc.first && k == "e" && ck.op_parts(b).is_some() => 0,
                 (None, Some(g)) => g.min(last),
                 _ => last,
             };
@@ -309,9 +303,9 @@ impl RExport {
     /// A closed context, opened with variables. `lens` gives the number of
     /// objects that each entry stands for
     /// `inv` is followed by its cells c and d
-    fn open_ctx(&mut self, ck: &mut Checker, c: CtxId, lens: &[usize], gap: Option<usize>, first: bool) -> R<(Scope, Vec<usize>, Vec<TmId>)> {
+    fn open_ctx(&mut self, ck: &mut Checker, c: CtxId, lens: &[usize], gap: Option<usize>) -> R<(Scope, Vec<usize>, Vec<TmId>)> {
         let es = ck.st.ctxs.get(c).clone();
-        let mut sc = self.with_gap(Scope { first, ..Scope::default() }, gap);
+        let mut sc = self.with_gap(Scope::default(), gap);
         let (mut tys, mut ts) = (vec![], vec![]);
         for (i, e) in es.iter().enumerate() {
             let t = ck.st.inst_ty(e.ty, &ts);
@@ -357,11 +351,11 @@ impl RExport {
             }
         };
         let gap = if self.has_cells(ck, c) { gap } else { None };
-        let key = (h, lens.clone(), gap, sc.first);
+        let key = (h, lens.clone(), gap);
         if !self.heads.contains_key(&key) {
             let hd = ck.st.heads.get(h).clone();
             let before = std::mem::take(&mut self.unfolded);
-            let r = self.open_ctx(ck, hd.ctx, &lens, gap, sc.first).and_then(|(s, tys, ts)| {
+            let r = self.open_ctx(ck, hd.ctx, &lens, gap).and_then(|(s, tys, ts)| {
                 let t = ck.st.inst_ty(hd.ty, &ts);
                 let t = self.ty(ck, &s, t)?;
                 Ok(format!("c {}{} {}", tys.len(), join(&tys), t))
@@ -660,7 +654,7 @@ impl RExport {
                 }
             }
         }
-        let key = at.map(|at| (t, (sc.gap, sc.first), at, self.datum));
+        let key = at.map(|at| (t, sc.gap, at, self.datum));
         if let Some(&l) = key.as_ref().and_then(|k| self.placed.get(k)) {
             self.memo.insert((sc.id, sc.size, t), l);
             return self.again(l);
@@ -742,8 +736,6 @@ impl RExport {
             };
             let xs = self.args(ck, sc, &a[a.len() - 7..])?;
             if let (Some((ins, w)), Some((_, last))) = (ck.op_parts(b), self.ty_slots(ck, sc, b)?.1) {
-                // where the checker's ≡ between maps stands
-                let last = if sc.first { 0 } else { last };
                 if g != last {
                     let inv = |c: u8| format!("i {} {} {}{}", c, g, b2, join(&xs));
                     let (i0, i1) = (self.line(inv(0)), self.line(inv(1)));
@@ -758,7 +750,7 @@ impl RExport {
             }
             return Ok(self.line(format!("i {} {} {}{}", (d.name == "eqvo") as u8, g, b2, join(&xs))));
         }
-        if let Some(h) = if sc.first { None } else { self.define(ck, o) } {
+        if let Some(h) = self.define(ck, o) {
             let xs = self.args(ck, sc, a)?;
             return Ok(self.line(format!("o {}{}", h, join(&xs))));
         }
@@ -777,7 +769,7 @@ impl RExport {
         let d = ck.st.opqs[o as usize].clone();
         let n = ck.st.ctxs.get(d.ctx).len();
         let before = std::mem::take(&mut self.unfolded);
-        let r = self.open_ctx(ck, d.ctx, &vec![1; n], None, false).and_then(|(s, tys, ts)| {
+        let r = self.open_ctx(ck, d.ctx, &vec![1; n], None).and_then(|(s, tys, ts)| {
             let (a, mut w) = (ck.st.inst_ty(d.ty, &ts), ck.st.inst_tm1(d.body, &ts));
             // the context and the type are open already
             if !ck.shown.is_empty() {
@@ -1025,8 +1017,8 @@ impl RExport {
             _ => {}
         }
         if let Structure::Sig(_, es, _, stars) = ck.st.structures.get(b).clone() {
-            if !sc.first && !matches!(k, SgK::Car(_)) && (0..es.len()).any(|j| first_gap(ck, &es, &stars, j)) {
-                return Err(FIRST.into());
+            if !matches!(k, SgK::Car(_)) && (0..es.len()).any(|j| first_gap(ck, &es, &stars, j)) {
+                return Err("a cell u ≡ v between maps in the first gap, which the checker writes without a gap".into());
             }
         }
         let n = ck.sig_entries(b)?.1.len();
@@ -1259,16 +1251,7 @@ impl RExport {
         Ok(self.line(s))
     }
 
-    /// The checker writes ≡ between maps without a gap, and the table takes it in
-    /// the last one. An item with an entry over ⋆ in the first gap is written
-    /// with all of them in the first gap
     fn item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> R<String> {
-        match self.item_at(ck, vs, a, w, false) {
-            Err(e) if e == FIRST => self.item_at(ck, vs, a, w, true),
-            r => r,
-        }
-    }
-    fn item_at(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId, first: bool) -> R<String> {
         let given = (vs.to_vec(), a, w);
         let (vs, a, w) = self.open_item(ck, vs, a, w);
         let opened = (vs.clone(), a, w) != given;
@@ -1281,7 +1264,7 @@ impl RExport {
         data.sort_unstable();
         let k = self.data.len();
         self.datum = *self.data.entry(data).or_insert(k);
-        let mut sc = self.with_gap(Scope { first, ..Scope::default() }, None);
+        let mut sc = self.with_gap(Scope::default(), None);
         let mut tys = vec![];
         self.unfolded = opened;
         for &v in &vs {

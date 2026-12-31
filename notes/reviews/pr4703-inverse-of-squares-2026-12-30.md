@@ -7,7 +7,7 @@ Reviewer: the thread "Review new images, groupoids and limits", 2026-12-30. Merg
 - **A test of every datum.** The type of every built Inv was compared with the type it must have: 21,056 on the 238 numbered vignettes, none wrong. No vignette fails.
 - **Refused before and accepted now:** the other unit, three inputs, a composite t, a whiskered t, a composite y, one input used twice. Without the `Ps` data all are refused, as they should be.
 - **The order of the generators** (`checker-psn-higher-y.md`) is argued correctly, and a wrong order could only give an error.
-- **Rocq:** all 121 exported items of my file are accepted by both. The run on vignette 183 had not finished when this was written.
+- **Rocq:** all 121 exported items of my file are accepted by both. Of the 84 items of vignette 183 itself, Rocq accepts 75, none has another verdict, and nine have no answer in 105 seconds each (lines 254, 258, 268, 277, 298, 345, 364, 366, 370).
 
 **Two refusals, also there before the PR (S202):**
 

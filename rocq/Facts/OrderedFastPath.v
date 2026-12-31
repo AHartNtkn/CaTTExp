@@ -396,30 +396,44 @@ Definition check_scheduled_fast_at row schedule move fuel state :=
 
 (* Inference already computed the rule's type and premises together. *)
 Local Definition check_scheduled_precomputed_at row schedule move fuel state ps :=
-  match fuel with
-  | 0 => out_of_fuel
+  let '(codes, index) := intern_context_prefix (ordered_context (fst state)) [] empty_context_index in
+  let empty := scoped_empty index in
+  (codes, match fuel with
+  | 0 => (out_of_fuel, empty)
   | S fuel =>
-      let '(codes, index) := intern_context_prefix (ordered_context (fst state)) [] empty_context_index in
-      fst (check_siblings (check_scoped_child (check_scheduled_memo_at row schedule move fuel) move
-        (fst state) codes) (schedule state ps) (scoped_empty index))
-  end.
+      let '(verdict, cache) := check_siblings
+        (check_scoped_child (check_scheduled_memo_at row schedule move fuel) move
+          (fst state) codes) (schedule state ps) empty in
+      match verdict with
+      | fine => (fine, scoped_push (context_code codes) (fst state) cache)
+      | _ => (verdict, cache)
+      end
+  end).
 
 Local Lemma memo_empty_miss {Key} eligible compare (J : Key) :
   memo_hit eligible compare J memo_empty = false.
 Proof. unfold memo_hit. now destruct (eligible J). Qed.
 
-Local Lemma check_scheduled_precomputed_eq row schedule move fuel state ps :
+Local Lemma check_scheduled_precomputed_cache_eq row schedule move fuel state ps :
   ordered_cache_hit state = false -> row (fst state) = inl ps ->
   check_scheduled_precomputed_at row schedule move fuel state ps =
+    let '(codes, index) := intern_context_prefix (ordered_context (fst state)) [] empty_context_index in
+    (codes, check_scheduled_memo_at row schedule move fuel state codes (scoped_empty index)).
+Proof.
+  intros cached computed. unfold check_scheduled_precomputed_at.
+  destruct intern_context_prefix. destruct fuel as [|fuel]; [reflexivity|].
+  cbn [check_scheduled_memo_at scoped_empty local_cache global_cache fst snd].
+  rewrite cached. unfold judgment_memo_hit, global_memo_hit.
+  now rewrite !memo_empty_miss, computed.
+Qed.
+
+Local Lemma check_scheduled_precomputed_eq row schedule move fuel state ps :
+  ordered_cache_hit state = false -> row (fst state) = inl ps ->
+  fst (snd (check_scheduled_precomputed_at row schedule move fuel state ps)) =
     check_scheduled_fast_at row schedule move fuel state.
 Proof.
-  intros cached computed. destruct fuel as [|fuel]; [|].
-  - unfold check_scheduled_fast_at. now destruct intern_context_prefix.
-  - unfold check_scheduled_precomputed_at, check_scheduled_fast_at.
-    destruct intern_context_prefix.
-    cbn [check_scheduled_memo_at scoped_empty local_cache global_cache fst snd].
-    rewrite cached. unfold judgment_memo_hit, global_memo_hit. rewrite !memo_empty_miss, computed.
-    destruct (check_siblings _ _ _) as [verdict cache]. now destruct verdict.
+  intros cached computed. rewrite check_scheduled_precomputed_cache_eq by assumption.
+  unfold check_scheduled_fast_at. now destruct intern_context_prefix.
 Qed.
 
 Local Definition partial_verdict (P : Prop) verdict : Prop :=
@@ -997,11 +1011,16 @@ Definition check_ordered_with_fast_depth (fuel : nat) (J : judgment) : result_ :
 Definition ordered_fast_depth := 4096.
 Definition check_ordered_fast := check_ordered_with_fast_depth ordered_fast_depth.
 
+Local Definition prepare_ordered_inference Γ t :=
+  option_map (fun '(ps, A) =>
+    (A, check_scheduled_precomputed_at row context_first_schedule concrete_context_move
+      ordered_fast_depth (j_tm Γ t A, 0) ps)) (shared_rule_tm Σ Γ t).
+
 Definition infer_ordered_stage (Γ : list ty) (t : tm) : ty + result_ :=
-  match shared_rule_tm Σ Γ t with
+  match prepare_ordered_inference Γ t with
   | None => inr (no_rule (j_tm Γ t star))
-  | Some (ps, A) =>
-      match check_scheduled_precomputed_at row context_first_schedule concrete_context_move ordered_fast_depth (j_tm Γ t A, 0) ps with
+  | Some (A, checked) =>
+      match fst (snd checked) with
       | fine => inl A
       | failure => inr failure
       end
@@ -1018,8 +1037,9 @@ Local Lemma infer_ordered_stage_eq Γ t :
       end
     end.
 Proof.
-  unfold infer_ordered_stage, check_ordered_stage. rewrite shared_rule_tm_eq. destruct (rule_tm Σ Γ t) as [[ps A]|] eqn:computed; [|reflexivity].
-  rewrite check_scheduled_precomputed_eq; try reflexivity.
+  unfold infer_ordered_stage, prepare_ordered_inference, check_ordered_stage.
+  rewrite shared_rule_tm_eq. destruct (rule_tm Σ Γ t) as [[ps A]|] eqn:computed; [|reflexivity].
+  cbn [option_map]. rewrite check_scheduled_precomputed_eq; try reflexivity.
   cbn [fst]. rewrite concrete_row_eq.
   unfold context_first_row, ordered_row, checker_row. rewrite computed.
   now rewrite (Logic.proj2 (eqty_eq A A) eq_refl).
@@ -1045,6 +1065,48 @@ Proof.
   unfold infer_ordered_fast, infer_ordered, check_ordered_fast, check_ordered_with_fast_depth.
   rewrite infer_ordered_stage_eq. destruct (rule_tm Σ Γ t) as [[ps A]|]; [|reflexivity].
   now destruct check_ordered_stage.
+Qed.
+
+
+(* Check an inferred term, its context and its result type in one cache.
+   The flag records whether the follow-up checks finished successfully. *)
+Local Definition infer_ordered_stage_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
+  match prepare_ordered_inference Γ t with
+  | None => inr (no_rule (j_tm Γ t star))
+  | Some (A, (codes, (verdict, cache))) =>
+      match verdict with
+      | fine =>
+          let '(verdict, _) :=
+            check_siblings
+              (fun J => check_scheduled_memo_at row context_first_schedule concrete_context_move
+                ordered_fast_depth (J, 0) codes)
+              [j_ctx Γ; j_ty Γ A] cache in
+          inl (A, match verdict with fine => true | _ => false end)
+      | failure => inr failure
+      end
+  end.
+
+Definition infer_ordered_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
+  match infer_ordered_stage_with_checks Γ t with
+  | inr out_of_fuel =>
+      match infer_ordered Σ first_last_b any_b displayed_b Γ t with
+      | inl A => inl (A, false)
+      | inr failure => inr failure
+      end
+  | definitive => definitive
+  end.
+
+Lemma infer_ordered_with_checks_result Γ t :
+  (match infer_ordered_with_checks Γ t with
+  | inl (A, _) => inl A
+  | inr failure => inr failure
+  end) = infer_ordered_fast Γ t.
+Proof.
+  unfold infer_ordered_with_checks, infer_ordered_stage_with_checks, infer_ordered_fast, infer_ordered_stage.
+  destruct (prepare_ordered_inference Γ t) as [[A [codes [verdict cache]]]|]; [|reflexivity].
+  destruct verdict; cbn [fst snd]; try reflexivity.
+  - now destruct check_siblings.
+  - now destruct infer_ordered.
 Qed.
 
 Context (first_last_spec : forall P, first_last_b P = true <-> first_or_last P).
@@ -1097,6 +1159,92 @@ Proof.
       try exact correct; try solve [intros B typed; now rewrite (unique B typed) in typed].
     intro B. split; [apply unique|now intros ->].
   - intros B (ps & impossible & _)%term_derivation_iff. congruence.
+Qed.
+
+
+Local Lemma infer_ordered_stage_with_checks_sound Γ t A :
+  infer_ordered_stage_with_checks Γ t = inl (A, true) ->
+  derivable Σ (j_tm Γ t A) /\ derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
+Proof.
+  unfold infer_ordered_stage_with_checks, prepare_ordered_inference.
+  destruct (shared_rule_tm Σ Γ t) as [[ps B]|] eqn:inferred; [|discriminate].
+  cbn [option_map].
+  assert (computed : row (j_tm Γ t B) = inl ps).
+  { unfold concrete_row, context_first_row, shared_ordered_row. rewrite inferred.
+    now rewrite (Logic.proj2 (eqty_eq B B) eq_refl). }
+  rewrite check_scheduled_precomputed_cache_eq; [|reflexivity|exact computed].
+  cbn [ordered_context fst].
+  pose proof (intern_context_prefix_valid [[]] empty_context_index Γ [] []
+    empty_context_index_valid I) as initialized.
+  cbn [app] in initialized. rewrite app_nil_r in initialized.
+  destruct (intern_context_prefix Γ [] empty_context_index) as [codes index].
+  destruct initialized as (initial & _ & indexed & scope).
+  set (go := fun J => check_scheduled_memo_at row context_first_schedule concrete_context_move
+    ordered_fast_depth (J, 0) codes).
+  set (subjects := [j_tm Γ t B; j_ctx Γ; j_ty Γ B]).
+  assert (steps : forall before J after, subjects = before ++ J :: after ->
+    Forall (derivable Σ) before -> forall cache,
+    cache_extending initial Σ Γ codes cache ->
+    let '(verdict, next) := go J cache in
+    partial_verdict (derivable Σ J) verdict /\ cache_extending initial Σ Γ codes next).
+  { intros before J after order _ cache (book & extends & scoped & memorized).
+    assert (same : ordered_context J = Γ).
+    { assert (listed : In J subjects) by (rewrite order; apply in_or_app; now right; left).
+      destruct listed as [<-|[<-|[<-|[]]]]; reflexivity. }
+    rewrite <- same in scoped, memorized.
+    pose proof (check_scheduled_memo_at_correct Σ row context_first_schedule concrete_context_move
+      (context_first_derivation Σ first_last_b any_b displayed_b first_last_spec any_spec displayed_spec)
+      (context_first_row_fails Σ first_last_b any_b displayed_b)
+      (context_first_schedule_valid Σ first_last_b any_b displayed_b checked)
+      (concrete_context_move_valid Σ first_last_b any_b displayed_b)
+      ordered_fast_depth (J, 0) codes cache book (ordered_cache_empty Σ J) scoped memorized)
+      as outcome.
+    change (let '(verdict, next) := go J cache in
+      partial_verdict (derivable Σ J) verdict /\
+      cache_extending book Σ (ordered_context J) codes next) in outcome.
+    destruct (go J cache) as [verdict next].
+    destruct outcome as [decision (next_book & later & next_scope & next_valid)].
+    split; [exact decision|]. exists next_book. rewrite same in next_scope, next_valid.
+    split; [exact (context_book_extends_trans _ _ _ extends later)|tauto]. }
+  assert (starting : cache_extending initial Σ Γ codes (scoped_empty index)).
+  { apply cache_extending_refl; [exact scope|now apply scoped_empty_valid]. }
+  pose proof (check_siblings_partial (derivable Σ)
+    (cache_extending initial Σ Γ codes) go subjects steps (scoped_empty index) starting) as outcome.
+  change (let '(verdict, next) :=
+    let '(verdict, cache) := go (j_tm Γ t B) (scoped_empty index) in
+    match verdict with
+    | fine => check_siblings go [j_ctx Γ; j_ty Γ B] cache
+    | _ => (verdict, cache)
+    end in
+    partial_verdict (Forall (derivable Σ) subjects) verdict /\
+    cache_extending initial Σ Γ codes next) in outcome.
+  change (check_scheduled_memo_at row context_first_schedule concrete_context_move
+    ordered_fast_depth (j_tm Γ t B, 0) codes (scoped_empty index))
+    with (go (j_tm Γ t B) (scoped_empty index)).
+  intro success.
+  destruct (go (j_tm Γ t B) (scoped_empty index)) as [first cache].
+  destruct first; try discriminate success.
+  change (check_siblings
+    (fun J => check_scheduled_memo_at row context_first_schedule concrete_context_move
+      ordered_fast_depth (J, 0) codes)
+    [j_ctx Γ; j_ty Γ B] cache) with (check_siblings go [j_ctx Γ; j_ty Γ B] cache) in success.
+  destruct (check_siblings go [j_ctx Γ; j_ty Γ B] cache) as [next cached].
+  destruct next; try discriminate success.
+  cbn [partial_verdict] in outcome. destruct outcome as [typed _].
+  unfold subjects in typed. rewrite !Forall_cons_iff in typed.
+  change (@inl (ty * bool) result_ (B, true) = inl (A, true)) in success.
+  assert (same_type : A = B) by congruence. now subst A; intuition.
+Qed.
+
+Theorem infer_ordered_with_checks_sound Γ t A :
+  infer_ordered_with_checks Γ t = inl (A, true) ->
+  derivable Σ (j_tm Γ t A) /\ derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
+Proof.
+  unfold infer_ordered_with_checks.
+  destruct (infer_ordered_stage_with_checks Γ t) as [[B passed]|failure] eqn:outcome.
+  - intro accepted. apply (infer_ordered_stage_with_checks_sound Γ t A). now rewrite outcome.
+  - destruct failure; try discriminate.
+    destruct (infer_ordered Σ first_last_b any_b displayed_b Γ t); discriminate.
 Qed.
 
 End ConcreteFastPath.

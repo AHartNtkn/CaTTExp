@@ -95,13 +95,44 @@ Definition matches (check : judgment -> result_) (infer : list ty -> tm -> ty + 
 
 Definition verified_matches := matches (check_kernel []) (infer_kernel_result []).
 
+Local Definition verified_observation (t : test) : test_observation :=
+  match t tt with
+  | Infer_term Γ term =>
+      match infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b
+        displayed_natural_depth_b Γ term with
+      | inl (A, true) => Inferred_checks fine fine
+      | inl (A, false) => Inferred_checks (check_kernel [] (j_ctx Γ)) (check_kernel [] (j_ty Γ A))
+      | inr fine => Invalid_inference
+      | inr failure => Test_verdict failure
+      end
+  | subject => observe_test (check_kernel []) (infer_kernel_result []) (fun _ => subject)
+  end.
+
+Local Lemma verified_observation_eq t :
+  verified_observation t = observe_test (check_kernel []) (infer_kernel_result []) t.
+Proof.
+  unfold verified_observation, observe_test. destruct (t tt) as [J|Γ term|J failure]; try reflexivity.
+  pose proof (infer_ordered_with_checks_result [] first_or_last_depth_b any_signature_depth_b
+    displayed_natural_depth_b Γ term) as agrees.
+  fold (infer_kernel_result [] Γ term) in agrees.
+  destruct (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b
+    displayed_natural_depth_b Γ term) as [[A [|]]|failure] eqn:inferred;
+    rewrite <- agrees; try solve [reflexivity | now destruct failure].
+  apply (infer_ordered_with_checks_sound [] first_or_last_depth_b any_signature_depth_b
+    displayed_natural_depth_b first_or_last_depth_b_spec any_signature_depth_b_spec
+    displayed_natural_depth_b_spec no_definitions) in inferred as (_ & context & result).
+  apply (Logic.proj2 (check_kernel_b_spec [] _ no_definitions)) in context, result.
+  unfold check_kernel_b in context, result.
+  now destruct (check_kernel [] (j_ctx Γ)), (check_kernel [] (j_ty Γ A)); try discriminate.
+Qed.
+
 Definition verified_test (expected : bool) (t : test) : bool * test_observation :=
-  let observed := observe_test (check_kernel []) (infer_kernel_result []) t in
+  let observed := verified_observation t in
   (observation_matches expected observed, observed).
 
 Lemma verified_test_verdict expected t :
   fst (verified_test expected t) = verified_matches expected t.
-Proof. reflexivity. Qed.
+Proof. unfold verified_test, verified_matches, matches. now rewrite verified_observation_eq. Qed.
 
 Fixpoint mismatched_tests (verdict : bool -> test -> bool) (expected : bool) (ts : list test) (n : nat) : list nat :=
   match ts with

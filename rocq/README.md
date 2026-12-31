@@ -36,7 +36,7 @@ Run `make timing` on four cores without competing builds. It verifies the pinned
 
 `make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`. The default suite also checks the image object and the application of each of the eight operation symbols to the variables of its arity.
 
-The ordinary and slow groups in `Tests/TestCorpus.v` use the same decision procedures as Theorem 12. `make tests` runs the ordinary groups using OCaml extracted from Rocq. `make tests-verified` checks both sets inside Rocq. It computes the fast branch and proves that each definitive verdict agrees with the public checker. A separate test forces the ranked fallback by setting the fast depth to zero. The full run inside Rocq and the Part H timing limits remain open.
+The extracted runner for the ordinary and slow groups in `Tests/TestCorpus.v` agrees with the public Theorem 12 procedures. It reuses checked premises when testing formation of the ambient context and inferred type. `make tests` runs the ordinary groups using OCaml extracted from Rocq. `make tests-verified` checks both sets inside Rocq. It computes the fast branch and proves that each definitive verdict agrees with the public checker. A separate test forces the ranked fallback by setting the fast depth to zero. The full run inside Rocq and the Part H timing limits remain open.
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 
@@ -64,7 +64,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 `Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. `Facts/RunSound.v` proves that successful Rocq checks yield derivations in this kernel. For a checked registry, `Facts/KernelDecidable.v` supplies a total Boolean decision procedure for every kernel judgment and an inference function returning the unique type when one exists. The two functions compute their own bounds. See the [formalization index](Formalization.md) for the scope of the proof.
 
-`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` checks items exported by the native checker. See “The second check” in [checker/README.md](../checker/README.md). Each test compares a checker verdict with its expected outcome. The proof of Theorem 6 covers every permitted signature independently of these tests.
+`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` calls the public Theorem 12 checker directly for items exported by the native checker. See “The second check” in [checker/README.md](../checker/README.md). Each test compares a checker verdict with its expected outcome. The proof of Theorem 6 covers every permitted signature independently of these tests.
 
 ## Other files
 

@@ -65,7 +65,7 @@ Local Definition association W A T F outer nested a b c d e0 e1 f0 f1 f2 :=
     (association_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11) (v 12) (v 13) (v 14))
     [W; A; T; F; outer; nested; a; b; c; d; e0; e1; f0; f1; f2].
 
-Local Definition replace_type W T a b (c : tm) d f g (h k : tm) l :=
+Local Definition replace_type W T a b d f g l :=
   eqq W T a d f (cylinder_endpoint_chain W T a b d g l).
 Local Definition replace_parameters :=
   [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
@@ -75,7 +75,7 @@ Local Definition replace_parameters :=
    eqq (v 0) (v 1) (v 2) (v 4) (v 8) (cylinder_endpoint_chain (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 9));
    eqq (v 0) (v 1) (v 3) (v 5) (v 11) (cylinder_endpoint_chain (v 0) (v 1) (v 3) (v 4) (v 5) (v 9) (v 10))].
 Local Definition replace_paths W T a b c d f g h k l m H0 H1 H2 :=
-  gencoh replace_parameters (replace_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 11))
+  gencoh replace_parameters (replace_type (v 0) (v 1) (v 2) (v 3) (v 5) (v 6) (v 7) (v 11))
     [W; T; a; b; c; d; f; g; h; k; l; m; H0; H1; H2].
 
 Section Forward.

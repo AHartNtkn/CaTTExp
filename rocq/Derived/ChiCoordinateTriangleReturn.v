@@ -6,7 +6,7 @@ From CaTTExp.Derived Require Import ChiPostMapPasting.
 Import ListNotations.
 Local Abbreviation v := var.
 
-Local Definition route_type W T a b c d r l z ab cd br dr ar cl rl (rz lz : tm) :=
+Local Definition route_type W T a b c d r l z ab cd br dr ar cl rl :=
   let given := cylinder_endpoint_chain W T a b d ab
     (cylinder_endpoint_chain W T b z d br (reverse_map_equality W T d z dr)) in
   let ordinary := cylinder_endpoint_chain W T a c d (three (mH W T) a r l c ar rl cl) cd in
@@ -27,7 +27,7 @@ Local Definition parameters :=
    eqm (v 0) (v 1) (v 2) (v 6); eqm (v 0) (v 1) (v 4) (v 7); eqm (v 0) (v 1) (v 6) (v 7);
    eqm (v 0) (v 1) (v 6) (v 8); eqm (v 0) (v 1) (v 7) (v 8);
    route_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8)
-     (v 9) (v 10) (v 11) (v 12) (v 13) (v 14) (v 15) (v 16) (v 17);
+     (v 9) (v 10) (v 11) (v 12) (v 13) (v 14) (v 15);
    right_type (v 0) (v 1) (v 2) (v 3) (v 6) (v 8) (v 9) (v 11) (v 13) (v 16);
    left_type (v 0) (v 1) (v 4) (v 5) (v 7) (v 8) (v 10) (v 12) (v 14) (v 17)].
 Local Definition template_type :=
@@ -151,7 +151,7 @@ Theorem chi_coordinate_triangle_return_typed Sigma Gamma W T a b c d r l z ab cd
   derivable Sigma (j_tm Gamma ar (eqm W T a r)) -> derivable Sigma (j_tm Gamma cl (eqm W T c l)) ->
   derivable Sigma (j_tm Gamma rl (eqm W T r l)) -> derivable Sigma (j_tm Gamma rz (eqm W T r z)) ->
   derivable Sigma (j_tm Gamma lz (eqm W T l z)) ->
-  derivable Sigma (j_tm Gamma square (route_type W T a b c d r l z ab cd br dr ar cl rl rz lz)) ->
+  derivable Sigma (j_tm Gamma square (route_type W T a b c d r l z ab cd br dr ar cl rl)) ->
   derivable Sigma (j_tm Gamma right_match (right_type W T a b r z ab br ar rz)) ->
   derivable Sigma (j_tm Gamma left_match (left_type W T c d l z cd dr cl lz)) ->
   derivable Sigma (j_tm Gamma

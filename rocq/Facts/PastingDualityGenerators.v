@@ -1,6 +1,7 @@
 (* Defs 23–24 on the kernel's generators. *)
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Facts Require Import BoundaryFaces ChainCorrespondence CoherenceDomain GraftBoundary PastingDuality.
+From CaTTExp.Facts Require Import BoundaryFaces BoundarySlots ChainCorrespondence CoherenceDomain
+  GraftBoundary PastingDuality.
 Import ListNotations.
 
 Definition orient_lookup sym (D : look) := fun x => orient_declaration sym (D x).
@@ -117,24 +118,6 @@ Proof.
   - now rewrite orient_degree.
 Qed.
 
-Local Definition exchange_face (face : kind * tm * tm) :=
-  let '(k, t, u) := face in (k, u, t).
-
-Local Lemma dual_view A :
-  all_to A ->
-  view (orient_declaration TotalDual A) =
-  let H := view A in Hom (base_of H) (gap_of H) (map exchange_face (faces H)).
-Proof.
-  induction A as [|xs y|k g A IH x y]; intros directed.
-  - contradiction.
-  - reflexivity.
-  - destruct directed as [_ directed].
-    assert (based : A <> star) by (intros ->; contradiction).
-    rewrite PastingDuality.orient_declaration_cell by exact based.
-    cbn [exchange_faces orient_gap view]. rewrite IH by exact directed.
-    cbn [base_of gap_of faces]. now rewrite map_app.
-Qed.
-
 Local Lemma total_dual_generator G : orient_generator TotalDual G = G.
 Proof.
   induction G as [X|c Gs IH] using CoherenceDomain.gcell_ind_nested; [reflexivity|].
@@ -143,75 +126,104 @@ Proof.
   now rewrite head, IH.
 Qed.
 
-Definition reverse_boundary_sign (p : bool * gcell) := (negb (fst p), snd p).
+Local Lemma dual_degree D G : degree (orient_lookup TotalDual D) G = degree D G.
+Proof. rewrite <- (total_dual_generator G) at 1. apply orient_degree. Qed.
 
-Local Definition face_summands (fs : list (kind * tm * tm)) (f : nat -> gcell) (sign : bool) :=
-  match fs with
-  | (_, var x, var y) :: _ => [(sign, f y); (negb sign, f x)]
-  | _ => []
-  end.
+Local Lemma dual_degree_sum D Gs :
+  sum (degree (orient_lookup TotalDual D)) Gs = sum (degree D) Gs.
+Proof. unfold sum. induction Gs; cbn [fold_right]; now rewrite ?dual_degree, ?IHGs. Qed.
 
-Local Lemma dual_face_summands fs f sign :
-  Permutation (face_summands (map exchange_face fs) f sign)
-    (map reverse_boundary_sign (face_summands fs f sign)).
-Proof.
-  destruct fs as [|[[k t] u] fs]; [reflexivity|].
-  destruct t, u; try reflexivity.
-  cbn [map exchange_face face_summands reverse_boundary_sign fst snd].
-  unfold reverse_boundary_sign. cbn [fst snd]. rewrite Bool.negb_involutive. apply perm_swap.
-Qed.
+Local Lemma dual_declaration_gap A :
+  gap_of (view (orient_declaration TotalDual A)) = gap_of (view A).
+Proof. destruct A as [|xs y|k g A x y]; [reflexivity|reflexivity|now destruct A]. Qed.
 
 Local Lemma pieces_members D names Gs ins Zs :
   pieces D names Gs ins Zs ->
   Forall (fun G => exists ins Z, piece D names G ins Z) Gs.
 Proof. induction 1; constructor; eauto. Qed.
 
+Local Definition shift_name_sign b (p : bool * nat) := (xorb (fst p) b, snd p).
+
+Local Lemma orient_name_boundary sym D c :
+  all_to (D c) ->
+  Permutation (name_boundary (orient_lookup sym D) c)
+    (map (shift_name_sign
+      (match sym with TotalDual => true | Mirror => Nat.even (levels (D c)) end))
+      (name_boundary D c)).
+Proof.
+  unfold name_boundary, orient_lookup. destruct (D c) as [|Xs Z|k g A x y];
+    intros directed; [contradiction|reflexivity|].
+  assert (based : A <> star) by (intros ->; destruct directed; contradiction).
+  rewrite PastingDuality.orient_declaration_cell by exact based.
+  destruct sym; cbn [levels exchange_faces].
+  - destruct x, y; try reflexivity; apply perm_swap.
+  - rewrite Nat.even_succ.
+    destruct (Nat.odd (levels A)); destruct x, y;
+      try reflexivity; apply perm_swap.
+Qed.
+
+Local Lemma dual_local_boundary D c Gs :
+  all_to (D c) ->
+  Permutation (local_boundary (orient_lookup TotalDual D) c Gs)
+    (shift_faces true id (local_boundary D c Gs)).
+Proof.
+  intros directed. unfold local_boundary.
+  rewrite dual_degree_sum.
+  change (orient_lookup TotalDual D c) with (orient_declaration TotalDual (D c)).
+  rewrite dual_declaration_gap.
+  etransitivity; [apply Permutation_map, orient_name_boundary; exact directed|].
+  unfold shift_faces. rewrite !map_map.
+  apply Permutation_refl', map_ext. intros [s name].
+  now destruct (Nat.odd _), s.
+Qed.
+
+Local Lemma dual_embedded_boundary D c pre G post :
+  Permutation (boundary (orient_lookup TotalDual D) G)
+    (shift_faces true id (boundary D G)) ->
+  Permutation (embedded_boundary (orient_lookup TotalDual D) c (pre,G,post))
+    (shift_faces true id (embedded_boundary D c (pre,G,post))).
+Proof.
+  intros child. rewrite !child_faces_shift.
+  assert (prefix : child_prefix_degree (orient_lookup TotalDual D) c pre =
+    child_prefix_degree D c pre).
+  { unfold child_prefix_degree. rewrite dual_degree_sum.
+    change (orient_lookup TotalDual D c) with (orient_declaration TotalDual (D c)).
+    now rewrite dual_declaration_gap, orient_declaration_levels. }
+  rewrite prefix.
+  transitivity (shift_faces (Nat.odd (child_prefix_degree D c pre))
+    (fun H => GN c (pre ++ H :: post)) (shift_faces true id (boundary D G))).
+  { apply Permutation_map. exact child. }
+  rewrite !shift_faces_compose.
+  apply Permutation_refl'. now destruct (Nat.odd _).
+Qed.
+
+Definition reverse_boundary_sign (p : bool * gcell) := (negb (fst p), snd p).
+
+Local Lemma shift_faces_reverse_sign faces :
+  shift_faces true id faces = map reverse_boundary_sign faces.
+Proof. unfold shift_faces. apply map_ext. now intros [[] G]. Qed.
+
 Theorem dual_boundary D names G ins Z :
   piece D names G ins Z ->
   Permutation (boundary (orient_lookup TotalDual D) G)
     (map reverse_boundary_sign (boundary D G)).
 Proof.
+  rewrite <- shift_faces_reverse_sign.
   induction G as [X|c Gs IH] using CoherenceDomain.gcell_ind_nested in ins, Z |- *;
     intros typed; [reflexivity|].
   inversion typed as [|? Xs ? ? ? _ _ _ directed children]; subst.
   pose proof (pieces_members _ _ _ _ _ children) as members.
-  assert (degree_eq : forall H, degree (orient_lookup TotalDual D) H = degree D H).
-  { intro H. rewrite <- (total_dual_generator H) at 1. apply orient_degree. }
-  assert (partial_sum : forall Hs, sum (degree (orient_lookup TotalDual D)) Hs = sum (degree D) Hs).
-  { intro Hs. unfold sum. induction Hs; cbn [fold_right]; congruence. }
-  cbn [boundary]. change (orient_lookup TotalDual D c) with (orient_declaration TotalDual (D c)).
-  rewrite dual_view by exact directed. cbn [gap_of faces].
-  rewrite <- (map_rev exchange_face), partial_sum, map_app.
-  fold (face_summands (rev (faces (view (D c)))) (fun x => GN x Gs)
-    (Nat.odd (sum (degree D) (firstn (gap_of (view (D c))) Gs)))).
-  fold (face_summands (map exchange_face (rev (faces (view (D c))))) (fun x => GN x Gs)
-    (Nat.odd (sum (degree D) (firstn (gap_of (view (D c))) Gs)))).
-  apply Permutation_app; [apply dual_face_summands|].
-  lazymatch goal with
-  | |- Permutation (?go_dual 0 [] 0 Gs) (map _ (?go 0 [] 0 Gs)) =>
-      set (walk_dual := go_dual); set (walk := go)
-  end.
-  assert (walk_agrees : forall i before p,
-    Permutation (walk_dual i before p Gs) (map reverse_boundary_sign (walk i before p Gs))).
-  { clear typed children. induction IH as [|G Gs descend _ tail]; intros i before p; [reflexivity|].
-    inversion members as [|? ? [inputs [out present]] remaining]; subst.
-    cbn beta iota zeta delta [walk_dual walk map]. rewrite map_app.
-    rewrite degree_eq. apply Permutation_app; [|now apply tail].
-    match goal with |- Permutation (map ?f _) _ => etransitivity;
-      [apply (Permutation_map f), (descend inputs out present)|] end.
-    rewrite !map_map. apply Permutation_refl'. apply map_ext.
-    intros [s H]. cbn [reverse_boundary_sign fst snd].
-    assert (dimensional : dim
-      {| base_of := base_of (view (D c)); gap_of := gap_of (view (D c));
-         faces := map exchange_face (faces (view (D c))) |} = dim (view (D c))).
-    { unfold dim. cbn [faces]. apply length_map. }
-    rewrite dimensional. now destruct (Nat.odd _), s. }
-  apply walk_agrees.
+  rewrite !boundary_node_slots. unfold shift_faces at 1. rewrite map_app.
+  apply Permutation_app; [now apply dual_local_boundary|].
+  rewrite (flat_map_concat_map (embedded_boundary D c)), concat_map, map_map, <- flat_map_concat_map.
+  apply CoherenceDomain.flat_map_permutation_on. intros [[pre G] post] slot.
+  apply list_slot_shape in slot. subst Gs.
+  apply dual_embedded_boundary.
+  assert (inside : In G (pre ++ G :: post)) by (apply in_or_app; right; now left).
+  rewrite Forall_forall in members, IH.
+  destruct (members G inside) as [source [target child]].
+  exact (IH G inside _ _ child).
 Qed.
-
-Local Lemma dual_declaration_gap A :
-  gap_of (view (orient_declaration TotalDual A)) = gap_of (view A).
-Proof. destruct A as [|xs y|k g A x y]; [reflexivity|reflexivity|now destruct A]. Qed.
 
 Theorem dual_stands D G g offset :
   stands (orient_lookup TotalDual D) g offset G <-> stands D g offset G.
@@ -230,12 +242,22 @@ Proof.
   now rewrite walk_agrees.
 Qed.
 
+Local Lemma filter_shifted_boundary orient b flip faces :
+  map snd (filter (fun p => eqb (fst p) b) (shift_faces flip orient faces)) =
+  map orient (map snd (filter (fun p => eqb (fst p) (xorb b flip)) faces)).
+Proof.
+  induction faces as [|[sign G] faces IH]; [reflexivity|].
+  unfold shift_faces in IH.
+  destruct b, flip, sign; cbn [shift_faces map filter fst snd eqb xorb] in *;
+    now rewrite IH.
+Qed.
+
 Local Lemma filter_reverse_boundary_sign b faces :
   map snd (filter (fun p => eqb (fst p) b) (map reverse_boundary_sign faces)) =
   map snd (filter (fun p => eqb (fst p) (negb b)) faces).
 Proof.
-  induction faces as [|[sign G] faces IH]; [reflexivity|].
-  destruct b, sign; cbn [map filter fst snd reverse_boundary_sign eqb negb]; now rewrite IH.
+  rewrite <- shift_faces_reverse_sign, filter_shifted_boundary, map_id.
+  now destruct b.
 Qed.
 
 Local Lemma dual_part D names ins Z z b :
@@ -260,7 +282,7 @@ Proof.
     cbn [orient_inputs] in oriented.
     rewrite total_dual_generator in oriented. split; [exact oriented|].
     split; [|now apply dual_stands].
-    rewrite <- (total_dual_generator G) at 1. now rewrite orient_degree.
+    now rewrite dual_degree.
   - assert (shapes : Forall (fun G => piece D names G ins Z) z).
     { eapply Forall_impl; [|exact pieces]. now intros G [shape _]. }
     etransitivity.

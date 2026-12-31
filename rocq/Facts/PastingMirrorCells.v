@@ -2,8 +2,8 @@
    of its children. The offset of a reflected child counts leaves on
    the other side of it. *)
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Facts Require Import BoundaryFaces BoundarySlots CertifiedPointPlug
-  ChainCorrespondence CoherenceDomain GraftBoundary PastingDuality PastingDualityGenerators.
+From CaTTExp.Facts Require Import BoundaryFaces BoundarySlots ChainCorrespondence
+  CoherenceDomain GraftBoundary PastingDuality PastingDualityGenerators PlanarCellImage.
 Import ListNotations.
 
 Local Abbreviation mirror := (orient_generator Mirror).
@@ -60,17 +60,13 @@ Proof.
   destruct A; cbn [levels exchange_faces orient_gap]; try destruct (Nat.odd _); reflexivity.
 Qed.
 
-Local Lemma pieces_width D names Gs ins roots :
-  pieces D names Gs ins roots -> length Gs = length roots.
-Proof. induction 1; cbn [length]; congruence. Qed.
-
 Local Lemma node_arity D c Gs names ins roots Z :
   base_of (view (D c)) = Some (map var roots, Z) ->
   pieces D names Gs ins roots ->
   declaration_arity (D c) = length Gs.
 Proof.
   intros base typed. unfold declaration_arity, inputs. rewrite base. cbn [fst].
-  rewrite length_map. symmetry. eapply pieces_width; exact typed.
+  rewrite length_map. symmetry. eapply forest_length; exact typed.
 Qed.
 
 Local Lemma mirror_forest_stands D Gs g size :
@@ -223,23 +219,6 @@ Proof.
   now rewrite mirror_node.
 Qed.
 
-Local Definition shift_name_sign b (p : bool * nat) := (xorb (fst p) b, snd p).
-
-Local Lemma mirror_name_boundary D c :
-  all_to (D c) ->
-  Permutation (name_boundary (reflected D) c)
-    (map (shift_name_sign (Nat.even (levels (D c)))) (name_boundary D c)).
-Proof.
-  unfold name_boundary, orient_lookup. destruct (D c) as [|Xs Z|k g A x y];
-    intros directed; [contradiction|reflexivity|].
-  assert (based : A <> star) by (intros ->; destruct directed; contradiction).
-  rewrite PastingDuality.orient_declaration_cell by exact based.
-  cbn [levels Nat.even_succ exchange_faces].
-  rewrite Nat.even_succ.
-  destruct (Nat.odd (levels A)); destruct x, y;
-    try reflexivity; apply perm_swap.
-Qed.
-
 Local Lemma mirror_local_boundary D c Gs :
   all_to (D c) ->
   declaration_arity (D c) = length Gs ->
@@ -248,7 +227,7 @@ Local Lemma mirror_local_boundary D c Gs :
 Proof.
   intros directed width.
   unfold local_boundary. etransitivity.
-  { apply Permutation_map, mirror_name_boundary. exact directed. }
+  { apply Permutation_map, PastingDualityGenerators.orient_name_boundary. exact directed. }
   rewrite !map_map. unfold shift_faces. rewrite map_map.
   destruct (Nat.eq_dec (levels (D c)) 0) as [zero|positive].
   - destruct (D c) eqn:decl; cbn [all_to levels] in *; try contradiction; try discriminate.
@@ -262,7 +241,7 @@ Proof.
       degree D (GN c Gs)).
     { rewrite <- sum_app, firstn_skipn. change (sum (degree D) Gs + levels (D c) =
         levels (D c) + sum (degree D) Gs). lia. }
-    apply Permutation_refl'. apply map_ext. intros [sign name]; cbn [shift_name_sign fst snd].
+    apply Permutation_refl'. apply map_ext. intros [sign name]; cbn [PastingDualityGenerators.shift_name_sign fst snd].
     change (mirror (GN name Gs)) with (GN name (mirror_forest Gs)).
     f_equal.
     rewrite xorb_assoc, (mirror_prefix_sign _ _ _ _ degrees), <- xorb_assoc.
@@ -296,16 +275,6 @@ Proof.
   exact (IH G inside _ _ child).
 Qed.
 
-Local Lemma filter_mirror_boundary b flip faces :
-  map snd (filter (fun p => eqb (fst p) b) (shift_faces flip mirror faces)) =
-  map mirror (map snd (filter (fun p => eqb (fst p) (xorb b flip)) faces)).
-Proof.
-  induction faces as [|[sign G] faces IH]; [reflexivity|].
-  unfold shift_faces in IH.
-  destruct b, flip, sign; cbn [shift_faces map filter fst snd eqb xorb] in *;
-    now rewrite IH.
-Qed.
-
 Local Lemma mirror_part D names ins Z n z b :
   Forall (fun G => piece D names G ins Z /\ degree D G = n) z ->
   Permutation (part (reflected D) b (map mirror z))
@@ -314,7 +283,7 @@ Proof.
   intros pieces. induction pieces as [|G Gs [shape dimension] _ IH]; [reflexivity|].
   unfold part in *. cbn [map flat_map]. rewrite map_app.
   apply Permutation_app; [|exact IH].
-  rewrite <- filter_mirror_boundary. apply Permutation_map, permutation_filter.
+  rewrite <- PastingDualityGenerators.filter_shifted_boundary. apply Permutation_map, permutation_filter.
   rewrite <- dimension. exact (mirror_boundary D _ _ _ _ shape).
 Qed.
 
@@ -330,7 +299,7 @@ Proof.
     destruct (pieces G present) as [shape [dimension gap]].
     split; [exact (orient_piece Mirror _ _ _ _ _ shape)|].
     split; [now rewrite orient_degree|].
-    pose proof (Logic.proj1 (generator_input_length D names) _ _ _ shape) as width.
+    pose proof (Logic.proj1 (PlanarCellImage.piece_leaf_count D names) _ _ _ shape) as width.
     pose proof (mirror_stands D names G ins Z g (length ins) 0 shape ltac:(cbn; lia) gap) as reflected_gap.
     now rewrite Nat.add_0_l, width, Nat.sub_diag in reflected_gap.
   - assert (shapes : Forall (fun G => piece D names G ins Z /\ degree D G = n) z).

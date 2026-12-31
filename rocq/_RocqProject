@@ -515,6 +515,8 @@ Facts/PastingRenaming.v
 Facts/PastingDuality.v
 Facts/PastingDualityGenerators.v
 Facts/PastingMirrorCells.v
+Facts/PastingDualityUniqueness.v
+Facts/PastingMirrorValues.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v
@@ -809,6 +811,8 @@ Facts/BundledPostBetaEndpointCancellation.v
 Facts/BundledPullbackSquareEndpointNormalization.v
 Facts/LiftCylinderCompatibilityEndpoint.v
 Facts/PullbackLiftEndpointCompatibilityReadout.v
+Facts/BundledLiftSquareEndpointCancellation.v
+Facts/BundledProjectionEndpointPostcomposition.v
 Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v

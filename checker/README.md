@@ -61,6 +61,22 @@ is taken by main or by an open PR renames its file before merging.
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
+| 272–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 290, 291 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
+
+## What is kept between items
+
+Two items whose contexts begin alike share the variables of that beginning, and
+the memos of terms and types are kept from one item to the next. The entries
+`Inv(x)`, `Ps(x)`, `Mix(x)`, `Trunc(C, n)` and `Grpd(C, k)` hold in their own item
+only. So when a context opens and its entries are others than those before, the
+checker forgets the old entries, all that was built from them, and every type and
+signature that it has checked, since these may contain an inverse
+(`set_item_data` in `src/grpd.rs`; S203, vignette 290). What stays is closed (heads,
+definitions, registered data) or is a table of terms that the elaborator has
+built. Those terms are checked again where they are used. At the end of an item
+the checker refuses a term with a variable that is not in its context, and a
+context in which a type names an entry that is not before it (`own_vars`, `own_ctx`).
 | 272–279, 287–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 280–286 | (T-hom-pt) at n = 1: homs at points that are 0-truncated give a 1-truncated object | "Build truncation and groupoid closure constructions" |
 
@@ -223,8 +239,8 @@ legs in another order than on the sheet.
   T-lim at n ≥ 2, and at n = 1 for a cone with an entry of dimension 4 or more, an equation between
   cells of type ≡, an entry in an inner gap or with several inputs, or a cell between maps
   other than a leg followed by maps, bracketed to the left, (T-init),
-  (T-hom-pt) and the datum of ‖A‖_n at n ≥ 2, the grpd_k datum of a limit
-  that is not a cone of legs, and Inv of cells above dimension 2 of the hom into an object from its `Trunc(C, 1)`. A
+  (T-hom-pt), the datum of ‖A‖_n at n ≥ 2, and the grpd_k datum of a limit
+  that is not a cone of legs. A
   development takes what it needs as entries of its context.
 - **Operation sources** (spec §9.3; `notes/kernel-checker.md` K19). X may
   occur in an operation's source under finite limits with fixed arrows,
@@ -237,7 +253,9 @@ legs in another order than on the sheet.
 - **Limits.** `Lim{ diagram | θ }` over diagram contexts of
   dimension ≤ 2; its arrows are lax. A limit with entries of type ≡ (a
   pseudo pullback, say) is written as `Last{…}`. Formers `pi`, `Lam`, `beta`,
-  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), and
+  `beta'` (object and arrow legs), `eta`, `eta'`, `LamC` (Λ on cells), also for
+  a `Last{…}` whose 2-cells go between legs with or without a map after them
+  (a comma object: `f : comp(b, G) -> comp(a, F)`), and
   `betaC(L; W; c; c'; m; g)`, β on a 2-cell between cones at an object
   entry g: (Λm ▹ π_g) · β_{c'}(g) ⇛ β_c(g) · m_g, spec §6.2's J2 comparison
   read through β, with its Inv built (S74(a); arrow entries not implemented).

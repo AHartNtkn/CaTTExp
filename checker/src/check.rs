@@ -2086,8 +2086,10 @@ impl Checker {
                 let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
                 if matches!(k, DesKind::GivC | DesKind::GivD) {
                     // the names stand for a derivation from the datum that
-                    // succeeded, or for the ≡ cell of a former of type ≡
-                    if self.datum_named.contains(&x) {
+                    // succeeded (in this item: a term of an earlier one may
+                    // name it, and then it is made here), or for the ≡ cell of
+                    // a former of type ≡
+                    if self.datum_named.contains(&x) || (self.inv_coh(x).is_ok() && self.datum_named.contains(&x)) {
                     } else if self.datum_target(x)? {
                         return Err(format!("Inv of {} is derived from the datum, and that derivation has not been made", self.pp(x)));
                     } else if !self.eqv_cmp_cell_pub(x) {
@@ -2485,6 +2487,29 @@ impl Checker {
         self.map_ty(t, c)
     }
 
+
+    /// t : a is over the context Γ: it names no variable outside it. Memos are
+    /// kept between items, and items share variables, so a datum of an
+    /// earlier item could otherwise get into a later one unseen
+    pub(crate) fn own_vars(&mut self, vs: &[VarId], t: TmId, a: TyId) -> R<()> {
+        let mut used = self.st.facts(t).0.to_vec();
+        used.extend(self.st.facts_ty(a));
+        match used.iter().find(|v| !vs.contains(v)) {
+            None => Ok(()),
+            Some(&v) => Err(format!("internal: the term names {}, a variable that is not in its context", self.st.vars[v as usize].name)),
+        }
+    }
+
+    /// the type of each entry of a context names only entries before it
+    pub(crate) fn own_ctx(&mut self, vs: &[VarId]) -> R<()> {
+        for (i, &v) in vs.iter().enumerate() {
+            let t = self.st.vars[v as usize].ty;
+            if let Some(&u) = self.st.facts_ty(t).iter().find(|u| !vs[..i].contains(u)) {
+                return Err(format!("the type of {} names {}, which is not an entry before it", self.st.vars[v as usize].name, self.st.vars[u as usize].name));
+            }
+        }
+        Ok(())
+    }
 
     /// a definition of trunc1.ktt at the given arguments
     pub(crate) fn trunc1_at(&mut self, n: &'static str, args: &[TmId]) -> R<TmId> {

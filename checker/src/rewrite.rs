@@ -23,6 +23,7 @@
 //! path). A cell may be a `let` name without arguments: its parameters are
 //! then pattern variables, solved by matching (first match wins).
 
+use crate::acone::CellEnds;
 use crate::check::Checker;
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
@@ -604,7 +605,7 @@ impl Checker {
             let mut lams = vec![];
             self.lam_nodes(cur, &mut lams, &mut Default::default());
             lams.retain(|&l| match self.st.tmd(l).clone() {
-                Tm::Sg(SgK::Lift(0), b, _) => self.cone_legs(b).is_some() || self.is_arrow_cone(b),
+                Tm::Sg(SgK::Lift(0), b, _) => self.cone_legs(b).is_some() || self.is_cell_cone(b),
                 _ => true,
             });
             let mut recs = vec![];
@@ -714,25 +715,22 @@ impl Checker {
             self.lam_nodes(cur, &mut lams, &mut Default::default());
             // lifts into cones, with or without arrows
             lams.retain(|&l| match self.st.tmd(l).clone() {
-                Tm::Sg(SgK::Lift(0), b, _) => self.cone_legs(b).is_some() || self.is_arrow_cone(b),
+                Tm::Sg(SgK::Lift(0), b, _) => self.cone_legs(b).is_some() || self.is_cell_cone(b),
                 _ => true,
             });
             for lam in lams {
                 if let Tm::Sg(SgK::Lift(0), bb, sg) = self.st.tmd(lam).clone() {
                     let (w, body) = (sg[0], sg[1..].to_vec());
-                    if self.is_arrow_cone(bb) {
+                    if self.is_cell_cone(bb) {
                         // a cone with arrows: as over a
                         // limit, the arrow components at the changed leg move
                         let mut ends = vec![];
-                        let mut th = vec![];
                         let mut bad = false;
                         for j in 0..body.len() {
                             if self.cone_legs_at(bb, j + 1).is_some() {
                                 ends.push(None);
-                                th.push(SK);
-                            } else if let Ok((ix, iy, t)) = self.ac_arrow_ends(bb, j + 1) {
-                                ends.push(Some((ix - 1, iy - 1)));
-                                th.push(t);
+                            } else if let Ok(e) = self.ac_ends(bb, j + 1) {
+                                ends.push(Some(CellEnds { x: e.x - 1, y: e.y - 1, ..e }));
                             } else {
                                 bad = true;
                             }
@@ -744,7 +742,7 @@ impl Checker {
                             let Ok(lt) = self.infer(body[k]) else { continue };
                             let Ok((inner, _)) = self.rw_cands(lt, body[k], lem, target_side, inverse, limit) else { continue };
                             for st in inner {
-                                let (lc, l1, l2) = match self.lim_lamc_core(bb, w, &th, &body, k, &st, !target_side, &ends) {
+                                let (lc, l1, l2) = match self.lim_lamc_core(bb, w, &body, k, &st, !target_side, &ends) {
                                     Ok(x) => x,
                                     Err(e) => {
                                         note.get_or_insert(Try::Refused(format!("{} occurs in leg {} of {}, but {}", lem.label, k + 1, self.pp(lam), e)));
@@ -1287,12 +1285,11 @@ impl Checker {
         &mut self,
         bb: StructureId,
         w: TmId,
-        th: &[TmId],
         c: &[TmId],
         k: usize,
         st: &Step,
         known_src: bool,
-        ends: &[Option<(usize, usize)>],
+        ends: &[Option<CellEnds>],
     ) -> R<(TmId, TmId, TmId)> {
         let n = c.len();
         let obj_k = ends[k].is_none();
@@ -1301,7 +1298,7 @@ impl Checker {
             let mut easy = 0;
             let mut hard = 0;
             for j in 0..n {
-                if let Some((x, y)) = ends[j] {
+                if let Some(CellEnds { x, y, .. }) = ends[j] {
                     if x == k && y == k {
                         return Err("an arrow of the diagram is a loop at that object, so its leg changes at both ends".into());
                     }
@@ -1324,12 +1321,12 @@ impl Checker {
                     let rho = self.des(DesKind::Rho, st.cell)?;
                     let e = self.des(DesKind::L, rho)?;
                     self.infer(e).map_err(|e| format!("{}: {}", lax, e))?;
-                    return self.lim_lamc_easy(bb, w, th, c, k, st, true, ends, Some((ir, e)));
+                    return self.lim_lamc_easy(bb, w, c, k, st, true, ends, Some((ir, e)));
                 }
                 let inv = self.des(DesKind::L, st.cell)?;
                 self.infer(inv).map_err(|e| format!("{}: {}", lax, e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
-                let (lc, a, b2) = self.lim_lamc_core(bb, w, th, c, k, &rs, true, ends)?;
+                let (lc, a, b2) = self.lim_lamc_core(bb, w, c, k, &rs, true, ends)?;
                 let d = self.des(DesKind::L, lc)?;
                 self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
                 return Ok((d, b2, a));
@@ -1339,13 +1336,22 @@ impl Checker {
                 let inv = self.des(DesKind::L, st.cell)?;
                 self.infer(inv).map_err(|e| format!("the cone extends only the other way, and the step is not invertible: {}", e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
-                let (lc, a, b2) = self.lim_lamc_easy(bb, w, th, c, k, &rs, !known_src, ends, None)?;
+                let (lc, a, b2) = self.lim_lamc_easy(bb, w, c, k, &rs, !known_src, ends, None)?;
                 let d = self.des(DesKind::L, lc)?;
-                self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
-                return Ok((d, b2, a));
+                let Err(e) = self.infer(d) else { return Ok((d, b2, a)) };
+                let why = format!("Λ on cells of the inverse step is not invertible: {}", e);
+                if !known_src {
+                    return Err(why);
+                }
+                // the inverse law in the component, as with arrows both ways
+                let ir = self.des(DesKind::R, st.cell)?;
+                let rho = self.des(DesKind::Rho, st.cell)?;
+                let e = self.des(DesKind::L, rho)?;
+                self.infer(e).map_err(|_| why.clone())?;
+                return self.lim_lamc_easy(bb, w, c, k, st, true, ends, Some((ir, e))).map_err(|e| format!("{}; {}", why, e));
             }
         }
-        self.lim_lamc_easy(bb, w, th, c, k, st, known_src, ends, None)
+        self.lim_lamc_easy(bb, w, c, k, st, known_src, ends, None)
     }
 
 
@@ -1354,15 +1360,18 @@ impl Checker {
         &mut self,
         bb: StructureId,
         w: TmId,
-        th: &[TmId],
         c: &[TmId],
         k: usize,
         st: &Step,
         known_src: bool,
-        ends: &[Option<(usize, usize)>],
+        ends: &[Option<CellEnds>],
         back: Option<(TmId, TmId)>,
     ) -> R<(TmId, TmId, TmId)> {
         let n = c.len();
+        let whisk = |ck: &mut Checker, m: TmId, th: Option<TmId>| match th {
+            Some(th) => ck.whisk_r(m, th),
+            None => Ok(m),
+        };
         let mut c1 = c.to_vec();
         let mut c2 = c.to_vec();
         c1[k] = st.from;
@@ -1375,32 +1384,39 @@ impl Checker {
         }
         if ends[k].is_none() {
             for j in 0..n {
-                if let Some((x, y)) = ends[j] {
+                if let Some(CellEnds { x, thx, y, thy }) = ends[j] {
                     if known_src && x == k {
-                        let wr = self.whisk_r(st.cell, th[j])?;
+                        let wr = whisk(self, st.cell, thx)?;
                         c2[j] = self.comp(c[j], wr)?;
                     } else if !known_src && y == k {
-                        c1[j] = self.comp(st.cell, c[j])?;
+                        let wr = whisk(self, st.cell, thy)?;
+                        c1[j] = self.comp(wr, c[j])?;
                     } else if known_src && y == k {
                         if let Some((ir, _)) = back {
-                            c2[j] = self.comp(ir, c[j])?;
+                            let wr = whisk(self, ir, thy)?;
+                            c2[j] = self.comp(wr, c[j])?;
                         }
                     }
                 }
             }
         }
         for j in 0..n {
-            if let Some((x, y)) = ends[j] {
-                let wr = self.whisk_r(m[x], th[j])?;
+            if let Some(CellEnds { x, thx, y, thy }) = ends[j] {
+                let wr = whisk(self, m[x], thx)?;
                 let l = self.comp(c1[j], wr)?;
-                let r = self.comp(m[y], c2[j])?;
+                let wy = whisk(self, m[y], thy)?;
+                let r = self.comp(wy, c2[j])?;
                 let tl = self.infer(l)?;
                 let want = self.st.arr(tl, l, r);
                 // whiskering an identity component is an identity: that
                 // coherence (over m_x's boundary and θ_j alone) first
                 let mut lems = vec![];
-                if Some(m[x]) == self.id(c1[x]).ok() && m[x] == self.id(c2[x])? {
-                    let idc = self.comp(c1[x], th[j])?;
+                for (v, th, wr) in [(x, thx, wr), (y, thy, wy)] {
+                    let Some(th) = th else { continue };
+                    if Some(m[v]) != self.id(c1[v]).ok() || m[v] != self.id(c2[v])? {
+                        continue;
+                    }
+                    let idc = self.comp(c1[v], th)?;
                     let idw = self.id(idc)?;
                     let tw = self.infer(wr)?;
                     let gw = self.st.arr(tw, wr, idw);
@@ -1409,7 +1425,24 @@ impl Checker {
                     }
                 }
                 let into_k = ends[k].is_none() && known_src && y == k && x != k;
-                m[j] = if let (true, Some((_, e))) = (into_k, back) {
+                m[j] = if let (true, Some((ir, e))) = (into_k, back) {
+                    let e = match thy {
+                        None => e,
+                        // the law after ▹ θ′ : id → (s ▹ θ′) · (inv_r(s) ▹ θ′)
+                        Some(th) => {
+                            let ew = self.ace_whisk3(e, th)?;
+                            let ewt = self.infer(ew)?;
+                            let (t2, a, b2) = self.arr_parts(ewt, "the inverse law")?;
+                            let i = self.comp(st.from, th)?;
+                            let i = self.id(i)?;
+                            let irw = self.whisk_r(ir, th)?;
+                            let sw = self.comp(wy, irw)?;
+                            let g1 = self.st.arr(t2, i, a);
+                            let g2 = self.st.arr(t2, b2, sw);
+                            let (g1, g2) = (self.fill(g1)?, self.fill(g2)?);
+                            self.comp3(g1, ew, g2)?
+                        }
+                    };
                     lems.push(Lemma { label: "inverse law".into(), cell: e, metas: vec![], shown: vec![], nth: None, rev: false });
                     self.rewrite(want, &lems).map_err(|e| format!("the component at arrow leg {} (inverse law) is not built: {}", j + 1, e))?.0
                 } else if j == k {
@@ -1437,7 +1470,7 @@ impl Checker {
                 };
             }
         }
-        if !self.is_arrow_cone(bb) {
+        if !self.is_cell_cone(bb) {
             return Err("not a cone of the sheet".into());
         }
         let lc = self.ac_lamc(bb, w, &c1, &c2, &m)?;

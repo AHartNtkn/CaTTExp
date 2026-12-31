@@ -171,4 +171,3 @@ fail "β on cells over a lax pullback points to β_c ∗ m" (W A B C : *) (F : A
 let setid {X : *} {Y : *} {trunc_Y : Trunc(Y, 0)} (u : X -> Y) : u -> u := id2(u)
 fail "a pullback of arbitrary objects is not known to be a set" (A B C : *) (F : A -> C) (G : B -> C)
   : id(pb(F, G)) -> id(pb(F, G)) := setid(id(pb(F, G)))
-

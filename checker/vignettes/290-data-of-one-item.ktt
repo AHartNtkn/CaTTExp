@@ -1,0 +1,53 @@
+-- Vignette 290. Data of one item do not reach another item (S203).
+-- The items below share the variables of their contexts: `A`, `W`, `f`, `h` and `m`
+-- are the same in all of them. An entry `{g : Trunc(…)}`, `{g : Grpd(…)}`,
+-- `{g : Inv(…)}`, `{g : Ps(…)}` or `{g : Mix(…)}` holds in its own item only, and only
+-- after its place in the context. So of each pair below the item with the entry is
+-- accepted, and the same item without it is refused. The subject of the entry is
+-- also written through a definition (`same`, `im`), which gives the same object.
+import "prelude.ktt"
+let same (A : *) := A
+let im {x y : *} (f : x -> y) := f
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
+
+fail "1a. no entry" (A W : *) (f h : W -> A) (m : f -> h) : h -> f := inv_l(m)
+check "1b. Trunc" (A W : *) (f h : W -> A) (m : f -> h) {g : Trunc(same(A), 0)} : h -> f := inv_l(m)
+fail "1c. the entry of 1b is gone" (A W : *) (f h : W -> A) (m : f -> h) : h -> f := inv_l(m)
+check "1d. Grpd" (A W : *) (f h : W -> A) (m : f -> h) {g : Grpd(same(A), 1)} : h -> f := inv_l(m)
+fail "1e. the entry of 1d is gone" (A W : *) (f h : W -> A) (m : f -> h) : h -> f := inv_l(m)
+fail "1f. also with one more variable" (A W : *) (f h : W -> A) (m : f -> h) (Z : *) : h -> f := inv_l(m)
+check "1g. Trunc at level 1, for a 3-cell" (A W : *) (f h : W -> A) (m n : f -> h) (t : m -> n) {g : Trunc(same(A), 1)} : n -> m := inv_l(t)
+fail "1h. the entry of 1g is gone" (A W : *) (f h : W -> A) (m n : f -> h) (t : m -> n) : n -> m := inv_l(t)
+
+check "2a. Inv" (A W : *) (f : W -> A) {g : Inv(im(f))} : A -> W := inv_l(f)
+fail "2b. the entry of 2a is gone" (A W : *) (f : W -> A) : A -> W := inv_l(f)
+fail "2c. and its law" (A W : *) (f : W -> A) : comp(inv_l(f), f) -> id(A) := inv_lam(f)
+check "2d. Ps" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g') {e : Ps(b)}
+  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g')) := inv_l(ich(a, b))
+fail "2e. the entry of 2d is gone" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g')) := inv_l(ich(a, b))
+
+-- a definition with the entry is not one without it
+let back (A W : *) (f h : W -> A) (m : f -> h) {g : Trunc(same(A), 0)} : h -> f := inv_l(m)
+fail "3a. the definition needs the entry" (A W : *) (f h : W -> A) (m : f -> h) : h -> f := back(A, W, f, h, m)
+check "3b. and takes it" (A W : *) (f h : W -> A) (m : f -> h) {g : Trunc(A, 0)} : h -> f := back(A, W, f, h, m)
+
+-- rw asks whether the cell it is given has an inverse, and the answer was kept
+fail "4a. rw, with the entry" (A W : *) (f h : W -> A) (m : f -> h) (x y : W -> A) {g : Trunc(same(A), 0)} : x -> y := rw(m)
+fail "4b. the answer of 4a is gone" (A W : *) (f h : W -> A) (m : f -> h) (x y : W -> A) : h -> f := inv_l(m)
+
+-- an entry is used only after its place
+fail "5a. Trunc, used before" (A W : *) (f h : W -> A) (m : f -> h) (x : inv_l(m) -> inv_l(m)) {g : Trunc(A, 0)} : f -> h := m
+fail "5b. and x itself" (A W : *) (f h : W -> A) (m : f -> h) (x : inv_l(m) -> inv_l(m)) {g : Trunc(A, 0)} : inv_l(m) -> inv_l(m) := x
+fail "5c. Grpd" (A W : *) (f h : W -> A) (m : f -> h) (x : inv_l(m) -> inv_l(m)) {g : Grpd(A, 1)} : f -> h := m
+fail "5d. Inv" (A W : *) (f : W -> A) (x : inv_l(f) -> inv_l(f)) {g : Inv(f)} : W -> A := f
+check "5e. after it" (A W : *) (f h : W -> A) (m : f -> h) {g : Trunc(A, 0)} (x : inv_l(m) -> inv_l(m)) : inv_l(m) -> inv_l(m) := x
+
+-- the filler of a `Trunc` entry is that of the item at hand
+let pp2 (C : *) := Lim{ (x y : *) (f g : x -> y) | C, C, id(C), id(C) }
+let setfill (C : *) {t : Trunc(C, 0)} : pi(pp2(C); f) -> pi(pp2(C); g) := t.fill
+check "6a. fill" (C : *) {t : Trunc(C, 0)} : pi(pp2(C); f) -> pi(pp2(C); g) := t.fill
+check "6b. the entry at another place" (C Z : *) {t : Trunc(C, 0)} : pi(pp2(C); f) -> pi(pp2(C); g) := t.fill
+check "6c. and by the definition" (C Y Z : *) {t : Trunc(C, 0)} : pi(pp2(C); f) -> pi(pp2(C); g) := setfill(C)
+fail "6d. without it" (C Y Z : *) : pi(pp2(C); f) -> pi(pp2(C); g) := setfill(C)

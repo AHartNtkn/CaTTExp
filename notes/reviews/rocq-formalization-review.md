@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `8178db334` (2026-12-30).
+**Last commit reviewed:** `151db681b` (2026-12-30).
 
 ## What is checked at each push
 
@@ -289,6 +289,17 @@ The condition has to be a premise of the entry. Without it the entry is accepted
 - **R-14, two ways to run the tests: both are needed.** `make tests` runs the extracted table with a fuel bound, on the whole corpus in about a minute. `make tests-verified` runs the program of Thm 12 inside Rocq, and it does not finish on the slow groups. The comparison with the native checker needs the extracted one. The comments now say what each is for. The extracted runner could use the program of Thm 12 itself, which needs no fuel. This is a suggestion for the team.
 
 *Open for the team:* R-11, R-13, the full run of Thm 12's programs on H.6 inside Rocq, Thms 14 to 16 with G.2, and Parts C to E.
+
+### 18. `8178db334` to `151db681b` (3 commits of the team, 2026-12-30): passes. No new theorem of the list, and R-13 is settled
+
+**Verdict.** Honest work. No statement and no rule changed. Thms 1 to 13 are proved, as before.
+
+*Checked:*
+- **No gaps.** At `151db681b` a build of a fresh tree passes, `make audit` passes (29 closed proofs, no axioms), and the 25 quick groups have 0 wrong. I did not run the slow tests or the comparison with the native checker, because `Statements.v`, `Audit.v` and the rules are the same. In `Kernel/` and `Checker/` one function (`names`) moved to a file of its own.
+- **G.2, a part.** Work towards Def 13 and Def 14 of Part A: tensor sources of ordinary last signatures are translated in order, and two varying inputs are refused. The ordered tensor of a list of sources has its β law against planar postcomposition, and η, given a comparison with the original multimap. That comparison is a hypothesis, and the index says so. The index lists dependent cells, slices and limit targets as open.
+- **R-13, settled.** What `Statements.v` imports from `Facts/` is now definitions only, also indirectly. The lemmas that are left below it are in `FreeStructure/`, where the operations on cells carry proofs. The moved definitions are the same as before.
+
+*Open for the team:* **R-11** (`make timing` was again stopped at the limit of 120 s), the full run of Thm 12's programs on H.6 inside Rocq, Thms 14 to 16 with G.2, and Parts C to E.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

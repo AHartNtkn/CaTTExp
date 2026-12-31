@@ -56,6 +56,6 @@ They are now §7 of that note: the two spaces of morphisms are fibres of equival
 
 | Item | Owner |
 |---|---|
-| A reader for `contraction-unit-metatheory.md` §7 (S117 rows at the inputs beside the carrier) | another reader, to be named by the coordinator |
-| A reader for the S.3 bullet of Z-3 (the dual on the late rules) | the same |
+| A reader for `contraction-unit-metatheory.md` §7 (S117 rows at the inputs beside the carrier) | done: `unit-inputs-and-late-duals-reading-2026-12-31.md`, holds |
+| A reader for the S.3 bullet of Z-3 (the dual on the late rules) | done, the same reading: holds, with U(Ψ) added |
 | The algorithm pointers: closed cells with an input I evaluate to cylinders, closed multimaps into A\C to lifts, the derived (tensor) to m-words | the author of `canonicity-algorithm.md` ("Compute closed terms to canonical form") |

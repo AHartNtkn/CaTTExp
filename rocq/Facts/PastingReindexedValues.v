@@ -1,8 +1,8 @@
 (* Value transport for reindexed canonical reflexivity coherences. *)
 From CaTTExp.Kernel Require Import Coherence Equal Rules.
-From CaTTExp.Facts Require Import ContractionChecks ContractionReflexivity Equality PastingDuality
+From CaTTExp.Facts Require Import ContractionChecks ContractionReflexivity ContractionValueExistence Equality PastingDuality
   PastingDualityGenerators PastingOrientedAnnotations PastingOrientedContractions PastingOrientedTypedValues PastingReflexivityReindexing
-  PlanarAssignments Presupposition ReflexivityEquality ReflexivityTemplate RenamingSyntax Substitution TypedValueUniqueness
+  PlanarAssignments Presupposition ReflexivityDirected ReflexivityEquality ReflexivityTemplate RenamingSyntax Substitution TypedValueUniqueness
   TypedOperationFreeValues.
 Import ListNotations.
 
@@ -166,6 +166,34 @@ Proof.
   apply compose.
 Qed.
 
+Local Lemma reindexed_annotation_image Σ sym C B st z :
+  derivable Σ (j_ty C B) -> Forall operation_free_ty C -> ct C st ->
+  the_cell (now C st) (rest st) (sub_ty (kappa st) B) z ->
+  (match sub_ty (kappa st) B with
+   | cell To g A _ _ => g <= declaration_arity A
+   | _ => True
+   end) ->
+  (match sub_ty (kappa st) B with
+   | cell _ _ _ t u =>
+       oriented_endpoint_values sym (orient_reindexed_tm sym) (now C st) (rest st) t /\
+       oriented_endpoint_values sym (orient_reindexed_tm sym) (now C st) (rest st) u
+   | _ => True
+   end) ->
+  exists st', ct (map (orient_reindexed_ty sym) C) st' /\
+    reindexed_contraction_state sym st st' /\
+    the_cell (orient_lookup sym (now C st)) (rest st)
+      (orient_reindexed_ty sym (sub_ty (kappa st) B)) (map (orient_generator sym) z).
+Proof.
+  intros formed free_context contracted faces bound endpoints.
+  destruct (orient_reindexed_formed_contraction_pasting Σ sym C st
+    (type_context Σ C B formed) free_context contracted) as (st' & contracted' & state).
+  assert (reflected : the_cell (orient_lookup sym (now C st)) (rest st)
+    (orient_reindexed_ty sym (sub_ty (kappa st) B)) (map (orient_generator sym) z)).
+  { rewrite reindexed_annotation. exact (orient_coherence_annotation_with sym (orient_reindexed_tm sym)
+      _ _ _ _ (PastingReflexivityReindexing.reindexed_variable sym) (Logic.proj2 contracted) bound endpoints faces). }
+  now exists st'.
+Qed.
+
 Theorem orient_unrecognized_coherence_value Σ sym D names C B s st rho v z :
   derivable Σ (j_ty C B) ->
   length s = length C -> Forall operation_free_ty C -> operation_free_ty B ->
@@ -190,12 +218,8 @@ Theorem orient_unrecognized_coherence_value Σ sym D names C B s st rho v z :
     Permutation (map (orient_generator sym) (flat_map (image v) z)) w.
 Proof.
   intros formed width free_context free_type contracted faces assigned recognized bound endpoints values.
-  destruct (orient_reindexed_formed_contraction_pasting Σ sym C st
-    (type_context Σ C B formed) free_context contracted) as (st' & contracted' & state).
-  assert (reflected : the_cell (orient_lookup sym (now C st)) (rest st)
-    (orient_reindexed_ty sym (sub_ty (kappa st) B)) (map (orient_generator sym) z)).
-  { rewrite reindexed_annotation. exact (orient_coherence_annotation_with sym (orient_reindexed_tm sym)
-      _ _ _ _ (PastingReflexivityReindexing.reindexed_variable sym) (Logic.proj2 contracted) bound endpoints faces). }
+  destruct (reindexed_annotation_image Σ sym C B st z formed free_context contracted faces bound endpoints)
+    as (st' & contracted' & state & reflected).
   rewrite reindexed_coherence_form. unfold reindex_reflexivity_template. rewrite recognized.
   exact (orient_contracted_coherence_value_with sym (reindexed_contraction_orientation sym)
     D names C B s st st' rho v z width free_context free_type contracted contracted' state
@@ -218,6 +242,20 @@ Proof.
   - constructor; [now rewrite !length_map|exact mapped].
 Qed.
 
+Local Lemma orient_reindexed_term_renaming sym rho t :
+  operation_free t -> orient_reindexed_tm sym (ren rho t) = ren rho (orient_reindexed_tm sym t).
+Proof.
+  intros free. rewrite !ren_tm_as_sub.
+  now rewrite orient_reindexed_term_substitution by exact free.
+Qed.
+
+Local Lemma orient_reindexed_value_arguments_complete sym t :
+  value_args_complete t -> value_args_complete (orient_reindexed_tm sym t).
+Proof.
+  intros complete. apply reindex_value_arguments_complete.
+  now apply PastingOrientedTypedValues.orient_value_arguments_complete.
+Qed.
+
 Theorem orient_reindexed_nested_typed_value sym Σ :
   definitions_ok Σ -> forall t Γ A,
   pasting (tyat Γ) (seq 0 (length Γ)) ->
@@ -228,10 +266,8 @@ Proof.
   eapply (orient_nested_typed_value_with sym (orient_reindexed_tm sym) (fun _ => True) Σ);
     [apply PastingReflexivityReindexing.reindexed_variable| | | | | | |
      exact checked|exact pasted|exact typed|exact free|exact I].
-  - intros rho u free_u. rewrite !ren_tm_as_sub.
-    now rewrite orient_reindexed_term_substitution by exact free_u.
-  - intros u complete. apply reindex_value_arguments_complete.
-    now apply PastingOrientedTypedValues.orient_value_arguments_complete.
+  - apply orient_reindexed_term_renaming.
+  - apply orient_reindexed_value_arguments_complete.
   - firstorder.
   - intros C B s _. induction s; constructor; [exact I|exact IHs].
   - intros C B s st _ _ _. now destruct B.
@@ -259,4 +295,97 @@ Proof.
       apply Permutation_map.
       eapply typed_operation_free_value_unique; [exact checked|exact typed_coherence|now constructor|exact original|].
       eapply value_coh; [exact contracted|exact witness|exact args].
+Qed.
+
+Section OperationFreeReindexing.
+Context (sym : pasting_symmetry).
+Local Fixpoint operation_free_reindex_tm t (free : operation_free t) {struct free} :
+  operation_free (reindex_reflexivity_tm sym t)
+with operation_free_reindex_ty A (free : operation_free_ty A) {struct free} :
+  operation_free_ty (reindex_reflexivity_ty sym A).
+Proof.
+  - destruct free as [x|C B s context annotation args]; [constructor|].
+    cbn [reindex_reflexivity_tm]. unfold reindex_reflexivity_template.
+    assert (args' : Forall operation_free (map (reindex_reflexivity_tm sym) s)).
+    { induction args; cbn [map]; constructor; [now apply operation_free_reindex_tm|exact IHargs]. }
+    destruct (selected sym C B) as [[H shape]|].
+    + destruct (reflexivity_template_operation_free H) as [context' annotation'].
+      apply free_coh; [exact context'|exact annotation'|].
+      eapply Permutation_Forall; [symmetry; apply reindex_args_permutation|exact args'].
+    + apply free_coh; [|now apply operation_free_reindex_ty|exact args'].
+      induction context; cbn [map]; constructor; [now apply operation_free_reindex_ty|exact IHcontext].
+  - destruct free as [|xs y args output|k g B t u base left right]; cbn [reindex_reflexivity_ty].
+    + constructor.
+    + constructor; [|now apply operation_free_reindex_tm].
+      induction args; cbn [map]; constructor; [now apply operation_free_reindex_tm|exact IHargs].
+    + constructor; [now apply operation_free_reindex_ty|now apply operation_free_reindex_tm|now apply operation_free_reindex_tm].
+Qed.
+End OperationFreeReindexing.
+
+Theorem operation_free_orient_reindexed_tm sym t :
+  operation_free t -> operation_free (orient_reindexed_tm sym t).
+Proof.
+  intros free. apply operation_free_reindex_tm.
+  now apply PastingReflexivityReindexing.oriented_free_term.
+Qed.
+
+Theorem operation_free_orient_reindexed_ty sym A :
+  operation_free_ty A -> operation_free_ty (orient_reindexed_ty sym A).
+Proof.
+  intros free. apply operation_free_reindex_ty.
+  now apply PastingReflexivityReindexing.oriented_free_type.
+Qed.
+
+Local Lemma orient_reindexed_contracted_endpoint Σ sym C st t A :
+  definitions_ok Σ -> Forall operation_free_ty C -> ct C st ->
+  derivable Σ (j_tm C t A) -> operation_free t ->
+  oriented_endpoint_values sym (orient_reindexed_tm sym) (now C st) (rest st) (sub (kappa st) t).
+Proof.
+  intros checked free_context contracted typed free.
+  eapply (PastingOrientedTypedValues.orient_contracted_endpoint_with sym (orient_reindexed_tm sym)
+    (fun _ => True) Σ C st t A);
+    [apply orient_reindexed_term_renaming|apply orient_reindexed_value_arguments_complete|
+     exact checked|exact contracted|exact typed| |intros; exact I|].
+  - exact (operation_free_contraction_image C st t free_context contracted free).
+  - intros u Γ B _ pasted typed_u free_u _. now apply (orient_reindexed_nested_typed_value sym Σ checked u Γ B).
+Qed.
+
+Theorem orient_reindexed_coherent Σ sym C B :
+  definitions_ok Σ -> derivable Σ (j_ty C B) -> coherent C B ->
+  coherent (map (orient_reindexed_ty sym) C) (orient_reindexed_ty sym B).
+Proof.
+  intros checked formed (nonstar & free_context & free_type & st & contracted & z & witness).
+  assert (bound : match sub_ty (kappa st) B with
+    | cell To g A _ _ => g <= declaration_arity A
+    | _ => True
+    end).
+  { destruct B as [|xs y|[|] g A t u]; try exact I.
+    change (g <= declaration_arity (sub_ty (kappa st) A)).
+    rewrite PastingOrientedContractions.sub_ty_arity.
+    now apply (reflexivity_view_gap_bound Σ C To g A t u). }
+  assert (endpoints : match sub_ty (kappa st) B with
+    | cell _ _ _ t u =>
+        oriented_endpoint_values sym (orient_reindexed_tm sym) (now C st) (rest st) t /\
+        oriented_endpoint_values sym (orient_reindexed_tm sym) (now C st) (rest st) u
+    | _ => True
+    end).
+  { destruct B as [|xs y|k g A t u]; [exact I|exact I|].
+    destruct (typed_cell_endpoints Σ C k g A t u formed) as [typed_t typed_u].
+    inversion free_type as [| |? ? ? ? ? _ free_t free_u]; subst.
+    exact (conj
+      (orient_reindexed_contracted_endpoint Σ sym C st t A checked free_context contracted typed_t free_t)
+      (orient_reindexed_contracted_endpoint Σ sym C st u A checked free_context contracted typed_u free_u)). }
+  destruct (reindexed_annotation_image Σ sym C B st z formed free_context contracted witness bound endpoints)
+    as (st' & contracted' & state & oriented_witness).
+  split.
+  - rewrite reindexed_annotation. destruct B as [|xs y|k g A t u]; [contradiction|discriminate|].
+    destruct A; cbn [orient_declaration]; try discriminate;
+      destruct (exchange_faces sym _); discriminate.
+  - split.
+    + apply Forall_map. eapply Forall_impl; [apply operation_free_orient_reindexed_ty|exact free_context].
+    + split; [now apply operation_free_orient_reindexed_ty|].
+      exists st'. split; [exact contracted'|].
+      exists (map (orient_generator sym) z).
+      exact (orient_contracted_annotation_with sym (reindexed_contraction_orientation sym) C B st st' z
+        free_context free_type contracted state oriented_witness).
 Qed.

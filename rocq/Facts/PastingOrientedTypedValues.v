@@ -148,7 +148,7 @@ Proof.
     induction IH as [|G Gs head _ rest]; cbn [map]; [reflexivity|]. now rewrite head, rest.
 Qed.
 
-Local Lemma orient_contracted_endpoint_with sym f (supported : tm -> Prop) Σ C st q t A :
+Local Lemma orient_contracted_endpoint_with sym f (supported : tm -> Prop) Σ C st t A :
   (forall rho u, operation_free u -> f (ren rho u) = ren rho (f u)) ->
   (forall u, value_args_complete u -> value_args_complete (f u)) ->
   definitions_ok Σ ->
@@ -156,14 +156,14 @@ Local Lemma orient_contracted_endpoint_with sym f (supported : tm -> Prop) Σ C 
   derivable Σ (j_tm C t A) ->
   operation_free (sub (kappa st) t) ->
   (forall names, supported (sub (compact_name names) (sub (kappa st) t))) ->
-  TypedAssignedValues.lower_term (sub (kappa st) t) q ->
-  (forall u, TypedAssignedValues.lower_term u q -> forall Γ B,
+  (forall u Γ B, (forall q, TypedAssignedValues.lower_term (sub (kappa st) t) q ->
+    TypedAssignedValues.lower_term u q) ->
     pasting (tyat Γ) (seq 0 (length Γ)) ->
     derivable Σ (j_tm Γ u B) -> operation_free u -> supported u ->
     oriented_endpoint_values sym f (tyat Γ) (seq 0 (length Γ)) u) ->
   oriented_endpoint_values sym f (now C st) (rest st) (sub (kappa st) t).
 Proof.
-  intros action_renaming action_complete checked contracted typed raw_free raw_supported smaller IH a known.
+  intros action_renaming action_complete checked contracted typed raw_free raw_supported evaluated a known.
   destruct (TypedAssignedValues.contracted_endpoint_presentation Σ C st t A checked contracted typed)
     as (names & typed_u & pasted & compact_free & recovered & lower & domains & agrees).
   set (Γ := compact_context C st names) in *.
@@ -171,7 +171,7 @@ Proof.
   set (u := sub (compact_name names) (sub (kappa st) t)) in *.
   pose proof (compact_free raw_free) as free_u.
   destruct (typed_operation_free_assigned_value Σ Γ u _ checked pasted typed_u free_u) as (v & certified & _).
-  destruct (IH u (lower q smaller) Γ _ pasted typed_u free_u (raw_supported names) _ (assigned_value_is_value _ _ _ _ certified))
+  destruct (evaluated u Γ _ lower pasted typed_u free_u (raw_supported names) _ (assigned_value_is_value _ _ _ _ certified))
     as (w & reflected & related).
   pose proof (assigned_value_rename _ _ _ _ _ domains agrees _ _ certified) as renamed.
   rewrite <- recovered in renamed.
@@ -272,9 +272,10 @@ Proof.
         oriented_endpoint_values sym f (now C st) (rest st) (sub (kappa st) e)).
       { intros e typed_e free_e support_e rank.
         pose proof (operation_free_contraction_image C st e free_context contracted free_e) as raw_free.
-        exact (orient_contracted_endpoint_with sym f supported Σ C st _ e B action_renaming
+        exact (orient_contracted_endpoint_with sym f supported Σ C st e B action_renaming
           action_complete checked contracted typed_e raw_free
-          (fun names => compact_supported names _ raw_free support_e) rank IH). }
+          (fun names => compact_supported names _ raw_free support_e)
+          (fun u Γ A lower => IH u (lower _ rank) Γ A)). }
       exact (conj (transport t typed_t free_t supports_t lower_t)
         (transport u typed_u free_u supports_u lower_u)). }
     assert (bound : match sub_ty (kappa st) B with

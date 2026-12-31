@@ -206,6 +206,30 @@ Proof.
       now apply (value_equal_lookup_on_names D E names).
 Qed.
 
+Theorem orient_contracted_annotation_with sym (action : contraction_orientation sym) C B st st' z :
+  Forall operation_free_ty C -> operation_free_ty B ->
+  ct C st -> contraction_state_image action st st' ->
+  the_cell (lookup sym (now C st)) (rest st)
+    (contraction_type action (sub_ty (kappa st) B)) (map (oriented sym) z) ->
+  the_cell (now (map (contraction_type action) C) st') (rest st')
+    (sub_ty (kappa st') (contraction_type action B)) (map (oriented sym) z).
+Proof.
+  intros free_context free_type contracted state reflected.
+  assert (lookup' : forall c, In c (rest st) ->
+    now (map (contraction_type action) C) st' c = lookup sym (now C st) c).
+  { intros c present.
+    rewrite (contraction_action_lookup action C st st' c free_context state).
+    apply contraction_variable_annotation.
+    now apply (pasting_lookup_variable_annotations _ _ (Logic.proj2 contracted)). }
+  apply (the_cell_equal_lookup_on_names _ _ _ lookup') in reflected.
+  rewrite contraction_type_substitution in reflected by exact free_type.
+  replace (sub_ty (fun x => contraction_term action (kappa st x)) (contraction_type action B))
+    with (sub_ty (kappa st') (contraction_type action B)) in reflected.
+  2:{ apply sub_ty_ext. exact (Logic.proj2 state). }
+  now rewrite (Logic.proj1 state).
+
+Qed.
+
 Theorem orient_contracted_coherence_value_with sym (action : contraction_orientation sym)
   D names C B s st st' rho v z :
   length s = length C ->
@@ -225,20 +249,11 @@ Theorem orient_contracted_coherence_value_with sym (action : contraction_orienta
 Proof.
   intros width free_context free_type contracted contracted' state faces reflected assigned values.
   pose proof (Logic.proj1 state) as same_names.
-  assert (lookup' : forall c, In c (rest st) ->
-    now (map (contraction_type action) C) st' c = lookup sym (now C st) c).
-  { intros c present.
-    rewrite (contraction_action_lookup action C st st' c free_context state).
-    apply contraction_variable_annotation.
-    now apply (pasting_lookup_variable_annotations _ _ (Logic.proj2 contracted)). }
-  apply (the_cell_equal_lookup_on_names _ _ _ lookup') in reflected.
-  rewrite contraction_type_substitution in reflected by exact free_type.
-  replace (sub_ty (fun x => contraction_term action (kappa st x)) (contraction_type action B))
-    with (sub_ty (kappa st') (contraction_type action B)) in reflected.
-  2:{ apply sub_ty_ext. exact (Logic.proj2 state). }
+  pose proof (orient_contracted_annotation_with sym action C B st st' z
+    free_context free_type contracted state reflected) as annotation.
   destruct (choose_on_names [] _ _ values) as (w & chosen).
   exists (flat_map (image w) (map (oriented sym) z)). split.
-  - eapply value_coh; [exact contracted'|now rewrite same_names|].
+  - eapply value_coh; [exact contracted'|exact annotation|].
     intros c present. rewrite same_names in present.
     assert (within : c < length s).
     { rewrite width. exact (contracts_rest_in_range _ _ (Logic.proj1 contracted) c present). }

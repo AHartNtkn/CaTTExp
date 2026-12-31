@@ -407,7 +407,6 @@ Facts/RecordedOperationFormation.v
 Facts/RecordedSourceActions.v
 Facts/RecordedSignatureSyntax.v
 Facts/RecordedMotivePlacement.v
-Facts/FirstRelativePlaces.v
 Facts/LastCommaCovariance.v
 Facts/StructuredValueProjectionTyping.v
 Facts/IdentityPullbackComparison.v

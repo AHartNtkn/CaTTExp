@@ -46,8 +46,9 @@ Definition check_contraction_point_stage Σ first_last_b any_b displayed_b fuel 
           else ordinary tt
       | eMor (Sg d es as P) s =>
           if any_signature_depth_b P && (j <? total mor_size es) then
-            match prepared_mor_point_rule Γ d es s suffix j with
-            | Some (ps, inferred) => run (hd (var 0) (suffix j)) ps inferred
+            let t := hd (var 0) (suffix j) in
+            match prepared_mor_point_rule Γ d es s t j with
+            | Some (ps, inferred) => run t ps inferred
             | None => ordinary tt
             end
           else ordinary tt
@@ -89,7 +90,7 @@ Proof.
       apply Bool.andb_true_iff in certified as [placement bound].
       apply any_signature_depth_b_spec in placement.
       apply Nat.ltb_lt in bound.
-      destruct (prepared_mor_point_rule Γ d es s suffix j) as [[ps inferred]|] eqn:selected;
+      destruct (prepared_mor_point_rule Γ d es s (hd (var 0) (suffix j)) j) as [[ps inferred]|] eqn:selected;
         [|reflexivity].
       destruct (prepared_mor_point_rule_exact Σ Γ d es s row suffix j ps inferred
         (ex_intro _ previous (ex_intro _ width (ex_intro _ types prepared)))

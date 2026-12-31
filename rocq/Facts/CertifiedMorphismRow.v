@@ -385,9 +385,9 @@ Qed.
 
 (* Recover the atom from the same index that produced the prepared point.
    Read the motive and point from that term so they keep existing sharing. *)
-Definition prepared_mor_point_rule Γ d es s suffix j :=
+Definition prepared_mor_point_rule Γ d es s t j :=
   let i := total mor_size es - S j in
-  match select_ordinary_identity es s i, hd (var 0) (suffix j) with
+  match select_ordinary_identity es s i, t with
   | Some origin, conb _ C p =>
       prepared_morphism_beta_row Γ d (identity_entries origin) (identity_args origin)
         (identity_atom origin) C p
@@ -398,7 +398,7 @@ Theorem prepared_mor_point_rule_exact Σ Γ d es s row suffix j ps inferred :
   (exists previous width types,
     prepare_contraction Γ (eMor (Sg d es) s) = Some (previous, width, types, row, suffix)) ->
   any_signature (Sg d es) -> j < total mor_size es ->
-  prepared_mor_point_rule Γ d es s suffix j = Some (ps, inferred) ->
+  prepared_mor_point_rule Γ d es s (hd (var 0) (suffix j)) j = Some (ps, inferred) ->
   rule_tm Σ Γ (hd (var 0) (suffix j)) = Some (ps, inferred) /\
   inferred = shared_sub_ty (tl (suffix j)) (row j).
 Proof.

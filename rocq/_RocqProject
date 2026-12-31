@@ -774,6 +774,15 @@ Facts/RebasedPullbackLeg.v
 Facts/PullbackConeProjectionAgreement.v
 Facts/PullbackLiftCylinderEndpointPaths.v
 Facts/PullbackLiftFromEndpointSquares.v
+Facts/PullbackEndpointProjectionPasting.v
+Facts/RecoverProjectedConePath.v
+Facts/PullbackConeProjectionBeta.v
+Facts/PullbackConeCenterComputation.v
+Facts/PullbackConeBaseNaturality.v
+Facts/PullbackConeBaseComparison.v
+Facts/PullbackConeReadoutBase.v
+Facts/PullbackConeFromProjectionsBase.v
+Facts/PullbackLiftEndpointBaseProjection.v
 Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v
@@ -876,6 +885,8 @@ Soundness/Shapes.v
 Soundness/ShapeReedy.v
 Soundness/ShapeEZ.v
 Soundness/ShapeSections.v
+Soundness/ShapeMatchingPaths.v
+Soundness/ShapeRelativeMatching.v
 
 # Part E. Fibrations over groupoids.
 Derived/FibrationCommaTyping.v

@@ -102,7 +102,26 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem pullback_lift_endpoint_path_typed Sigma Gamma :
+Record endpoint_cone_typing Sigma Gamma : Prop := {
+  endpoint_domain_typed : derivable Sigma (j_tm Gamma W star);
+  endpoint_object_typed : derivable Sigma (j_tm Gamma B star);
+  endpoint_projection_typed : derivable Sigma (j_tm Gamma q (mapT B S));
+  endpoint_center_typed : derivable Sigma (j_tm Gamma cone (mapT W B));
+  endpoint_actual_typed : derivable Sigma (j_tm Gamma at_end (mapT W B));
+  endpoint_chosen_typed : derivable Sigma (j_tm Gamma stop (mapT W B));
+  endpoint_total_leg_typed : derivable Sigma (j_tm Gamma total (mapT W E));
+  endpoint_base_leg_typed : derivable Sigma (j_tm Gamma base (mapT W S));
+  endpoint_readout_square_typed : derivable Sigma (j_tm Gamma square
+    (eqm W X (thenm W E X total p) (thenm W S X base t)));
+  endpoint_total_leg_comparison_typed : derivable Sigma (j_tm Gamma to_total (eqm W E (thenm W B E at_end e) total));
+  endpoint_base_leg_comparison_typed : derivable Sigma (j_tm Gamma to_base (eqm W S (thenm W B S at_end q) base));
+  endpoint_cone_square_comparison_typed : derivable Sigma (j_tm Gamma square_agreement
+    (pullback_cone_projection_square_agreement E S X p t W total base square at_end to_total to_base));
+  endpoint_cone_actual_comparison_typed : derivable Sigma (j_tm Gamma compare_endpoint (eqm W B cone at_end));
+  endpoint_cone_chosen_comparison_typed : derivable Sigma (j_tm Gamma compare_stop (eqm W B cone stop))
+}.
+
+Theorem pullback_lift_endpoint_cone_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma S star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma t (mapT S X)) ->
@@ -112,8 +131,7 @@ Theorem pullback_lift_endpoint_path_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma old_c
     (lift_ty variance side E X p (gen R 0) (gen R 1) (gen R 2) (gen R 3) 3 a o old_ell (var 0) (var 0))) ->
   derivable Sigma (j_tm Gamma same pullback_lift_endpoint_commutation_type) ->
-  derivable Sigma (j_tm Gamma pullback_lift_endpoint_path
-    (pullback_lift_endpoint_type variance side E S X p t a o old_ell old_c endpoint)).
+  endpoint_cone_typing Sigma Gamma.
 Proof.
   intros registry E_type S_type X_type p_type t_type a_type o_type old_ell_type old_c_type same_type.
   pose proof (pull_typed Sigma Gamma E S X p t registry E_type S_type X_type p_type t_type) as B_type.
@@ -153,6 +171,26 @@ Proof.
     Sigma Gamma square_agreement registry E_type S_type X_type p_type t_type W_type total_type base_type square_type
     end_type total_eq base_eq agreement_typed)
     as endpoint_eq.
+  constructor; assumption.
+Qed.
+
+Theorem pullback_lift_endpoint_path_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma S star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  derivable Sigma (j_tm Gamma a (mapT (gen R 0) E)) ->
+  derivable Sigma (j_tm Gamma o (eqm (gen R 0) X (thenm (gen R 0) E X a p) (gen R 2))) ->
+  derivable Sigma (j_tm Gamma old_ell (arrv variance side (gen R 0) E (gen R 1) a)) ->
+  derivable Sigma (j_tm Gamma old_c
+    (lift_ty variance side E X p (gen R 0) (gen R 1) (gen R 2) (gen R 3) 3 a o old_ell (var 0) (var 0))) ->
+  derivable Sigma (j_tm Gamma same pullback_lift_endpoint_commutation_type) ->
+  derivable Sigma (j_tm Gamma pullback_lift_endpoint_path
+    (pullback_lift_endpoint_type variance side E S X p t a o old_ell old_c endpoint)).
+Proof.
+  intros registry E_type S_type X_type p_type t_type a_type o_type old_ell_type old_c_type same_type.
+  destruct (pullback_lift_endpoint_cone_typed Sigma Gamma registry E_type S_type X_type p_type t_type
+    a_type o_type old_ell_type old_c_type same_type)
+    as [W_type B_type _ cone_type end_type stop_type _ _ _ _ _ _ endpoint_eq stop_eq].
   rewrite comparison_endpoint_type_shape.
   exact (unary_map_span_typed Sigma Gamma W B cone at_end stop compare_endpoint compare_stop
     registry W_type B_type cone_type end_type stop_type endpoint_eq stop_eq).

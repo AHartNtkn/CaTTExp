@@ -1,7 +1,7 @@
 (* Contract a morphism from the supplied cone to the universal cone. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityTyping EqualityTelescopeFormation JudgmentPresentations LiftRenaming MorphismPrefixFormation MorphismTelescopeFormation
+From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityTyping EqualityTelescopeFormation JudgmentPresentations LiftCarrierFormation MorphismPrefixFormation MorphismTelescopeFormation
   Presupposition PullbackFormation PullbackMorphismFormation RecordedSignatureFormation RecordedSignatureSyntax ResidualFormation RenamingSound
   SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
@@ -29,6 +29,16 @@ Proof.
   now rewrite !SourceSubstitution.subst_args_cancel_wk.
 Qed.
 
+Lemma pullback_cone_lift_inputs_typed Σ Γ :
+  derivable Σ (j_tm Γ center (mapT W U)) ->
+  last_signature_over Σ Γ (entries P) /\ derivable Σ (j_args Γ args (sg_ctx (entries P))).
+Proof.
+  intros typed. apply term_derivation_iff in typed as (ps & row & premises).
+  change (rule_tm Σ Γ (lft P args 0) = Some (ps, mapT W U)) in row.
+  destruct (lift_rule_inputs Σ Γ P args 0 _ ps row premises) as (_ & _ & signature & actual).
+  split; [exact signature|exact actual].
+Qed.
+
 Theorem pullback_cone_to_center_typed Σ Γ h :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
@@ -42,21 +52,12 @@ Proof.
   pose proof (into_pull_typed Σ Γ E S X p t W e x square
     registry E_type S_type X_type p_type t_type W_type e_type x_type square_type) as center_type.
   pose proof (pull_typed Σ Γ E S X p t registry E_type S_type X_type p_type t_type) as U_type.
-  assert (signature : last_signature_over Σ Γ (entries P)) by (unfold P; now apply pull_signature_formed).
+  destruct (pullback_cone_lift_inputs_typed Σ Γ center_type) as [signature args_typed].
   pose proof (generated_structure_typed Σ Γ Last _ signature) as universal.
   change (derivable Σ (j_args Γ (gens P) (sg_ctx (entries P)))) in universal.
   apply signature_over_iff in signature as signature_premises.
   pose proof (Forall_inv (Forall_inv_tail signature_premises)) as formed_signature.
   change (derivable Σ (j_ctx (sg_ctx (entries P) ++ Γ))) in formed_signature.
-  assert (args_typed : derivable Σ (j_args Γ args (sg_ctx (entries P)))).
-  { apply term_derivation_iff in center_type as [ps [computed checked]].
-    unfold into_pull in computed. fold P args in computed.
-    rewrite LiftRenaming.lift_row in computed.
-    change (0 <? sg_mor P) with true in computed.
-    pose proof (f_equal (option_map fst) computed) as exact_premises.
-    cbn [option_map fst] in exact_premises.
-    injection exact_premises as <-.
-    exact (Forall_inv (Forall_inv_tail (Forall_inv_tail checked))). }
   destruct (operation_morphism_context_and_identity Σ registry _ (pullback_operation_entries E S X p t))
     as [form_morphism _].
   pose proof (form_morphism Γ Last args (gens P) formed_signature args_typed universal) as frame.

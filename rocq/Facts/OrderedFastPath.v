@@ -1,4 +1,4 @@
-From Stdlib Require Import Lia.
+From Stdlib Require Import FMapPositive PArith Lia.
 From CaTTExp.Facts Require Import Presupposition ContextIndex.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
@@ -61,11 +61,11 @@ Proof.
   all: memo_eq.
 Qed.
 
-(* Keep the latest two batches of completed judgments. This bounds the
-   storage and amortizes dropping entries without walking a long list. *)
+(* Keep the latest two batches of completed judgments, indexed by their
+   ambient context within each batch. Dropping a batch does not walk its keys. *)
 Record memo_cache (Key : Type) := MemoCache {
-  recent_keys : list Key;
-  previous_keys : list Key;
+  recent_keys : PositiveMap.t (list Key);
+  previous_keys : PositiveMap.t (list Key);
   insertions_left : nat
 }.
 
@@ -74,16 +74,20 @@ Arguments recent_keys {Key} _.
 Arguments previous_keys {Key} _.
 Arguments insertions_left {Key} _.
 
-Local Definition memo_empty {Key} : memo_cache Key := MemoCache [] [] 1024.
+Local Definition memo_empty {Key} : memo_cache Key :=
+  MemoCache (PositiveMap.empty _) (PositiveMap.empty _) 1024.
 
 Local Definition memoable J :=
   match J with j_natural _ _ _ (displayed_families _ _ _ _) => false | _ => true end.
 
-Local Definition memo_push {Key} (eligible : Key -> bool) J (cache : memo_cache Key) :=
+Local Definition memo_add {Key} slot (J : Key) entries :=
+  PositiveMap.add slot (J :: lookup_bucket slot entries) entries.
+
+Local Definition memo_push {Key} (eligible : Key -> bool) slot J (cache : memo_cache Key) :=
   if eligible J then
   match insertions_left cache with
-  | 0 => MemoCache [J] (recent_keys cache) 1023
-  | S n => MemoCache (J :: recent_keys cache) (previous_keys cache) n
+  | 0 => MemoCache (memo_add slot J (PositiveMap.empty _)) (recent_keys cache) 1023
+  | S n => MemoCache (memo_add slot J (recent_keys cache)) (previous_keys cache) n
   end
   else cache.
 
@@ -102,53 +106,66 @@ Proof.
   rewrite H. apply existsb_exists.
 Qed.
 
-Local Definition memo_hit {Key} (eligible : Key -> bool) (compare : Key -> Key -> bool) J (cache : memo_cache Key) :=
+Local Definition memo_hit {Key} (eligible : Key -> bool) (compare : Key -> Key -> bool)
+    slot J (cache : memo_cache Key) :=
   if eligible J then
-    if memo_list_hit compare J (recent_keys cache) then true
-    else memo_list_hit compare J (previous_keys cache)
+    if memo_list_hit compare J (lookup_bucket slot (recent_keys cache)) then true
+    else memo_list_hit compare J (lookup_bucket slot (previous_keys cache))
   else false.
 
-Local Definition memo_valid {Key} (holds : Key -> Prop) cache :=
-  Forall holds (recent_keys cache) /\
-  Forall holds (previous_keys cache).
+Local Definition memo_batch_valid {Key} (holds : positive -> Key -> Prop) entries :=
+  forall slot, Forall (holds slot) (lookup_bucket slot entries).
 
-Local Lemma memo_empty_valid {Key} (holds : Key -> Prop) : memo_valid holds memo_empty.
-Proof. split; constructor. Qed.
+Local Definition memo_valid {Key} (holds : positive -> Key -> Prop) cache :=
+  memo_batch_valid holds (recent_keys cache) /\
+  memo_batch_valid holds (previous_keys cache).
 
-Local Lemma memo_push_valid {Key} eligible (holds : Key -> Prop) J cache :
-  holds J -> memo_valid holds cache -> memo_valid holds (memo_push eligible J cache).
+Local Lemma memo_batch_empty_valid {Key} (holds : positive -> Key -> Prop) :
+  memo_batch_valid holds (PositiveMap.empty _).
+Proof. intro slot. unfold lookup_bucket. now rewrite PositiveMap.gempty. Qed.
+
+Local Lemma memo_empty_valid {Key} (holds : positive -> Key -> Prop) : memo_valid holds memo_empty.
+Proof. split; apply memo_batch_empty_valid. Qed.
+
+Local Lemma memo_add_valid {Key} (holds : positive -> Key -> Prop) slot J entries :
+  holds slot J -> memo_batch_valid holds entries -> memo_batch_valid holds (memo_add slot J entries).
+Proof.
+  intros proof valid key. unfold memo_add, lookup_bucket at 1.
+  destruct (Pos.eq_dec key slot) as [->|different].
+  - rewrite PositiveMap.gss. constructor; auto.
+  - rewrite PositiveMap.gso by exact different. apply valid.
+Qed.
+
+Local Lemma memo_push_valid {Key} eligible (holds : positive -> Key -> Prop) slot J cache :
+  holds slot J -> memo_valid holds cache -> memo_valid holds (memo_push eligible slot J cache).
 Proof.
   intros proof valid. unfold memo_push. destruct (eligible J); [|exact valid].
   destruct cache as [recent previous [|left]]; destruct valid as [valid_recent valid_previous];
-    unfold memo_valid; cbn; split.
-  - constructor; [exact proof|constructor].
-  - exact valid_recent.
-  - now constructor.
-  - exact valid_previous.
+    unfold memo_valid; cbn; split; auto using memo_add_valid, memo_batch_empty_valid.
 Qed.
 
-Local Lemma memo_hit_sound {Key} eligible compare (holds : Key -> Prop) J cache :
+Local Lemma memo_hit_sound {Key} eligible compare (holds : positive -> Key -> Prop) slot J cache :
   (forall K K', compare K K' = true -> K = K') ->
-  memo_valid holds cache -> memo_hit eligible compare J cache = true -> holds J.
+  memo_valid holds cache -> memo_hit eligible compare slot J cache = true -> holds slot J.
 Proof.
   intro equal.
-  assert (sound : forall checked, Forall holds checked ->
-    memo_list_hit compare J checked = true -> holds J).
+  assert (sound : forall checked, Forall (holds slot) checked ->
+    memo_list_hit compare J checked = true -> holds slot J).
   { intros checked valid (K & listed & same)%memo_list_hit_exists.
     apply equal in same as ->.
     now apply Forall_forall with (x := K) in valid. }
   intros [recent previous]. unfold memo_hit.
   destruct (eligible J); [|discriminate].
-  destruct (memo_list_hit compare J (recent_keys cache)) eqn:hit.
-  - intros _. now apply (sound _ recent).
-  - exact (sound _ previous).
+  destruct (memo_list_hit compare J (lookup_bucket slot (recent_keys cache))) eqn:hit.
+  - intros _. now apply (sound _ (recent slot)).
+  - exact (sound _ (previous slot)).
 Qed.
 
 Local Definition judgment_memo_push := memo_push memoable.
 Local Definition judgment_memo_hit := memo_hit memoable memo_judgment_eq.
 
-Local Lemma judgment_memo_hit_sound holds J cache :
-  memo_valid holds cache -> judgment_memo_hit J cache = true -> holds J.
+Local Lemma judgment_memo_hit_sound holds slot J cache :
+  memo_valid holds cache -> judgment_memo_hit slot J cache = true -> holds slot J.
 Proof. apply memo_hit_sound, memo_judgment_eq_sound. Qed.
 
 Local Lemma ordered_cache_hit_sound Σ state :
@@ -209,98 +226,65 @@ Local Lemma restore_ambient J :
   set_ambient (ordered_context J) (set_ambient [] J) = J.
 Proof. now destruct J. Qed.
 
-(* A global key pairs the environment code with the judgment whose ambient
-   context is erased. The structural comparison still checks the judgment. *)
-Local Definition global_key := (nat * judgment)%type.
-Local Definition global_memo_key code J : global_key := (code, set_ambient [] J).
-Local Definition global_memoable (key : global_key) := memoable (snd key).
-
-Local Definition global_key_eqb (key other : global_key) :=
-  let '(code, J) := key in
-  let '(other_code, K) := other in
-  if Nat.eqb code other_code then memo_judgment_eq J K else false.
-
-Local Lemma global_key_eqb_sound key other :
-  global_key_eqb key other = true -> key = other.
-Proof.
-  destruct key as [code J], other as [other K]. unfold global_key_eqb.
-  change ((if Nat.eqb code other then memo_judgment_eq J K else false) = true -> (code, J) = (other, K)).
-  destruct (Nat.eqb code other) eqn:equal_code; cbn; [|discriminate].
-  intros equal_judgment. apply Nat.eqb_eq in equal_code.
-  apply memo_judgment_eq_sound in equal_judgment. now subst.
-Qed.
-
-Local Definition global_memo_push := memo_push global_memoable.
-Local Definition global_memo_hit := memo_hit global_memoable global_key_eqb.
-
-Local Lemma global_memo_key_eq book code code' J J' :
-  nth_error book code = Some (ordered_context J) ->
-  nth_error book code' = Some (ordered_context J') ->
-  global_memo_key code J = global_memo_key code' J' -> J = J'.
-Proof.
-  intros first second same.
-  unfold global_memo_key in same.
-  pose proof (f_equal fst same) as code_eq. cbn [fst] in code_eq.
-  pose proof (f_equal snd same) as judgment_eq. cbn [snd] in judgment_eq.
-  assert (scope_eq : ordered_context J = ordered_context J') by congruence.
-  rewrite <- (restore_ambient J), <- (restore_ambient J'), scope_eq, judgment_eq. reflexivity.
-Qed.
-
+(* The global memo retains one bucket per context key. A local memo
+   uses the single bucket at [xH] and is reset on ambient changes. *)
 Local Definition global_memo_valid book Σ cache :=
-  memo_valid (fun key => exists code J,
-    nth_error book code = Some (ordered_context J) /\
-    global_memo_key code J = key /\ derivable Σ J) cache.
+  memo_valid (fun key J => exists Γ,
+    nth_error book (context_position key) = Some Γ /\
+    derivable Σ (set_ambient Γ J)) cache.
 
 Local Lemma global_memo_valid_extends book next Σ cache :
-  context_book_extends book next -> global_memo_valid book Σ cache ->
-  global_memo_valid next Σ cache.
+  context_book_extends book next -> global_memo_valid book Σ cache -> global_memo_valid next Σ cache.
 Proof.
-  intros extends [recent previous]. split.
-  all: eapply Forall_impl; [|eassumption];
-    intros key (code & J & context & marker & derived);
-    exists code, J; repeat split; try assumption; now apply (context_book_lookup _ _ _ _ extends).
+  intros extends [recent previous]. split; intro key.
+  all: eapply Forall_impl; [|first [exact (recent key) | exact (previous key)]].
+  all: intros J (Γ & scope & proof); exists Γ; split;
+    [now apply (context_book_lookup _ _ _ _ extends)|exact proof].
 Qed.
 
-Local Lemma global_memo_hit_sound book Σ code J cache :
-  nth_error book code = Some (ordered_context J) -> global_memo_valid book Σ cache ->
-  global_memo_hit (global_memo_key code J) cache = true -> derivable Σ J.
+Local Lemma global_memo_hit_sound book Σ codes J cache :
+  nth_error book (context_code codes) = Some (ordered_context J) ->
+  global_memo_valid book Σ cache ->
+  judgment_memo_hit (context_key codes) (set_ambient [] J) cache = true -> derivable Σ J.
 Proof.
   intros context valid hit.
-  pose proof (memo_hit_sound _ _ _ _ _ global_key_eqb_sound valid hit) as (other & K & scope & same & proof).
-  now rewrite (global_memo_key_eq book code other J K context scope (eq_sym same)).
+  apply (judgment_memo_hit_sound _ _ _ _ valid) in hit as (Γ & scope & proof).
+  fold (context_code codes) in scope. rewrite context in scope. injection scope as <-.
+  now rewrite restore_ambient in proof.
 Qed.
 
 Record scoped_caches := ScopedCaches {
-  global_cache : memo_cache global_key;
+  global_cache : memo_cache judgment;
   local_cache : memo_cache judgment;
   index_cache : context_index
 }.
 
 Local Definition scoped_empty index := ScopedCaches memo_empty memo_empty index.
 
-Local Definition scoped_push code J (cache : scoped_caches) : scoped_caches :=
+Local Definition scoped_push codes J (cache : scoped_caches) : scoped_caches :=
+  let key := set_ambient [] J in
   ScopedCaches
-    (global_memo_push (global_memo_key code J) (global_cache cache))
-    (judgment_memo_push (set_ambient [] J) (local_cache cache))
+    (judgment_memo_push (context_key codes) key (global_cache cache))
+    (judgment_memo_push xH key (local_cache cache))
     (index_cache cache).
 
 Local Definition scoped_valid book Σ Γ (cache : scoped_caches) :=
   context_index_valid book (index_cache cache) /\
   global_memo_valid book Σ (global_cache cache) /\
-  memo_valid (fun J => derivable Σ (set_ambient Γ J)) (local_cache cache).
+  memo_valid (fun _ J => derivable Σ (set_ambient Γ J)) (local_cache cache).
 
 Local Lemma scoped_empty_valid book Σ Γ index :
   context_index_valid book index -> scoped_valid book Σ Γ (scoped_empty index).
 Proof. intro valid. split; [exact valid|]. split; apply memo_empty_valid. Qed.
 
-Local Lemma scoped_push_valid book Σ code J cache :
-  nth_error book code = Some (ordered_context J) ->
+Local Lemma scoped_push_valid book Σ codes J cache :
+  nth_error book (context_code codes) = Some (ordered_context J) ->
   derivable Σ J -> scoped_valid book Σ (ordered_context J) cache ->
-  scoped_valid book Σ (ordered_context J) (scoped_push code J cache).
+  scoped_valid book Σ (ordered_context J) (scoped_push codes J cache).
 Proof.
   intros indexed derived (contexts & global & local).
   split; [exact contexts|]. split; cbn [scoped_push global_cache local_cache]; apply memo_push_valid.
-  - now exists code, J.
+  - exists (ordered_context J). fold (context_code codes). rewrite restore_ambient. now split.
   - exact global.
   - now rewrite restore_ambient.
   - exact local.
@@ -352,7 +336,7 @@ Proof.
 Qed.
 
 Local Definition check_scoped_child
-    (check : ordered_state -> list nat -> scoped_caches -> result_ * scoped_caches)
+    (check : ordered_state -> list positive -> scoped_caches -> result_ * scoped_caches)
     (move : judgment -> judgment -> context_move) parent codes child (cache : scoped_caches) : result_ * scoped_caches :=
   match move parent (fst child) with
   | keep_context => check child codes cache
@@ -372,10 +356,9 @@ Local Fixpoint check_scheduled_memo_at row (schedule : ordered_schedule) move (f
       let J := fst state in
       if ordered_cache_hit state then (fine, cache) else
       let key := set_ambient [] J in
-      if judgment_memo_hit key (local_cache cache) then (fine, cache) else
-      let code := context_code codes in
-      if global_memo_hit (global_memo_key code J) (global_cache cache) then
-        (fine, ScopedCaches (global_cache cache) (judgment_memo_push key (local_cache cache)) (index_cache cache))
+      if judgment_memo_hit xH key (local_cache cache) then (fine, cache) else
+      if judgment_memo_hit (context_key codes) key (global_cache cache) then
+        (fine, ScopedCaches (global_cache cache) (judgment_memo_push xH key (local_cache cache)) (index_cache cache))
       else
       match row J with
       | inl ps =>
@@ -383,7 +366,7 @@ Local Fixpoint check_scheduled_memo_at row (schedule : ordered_schedule) move (f
             check_siblings (check_scoped_child (check_scheduled_memo_at row schedule move fuel) move
               J codes) (schedule state ps) cache in
           match verdict with
-          | fine => (fine, scoped_push code J cache)
+          | fine => (fine, scoped_push codes J cache)
           | failure => (failure, cache)
           end
       | inr failure => (failure, cache)
@@ -405,14 +388,18 @@ Local Definition check_scheduled_precomputed_at row schedule move fuel state ps 
         (check_scoped_child (check_scheduled_memo_at row schedule move fuel) move
           (fst state) codes) (schedule state ps) empty in
       match verdict with
-      | fine => (fine, scoped_push (context_code codes) (fst state) cache)
+      | fine => (fine, scoped_push codes (fst state) cache)
       | _ => (verdict, cache)
       end
   end).
 
-Local Lemma memo_empty_miss {Key} eligible compare (J : Key) :
-  memo_hit eligible compare J memo_empty = false.
-Proof. unfold memo_hit. now destruct (eligible J). Qed.
+Local Lemma memo_empty_miss {Key} eligible compare slot (J : Key) :
+  memo_hit eligible compare slot J memo_empty = false.
+Proof.
+  unfold memo_hit. destruct (eligible J); [|reflexivity].
+  unfold lookup_bucket. cbn [memo_empty recent_keys previous_keys].
+  now rewrite PositiveMap.gempty.
+Qed.
 
 Local Lemma check_scheduled_precomputed_cache_eq row schedule move fuel state ps :
   ordered_cache_hit state = false -> row (fst state) = inl ps ->
@@ -423,7 +410,7 @@ Proof.
   intros cached computed. unfold check_scheduled_precomputed_at.
   destruct intern_context_prefix. destruct fuel as [|fuel]; [reflexivity|].
   cbn [check_scheduled_memo_at scoped_empty local_cache global_cache fst snd].
-  rewrite cached. unfold judgment_memo_hit, global_memo_hit.
+  rewrite cached. unfold judgment_memo_hit.
   now rewrite !memo_empty_miss, computed.
 Qed.
 
@@ -557,11 +544,11 @@ Proof.
   cbn [check_scheduled_memo_at].
   destruct (ordered_cache_hit state) eqn:cached.
   { split; [exact (ordered_cache_hit_sound Σ state valid cached)|now apply cache_extending_refl]. }
-  destruct (judgment_memo_hit (set_ambient [] (fst state)) (local_cache cache)) eqn:scoped.
+  destruct (judgment_memo_hit xH (set_ambient [] (fst state)) (local_cache cache)) eqn:scoped.
   { split; [|now apply cache_extending_refl].
-    apply (judgment_memo_hit_sound _ _ _ (Logic.proj2 (Logic.proj2 memorized))) in scoped.
+    apply (judgment_memo_hit_sound _ _ _ _ (Logic.proj2 (Logic.proj2 memorized))) in scoped.
     now rewrite restore_ambient in scoped. }
-  destruct (global_memo_hit (global_memo_key (context_code codes) (fst state)) (global_cache cache)) eqn:hit.
+  destruct (judgment_memo_hit (context_key codes) (set_ambient [] (fst state)) (global_cache cache)) eqn:hit.
   { destruct memorized as (index & global & local).
     apply (global_memo_hit_sound _ _ _ _ _ entry global) in hit.
     split; [exact hit|]. apply cache_extending_refl; [exact scope|].
@@ -603,7 +590,7 @@ Proof.
     change (let '(verdict, next) :=
       let '(first, known) := @check_siblings ordered_state scoped_caches check states cache in
       match first with
-      | fine => (fine, scoped_push (context_code codes) (fst state) known)
+      | fine => (fine, scoped_push codes (fst state) known)
       | _ => (first, known)
       end in
       partial_verdict (derivable Σ (fst state)) verdict /\

@@ -73,6 +73,8 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 - `Derived/` contains the χ inverse comparisons at identity lifts and the explicit fibration fields for maps into groupoids.
 - `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
 - `Soundness/ShapeSections.v` proves the degree induction for strict sections in Part C.5 (S1). Given degeneracy roots, matching lifts and a prescription whose domain is decidable on nondegenerate data, the section commutes with every shape map and preserves the prescribed values. See [strict sections on diagram shapes](Formalization.md#strict-sections-on-diagram-shapes).
+- `Soundness/ShapeMatchingPaths.v` derives the matching lifts used by that induction from pointwise contractibility witnesses and relative matching path lifts. It also gives the relative extension with those inputs.
+- `Soundness/ShapeRelativeMatching.v` derives a matching path lift for a fixed datum from a chosen start-horn lift for the ambient relative matching map. It constructs the endpoints as a pair over the same datum.
 
 ## Earlier code
 

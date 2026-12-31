@@ -975,6 +975,7 @@ Derived/ChiRightEndpointReturn.v
 Derived/ChiCoordinateTriangleReturn.v
 Derived/ChiTriangleCommaReturn.v
 Derived/ChiTriangleSourcePosting.v
+Derived/ChiTriangleSourceReturn.v
 Derived/FamilyChiRestrictionReverse.v
 Derived/FamilyChiTriangleCoordinates.v
 Derived/FamilyChiTriangleArrow.v

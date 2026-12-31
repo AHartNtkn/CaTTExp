@@ -717,7 +717,7 @@ Local Definition shared_rule_tm Σ Γ t : option (list judgment * ty) :=
       if i <? sg_size P then
         let '(Δ, ps) := signature_context_and_premises Γ (entries P) in
         Some (j_side (s_signature P) :: j_ctx (Δ ++ Γ) :: ps,
-          shared_sub_ty (map (gen P) (rev (seq 0 i))) (nth (sg_size P - 1 - i) Δ star))
+          shared_sub_generators P (rev (seq 0 i)) (nth (sg_size P - 1 - i) Δ star))
       else None
   | lft P args i =>
       if i <? sg_mor P then
@@ -756,7 +756,7 @@ Proof.
       [now rewrite !shared_sub_ty_eq|reflexivity].
   - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));
       [now rewrite !shared_sub_ty_eq|reflexivity].
-  - destruct (i <? sg_size P); [now rewrite signature_context_and_premises_eq, shared_sub_ty_eq|reflexivity].
+  - destruct (i <? sg_size P); [now rewrite signature_context_and_premises_eq, shared_sub_generators_eq|reflexivity].
   - destruct (i <? sg_mor P); [rewrite signature_context_and_premises_eq|reflexivity].
     destruct (dir_of P); now rewrite compute_lift_type_eq.
 Qed.

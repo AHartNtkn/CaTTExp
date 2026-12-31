@@ -958,6 +958,7 @@ Derived/LastCarrierUnits.v
 Derived/ChiConeAction.v
 Derived/ChiReverseNaturality.v
 Derived/ChiLeftInverse.v
+Derived/OrdinaryContractionFrameComputation.v
 Derived/LastMorphismFrameComputation.v
 Derived/LastRelativeMapEquations.v
 Derived/LastRelativeEquationAction.v
@@ -977,6 +978,7 @@ Derived/FamilyChiRestrictionReverse.v
 Derived/FamilyChiTriangleCoordinates.v
 Derived/FamilyChiTriangleArrow.v
 Derived/ChiInverseCompletion.v
+Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v
 Derived/WeightedArrowComparison.v
 Derived/ChiRightConeTyping.v
@@ -1000,6 +1002,8 @@ Derived/MovedArrowPrecomposition.v
 Derived/ChiRestrictionCoordinates.v
 Derived/ChiForwardCoordinateNaturality.v
 Derived/ChiRightRestrictionCoordinateNaturality.v
+Derived/RelativeMapPathEquations.v
+Derived/ChiRightTopCoordinateProjection.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v
 Derived/GroupoidFibration.v

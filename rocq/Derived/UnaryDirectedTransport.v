@@ -74,7 +74,10 @@ Qed.
 Local Lemma move_point_template_formed Σ g : g <= 1 -> derivable Σ (j_ty (point_domain g) (point_codomain g)).
 Proof.
   intro gap. change Σ with ([] ++ Σ). apply derivable_registry_extension.
-  apply (run_sound [] 35 [] _ empty_context).
+  assert (context : derivable [] (j_ctx (point_domain g))).
+  { apply (run_sound [] 35 [] _ empty_context).
+    destruct g as [|[|g]]; [vm_compute; reflexivity|vm_compute; reflexivity|lia]. }
+  apply (run_sound [] 35 _ _ context).
   destruct g as [|[|g]]; [vm_compute; reflexivity|vm_compute; reflexivity|lia].
 Qed.
 

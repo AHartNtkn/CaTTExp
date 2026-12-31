@@ -46,7 +46,7 @@ Definition chi_left_forward_coordinate_return_comparison W A L R T F d chi t p e
 Local Lemma left_template_instance W A L R T F d chi t p expected point eta projection_beta point_beta :
   left_template_type[^ [point_beta; projection_beta; eta; point; expected; p; t; chi; d; F; T; R; L; A; W]] =
   chi_left_forward_coordinate_return_type W A L R T F d chi t p expected point eta projection_beta point_beta.
-Proof. reflexivity. Qed.
+Proof. lazy. reflexivity. Qed.
 
 Local Lemma left_formed : derivable [] (j_ty (tel_ctx left_parameters) left_template_type).
 Proof.

@@ -30,7 +30,11 @@ Proof.
   { apply typed_plugs_insert; [now constructor|exact k_typed|constructor]. }
   pose proof (Logic.proj2 (simultaneous_whisk_typed Σ Γ [V] X g [(kind, a, b)] [Some ([W], k)] e
     checked gap plugs formed e_typed)) as typed.
-  destruct g as [|[|g]]; [exact typed|exact typed|lia].
+  destruct g as [|[|g]]; [| |lia].
+  all: let current := lazymatch goal with |- ?current => current end in
+       let target := type of typed in
+       replace current with target by (lazy; reflexivity);
+       exact typed.
 Qed.
 
 Local Lemma under_substitution f kind g W V X k a b e :

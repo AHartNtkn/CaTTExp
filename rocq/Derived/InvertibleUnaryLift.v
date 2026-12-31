@@ -97,7 +97,9 @@ Proof.
   rewrite <- instance.
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
-    apply (run_sound [] 27 [] _ empty_context). destruct sign, side; vm_compute; reflexivity. }
+    assert (context : derivable [] (j_ctx D)) by
+      (apply (run_sound [] 27 [] _ empty_context); destruct sign, side; vm_compute; reflexivity).
+    apply (run_sound [] 27 _ _ context). destruct sign, side; vm_compute; reflexivity. }
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 16). destruct sign, side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

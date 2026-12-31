@@ -49,7 +49,9 @@ Proof. reflexivity. Qed.
 Local Lemma template_formed : derivable [] (j_ty (tel_ctx parameters) template_type).
 Proof.
   assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
-  apply (run_sound [] 48 [] _ empty). vm_compute. reflexivity.
+  assert (context : derivable [] (j_ctx (tel_ctx parameters))) by
+    (apply (run_sound [] 48 [] _ empty); vm_compute; reflexivity).
+  apply (run_sound [] 48 _ _ context). vm_compute. reflexivity.
 Qed.
 
 Local Lemma edge_pasting_arguments_typed Sigma Gamma W R T p a b c d z e0 e1 e2 eta_b eta_c right_coord left_coord br bc bl :

@@ -65,8 +65,12 @@ Proof.
   set (args := [bg; bf; ng; nf; e; g; f; p; X; R; W]).
   assert (formed : derivable Sigma (j_ty D C)).
   { change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
-    apply (run_sound [] 40 [] _ empty_context). vm_compute. reflexivity. }
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+    assert (context : derivable [] (j_ctx D)) by
+      (apply (run_sound [] 40 [] _ empty_context); vm_compute; reflexivity).
+    apply (run_sound [] 40 _ _ context). vm_compute. reflexivity. }
+  let current := lazymatch goal with |- ?current => current end in
+  replace current with (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args])))
+    by (lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 27). vm_compute. reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

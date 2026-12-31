@@ -61,7 +61,8 @@ is taken by main or by an open PR renames its file before merging.
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
-| 272–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 272–279, 287–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 280–286 | (T-hom-pt) at n = 1: homs at points that are 0-truncated give a 1-truncated object | "Build truncation and groupoid closure constructions" |
 | 290, 291 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
 
 ## What is kept between items
@@ -77,8 +78,6 @@ definitions, registered data) or is a table of terms that the elaborator has
 built. Those terms are checked again where they are used. At the end of an item
 the checker refuses a term with a variable that is not in its context, and a
 context in which a type names an entry that is not before it (`own_vars`, `own_ctx`).
-| 272–279, 287–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
-| 280–286 | (T-hom-pt) at n = 1: homs at points that are 0-truncated give a 1-truncated object | "Build truncation and groupoid closure constructions" |
 
 ## The second check
 

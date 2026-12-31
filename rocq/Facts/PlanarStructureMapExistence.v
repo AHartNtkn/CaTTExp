@@ -2,6 +2,7 @@
 From Stdlib Require Import Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import PlanarPieces PlanarMaps NuStrictMaps.
+From CaTTExp.Facts Require Import PlanarStructureMapFacts.
 From CaTTExp.Facts Require Import PlanarCellImage MapPreservingImageAssignment PlanarMapValues
   PlanarImageFunctor PlanarSemanticAction PlanarUniformAction PlanarSemanticDiagram PlanarDeclarationRows
   PlanarStructureMaps IntrinsicPositiveMaps CertifiedStructureSlotLaws.

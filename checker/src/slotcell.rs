@@ -382,13 +382,30 @@ impl Checker {
             One::Two(a, b) => return bad(format!("𝔉(Δ) has more than one cell of this type, e.g. {} and {}", Gray::show(&a, &names), Gray::show(&b, &names))),
             One::TooLarge => return Err("(coh!): the search for cells of this type is too large".into()),
         };
+        // the value of h: each place of the chain as the entry of h there. h
+        // is refused if a place has none: `dev_tm` reads a head of
+        // `slot_heads` without a value as an identity
+        let read = |w: &[Vec<u32>]| -> Option<Vec<Vec<usize>>> { w.iter().map(|t| t.iter().map(|&l| *lmap.get(l as usize)?).collect()).collect() };
         let info = HeadInfo { coh_case: w.is_empty() };
+        let w = read(&w).ok_or("internal: (planar): the value of a coherence uses a place of the chain that is no entry of its context")?;
         self.cnt.heads_checked += 1;
         self.heads.insert(h, info);
         self.slot_heads.insert(h);
-        // the value of h: each place of the chain as the entry of h there
-        let w = w.iter().map(|t| t.iter().map(|&l| lmap[l as usize].unwrap()).collect()).collect();
         self.slot_w.insert(h, Rc::new(w));
+        // and those of the ends of its type, lowest first. They serve only
+        // `value_after`, which builds nothing when they are not recorded
+        let (mut f, mut a) = (vec![], ty);
+        while let Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) = self.st.tyv(a) {
+            let (Ok(s), Ok(u)) = (self.dev_tm(&mut dev, s), self.dev_tm(&mut dev, u)) else { return Ok(info) };
+            let (Some(s), Some(u)) = (read(&s), read(&u)) else { return Ok(info) };
+            f.push((s, u));
+            if self.op_parts(b).is_some() {
+                break;
+            }
+            a = b;
+        }
+        f.reverse();
+        self.slot_f.insert(h, Rc::new(f));
         Ok(info)
     }
 

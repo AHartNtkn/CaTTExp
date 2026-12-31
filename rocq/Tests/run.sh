@@ -4,12 +4,17 @@ set -e
 cd "$(dirname "$0")"
 [ ! -f ../env.sh ] || . ../env.sh
 out=${OUT:-_build}; mkdir -p "$out"
-fresh=1                                    # once a file is compiled, the later ones are compiled too
-for f in Common Terms Structures OverStar NotionCases Refused ContractionDomain Naturality Pasting CoherenceChecks ContractionChoices CutScopeProbe NaturalityScope LiftSubstitution CoreSliceMorphisms FamilyCellTargets; do
-  if [ $fresh = 0 ] || [ ! $f.vo -nt $f.v ] || [ ! $f.vo -nt ../Checker/Check.vo ]; then
-    rocq compile -native-compiler no -w none -Q .. CaTTExp $f.v; fresh=0; fi
-done
-# These proofs also depend on facts outside the checker dependency tree.
+# Follow the actual Rocq imports when reusing compiled test files.
+cached=(Common Terms Structures OverStar NotionCases Refused ContractionDomain Naturality
+  Pasting CoherenceChecks ContractionChoices CutScopeProbe NaturalityScope LiftSubstitution
+  CoreSliceMorphisms FamilyCellTargets)
+objects=("${cached[@]/%/.vo}")
+dependencies=$(rocq dep -Q .. CaTTExp "${cached[@]/%/.v}")
+MAKEFLAGS= make -s -f - "${objects[@]}" <<EOF
+${objects[*]}: %.vo: %.v
+	rocq compile -native-compiler no -w none -Q .. CaTTExp \$<
+$dependencies
+EOF
 rocq compile -native-compiler no -w none -Q .. CaTTExp NaturalityRenaming.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp DisplayedPresupposition.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp IntrinsicRenaming.v

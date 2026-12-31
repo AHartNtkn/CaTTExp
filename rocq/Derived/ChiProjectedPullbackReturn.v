@@ -173,9 +173,15 @@ Proof.
   unfold original, projected_left, projected_right, e_F, d_F, left_leg, right_leg,
     chi_post_map_triple_path, chi_map_triple, PullbackEndpointProjectionPasting.post_path, three.
   cbv beta iota zeta.
-  repeat first [rewrite subst_glue | rewrite subst_mH | rewrite subst_thenm | rewrite subst_wh | rewrite subst_assoc3
-    | rewrite reverse_map_equality_substitution | rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | progress cbn [sub_args map]].
+  repeat progress (
+    try rewrite !subst_glue;
+    try rewrite !subst_mH;
+    try rewrite !subst_thenm;
+    try rewrite !subst_wh;
+    try rewrite !subst_assoc3;
+    try rewrite !reverse_map_equality_substitution;
+    try rewrite !PullbackConeBaseNaturality.unary_post_path_substitution;
+    cbn [sub_args map]).
   reflexivity.
 Qed.
 
@@ -189,9 +195,16 @@ Proof.
     left_coordinate, compare_left_at, compare_right_at, chain_three_maps,
     CylinderEvaluationPostcomposition.cylinder_endpoint_chain, PullbackEndpointProjectionPasting.post_path, three.
   cbv beta iota zeta.
-  repeat first [rewrite subst_glue | rewrite subst_mH | rewrite subst_thenm | rewrite subst_wh | rewrite subst_assoc3
-    | rewrite reverse_map_equality_substitution | rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | rewrite comparison_substitution | progress cbn [sub_args map]].
+  repeat progress (
+    try rewrite !subst_glue;
+    try rewrite !subst_mH;
+    try rewrite !subst_thenm;
+    try rewrite !subst_wh;
+    try rewrite !subst_assoc3;
+    try rewrite !reverse_map_equality_substitution;
+    try rewrite !PullbackConeBaseNaturality.unary_post_path_substitution;
+    try rewrite !comparison_substitution;
+    cbn [sub_args map]).
   reflexivity.
 Qed.
 

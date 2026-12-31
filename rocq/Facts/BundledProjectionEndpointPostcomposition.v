@@ -61,7 +61,8 @@ Proof.
   assert (formed : derivable Sigma (j_ty K C1)).
   { change Sigma with ([] ++ Sigma); apply derivable_registry_extension.
     now apply (run_sound [] 85 [] _ empty_context); vm_compute. }
-  change (derivable Sigma (j_tm Gamma (coh K C1 args) (C1[^ args]))).
+  let current := lazymatch goal with |- ?current => current end in
+  replace current with (derivable Sigma (j_tm Gamma (coh K C1 args) (C1[^ args]))) by (lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed|apply (coherent_b_sound 80); vm_compute; reflexivity|].
   apply substitution_iff; split; [exact (@type_context _ _ _ formed)|].
   repeat (apply arguments_ext_iff; split; [|assumption]).

@@ -29,7 +29,8 @@ Local Ltac check_pasting Sigma Gamma D C args W_type :=
   assert (formed : derivable Sigma (j_ty D C)) by
     (change Sigma with ([] ++ Sigma); apply derivable_registry_extension; apply (run_sound [] 90 [] _ empty_context);
       vm_compute; reflexivity);
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args])));
+  let current := lazymatch goal with |- ?current => current end in
+  replace current with (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) by (lazy; reflexivity);
   apply reflexivity_apply_coherence; [exact formed|apply (coherent_b_sound 85); vm_compute; reflexivity|];
   apply substitution_iff; split; [exact (@type_context _ _ _ formed)|];
   repeat (apply arguments_ext_iff; split; [|assumption]);

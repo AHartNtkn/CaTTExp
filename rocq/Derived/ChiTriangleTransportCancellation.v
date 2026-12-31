@@ -239,3 +239,64 @@ Proof.
     W_type E_type a0_type b0_type expanded upper_grouped z_type upper_read staged_read).
 Qed.
 End Return.
+
+Section ReverseMove.
+Context (variance : sign) (side : side) (W E a b A B l r l' r' z w comparison source_cancel target_cancel : tm).
+Local Definition preimage := move variance side W E A B a b l' r' z.
+Local Definition image q := move variance side W E a b A B l r q.
+Local Definition source_return := cylinder_endpoint_chain W E A a A l l'.
+Local Definition target_return := cylinder_endpoint_chain W E B b B r r'.
+Local Definition reducing := move variance side W E A B A B source_return target_return z.
+Local Definition unchanged := identity_transport variance side W E A B z.
+Local Definition reverse_chain := directed_arrow_equality_chain variance side W E A B.
+Local Definition replace_return :=
+  directed_endpoint_transport_congruence variance side W E A B A B source_return target_return
+    (reflT (mapT W E) A) (reflT (mapT W E) B) z z source_cancel target_cancel (reflT (arrv variance side W E A B) z).
+Local Definition roundtrip :=
+  reverse_chain (image preimage) reducing z (pair_transport variance side W E A B a b A B l' r' l r z)
+    (reverse_chain reducing unchanged z replace_return (identity_transport_computation variance side W E A B z)).
+Definition reverse_transport_readout :=
+  LaxCommaProjectionTransport.chain variance side W E A B (image preimage) (image w) z
+    (lift_transport_arrow_equation variance side W E a b A B l r preimage w comparison) roundtrip.
+
+Theorem reverse_transport_readout_typed Sigma Gamma :
+  definitions_ok Sigma -> derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT W E)) -> derivable Sigma (j_tm Gamma b (mapT W E)) ->
+  derivable Sigma (j_tm Gamma A (mapT W E)) -> derivable Sigma (j_tm Gamma B (mapT W E)) ->
+  derivable Sigma (j_tm Gamma l (eqm W E A a)) -> derivable Sigma (j_tm Gamma r (eqm W E B b)) ->
+  derivable Sigma (j_tm Gamma l' (eqm W E a A)) -> derivable Sigma (j_tm Gamma r' (eqm W E b B)) ->
+  derivable Sigma (j_tm Gamma z (arrv variance side W E A B)) ->
+  derivable Sigma (j_tm Gamma comparison (eqT (arrv variance side W E a b) preimage w)) ->
+  derivable Sigma (j_tm Gamma source_cancel (eqq W E A A source_return (reflT (mapT W E) A))) ->
+  derivable Sigma (j_tm Gamma target_cancel (eqq W E B B target_return (reflT (mapT W E) B))) ->
+  derivable Sigma (j_tm Gamma reverse_transport_readout (eqT (arrv variance side W E A B) (image w) z)).
+Proof.
+  intros registry W_type E_type a_type b_type A_type B_type l_type r_type l'_type r'_type z_type read source_eq target_eq.
+  pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W E a b A B l r preimage w comparison
+    registry W_type E_type a_type b_type A_type B_type l_type r_type read) as image_comparison.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E A B
+    _ _ _ registry image_comparison) as (roundtrip_type & image_type).
+  pose proof (pair_transport_typed Sigma Gamma variance side W E A B a b A B l' r' l r z
+    registry W_type E_type roundtrip_type) as joined.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E A B
+    _ _ _ registry joined) as (_ & reducing_type).
+  destruct (move_inputs Sigma Gamma variance side W E A B A B source_return target_return z reducing_type)
+    as (_ & _ & _ & _ & source_type & target_type & _).
+  pose proof (unary_map_refl_typed Sigma Gamma W E A W_type E_type A_type) as A_refl.
+  pose proof (unary_map_refl_typed Sigma Gamma W E B W_type E_type B_type) as B_refl.
+  pose proof (directed_arrow_refl_typed Sigma Gamma variance side W E A B z registry z_type) as z_refl.
+  pose proof (directed_endpoint_transport_congruence_typed Sigma Gamma variance side W E A B A B source_return target_return
+    _ _ z z source_cancel target_cancel _ W_type E_type A_type B_type A_type B_type source_type target_type A_refl B_refl
+    z_type z_type source_eq target_eq z_refl) as replaced.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E A B
+    _ _ _ registry replaced) as (_ & unchanged_type).
+  pose proof (identity_transport_computation_typed Sigma Gamma variance side W E A B z registry W_type E_type A_type B_type z_type)
+    as identity_read.
+  pose proof (directed_arrow_equality_chain_typed Sigma Gamma variance side W E A B _ _ _ _ _ registry W_type E_type
+    A_type B_type reducing_type unchanged_type z_type replaced identity_read) as reduced_read.
+  pose proof (directed_arrow_equality_chain_typed Sigma Gamma variance side W E A B _ _ _ _ _ registry W_type E_type
+    A_type B_type roundtrip_type reducing_type z_type joined reduced_read) as complete.
+  exact (LaxCommaProjectionTransport.chain_typed Sigma Gamma variance side W E A B _ _ _ _ _
+    W_type E_type A_type B_type roundtrip_type image_type z_type image_comparison complete).
+Qed.
+End ReverseMove.

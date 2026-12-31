@@ -39,27 +39,30 @@ Proof.
   - apply Nat.le_0_l.
 Qed.
 
-Definition lax_comma_carried_arrow := carried_ (part_at Q args 3) [j; i; k; b; a; T].
-Definition lax_comma_restricted_arrow :=
-  pre W k (celv variance side T X (thenm T E X a p) b (gen Q 3)).
-Definition lax_comma_cell_component_type :=
-  eqT (ty_of (hom_of lax_comma_restricted_arrow))
-    lax_comma_carried_arrow (term lax_comma_restricted_arrow).
+Section Components.
+Context (k0 i0 j0 : tm).
 
-Local Lemma directed_component_shape :
-  lift_result_type Q args 3 = lax_comma_cell_component_type.
+Definition lax_comma_morphism_carried_arrow := carried_ (part_at Q args 3) [j0; i0; k0; b; a; T].
+Definition lax_comma_morphism_restricted_arrow :=
+  pre W k0 (celv variance side T X (thenm T E X a p) b (gen Q 3)).
+Definition lax_comma_directed_morphism_type :=
+  eqT (ty_of (hom_of lax_comma_morphism_restricted_arrow))
+    lax_comma_morphism_carried_arrow (term lax_comma_morphism_restricted_arrow).
+
+Lemma lax_comma_directed_morphism_shape :
+  mor_ty Last (entries Q) 3 args (gens Q) [j0; i0; k0] (one_mor Last (entries Q) args) =
+  lax_comma_directed_morphism_type.
 Proof.
-  change (lift_result_type Q args 3) with (mor_ty Last (entries Q) 3 args
-    [gen Q 3; b; a; T] [j; i; k] (one_mor Last (entries Q) args)).
+  change (gens Q) with [gen Q 3; b; a; T].
   rewrite entries_shape at 1 2.
-  change (mor_ty Last (third_entry :: prefix) 3 args [gen Q 3; b; a; T] [j; i; k]
+  change (mor_ty Last (third_entry :: prefix) 3 args [gen Q 3; b; a; T] [j0; i0; k0]
     (one_mor Last (third_entry :: prefix) args)) with
     (comp_at self_pull Last prefix (atom_of third_type [Some 1]) [x; e; W] [b; a; T]
-      [j; i; k] (one_mor Last prefix [x; e; W]) arrow (gen Q 3)).
+      [j0; i0; k0] (one_mor Last prefix [x; e; W]) arrow (gen Q 3)).
   assert (base_shape : base_of (view third_type) = Some ([var 2], wk 3 X)).
   { unfold third_type. now destruct variance, side. }
   pose proof (carrier_cone_morphism_comparison [] [] [second_entry; first_entry] third_type (wk 3 X)
-    arrow [x; e; W] (gen Q 3) [b; a; T] [j; i; k] eq_refl prefix_shape base_shape eq_refl eq_refl) as row.
+    arrow [x; e; W] (gen Q 3) [b; a; T] [j0; i0; k0] eq_refl prefix_shape base_shape eq_refl eq_refl) as row.
   cbn [app] in row. fold prefix third_entry in row.
   assert (P_shape : Sg Last (third_entry :: prefix) = Q).
   { unfold Q, third_entry, third_type, prefix, first_entry, second_entry. now destruct variance, side. }
@@ -68,9 +71,72 @@ Proof.
   { unfold third_type. destruct variance; cbn [arrv cellT sub_ty tr_ty]; fold sub.
     all: rewrite PasteSubstitution.subst_thenm.
     all: now rewrite !SourceSubstitution.subst_args_cancel_wk. }
-  unfold lax_comma_cell_component_type, lax_comma_restricted_arrow, lax_comma_carried_arrow.
+  unfold lax_comma_directed_morphism_type, lax_comma_morphism_restricted_arrow, lax_comma_morphism_carried_arrow.
   unfold celv. rewrite row. now rewrite image.
 Qed.
+
+Definition lax_comma_first_morphism_type :=
+  eqm W E (carried_ (part_at Q args 1) [k0; T]) (thenm W T E k0 a).
+
+Definition lax_comma_second_morphism_type :=
+  eqm W X (carried_ (part_at Q args 2) [i0; k0; a; T]) (thenm W T X k0 b).
+
+Lemma lax_comma_first_morphism_shape :
+  mor_ty Last (entries Q) 1 args (gens Q) [k0] (one_mor Last (entries Q) args) =
+  lax_comma_first_morphism_type.
+Proof.
+  change (gens Q) with [gen Q 3; b; a; T].
+  rewrite entries_shape at 1 2.
+  change (mor_ty Last (third_entry :: prefix) 1 args [gen Q 3; b; a; T] [k0]
+    (one_mor Last (third_entry :: prefix) args)) with
+    (comp_at self_pull Last [carrier] (atom_of (mapT (var 0) (wk 1 E)) [Some 1])
+      [W] [T] [k0] (one_mor Last [carrier] [W]) e a).
+  pose proof (carrier_cone_morphism_comparison [third_entry; second_entry] [arrow; x] []
+    (mapT (var 0) (wk 1 E)) (wk 1 E) e [W] a [T] [k0]
+    eq_refl carrier_cone_base eq_refl eq_refl eq_refl) as row.
+  cbn [app] in row. fold first_entry in row; fold prefix in row.
+  assert (P_shape : Sg Last (third_entry :: prefix) = Q) by exact (f_equal (Sg Last) (eq_sym entries_shape)).
+  rewrite P_shape in row. fold args in row.
+  unfold lax_comma_first_morphism_type. rewrite row.
+  assert (image : (mapT (var 0) (wk 1 E))[^ [T]] = mapT T E).
+  { change (mapT T ((wk (length [T]) E)[! [T]]) = mapT T E).
+    now rewrite SourceSubstitution.subst_args_cancel_wk. }
+  now rewrite image.
+Qed.
+
+Lemma lax_comma_second_morphism_shape :
+  mor_ty Last (entries Q) 2 args (gens Q) [i0; k0] (one_mor Last (entries Q) args) =
+  lax_comma_second_morphism_type.
+Proof.
+  change (gens Q) with [gen Q 3; b; a; T].
+  rewrite entries_shape at 1 2.
+  change (mor_ty Last (third_entry :: prefix) 2 args [gen Q 3; b; a; T] [i0; k0]
+    (one_mor Last (third_entry :: prefix) args)) with
+    (comp_at self_pull Last [first_entry; carrier] (atom_of (mapT (var 1) (wk 2 X)) [Some 1])
+      [e; W] [a; T] [i0; k0] (one_mor Last [first_entry; carrier] [e; W]) x b).
+  pose proof (carrier_cone_field [] (mapT (var 0) (wk 1 E)) (wk 1 E)
+    carrier_cone_base eq_refl (Nat.le_0_l _) (Nat.le_0_l _)) as first.
+  pose proof (carrier_cone_morphism_comparison [third_entry] [arrow] [first_entry]
+    (mapT (var 1) (wk 2 X)) (wk 2 X) x [e; W] b [a; T] [i0; k0]
+    eq_refl first eq_refl eq_refl eq_refl) as row.
+  cbn [app] in row. fold second_entry in row; fold prefix in row.
+  assert (P_shape : Sg Last (third_entry :: prefix) = Q) by exact (f_equal (Sg Last) (eq_sym entries_shape)).
+  rewrite P_shape in row. fold args in row.
+  unfold lax_comma_second_morphism_type. rewrite row.
+  assert (image : (mapT (var 1) (wk 2 X))[^ [a; T]] = mapT T X).
+  { change (mapT T ((wk (length [a; T]) X)[! [a; T]]) = mapT T X).
+    now rewrite SourceSubstitution.subst_args_cancel_wk. }
+  now rewrite image.
+Qed.
+
+End Components.
+
+Definition lax_comma_carried_arrow := carried_ (part_at Q args 3) [j; i; k; b; a; T].
+Definition lax_comma_restricted_arrow :=
+  pre W k (celv variance side T X (thenm T E X a p) b (gen Q 3)).
+Definition lax_comma_cell_component_type :=
+  eqT (ty_of (hom_of lax_comma_restricted_arrow))
+    lax_comma_carried_arrow (term lax_comma_restricted_arrow).
 
 Definition lax_comma_first_component_type :=
   eqm W E (carried_ (part_at Q args 1) [k; T]) (thenm W T E k a).
@@ -78,51 +144,15 @@ Definition lax_comma_first_component_type :=
 Definition lax_comma_second_component_type :=
   eqm W X (carried_ (part_at Q args 2) [i; k; a; T]) (thenm W T X k b).
 
+Local Lemma directed_component_shape :
+  lift_result_type Q args 3 = lax_comma_cell_component_type.
+Proof. exact (lax_comma_directed_morphism_shape k i j). Qed.
+
 Local Lemma first_component_shape : lift_result_type Q args 1 = lax_comma_first_component_type.
-Proof.
-  change (lift_result_type Q args 1) with (mor_ty Last (entries Q) 1 args
-    [gen Q 3; b; a; T] [k] (one_mor Last (entries Q) args)).
-  rewrite entries_shape at 1 2.
-  change (mor_ty Last (third_entry :: prefix) 1 args [gen Q 3; b; a; T] [k]
-    (one_mor Last (third_entry :: prefix) args)) with
-    (comp_at self_pull Last [carrier] (atom_of (mapT (var 0) (wk 1 E)) [Some 1])
-      [W] [T] [k] (one_mor Last [carrier] [W]) e a).
-  pose proof (carrier_cone_morphism_comparison [third_entry; second_entry] [arrow; x] []
-    (mapT (var 0) (wk 1 E)) (wk 1 E) e [W] a [T] [k]
-    eq_refl carrier_cone_base eq_refl eq_refl eq_refl) as row.
-  cbn [app] in row. fold first_entry in row; fold prefix in row.
-  assert (P_shape : Sg Last (third_entry :: prefix) = Q) by exact (f_equal (Sg Last) (eq_sym entries_shape)).
-  rewrite P_shape in row. fold args in row.
-  unfold lax_comma_first_component_type. rewrite row.
-  assert (image : (mapT (var 0) (wk 1 E))[^ [T]] = mapT T E).
-  { change (mapT T ((wk (length [T]) E)[! [T]]) = mapT T E).
-    now rewrite SourceSubstitution.subst_args_cancel_wk. }
-  now rewrite image.
-Qed.
+Proof. exact (lax_comma_first_morphism_shape k). Qed.
 
 Local Lemma second_component_shape : lift_result_type Q args 2 = lax_comma_second_component_type.
-Proof.
-  change (lift_result_type Q args 2) with (mor_ty Last (entries Q) 2 args
-    [gen Q 3; b; a; T] [i; k] (one_mor Last (entries Q) args)).
-  rewrite entries_shape at 1 2.
-  change (mor_ty Last (third_entry :: prefix) 2 args [gen Q 3; b; a; T] [i; k]
-    (one_mor Last (third_entry :: prefix) args)) with
-    (comp_at self_pull Last [first_entry; carrier] (atom_of (mapT (var 1) (wk 2 X)) [Some 1])
-      [e; W] [a; T] [i; k] (one_mor Last [first_entry; carrier] [e; W]) x b).
-  pose proof (carrier_cone_field [] (mapT (var 0) (wk 1 E)) (wk 1 E)
-    carrier_cone_base eq_refl (Nat.le_0_l _) (Nat.le_0_l _)) as first.
-  pose proof (carrier_cone_morphism_comparison [third_entry] [arrow] [first_entry]
-    (mapT (var 1) (wk 2 X)) (wk 2 X) x [e; W] b [a; T] [i; k]
-    eq_refl first eq_refl eq_refl eq_refl) as row.
-  cbn [app] in row. fold second_entry in row; fold prefix in row.
-  assert (P_shape : Sg Last (third_entry :: prefix) = Q) by exact (f_equal (Sg Last) (eq_sym entries_shape)).
-  rewrite P_shape in row. fold args in row.
-  unfold lax_comma_second_component_type. rewrite row.
-  assert (image : (mapT (var 1) (wk 2 X))[^ [a; T]] = mapT T X).
-  { change (mapT T ((wk (length [a; T]) X)[! [a; T]]) = mapT T X).
-    now rewrite SourceSubstitution.subst_args_cancel_wk. }
-  now rewrite image.
-Qed.
+Proof. exact (lax_comma_second_morphism_shape k i). Qed.
 
 Local Lemma lax_comma_component_from_map Σ Γ n : n < 4 ->
   derivable Σ (j_tm Γ k (mapT W T)) ->

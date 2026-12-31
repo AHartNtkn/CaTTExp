@@ -984,6 +984,10 @@ Derived/ChiTriangleOldArrow.v
 Derived/FamilyChiTriangleForwardArrow.v
 Derived/ChiTriangleTransportCancellation.v
 Derived/FamilyChiTriangleGenerator.v
+Derived/ChiCommaEndomorphism.v
+Derived/ChiCommaMorphismEndpoints.v
+Derived/ChiCommaReturn.v
+Derived/FamilyChiFirstTriangle.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

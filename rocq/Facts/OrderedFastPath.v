@@ -3,7 +3,7 @@ From CaTTExp.Facts Require Import Presupposition ContextIndex.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality FieldMorphismComputation MorphismContractionComputation OrderedChecker OrderedDecision OrderedSchedule SharedArgumentSubstitution.
+From CaTTExp.Facts Require Import Equality FieldMorphismComputation MorphismContractionComputation OrderedChecker OrderedDecision OrderedSchedule PreparedDeclarationParts SharedArgumentSubstitution.
 
 Local Notation "a && b" := (if a then b else false).
 
@@ -696,7 +696,7 @@ Local Fixpoint signature_context_and_premises Γ es : list ty * list judgment :=
   | e :: rest =>
       let '(Δ, ps) := signature_context_and_premises Γ rest in
       let ambient := Δ ++ Γ in
-      (map (part_ty rest e) (rev (seq 0 (entry_size e))) ++ Δ,
+      (prepared_declaration_parts rest e ++ Δ,
        families_ok ambient (entry_families e) ++ inverse_ok ambient rest e ++ ps)
   end.
 
@@ -704,7 +704,7 @@ Local Lemma signature_context_and_premises_eq Γ es :
   signature_context_and_premises Γ es = (sg_ctx es, entry_premises Γ es).
 Proof.
   induction es as [|e rest IH]; [reflexivity|].
-  cbn [signature_context_and_premises]. now rewrite IH.
+  cbn [signature_context_and_premises]. now rewrite IH, prepared_declaration_parts_exact.
 Qed.
 
 Local Definition shared_rule_tm Σ Γ t : option (list judgment * ty) :=

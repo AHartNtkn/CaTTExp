@@ -93,3 +93,42 @@ Proof.
   apply term_derivation_iff in result as (ps & row & premises).
   destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & fields). exact fields.
 Qed.
+
+Definition right_restriction_at_cone variance side E X p T u u' a V h W t z m k r :=
+  lft (Rsg variance side E X p T u u' a)
+    [cone_comparison variance side E X p T u u' a V h W t z m k r;
+     restrict_k variance side E X p T u' V h W t z k; restrict_m variance side E T u V h W t z m;
+     z; thenm W V T t h; W] 0.
+
+Lemma right_restriction_at_cone_substitution f variance side E X p T u u' a V h W t z m k r :
+  sub f (right_restriction_at_cone variance side E X p T u u' a V h W t z m k r) =
+  right_restriction_at_cone variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f u')
+    (sub f a) (sub f V) (sub f h) (sub f W) (sub f t) (sub f z) (sub f m) (sub f k) (sub f r).
+Proof.
+  unfold right_restriction_at_cone.
+  assert (sub_lift : forall Q args, sub f (lft Q args 0) = lft (sub_sg f Q) (sub_args f args) 0) by reflexivity.
+  rewrite sub_lift. cbn [sub_args map].
+  now rewrite rsg_substitution, cone_comparison_substitution, ChiRestrictionBoundary.restrict_k_substitution,
+    restrict_m_substitution, subst_thenm.
+Qed.
+
+Local Lemma generic_restriction_at_generators variance side :
+  let R := ChiRightRestriction.generic_restricted variance side in
+  ChiRightRestriction.generic_restriction variance side =
+  right_restriction_at_cone variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)
+    (gen R 0) (gen R 1) (gen R 2) (gen R 3) (gen R 4) (gen R 5).
+Proof.
+  cbv zeta. apply Equality.eqtm_eq. destruct variance, side; vm_compute; reflexivity.
+Qed.
+
+Lemma right_restriction_at_generators variance side E X p T u u' a V h :
+  let R := restricted_chi_right variance side E X p T u u' a V h in
+  chi_right_restriction variance side E X p T u u' a V h =
+  right_restriction_at_cone variance side E X p T u u' a V h
+    (gen R 0) (gen R 1) (gen R 2) (gen R 3) (gen R 4) (gen R 5).
+Proof.
+  cbv zeta. unfold chi_right_restriction.
+  rewrite generic_restriction_at_generators, right_restriction_at_cone_substitution.
+  cbn [sub tr_tm]. fold sub_sg. unfold ChiRightRestriction.generic_restricted.
+  now rewrite ChiRightRestriction.restricted_chi_right_substitution.
+Qed.

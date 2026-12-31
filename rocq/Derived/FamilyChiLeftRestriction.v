@@ -3,10 +3,11 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 Import ListNotations.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
-  FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation ProductProjectionTyping.
-From CaTTExp.Derived Require Import ChiConeAction ChiForwardNaturality ChiLeftRestriction ChiPullbackSection
+  ContractionReflexivityTyping FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation
+  ProductProjectionTyping ResidualFormation ResultTypeFormation UnaryArrowTransport.
+From CaTTExp.Derived Require Import ChiConeAction ChiForwardNaturality ChiLeftInverse ChiLeftRestriction ChiPullbackSection
   ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLastInstance ChiRightConeCarrierComparison
-  ChiRightRestrictionPoint FibrationCommaTyping.
+  ChiRightRestriction ChiRightRestrictionNaturality ChiRightRestrictionPoint FibrationCommaTyping.
 
 Section Restriction.
 Context (variance : sign) (side : side) (S X t : tm) (G : list tm).
@@ -61,6 +62,38 @@ Proof.
   unfold chi_cone_arguments. reflexivity.
 Qed.
 
+Local Definition restricted_image := ChiRestrictionBoundary.restricted_image variance side E X p T u a ell V h W f z w.
+Local Definition Q := restricted_chi_right variance side E X p T u a ell V h.
+Local Definition restricted_chi := chi variance side E X p V (thenm V T E h u) (thenm V T E h a)
+  (pre_lift_cell variance side V T E h u a ell).
+Local Definition right_composite := thenm W (gen Q 0) (gen R 0) restricted_chi
+  (chi_right_restriction variance side E X p T u a ell V h).
+Local Lemma right_composite_shape :
+  right_restriction_composite variance side E X p T u a ell V h W f z
+    (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0)) = right_composite.
+Proof.
+  unfold right_restriction_composite, right_composite, restricted_chi. rewrite chi_at_generators.
+  unfold chi_cone_lift, restricted_image, ChiRestrictionBoundary.restricted_image, ChiRestrictionBoundary.restricted_end,
+    ChiRestrictionBoundary.restricted_arrow, W, f, z, w, L, restricted_chi_left, Q, restricted_chi_right.
+  unfold chi_cone_arguments. reflexivity.
+Qed.
+Local Definition left_composite := thenm W (gen (Lsg variance side T E a) 0) (gen R 0)
+  (chi_left_restriction variance side E T a V h) (chi variance side E X p T u a ell).
+Local Definition right_point := right_restriction_at_cone variance side E X p T u a ell V h W f z
+  (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0)).
+Local Lemma right_point_shape : right_point = lft R [old_r; old_k; old_m; z; f_old; W] 0.
+Proof.
+  unfold right_point, right_restriction_at_cone, old_r, old_k, old_m, restricted_right_r, restricted_right_k,
+    restricted_right_m, ChiRestrictionLastInstance.restricted_image, f_old. reflexivity.
+Qed.
+Local Definition left_point := chi_cone_lift variance side E X p T u a ell W f_old z w_old.
+Local Definition right_naturality := right_restriction_lift_naturality variance side E X p T u a ell V h W f z
+  (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0)).
+Definition family_chi_restriction_square :=
+  chain_three_maps W (gen R 0) right_composite right_point left_point left_composite
+    right_naturality family_chi_restriction_carrier
+    (reverse_map_equality W (gen R 0) left_composite left_point family_chi_left_composite).
+
 Theorem family_chi_left_restriction_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -82,7 +115,8 @@ Theorem family_chi_left_restriction_typed Sigma Gamma :
     (right_restriction_last_comparison_type variance side E X p T u a ell V h W f z w)) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_carrier
     (eqm W (gen R 0) (lft R [old_r; old_k; old_m; z; f_old; W] 0)
-      (chi_cone_lift variance side E X p T u a ell W f_old z w_old))).
+      (chi_cone_lift variance side E X p T u a ell W f_old z w_old))) /\
+  derivable Sigma (j_tm Gamma family_chi_restriction_square (eqm W (gen R 0) right_composite left_composite)).
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun k => fibration_part_typed Sigma Gamma X variance side G k family) as part_type.
@@ -103,9 +137,10 @@ Proof.
       in left_typed.
     apply term_derivation_iff in left_typed as (ps & row & premises).
     destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & args). exact args. }
+  pose proof (chi_left_lift_naturality_typed Sigma Gamma variance side E X p T u a ell W f_old z w_old
+    registry E_type X_type p_type T_type u_type a_type ell_type left_args) as left_natural.
   split.
-  - exact (chi_left_lift_naturality_typed Sigma Gamma variance side E X p T u a ell W f_old z w_old
-      registry E_type X_type p_type T_type u_type a_type ell_type left_args).
+  - exact left_natural.
   - pose proof (thenm_typed Sigma Gamma V T E h a V_type T_type E_type h_type a_type) as restricted_a.
     destruct (lax_comma_generators_typed Sigma Gamma variance side V E (thenm V T E h a)
       registry V_type E_type restricted_a) as (W_type & f_type & z_type & w_type).
@@ -122,9 +157,9 @@ Proof.
       registry V_type T_type E_type h_type u_type a_type ell_type) as restricted_ell.
     pose proof (chi_cone_lift_typed Sigma Gamma variance side E X p V (thenm V T E h u) (thenm V T E h a)
       (pre_lift_cell variance side V T E h u a ell) W f z w registry E_type X_type p_type V_type
-      restricted_u restricted_a restricted_ell W_type f_type z_type w_type) as restricted_image.
-    unfold chi_cone_lift in restricted_image.
-    apply term_derivation_iff in restricted_image as (ps & row & premises).
+      restricted_u restricted_a restricted_ell W_type f_type z_type w_type) as restricted_lift.
+    unfold chi_cone_lift in restricted_lift.
+    apply term_derivation_iff in restricted_lift as (ps & row & premises).
     destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & restricted_args).
     pose proof (chi_right_restriction_point_typed Sigma Gamma variance side E X p T u a ell V h W f z
       (nth 2 (ChiRestrictionBoundary.restricted_image variance side E X p T u a ell V h W f z w) (var 0))
@@ -148,10 +183,31 @@ Proof.
       (eqT (arrv variance side W E (thenm W T E f_old u) z) old_m new_m))) in m_path.
     change (derivable Sigma (j_tm Gamma family_chi_restriction_k
       (eqT (ChiConeStructures.right_cone_base_type variance side E X p T a W f_old z) old_k new_k))) in k_path.
-    rewrite original_lift_shape.
-    exact (right_cone_carrier_comparison_typed variance side E X p T u a ell W f_old z old_m old_k old_r
+    pose proof (right_cone_carrier_comparison_typed variance side E X p T u a ell W f_old z old_m old_k old_r
       new_m new_k new_r family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last Sigma Gamma
       registry E_type X_type p_type T_type u_type a_type ell_type old_source old_k_type old_r_type
-      new_source new_k_type m_path k_path final_path).
+      new_source new_k_type m_path k_path final_path) as carrier.
+    change (derivable Sigma (j_tm Gamma family_chi_restriction_carrier
+      (eqm W (gen R 0) (lft R [old_r; old_k; old_m; z; f_old; W] 0)
+        (lft R [new_r; new_k; new_m; z; f_old; W] 0)))) in carrier.
+    rewrite <- original_lift_shape in carrier.
+    split; [exact carrier|].
+    rewrite <- right_point_shape in carrier.
+    pose proof (right_restriction_lift_naturality_typed variance side E X p T u a ell V h Sigma Gamma W f z
+      (nth 2 restricted_image (var 0)) (nth 1 restricted_image (var 0)) (nth 0 restricted_image (var 0))
+      registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type restricted_args) as right_natural.
+    rewrite right_composite_shape in right_natural.
+    change (derivable Sigma (j_tm Gamma right_naturality (eqm W (gen R 0) right_composite right_point))) in right_natural.
+    change (derivable Sigma (j_tm Gamma family_chi_left_composite (eqm W (gen R 0) left_composite left_point))) in left_natural.
+    pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry right_natural)) as right_eq.
+    pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry left_natural)) as left_eq.
+    destruct (reflexivity_cell_premises _ _ _ _ _ _ _ right_eq) as (map_formed & right_type & right_point_type & _).
+    destruct (reflexivity_cell_premises _ _ _ _ _ _ _ left_eq) as (_ & left_type & left_point_type & _).
+    destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] (gen R 0)) map_formed) as (_ & R_type & _).
+    pose proof (reverse_map_equality_typed Sigma Gamma W (gen R 0) left_composite left_point family_chi_left_composite
+      W_type R_type left_type left_point_type left_natural) as left_reverse.
+    exact (chain_three_maps_typed Sigma Gamma W (gen R 0) right_composite right_point left_point left_composite
+      right_naturality family_chi_restriction_carrier _ W_type R_type right_type right_point_type left_point_type left_type
+      right_natural carrier left_reverse).
 Qed.
 End Restriction.

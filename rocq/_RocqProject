@@ -985,6 +985,7 @@ Derived/ChiRightAssembly.v
 Derived/ChiRightKNormalization.v
 Derived/ChiRightConeCarrierComparison.v
 Derived/ChiRightRestrictionPoint.v
+Derived/ChiRightRestrictionNaturality.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v
 Derived/GroupoidFibration.v

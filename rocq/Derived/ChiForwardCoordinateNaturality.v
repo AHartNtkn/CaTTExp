@@ -9,6 +9,19 @@ From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiForwardNa
 Import ListNotations.
 Local Abbreviation v := var.
 
+Lemma right_coordinate_beta_substitution f variance side E X p T u a ell W t z m k r :
+  sub f (right_coordinate_beta variance side E X p T u a ell W t z m k r) =
+  right_coordinate_beta variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f a) (sub f ell)
+    (sub f W) (sub f t) (sub f z) (sub f m) (sub f k) (sub f r).
+Proof.
+  pose proof (ChiRightRestrictionNaturality.right_cone_widths variance side E X p T u a ell) as (width & _).
+  unfold right_coordinate_beta.
+  rewrite natural_last_map_substitution by (rewrite width; simpl; lia).
+  rewrite LiftRenaming.gens_substitution, LiftRenaming.lifts_substitution, rsg_substitution, width.
+  change (sub (up_sub 6 f) (v 4)) with (up_sub 6 f 4).
+  now rewrite PlacesAmbientSyntax.up_sub_keeps by lia.
+Qed.
+
 Section Forward.
 Context (variance : sign) (side : side) (E X p T u a ell : tm).
 Local Definition L := Lsg variance side T E a.
@@ -74,14 +87,11 @@ Local Lemma body_equation_at W t z m :
 Proof.
   set (args := [m; z; t; W]).
   set (sigma := at_ args).
-  unfold body_equation, point_coordinate, right_coordinate_beta. fold sigma.
-  rewrite natural_last_map_substitution.
-  - rewrite LiftRenaming.gens_substitution, LiftRenaming.lifts_substitution, rsg_substitution.
-    unfold sigma.
-    rewrite !SourceSubstitution.subst_args_cancel_wk.
-    cbn [sub_args map].
-    assert (matched : forall j, j < 3 ->
-      sub sigma (nth j
+  unfold body_equation, point_coordinate. fold sigma.
+  rewrite right_coordinate_beta_substitution. unfold sigma.
+  rewrite !SourceSubstitution.subst_args_cancel_wk.
+  assert (matched : forall j, j < 3 ->
+    sub sigma (nth j
         (chi_cone_arguments variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u) (wk 4 a) (wk 4 ell)
           (v 3) (v 2) (v 1) (v 0)) (v 0)) =
       nth j (chi_cone_arguments variance side E X p T u a ell W t z m) (v 0)).
@@ -89,10 +99,7 @@ Proof.
       rewrite sub_nth_inside by (unfold chi_cone_arguments; simpl; lia).
       rewrite chi_cone_arguments_substitution. unfold sigma.
       now rewrite !SourceSubstitution.subst_args_cancel_wk. }
-    rewrite !matched by lia.
-    reflexivity.
-  - rewrite right_cone_shape, ChiSourceChange.left_chi_shape. cbn. lia.
-  - rewrite right_cone_shape, ChiSourceChange.left_chi_shape. reflexivity.
+  rewrite !matched by lia. reflexivity.
 Qed.
 
 Definition chi_left_lift_coordinate_naturality W t z m :=

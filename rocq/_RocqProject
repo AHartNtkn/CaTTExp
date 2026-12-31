@@ -958,8 +958,8 @@ Derived/LastCarrierUnits.v
 Derived/ChiConeAction.v
 Derived/ChiReverseNaturality.v
 Derived/ChiLeftInverse.v
-Derived/LastRelativeMapEquations.v
 Derived/LastMorphismFrameComputation.v
+Derived/LastRelativeMapEquations.v
 Derived/LastRelativeEquationAction.v
 Derived/LastRelativeMapNaturality.v
 Derived/ChiForwardNaturality.v
@@ -999,6 +999,7 @@ Derived/ChiTriangleArrowPasting.v
 Derived/MovedArrowPrecomposition.v
 Derived/ChiRestrictionCoordinates.v
 Derived/ChiForwardCoordinateNaturality.v
+Derived/ChiRightRestrictionCoordinateNaturality.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v
 Derived/GroupoidFibration.v

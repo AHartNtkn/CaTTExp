@@ -1,7 +1,7 @@
 (* Relative covariance of the common Last comma and pullback templates. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientOperationFormation PlacesAmbientSyntax RenamingSyntax
+From CaTTExp.Facts Require Import PlacesAmbientSyntax RenamingSyntax
   SignatureProjectionTyping SliceProjectionSteps SourceMap SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
@@ -172,7 +172,7 @@ Lemma covariance_of_carrier_after_prefix prefix es bz i :
   carrier_at es i -> cov (prefix ++ es) [] bz (wk (total entry_size prefix) (var i)).
 Proof.
   intro bound. apply cov_carrier.
-  exact (AmbientOperationFormation.carrier_is_place _ _
+  exact (RelativePlaceLookup.carrier_is_place _ _
     (carrier_binding_after_prefix prefix es i bound)).
 Qed.
 

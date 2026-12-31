@@ -1,8 +1,8 @@
 (* Shape and substitution of the two cells in the mixed product signature. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ArrowFuel ArrowRuleSubstitution ArrowTensorBoundaryRows
+From CaTTExp.Facts Require Import ArrowFuel ArrowMapShape ArrowRuleSubstitution ArrowTensorBoundaryRows
   ArrowTensorBoundarySyntax CompositeTemplate ConeSubstitution InverseResidualSubstitution
-  NamedTermSubstitution ProductSquareTyping RenamingSyntax WhiskSubstitution.
+  NamedTermSubstitution RenamingSyntax WhiskSubstitution.
 Import ListNotations.
 
 Local Definition square_inputs A B X m :=

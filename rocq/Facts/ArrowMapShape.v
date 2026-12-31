@@ -1,7 +1,7 @@
 (* The dimension-zero boundaries of the free-arrow construction. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import WhiskScope.
+From CaTTExp.Facts Require Import ArrowFuel WhiskScope.
 Import ListNotations.
 
 Lemma nullary_at_end_map_shape I Xs X Ys Z (b : bool) m g :
@@ -36,4 +36,25 @@ Proof.
     (end_hom (the_I (length Xs)) false (arr_hom Xs Ys Z []))) To p q) =
     cell To (length Xs) (maps (Xs ++ Ys) Z) p q).
   now rewrite arrow_endpoint_map_shape.
+Qed.
+
+(* The first free-arrow application in the binary product square. *)
+Lemma product_square_first_reindex R S X m :
+  at_arrow (the_I 1) (map_cel [R; I_; I_; S] X m) =
+  at_arrow (the_I 1) (Cel (arr_hom [R] [I_; S] X []) m).
+Proof. reflexivity. Qed.
+
+Lemma product_square_first_hom R S X m :
+  let c := Cel (arr_hom [R] [I_; S] X []) m in
+  hom_of (at_arrow (the_I 1) c) =
+  arr_hom [R] [S] X [(term (at_end (the_I 1) false c), term (at_end (the_I 1) true c))].
+Proof.
+  cbn zeta. rewrite at_arrow_hom.
+  set (p := term (at_end (the_I 1) false _)).
+  set (q := term (at_end (the_I 1) true _)).
+  change (with_face (set_gap 1 (end_hom (the_I 1) false (arr_hom [R] [I_; S] X []))) To p q =
+    arr_hom [R] [S] X [(p, q)]).
+  pose proof (arrow_endpoint_map_shape [R] [I_; S] X false) as end_shape.
+  change (end_hom (the_I 1) false (arr_hom [R] [I_; S] X []) = Hom (Some ([R; I_; S], X)) 0 []) in end_shape.
+  now rewrite end_shape.
 Qed.

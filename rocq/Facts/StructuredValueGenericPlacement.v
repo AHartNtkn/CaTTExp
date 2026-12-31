@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import NaturalityAmbient OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientSyntax RelativePlaceLookup RelativePlacementFrame
   RecordedSignatureSyntax RelativePlacementTransport RelativePlacementViews RuleWidths SignatureContextSubstitution SignatureScope
-  SourceSubstitution StructureSourceSubstitution StructuredValueInputs Substitution.
+  SourceSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
 
 Theorem star_term_after_prefix pad es {bz} w :

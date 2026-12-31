@@ -1,6 +1,6 @@
 (* Substituting a nullary map at the cell's gap in a directed multimap ladder. *)
 From CaTTExp.Kernel Require Import Rules Scope.
-From CaTTExp.Facts Require Import ArrowFuel ArrowIntervalFormation CompositeScope ContractionReflexivityTyping
+From CaTTExp.Facts Require Import ArrowFuel CompositeScope ContractionReflexivityTyping
   NamedScope ReflexivityTemplate RenamingInduction RenamingSyntax SubstitutionJudgment TypedRenaming WhiskScope WhiskSubstitution.
 Import ListNotations.
 

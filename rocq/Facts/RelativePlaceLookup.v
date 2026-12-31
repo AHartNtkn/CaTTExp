@@ -4,6 +4,15 @@ From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Facts Require Import SourceMap.
 Import ListNotations.
 
+Lemma carrier_is_place es i :
+  carrier_at es i -> is_place es i.
+Proof.
+  intros binding. apply SourceMap.is_carrier_iff in binding.
+  unfold is_carrier, is_place, comp_index in *.
+  destruct (locate es i) as [[[[later e] earlier] j]|]; [|discriminate].
+  destruct e; discriminate.
+Qed.
+
 Local Definition locate_part later es i :=
   option_map (fun '(_, e, _, j) => (e, j)) (locate_ later es i).
 

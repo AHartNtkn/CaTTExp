@@ -3,7 +3,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import ArrowEndpointFormation CompositeScope
   NamedScope ReflexivityDeclarations ReflexivityDirected ReflexivityTemplate
-  SimultaneousWhiskCoherence SimultaneousWhiskTemplate WhiskScope.
+  SimultaneousWhiskTemplate WhiskScope.
 Import ListNotations.
 
 Definition whisk_disk_hom ps H := numbered_hom H (length (whisk_map_prefix (length (inputs H)) ps)).

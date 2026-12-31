@@ -1,7 +1,7 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivity ProductProjectionTyping PostcompositionSubstitution TypedRenaming ConeSubstitution EqualityCongruenceTyping OrderedTensorBeta OrderedTensorSources PlanarPostcompositionTyping
-  AmbientOperationFormation OrdinaryMorphismFormation EqualityTelescopeFormation
+  OrdinaryMorphismFormation RelativePlaceLookup EqualityTelescopeFormation
   ContractionReflexivityTyping RenamingSound ResidualFormation SubstitutionJudgment
   SourceSubstitution Substitution SimultaneousWhiskDiskTyping JudgmentPresentations Presupposition TermFormation.
 Import ListNotations.
@@ -179,7 +179,7 @@ Proof.
     - change (Forall (over_ctx 2) shifted).
       unfold shifted. apply Forall_map, Forall_forall. intros s _. now exists s.
     - change (cov (dummies 1 ++ [carrier]) [] None (var 1)).
-      apply cov_carrier, AmbientOperationFormation.carrier_is_place. exact (carrier_at_prefix (dummies 1) []). }
+      apply cov_carrier, RelativePlaceLookup.carrier_is_place. exact (carrier_at_prefix (dummies 1) []). }
   set (left := carrier_postcompose sources X X m (id_ob X)).
   set (right := planar_after sources X X m (id_ob X)).
   set (beta := conb (ordinary_motive (eMor P [X])) (maps shifted (var 1)) m).

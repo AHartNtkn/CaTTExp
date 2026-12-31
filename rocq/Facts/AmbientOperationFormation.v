@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import CompleteSubstitution JudgmentPresentations LiftCarrierFormation
-  LiftRenaming OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition ProductProjectionTyping RenamingSound RenamingSyntax
+  LiftRenaming OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition ProductProjectionTyping RelativePlaceLookup RenamingSound RenamingSyntax
   ResidualFormation RuleWidths SignatureContextSubstitution SignaturePrefixes
   SourceSubstitution Substitution SubstitutionJudgment TermFormation TypedRenaming TypingScope.
 Import ListNotations.
@@ -115,15 +115,6 @@ Proof.
   rewrite nth_error_app2 by lia. rewrite width.
   replace (total mor_size es + i - total mor_size es) with i by lia.
   now apply signature_carrier_binding.
-Qed.
-
-Local Lemma carrier_is_place es i :
-  carrier_at es i -> is_place es i.
-Proof.
-  intros binding. apply SourceMap.is_carrier_iff in binding.
-  unfold is_carrier, is_place, comp_index in *.
-  destruct (locate es i) as [[[[later e] earlier] j]|]; [|discriminate].
-  destruct e; discriminate.
 Qed.
 
 Local Lemma carrier_after_dummies k es i :

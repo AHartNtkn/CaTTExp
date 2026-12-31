@@ -1,7 +1,7 @@
 (* The core of a covariant object is covariant in the same visible entries. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientOperationFormation ArrowIntervalWeakening CoreFormation LastCommaCovariance RecordedSignatureSyntax RelativePlacementTransport StructuredValueInputs
+From CaTTExp.Facts Require Import ArrowIntervalWeakening CoreFormation LastCommaCovariance RecordedSignatureSyntax RelativePlaceLookup RelativePlacementTransport StructuredValueInputs
   SliceProjectionSteps SourceSubstitution Substitution.
 Import ListNotations.
 
@@ -128,7 +128,7 @@ Local Lemma tensor_at_core_prefix vis later :
   cov ((later ++ [carrier]) ++ vis) [] None (tensor (var (total entry_size later)) I_).
 Proof.
   apply tensor_covariance; [|apply interval_covariance].
-  apply cov_carrier. apply AmbientOperationFormation.carrier_is_place.
+  apply cov_carrier. apply RelativePlaceLookup.carrier_is_place.
   rewrite <- app_assoc. exact (carrier_at_prefix later vis).
 Qed.
 

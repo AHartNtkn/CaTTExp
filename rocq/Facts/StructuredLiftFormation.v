@@ -1,9 +1,9 @@
 (* Typed lift prefixes, lift rule formation and lift contraction formation. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientLiftFormation AmbientOperationFormation CheckedSignaturePrefixes JudgmentPresentations
+From CaTTExp.Facts Require Import AmbientLiftFormation CheckedSignaturePrefixes JudgmentPresentations
   LiftCarrierFormation LiftRenaming MorphismPrefixFormation MorphismTelescopeFormation
-  Presupposition RuleWidths SubstitutionJudgment TermFormation.
+  Presupposition RelativePlaceLookup RuleWidths SubstitutionJudgment TermFormation.
 Import ListNotations.
 
 Lemma checked_any_lift_prefix Σ Γ d es s :
@@ -107,7 +107,7 @@ Proof.
       inversion boundaries; subst; try discriminate
     end.
     apply between_any; [reflexivity|assumption| |].
-    + apply cov_carrier. rewrite app_nil_r. now apply AmbientOperationFormation.carrier_is_place.
+    + apply cov_carrier. rewrite app_nil_r. now apply RelativePlaceLookup.carrier_is_place.
     + cbn [not_total]. now intros _.
   - apply ok_over; [discriminate|assumption|assumption].
   - eapply ok_over_value; [discriminate|eassumption|eassumption|eassumption|eassumption|eassumption|eassumption].

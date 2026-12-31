@@ -5,24 +5,6 @@ From CaTTExp.Facts Require Import BasedOrdinaryFormation MorphismAtomScope PartS
   SourceSubstitution StructureSourceSubstitution StructuredValueInputs Substitution.
 Import ListNotations.
 
-Lemma eq_snd_over_keeps_weakened_base a b W Y :
-  base_of (view (pS b)) = Some ([wk 1 W], wk 1 Y) ->
-  base_of (view (eq_snd_over a b)) = Some ([wk 1 W], wk 1 Y).
-Proof.
-  intro base.
-  assert (interchange : forall t x, sub (at_ [t]) (ren (wk_in 1 1) (wk 1 x)) = wk 1 x).
-  {
-    intros t x. unfold wk_in. rewrite ren_tm_as_sub.
-    rewrite <- (SourceSubstitution.sub_agree (wk 1 x) _ _ (up_sub_ren_as_sub 1 (Nat.add 1))).
-    rewrite sub_wk_ambient, <- wk_as_sub.
-    change (sub (at_ [t]) (wk (length [t]) (wk 1 x)) = wk 1 x).
-    apply SourceSubstitution.subst_args_cancel_wk.
-  }
-  unfold eq_snd_over, eq_snd. rewrite eqT_base, substituted_hom_base.
-  cbn [wk_pair pS]. rewrite renamed_hom_base, base.
-  cbn [map option_map fst snd sub_args]. now rewrite !interchange.
-Qed.
-
 Local Lemma end_comparison_keeps_base T S_ W Y a b c d :
   base_type S_ = ([wk 1 W], wk 1 Y) -> of_maps S_ ->
   of_maps (eq_snd_over (Pair T S_ a b) (Pair T S_ c d)) /\

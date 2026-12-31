@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution MorphismTelescopeFormation
   NaturalityAmbient OrdinaryMorphismFormation PlacesAmbientFrame PlacesAmbientPlacement PlacesAmbientSyntax RuleScope
-  RelativePlacementTransport RuleWidths ScopeTraversal SignaturePlacedContextSubstitution SignatureScope SourceMap
+  RelativePlaceLookup RelativePlacementTransport RuleWidths ScopeTraversal SignaturePlacedContextSubstitution SignatureScope SourceMap
   SourceSubstitution Substitution TypingScope.
 Import ListNotations.
 
@@ -52,11 +52,11 @@ Proof.
     change (over_ctx (total entry_size (source_later es (length prefix))) X).
     rewrite later_eq. now exists (var (total entry_size newer)).
   - change (cov es [] None (var (total entry_size later + total entry_size newer))).
-    apply cov_carrier, AmbientOperationFormation.carrier_is_place.
+    apply cov_carrier, RelativePlaceLookup.carrier_is_place.
     unfold es, prefix. rewrite app_assoc, <- total_entry_size_app. constructor.
   - unfold recorded_motive_target, source_at_record.
     rewrite later_eq, earlier_eq. unfold X. rewrite unwk_wk.
-    apply cov_carrier, AmbientOperationFormation.carrier_is_place.
+    apply cov_carrier, RelativePlaceLookup.carrier_is_place.
     exact (AmbientOperationFormation.carrier_after_dummies _ _ _ (carrier_at_prefix newer earlier)).
 Qed.
 
@@ -126,7 +126,7 @@ Record operation_target es Z : Prop := operation_covariant_target {
 Lemma operation_carrier_target es i :
   carrier_at es i -> operation_target es (var i).
 Proof.
-  intro carrier. constructor; [now apply cov_carrier, AmbientOperationFormation.carrier_is_place|].
+  intro carrier. constructor; [now apply cov_carrier, RelativePlaceLookup.carrier_is_place|].
   cbn [not_total]. intros _. exact carrier.
 Qed.
 

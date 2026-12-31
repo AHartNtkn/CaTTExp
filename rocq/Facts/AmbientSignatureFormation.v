@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import AmbientOperationFormation ConeSubstitution
   JudgmentPresentations MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition ProductProjectionTyping ResidualFormation
   RenamingInduction RenamingSound RuleScope RuleWidths StructureSourceSubstitution SignaturePlacedContextSubstitution
-  ScopeTraversal SignatureScope SourceMap SourceSubstitution Substitution SubstitutionJudgment
+  RelativePlaceLookup ScopeTraversal SignatureScope SourceMap SourceSubstitution Substitution SubstitutionJudgment
   TermFormation TypedRenaming TypingScope LiftComponentSubstitution
   RecordedSignatureFormation RecordedSignatureSyntax.
 Import ListNotations.
@@ -68,7 +68,7 @@ Proof.
         -- reflexivity.
         -- apply Forall_map, Forall_forall. intros X _. apply cov_fixed, fixed_over.
            rewrite !app_nil_r. now exists X.
-        -- apply cov_carrier. rewrite app_nil_r. exact (AmbientOperationFormation.carrier_is_place es i target).
+        -- apply cov_carrier. rewrite app_nil_r. exact (RelativePlaceLookup.carrier_is_place es i target).
         -- intros _. exact target.
       * intros has_el. exfalso. apply has_el. exact (Logic.proj2 (ambient_no_base es _ tail)).
 Qed.

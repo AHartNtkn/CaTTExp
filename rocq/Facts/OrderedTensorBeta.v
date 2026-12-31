@@ -1,7 +1,7 @@
 (* The generator and lift component of the tensor on an ordered list. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AmbientOperationFormation RenamingSound SourceSubstitution Substitution TypedRenaming OrderedTensorSources ContractionReflexivityTyping
+From CaTTExp.Facts Require Import AmbientOperationFormation RelativePlaceLookup RenamingSound SourceSubstitution Substitution TypedRenaming OrderedTensorSources ContractionReflexivityTyping
   OrdinaryMorphismFormation JudgmentPresentations SubstitutionJudgment Presupposition ResidualFormation TermFormation.
 Import ListNotations.
 
@@ -127,7 +127,7 @@ Proof.
     - change (Forall (over_ctx 2) (map (wk 2) sources)).
       apply Forall_map, Forall_forall. intros s _. now exists s.
     - change (cov (dummies 1 ++ [carrier]) [] None (var 1)).
-      apply cov_carrier, AmbientOperationFormation.carrier_is_place.
+      apply cov_carrier, RelativePlaceLookup.carrier_is_place.
       exact (carrier_at_prefix (dummies 1) []). }
   assert (point_type : derivable Σ (j_tm Γ m (C[^morphism_point P [X]]))).
   { change (derivable Σ (j_tm Γ m (C[^ [id_ob X; X]]))).

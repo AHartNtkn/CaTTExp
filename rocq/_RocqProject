@@ -158,8 +158,6 @@ Facts/SimultaneousWhiskDisk.v
 Facts/SimultaneousWhiskDiskTyping.v
 Facts/SimultaneousWhiskDiskSyntax.v
 Facts/SimultaneousWhiskDiskInstance.v
-Facts/SimultaneousWhiskDiskContraction.v
-Facts/SimultaneousWhiskDiskValues.v
 Facts/SimultaneousWhiskValueImages.v
 Facts/CoherenceValueRenaming.v
 Facts/SimultaneousWhiskValueVariables.v
@@ -168,7 +166,6 @@ Facts/SimultaneousWhiskDiskResultShape.v
 Facts/SimultaneousWhiskGeneratorZero.v
 Facts/SimultaneousWhiskDiskLabels.v
 Facts/SimultaneousWhiskLookup.v
-Facts/SimultaneousWhiskDiskFree.v
 Facts/SimultaneousWhiskDiskDirectedCell.v
 Facts/SimultaneousWhiskDiskResultTyping.v
 Facts/SimultaneousWhiskEquality.v

@@ -335,7 +335,7 @@ Proof.
   cbn [sub tr_tm]. now rewrite start, finish, !wk_as_sub.
 Qed.
 
-From CaTTExp.Facts Require Import SimultaneousWhiskDiskFree.
+From CaTTExp.Facts Require Import SimultaneousWhiskDiskResultShape.
 
 Local Lemma move_local_end_free left X right Z fs b :
   let H := Hom (Some (left ++ X :: right,Z)) (length left) fs in

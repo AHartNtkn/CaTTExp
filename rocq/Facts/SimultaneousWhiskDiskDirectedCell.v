@@ -2,9 +2,8 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Coherence Rules.
 From CaTTExp.Facts Require Import CompositeScope KernelPieces NamedScope NullaryWhiskCoherence
-  SimultaneousWhiskCoherence SimultaneousWhiskDisk SimultaneousWhiskDiskContraction
-  SimultaneousWhiskDiskEndpointValue SimultaneousWhiskDiskFree SimultaneousWhiskDiskLabels
-  SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskSyntax SimultaneousWhiskDiskValues
+  SimultaneousWhiskCoherence SimultaneousWhiskDisk SimultaneousWhiskDiskEndpointValue
+  SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskLabels SimultaneousWhiskDiskSyntax
   SimultaneousWhiskGeneratorZero SimultaneousWhiskLookup SimultaneousWhiskTemplate
   SimultaneousWhiskValueImages Substitution.
 From CaTTExp.FreeStructure Require Import PlanarPieces.

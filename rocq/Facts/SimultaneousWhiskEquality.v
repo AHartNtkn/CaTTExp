@@ -1,8 +1,9 @@
 (* Removing the newest equality at the root of a simultaneous whisk. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import CompositeScope ContractionIdentity NamedScope PastingRenaming ReflexivityDeclarations ReflexivityEquality ReflexivityTemplate
-  SimultaneousWhiskCoherence SimultaneousWhiskDisk SimultaneousWhiskDiskContraction SimultaneousWhiskDiskDirectedCell SimultaneousWhiskDiskFree
+From CaTTExp.Facts Require Import CompositeScope ContractionIdentity NamedScope PastingRenaming
+  ReflexivityDeclarations ReflexivityEquality ReflexivityTemplate SimultaneousWhiskCoherence
+  SimultaneousWhiskDisk SimultaneousWhiskDiskEndpointValue SimultaneousWhiskDiskDirectedCell
   SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskSyntax SimultaneousWhiskTemplate Substitution.
 Import ListNotations.
 
@@ -123,7 +124,7 @@ Proof.
     rewrite lookup. unfold tyat.
     destruct (nth_error C (c - length P)) as [A|] eqn:declared.
     + rewrite RenamingSyntax.wk_ty_plus.
-      assert (all : Forall Rules.directed C) by exact (SimultaneousWhiskDiskContraction.directed_whisk_disk_types Xs Z g fs ps directed).
+      assert (all : Forall Rules.directed C) by exact (SimultaneousWhiskDiskEndpointValue.directed_whisk_disk_types Xs Z g fs ps directed).
       apply nth_error_In in declared. apply Forall_forall with (x := A) in all; [|exact declared].
       destruct A as [|Xs' Z'|[|] h A t u]; cbn [Rules.directed wk_ty ren_ty tr_ty is_eq] in *; intuition discriminate.
     + cbn [wk_ty ren_ty tr_ty is_eq]. tauto.

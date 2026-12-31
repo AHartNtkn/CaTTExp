@@ -2,7 +2,8 @@
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Kernel Require Export Orientation.
 From CaTTExp.Facts Require Import CoherenceDimensions ContractionValueExistence OperationFreeTyping
-  PastingDuality PastingRenaming PastingVariableAnnotations RenamingSyntax SimultaneousWhiskDiskFree Substitution.
+  PastingDuality PastingRenaming PastingVariableAnnotations RenamingSyntax SimultaneousWhiskDiskResultShape
+  Substitution.
 Import ListNotations.
 
 Local Lemma sub_ty_arity f A : declaration_arity (sub_ty f A) = declaration_arity A.

@@ -21,6 +21,8 @@ Definition family_chi_restriction_cone :=
   into_pull right_cone left right restrict_right original_chi left_cone restricted_chi restrict_left square.
 Definition family_chi_restriction_projection :=
   cone_beta Q [square; restrict_left; restricted_chi; left_cone] 1.
+Definition family_chi_restriction_second_projection :=
+  cone_beta Q [square; restrict_left; restricted_chi; left_cone] 2.
 
 Local Lemma square_shape :
   eqm (FamilyChiLeftRestriction.W variance side S X t G)
@@ -46,7 +48,10 @@ Theorem family_chi_restriction_cone_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_restriction_cone (mapT left_cone (gen Q 0))) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_projection
     (eqm left_cone right_cone
-      (thenm left_cone (gen Q 0) right_cone family_chi_restriction_cone (gen Q 1)) restricted_chi)).
+      (thenm left_cone (gen Q 0) right_cone family_chi_restriction_cone (gen Q 1)) restricted_chi)) /\
+  derivable Sigma (j_tm Gamma family_chi_restriction_second_projection
+    (eqm left_cone left
+      (thenm left_cone (gen Q 0) left family_chi_restriction_cone (gen Q 2)) restrict_left)).
 Proof.
   intros registry X_type S_type t_type family.
   destruct (family_chi_left_restriction_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
@@ -63,8 +68,12 @@ Proof.
   - exact (into_pull_typed Sigma Gamma right_cone left right restrict_right original_chi left_cone
       restricted_chi restrict_left square registry right_cone_type left_type right_type right_leg original_type
       left_cone_type restricted_type left_leg square_type).
-  - exact (pull_first_beta_typed Sigma Gamma right_cone left right restrict_right original_chi left_cone
+  - split.
+    + exact (pull_first_beta_typed Sigma Gamma right_cone left right restrict_right original_chi left_cone
       restricted_chi restrict_left square registry right_cone_type left_type right_type right_leg original_type
       left_cone_type restricted_type left_leg square_type).
+    + exact (pull_projection_beta_typed Sigma Gamma right_cone left right restrict_right original_chi left_cone
+        restricted_chi restrict_left square false registry right_cone_type left_type right_type right_leg original_type
+        left_cone_type restricted_type left_leg square_type).
 Qed.
 End RestrictionCone.

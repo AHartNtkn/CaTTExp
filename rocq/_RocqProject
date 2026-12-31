@@ -1007,6 +1007,7 @@ Derived/RelativeMapPathEquations.v
 Derived/RelativeMapPathPasting.v
 Derived/ChiCoordinateEdgePasting.v
 Derived/ChiCoordinateRouteCongruence.v
+Derived/ChiRightCoordinatePostcomposition.v
 Derived/ChiRightTopCoordinateProjection.v
 Derived/ChiRightRebaseCoordinateProjection.v
 Derived/ChiRightCarrierCoordinateProjection.v

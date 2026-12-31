@@ -1,7 +1,6 @@
 (* The canonical first projection at the identity carrier morphism. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound CompleteSubstitution ContractionReflexivityTyping
-  CylinderEvaluationPostcomposition Presupposition RunSound SourceSubstitution SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations.
+From CaTTExp.Facts Require Import CylinderEvaluationPostcomposition UnaryMapEquations.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -26,15 +25,3 @@ Local Definition cancellation W T a b c h unit d agreement :=
 Local Definition proof T W t :=
   cancellation W T (carried T W t) (appearing T W t) t
     (carried_one (part T W t)) (unit_l W T t) (comparison T W t) (drop_one (part T W t)).
-Local Definition result_type T W t :=
-  eqq W T (appearing T W t) t (unit_l W T t) (canonical T W t).
-
-Local Definition frame := [mapT (v 0) (v 1); star; star].
-Local Lemma frame_formed : derivable [] (j_ctx frame).
-Proof.
-  assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
-  apply (run_sound [] 8 [] _ empty). vm_compute. reflexivity.
-Qed.
-
-Local Lemma template_typed : derivable [] (j_tm frame (proof (v 2) (v 1) (v 0)) (result_type (v 2) (v 1) (v 0))).
-Proof. apply (run_at_sound [] 56 75 _ _ frame_formed). vm_compute. reflexivity. Qed.

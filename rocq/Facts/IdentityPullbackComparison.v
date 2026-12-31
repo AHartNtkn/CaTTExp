@@ -1,7 +1,7 @@
 (* The total objects of [itself N F] and [pulled N (id_ob N) N F]. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DisplayValueParameters FibrationPremiseTyping Presupposition ProductProjectionTyping
+From CaTTExp.Facts Require Import DisplayValueFields FibrationPremiseTyping Presupposition ProductProjectionTyping
   PullbackFormation ResultTypeFormation SelfPullCellComparison SelfPullFormation SelfPullProjectionCoherences
   SignatureProjectionTyping SignatureScope StructuredValueProjectionTyping TermFormation.
 Import ListNotations.

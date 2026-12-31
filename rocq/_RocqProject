@@ -308,10 +308,8 @@ Facts/KernelSymbolFormation.v
 Facts/ResultTypeFormation.v
 Facts/DisplayBoundaries.v
 Facts/DisplayInputs.v
-Facts/DisplayValueParameters.v
 Facts/FibrationPremiseTyping.v
 Facts/DisplayValueFields.v
-Facts/DisplayMotiveFields.v
 Facts/DisplayWeakening.v
 Facts/DisplaySignatureFields.v
 Facts/DisplayedPresupposition.v
@@ -523,11 +521,9 @@ Facts/PastingMirrorValues.v
 Facts/PastingVariableAnnotations.v
 Facts/PastingOrientedContractions.v
 Facts/PastingReflexivityReindexing.v
-Facts/PastingOrientedAnnotations.v
-Facts/PastingOrientedTypedValues.v
+Facts/PastingOrientedValues.v
 Facts/PastingReindexedValues.v
 Facts/PastingRecognizedReflexivityTyping.v
-Facts/PastingOrientedCoherence.v
 Facts/PastingReindexedTyping.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
@@ -915,7 +911,6 @@ Facts/UnfoldingBuilders.v
 Facts/UnfoldingCell.v
 Facts/UnfoldingComposite.v
 Facts/UnfoldingArrow.v
-Facts/UnfoldingArrowRows.v
 Facts/UnfoldingWhisk.v
 Facts/UnfoldingValues.v
 Facts/UnfoldingNaturalData.v

@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Displays Judgments.
 From CaTTExp.Facts Require Import ResultTypeFormation.
-From CaTTExp.Facts Require Import DisplayBoundaries DisplayInputs DisplayMotiveFields DisplaySignatureFields JudgmentPresentations Presupposition
+From CaTTExp.Facts Require Import DisplayBoundaries DisplayInputs DisplayValueFields DisplaySignatureFields JudgmentPresentations Presupposition
   SubstitutionJudgment TypedRenaming.
 
 Local Lemma judgment_displays_formed Σ J :

@@ -1,7 +1,7 @@
 (* Value transport for reindexed canonical reflexivity coherences. *)
 From CaTTExp.Kernel Require Import Coherence Equal Rules.
 From CaTTExp.Facts Require Import ContractionChecks ContractionReflexivity ContractionValueExistence Equality PastingDuality
-  PastingDualityGenerators PastingOrientedAnnotations PastingOrientedContractions PastingOrientedTypedValues PastingReflexivityReindexing
+  PastingDualityGenerators PastingOrientedContractions PastingOrientedValues PastingReflexivityReindexing
   PlanarAssignments Presupposition ReflexivityDirected ReflexivityEquality ReflexivityTemplate RenamingSyntax Substitution TypedValueUniqueness
   TypedOperationFreeValues.
 Import ListNotations.
@@ -165,7 +165,7 @@ Proof.
     reindex_reflexivity_ty sym (map_annotation_terms f A) =
       map_annotation_terms (fun t => reindex_reflexivity_tm sym (f t)) A).
   { intros f X. induction X; cbn [map_annotation_terms reindex_reflexivity_ty]; [reflexivity|now rewrite map_map|now rewrite IHX]. }
-  unfold orient_reindexed_ty. rewrite PastingOrientedAnnotations.orient_free_annotation.
+  unfold orient_reindexed_ty. rewrite PastingOrientedValues.orient_free_annotation.
   apply compose.
 Qed.
 
@@ -256,7 +256,7 @@ Local Lemma orient_reindexed_value_arguments_complete sym t :
   value_args_complete t -> value_args_complete (orient_reindexed_tm sym t).
 Proof.
   intros complete. apply reindex_value_arguments_complete.
-  now apply PastingOrientedTypedValues.orient_value_arguments_complete.
+  now apply PastingOrientedValues.orient_value_arguments_complete.
 Qed.
 
 Theorem orient_reindexed_nested_typed_value sym Σ :
@@ -346,7 +346,7 @@ Local Lemma orient_reindexed_contracted_endpoint Σ sym C st t A :
   oriented_endpoint_values sym (orient_reindexed_tm sym) (now C st) (rest st) (sub (kappa st) t).
 Proof.
   intros checked free_context contracted typed free.
-  eapply (PastingOrientedTypedValues.orient_contracted_endpoint_with sym (orient_reindexed_tm sym)
+  eapply (PastingOrientedValues.orient_contracted_endpoint_with sym (orient_reindexed_tm sym)
     (fun _ => True) Σ C st t A);
     [apply orient_reindexed_term_renaming|apply orient_reindexed_value_arguments_complete|
      exact checked|exact contracted|exact typed| |intros; exact I|].

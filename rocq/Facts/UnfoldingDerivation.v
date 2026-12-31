@@ -1,6 +1,6 @@
 (* Extend the rule-local unfolding proofs to complete derivations. *)
 From CaTTExp.Kernel Require Import Judgments Rules Unfolding.
-From CaTTExp.Facts Require Import Presupposition UnfoldingArrowRows UnfoldingBuilders UnfoldingCell
+From CaTTExp.Facts Require Import Presupposition UnfoldingArrow UnfoldingBuilders UnfoldingCell
   UnfoldingComposite UnfoldingContractionRows UnfoldingHom UnfoldingNaturalData UnfoldingPlacement
   UnfoldingResidual UnfoldingRules.
 

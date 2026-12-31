@@ -18,24 +18,6 @@ Definition lift_base_precomposition_type variance side W T S h before after targ
     (wh W T S h after target k) (term (pre W h (celv variance side T S before target phi))) in
   eqT (arrv variance side W S (on before) (on after)) restricted new.
 
-Local Lemma precomposition_type_substitution sigma variance side W T S h before after target k phi :
-  sub_ty sigma (lift_base_precomposition_type variance side W T S h before after target k phi) =
-  lift_base_precomposition_type variance side (sub sigma W) (sub sigma T) (sub sigma S) (sub sigma h)
-    (sub sigma before) (sub sigma after) (sub sigma target) (sub sigma k) (sub sigma phi).
-Proof.
-  unfold lift_base_precomposition_type. cbv zeta.
-  rewrite subst_eqT. unfold lift_base_arrow.
-  rewrite !subst_gencoh. cbn [sub_args map].
-  repeat match goal with
-  | |- context [sub sigma (term (pre ?host ?map ?cell))] =>
-      progress change (sub sigma (term (pre host map cell)))
-        with (term (sub_cel sigma (pre host map cell)))
-  end.
-  rewrite !pre_celv_substitution, subst_gencoh. cbn [sub_args map].
-  rewrite !subst_thenm, subst_wh.
-  destruct variance; cbn [arrv cellT sub_ty tr_ty]; fold sub; now rewrite !subst_thenm.
-Qed.
-
 Definition lift_base_precomposition variance side W T S h before after target k phi :=
   gencoh (parameters variance side)
     (lift_base_precomposition_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))
@@ -63,11 +45,12 @@ Proof.
   set (C := lower_ty (length args) (lift_base_precomposition_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))).
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
-    apply (run_sound [] 35 [] _ empty_context). destruct variance, side; vm_compute; reflexivity. }
-  replace (lift_base_precomposition_type variance side W T S h before after target k phi) with (C[^ rev args])
-    by (unfold C; rewrite (template_lower_instance args);
-      rewrite precomposition_type_substitution; reflexivity).
-  change (derivable Σ (j_tm Γ (coh D C (rev args)) (C[^ rev args]))).
+    assert (context : derivable [] (j_ctx D)) by
+      (apply (run_sound [] 35 [] _ empty_context); destruct variance, side; vm_compute; reflexivity).
+    apply (run_sound [] 35 _ _ context). destruct variance, side; vm_compute; reflexivity. }
+  let current := lazymatch goal with |- ?current => current end in
+  replace current with (derivable Σ (j_tm Γ (coh D C (rev args)) (C[^ rev args])))
+    by (destruct variance, side; lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 22). destruct variance, side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

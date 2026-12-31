@@ -3,7 +3,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation FibrationPremiseTyping
   DirectedArrowEquality DirectedEndpointTransportLaws FibrationUnaryWhiskering JudgmentPresentations LiftArrowTransformEquations LiftCarrierFormation LaxCommaProjectionTransport
-  ProductProjectionTyping PullbackLiftTotalArrow ResidualFormation ResultTypeFormation SelfPullSupportingCoherences TermFormation
+  ProductProjectionTyping PullbackLiftTotalArrow SelfPullCellCoherences ResidualFormation ResultTypeFormation SelfPullSupportingCoherences TermFormation
   UnaryArrowTransport ContractionReflexivityTyping.
 From CaTTExp.Derived Require Import ChiForwardNaturality ChiLeftArrowReadout ChiTriangleArrowPasting FamilyChiRestrictionCone
   FamilyChiRestrictionReverse FamilyChiTriangleCoordinates FibrationCommaTyping MovedArrowPrecomposition.
@@ -126,14 +126,16 @@ Proof.
     (family_chi_reverse_arrow_readout variance side S X t G) Sigma Gamma registry W_type A_type W_type E_type
     forward_type backward_type c_type z_type w_type reverse_readout).
 Qed.
-Theorem family_chi_first_triangle_whiskering_typed Sigma Gamma :
+Local Lemma first_triangle_whiskering_checks Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) ->
   derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
   derivable Sigma (j_tm Gamma family_chi_first_triangle_whiskering (eqT (arrv variance side W E (flat c) (flat z))
-    family_chi_first_triangle_reassociated_arrow family_chi_first_triangle_whiskered_arrow)).
+    family_chi_first_triangle_reassociated_arrow family_chi_first_triangle_whiskered_arrow)) /\
+  derivable Sigma (j_tm Gamma whiskered_source (eqm W E (nested (carried c)) (nested old_source))) /\
+  derivable Sigma (j_tm Gamma whiskered_target (eqm W E (nested (carried z)) (nested z_A))).
 Proof.
   intros registry X_type S_type t_type family.
   destruct (triangle_inputs_typed Sigma Gamma registry X_type S_type t_type family)
@@ -161,10 +163,30 @@ Proof.
     forward_type backward_type c_type) as re_c.
   pose proof (assoc3_typed Sigma Gamma W A W E forward backward z W_type A_type W_type E_type
     forward_type backward_type z_type) as re_z.
-  exact (lift_transport_arrow_equation_typed Sigma Gamma variance side W E (nested (carried c)) (nested (carried z))
-    (flat c) (flat z) (reassociate c) (reassociate z) nested_arrow whiskered_arrow whiskering_comparison
-    registry W_type E_type nested_c nested_z flat_c flat_z re_c re_z whisker_typed).
+  split.
+  - exact (lift_transport_arrow_equation_typed Sigma Gamma variance side W E (nested (carried c)) (nested (carried z))
+      (flat c) (flat z) (reassociate c) (reassociate z) nested_arrow whiskered_arrow whiskering_comparison
+      registry W_type E_type nested_c nested_z flat_c flat_z re_c re_z whisker_typed).
+  - split.
+    + exact (wh_typed Sigma Gamma W A E forward (carried c) old_source source_path
+        registry W_type A_type E_type forward_type car_c old_type source_type).
+    + exact (wh_typed Sigma Gamma W A E forward (carried z) z_A target_path
+        registry W_type A_type E_type forward_type car_z z_A_type target_type).
 Qed.
+
+Theorem family_chi_first_triangle_whiskering_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_whiskering (eqT (arrv variance side W E (flat c) (flat z))
+    family_chi_first_triangle_reassociated_arrow family_chi_first_triangle_whiskered_arrow)).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (Logic.proj1 (first_triangle_whiskering_checks Sigma Gamma registry X_type S_type t_type family)).
+Qed.
+
 Local Definition carried_arrow := pre_lift_cell variance side W W E roundtrip c z w.
 
 Definition family_chi_first_triangle_whiskered_readout :=

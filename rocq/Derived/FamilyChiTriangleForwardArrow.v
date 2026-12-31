@@ -244,3 +244,105 @@ Proof.
   exact assembled_typed.
 Qed.
 End Family.
+
+Section CompositeEntry.
+Context (variance : sign) (side : side) (S X t : tm) (G : list tm).
+Local Abbreviation E := (part_of G 0).
+Local Abbreviation W := (FamilyChiTriangleCoordinates.W variance side S X t G).
+Local Abbreviation A := (FamilyChiTriangleCoordinates.A variance side S X t G).
+Local Abbreviation J := (FamilyChiTriangleCoordinates.J variance side S X t G).
+Local Abbreviation c := (FamilyChiTriangleCoordinates.first_end variance side S X t G).
+Local Abbreviation z := (gen J 2).
+Local Abbreviation forward := (FamilyChiTriangleCoordinates.forward variance side S X t G).
+Local Abbreviation backward := (FamilyChiTriangleCoordinates.backward variance side S X t G).
+Local Abbreviation nested := (FamilyChiTriangleArrow.nested variance side S X t G).
+Local Abbreviation carried := (FamilyChiTriangleArrow.carried variance side S X t G).
+Local Abbreviation flat := (FamilyChiTriangleArrow.flat variance side S X t G).
+Local Abbreviation roundtrip := (FamilyChiTriangleArrow.roundtrip variance side S X t G).
+Local Abbreviation original_source := (FamilyChiTriangleArrow.old_source variance side S X t G).
+Local Abbreviation original_target := (FamilyChiTriangleCoordinates.reverse_z variance side S X t G).
+Local Abbreviation source_path := (FamilyChiTriangleArrow.whiskered_source variance side S X t G).
+Local Abbreviation target_path := (FamilyChiTriangleArrow.whiskered_target variance side S X t G).
+Local Abbreviation reassociate := (FamilyChiTriangleArrow.reassociate variance side S X t G).
+Local Abbreviation start := (family_chi_first_triangle_normalized_source_path variance side S X t G).
+Local Abbreviation finish := (FamilyChiTriangleCoordinates.finish_path variance side S X t G).
+Local Abbreviation forward_arrow := (FamilyChiTriangleArrow.forward_arrow variance side S X t G).
+Local Abbreviation returned := (family_chi_first_triangle_returned_forward_arrow variance side S X t G).
+Local Abbreviation transported_original := (family_chi_first_triangle_transported_arrow variance side S X t G).
+Local Abbreviation normalized_original := (family_chi_first_triangle_normalized_arrow variance side S X t G).
+Local Definition whisker_move :=
+  move variance side W E (nested original_source) (nested original_target) (nested (carried c)) (nested (carried z))
+    source_path target_path.
+Local Definition assoc_move :=
+  move variance side W E (nested (carried c)) (nested (carried z)) (flat c) (flat z)
+    (reassociate c) (reassociate z).
+Local Definition end_move := move variance side W E (flat c) (flat z) c z start finish.
+Definition family_chi_first_triangle_expanded_arrow := end_move (assoc_move (whisker_move returned)).
+
+Local Definition move_whisker_readout :=
+  lift_transport_arrow_equation variance side W E (nested original_source) (nested original_target)
+    (nested (carried c)) (nested (carried z)) source_path target_path forward_arrow returned
+    (family_chi_first_triangle_forward_arrow_readout variance side S X t G).
+Local Definition move_assoc_readout :=
+  lift_transport_arrow_equation variance side W E (nested (carried c)) (nested (carried z)) (flat c) (flat z)
+    (reassociate c) (reassociate z) (whisker_move forward_arrow) (whisker_move returned) move_whisker_readout.
+Local Definition move_final_readout :=
+  lift_transport_arrow_equation variance side W E (flat c) (flat z) c z start finish
+    (assoc_move (whisker_move forward_arrow)) (assoc_move (whisker_move returned)) move_assoc_readout.
+
+Definition family_chi_first_triangle_expanded_arrow_readout :=
+  directed_arrow_equality_chain variance side W E c z transported_original normalized_original
+    family_chi_first_triangle_expanded_arrow (family_chi_first_triangle_arrow_normalization variance side S X t G) move_final_readout.
+
+Theorem family_chi_first_triangle_expanded_arrow_readout_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_expanded_arrow_readout
+    (eqT (arrv variance side W E c z) transported_original family_chi_first_triangle_expanded_arrow)).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (FamilyChiTriangleArrow.triangle_inputs_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
+    as (E_type & _ & W_type & A_type & _ & c_type & z_type & _ & forward_type & backward_type).
+  destruct (FamilyChiTriangleArrow.first_triangle_whiskering_checks variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as (_ & source_type & target_type).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry source_type)) as source_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ source_formed) as (_ & nested_c & input_c & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry target_type)) as target_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ target_formed) as (_ & nested_z & input_z & _).
+  pose proof (family_chi_first_triangle_forward_arrow_readout_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as input_readout.
+  pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W E (nested original_source) (nested original_target)
+    (nested (carried c)) (nested (carried z)) source_path target_path _ _ _ registry W_type E_type
+    input_c input_z nested_c nested_z source_type target_type input_readout) as whiskered_readout.
+  pose proof (thenm_typed Sigma Gamma W A W forward backward W_type A_type W_type forward_type backward_type) as roundtrip_type.
+  pose proof (thenm_typed Sigma Gamma W W E roundtrip c W_type W_type E_type roundtrip_type c_type) as flat_c.
+  pose proof (thenm_typed Sigma Gamma W W E roundtrip z W_type W_type E_type roundtrip_type z_type) as flat_z.
+  pose proof (assoc3_typed Sigma Gamma W A W E forward backward c W_type A_type W_type E_type
+    forward_type backward_type c_type) as source_assoc.
+  pose proof (assoc3_typed Sigma Gamma W A W E forward backward z W_type A_type W_type E_type
+    forward_type backward_type z_type) as target_assoc.
+  pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W E (nested (carried c)) (nested (carried z))
+    (flat c) (flat z) (reassociate c) (reassociate z) _ _ _ registry W_type E_type
+    nested_c nested_z flat_c flat_z source_assoc target_assoc whiskered_readout) as associated_readout.
+  pose proof (family_chi_first_triangle_source_posting_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as posting.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry posting)) as posting_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ posting_formed) as (_ & _ & start_type & _).
+  destruct (family_chi_first_triangle_coordinates_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as (_ & total & _).
+  pose proof (reverse_map_equality_typed Sigma Gamma W E (flat z) z _ W_type E_type flat_z z_type total) as finish_type.
+  pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W E (flat c) (flat z) c z start finish _ _ _
+    registry W_type E_type flat_c flat_z c_type z_type start_type finish_type associated_readout) as final_readout.
+  pose proof (family_chi_first_triangle_arrow_normalization_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as normalization.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E c z
+    _ _ _ registry normalization) as (transported_type & normalized_type).
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E c z
+    _ _ _ registry final_readout) as (_ & expanded_type).
+  exact (directed_arrow_equality_chain_typed Sigma Gamma variance side W E c z _ _ _ _ _ registry
+    W_type E_type c_type z_type transported_type normalized_type expanded_type normalization final_readout).
+Qed.
+End CompositeEntry.

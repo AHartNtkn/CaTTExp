@@ -256,6 +256,18 @@ Section MappingPackagePaths.
         + now rewrite <- (mapping_comp_assoc C _ _ _ _ w _ (endpoint_start P)), !endpoint_assemble_start.
         + now rewrite <- (mapping_comp_assoc C _ _ _ _ w _ (endpoint_end P)), !endpoint_assemble_end.
     Qed.
+
+    Local Lemma mapping_package_endpoint_parts_over J x (pair : shape_value (package_data (next h)) J)
+      (w : Hom (interval_object I) (model_at Z J)) :
+      w ∘ package_inclusion Z cofibration (next h) = map_shape_value cylinder_datum J pair ->
+      pullback_datum (pullback_datum pair) = x ->
+      w ∘ tensor_map A R i = map_shape_value base_datum J x ∘ interval_collapse (tensor_interval A) /\
+      w ∘ interval_start I = pullback_value (pullback_datum pair) /\
+      w ∘ interval_end I = pullback_value (pullback_value pair).
+    Proof.
+      intros extends <-. now apply (mapping_package_endpoint_parts J pair).
+    Qed.
+
     Local Abbreviation Vertices := (shape_pullback base_datum (precompose_diagram_maps Z i) (map_sets A)).
 
     Local Definition mapping_constant_interval : ShapePresheafMap Vertices (maps_into_diagram Z (interval_object I)).
@@ -312,21 +324,15 @@ Section MappingPackagePaths.
       w ∘ interval_start I = pullback_value (map_shape_value (section_map (projection h) s) J x) /\
       w ∘ interval_end I = pullback_value (map_shape_value (section_map (projection h) t) J x).
     Proof.
-      pose (e := map_shape_value (path_edge path) J x).
-      pose proof (pullback_over e) as over.
-      pose proof (section_path_map_endpoints (package_data_sets h) s t (projection (next h))
-        (package_data_sets (next h)) path J x) as ends.
-      change (pullback_datum e = map_shape_value (section_endpoint_pair (package_data_sets h) s t) J x) in ends.
-      rewrite ends in over.
-      apply mapping_package_endpoint_parts in over.
-      cbn [section_endpoint_pair map_shape_value pullback_datum pullback_value] in over.
-      pose proof (section_right_inverse (projection h) s J x) as source_over.
-      change (pullback_datum (map_shape_value (section_map (projection h) s) J x) = x) in source_over.
-      destruct over as [over [source target]].
-      split; [| exact (conj source target)].
-      etransitivity; [exact over |].
-      exact (f_equal (fun y => map_shape_value (package_datum Z cofibration h) J y ∘
-        interval_collapse (tensor_interval A)) source_over).
+      pose (pair := map_shape_value (section_endpoint_pair (package_data_sets h) s t) J x).
+      pose (edge := map_shape_value (path_edge path) J x).
+      apply (mapping_package_endpoint_parts_over h J x pair).
+      - pose proof (section_path_map_endpoints (package_data_sets h) s t (projection (next h))
+          (package_data_sets (next h)) path J x) as ends.
+        change (pullback_datum edge = pair) in ends.
+        pose proof (pullback_over edge) as over.
+        now rewrite ends in over.
+      - exact (section_right_inverse (projection h) s J x).
     Qed.
 
     Section ConstantPaths.
@@ -444,27 +450,17 @@ Section MappingPackagePaths.
       w ∘ interval_start I = pullback_value (proj1_sig (map_shape_value (section_map selected_projection s) J x)) /\
       w ∘ interval_end I = pullback_value (proj1_sig (map_shape_value (section_map selected_projection t) J x)).
     Proof.
-      pose (e := map_shape_value (path_edge path) J x).
-      pose proof (pullback_over e) as over.
-      pose proof (section_path_map_endpoints (package_data_sets h) s t (projection chosen_next)
-        (package_data_sets chosen_next) path J x) as ends.
-      change (pullback_datum e = map_shape_value (section_endpoint_pair (package_data_sets h) s t) J x) in ends.
-      rewrite ends in over.
+      pose (chosen_pair := map_shape_value (section_endpoint_pair (package_data_sets h) s t) J x).
       pose (pair := map_shape_value (ShapeMappingTower.forget_chosen_pair Z cofibration map_sets
-        h member stable irrelevant) J (map_shape_value (section_endpoint_pair (package_data_sets h) s t) J x)).
-      change (pullback_value e ∘ package_inclusion Z cofibration (next h) =
-        map_shape_value (package_datum Z cofibration (next h)) J pair) in over.
-      apply mapping_package_endpoint_parts in over.
-      cbn [pair ShapeMappingTower.forget_chosen_pair ShapeMappingTower.forget_selected_pairs
-        ShapeMappingTower.map_fiber_pairs ShapeMappingTower.forget_selected_vertices
-        section_endpoint_pair map_shape_value pullback_datum pullback_value] in over.
-      pose proof (section_right_inverse selected_projection s J x) as source_over.
-      change (pullback_datum (proj1_sig (map_shape_value (section_map selected_projection s) J x)) = x) in source_over.
-      destruct over as [over [source target]].
-      split; [| exact (conj source target)].
-      etransitivity; [exact over |].
-      exact (f_equal (fun y => map_shape_value (package_datum Z cofibration h) J y ∘
-        interval_collapse (tensor_interval A)) source_over).
+        h member stable irrelevant) J chosen_pair).
+      pose (edge := map_shape_value (path_edge path) J x).
+      apply (mapping_package_endpoint_parts_over h J x pair).
+      - pose proof (section_path_map_endpoints (package_data_sets h) s t (projection chosen_next)
+          (package_data_sets chosen_next) path J x) as ends.
+        change (pullback_datum edge = chosen_pair) in ends.
+        pose proof (pullback_over edge) as over.
+        now rewrite ends in over.
+      - exact (section_right_inverse selected_projection s J x).
     Qed.
 
     Section ConstantPaths.

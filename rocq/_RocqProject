@@ -512,6 +512,7 @@ Facts/ContractionSurvivorSupport.v
 Facts/ContractionCompactContext.v
 Facts/ContractionPastingOrder.v
 Facts/PastingRenaming.v
+Facts/PastingDuality.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v
@@ -796,6 +797,12 @@ Facts/OrderedTensorPlanarEndpointEta.v
 Facts/BundledPullbackPlanarEndpointEta.v
 Facts/UnaryEqualitySpanPrecomposition.v
 Facts/BundledPullbackSquareEndpoint.v
+Facts/CylinderEndpointPostcompositionCoherences.v
+Facts/CylinderEndpointBinaryChain.v
+Facts/BundledCylinderProjectionEndpoint.v
+Facts/BundledPostBetaEndpoint.v
+Facts/BundledProjectionEndpointCancellation.v
+Facts/BundledPostBetaEndpointCancellation.v
 Facts/OrderedTensorOuterGaps.v
 Facts/OrderedTensorFamilyCells.v
 Facts/OrderedTensorBeta.v

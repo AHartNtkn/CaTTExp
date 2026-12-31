@@ -1,0 +1,109 @@
+-- Vignette 280 (S94). Invertible 3-cells over a given one. Let p, q : F -> G be cells between maps, c, c' : p == q, t : p -> q,
+-- d : |c| == t and d' : |c'| == t. Then c == c' (EP), and that cell lies over d and d' (EK). Used in vignette 282.
+-- This is Lemma E+ of notes/invertible-cells-by-coherence.md, section 4
+import "prelude.ktt"
+-- Lemma E+ (notes/invertible-cells-by-coherence.md, section 4) for 2-cells p, q in an inner gap: if |c| == t and |c'| == t
+-- then c == c', and the cell is over the two given ones. A pair (c, d : |c| == t) is compared with
+-- (l^-1 e(t, D), H(t, D)), e = (eqv), D inverse data of t, l = e at |refl p|
+coh aqc4 (V X : *) (F G : V -> X) (p q : F -> G) (c c2 : p == q) (e : c == c2) : abs(c) == abs(c2)
+coh Eq (V X : *) (F G : V -> X) (p q r : F -> G) (c : p == q) (c' : q == r) : p == r
+coh Es (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) : q == p
+coh q4 (V X : *) (F G : V -> X) (p q : F -> G) (r s t : p -> q) (e : r == s) (e' : s == t) : r == t
+coh y4 (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e : r == s) : s == r
+coh r5 (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e : r == s) : e == e
+coh q5 (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e e1 e2 : r == s) (h : e == e1) (h' : e1 == e2) : e == e2
+coh y5 (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e e1 : r == s) (h : e == e1) : e1 == e
+-- composites with cells, and units
+coh w4l (V X : *) (F G : V -> X) (p q r : F -> G) (s : p -> q) (t t' : q -> r) (e : t == t') : vcomp2(s, t) == vcomp2(s, t')
+coh w4r (V X : *) (F G : V -> X) (p q r : F -> G) (s s' : p -> q) (e : s == s') (t : q -> r) : vcomp2(s, t) == vcomp2(s', t)
+coh lu4 (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) : vcomp2(abs(refl(p)), t) == t
+coh ru4 (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) : vcomp2(t, abs(refl(q))) == t
+-- the inverse data of |c|
+coh D1l (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) : vcomp2(abs(Es(c)), abs(c)) == id3(q)
+coh D1r (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) : vcomp2(abs(c), abs(Es(c))) == id3(p)
+let Ec {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) : p == q := eqv(abs(c), abs(Es(c)), D1l(c), abs(Es(c)), D1r(c))
+let Eo {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) : abs(Ec(c)) == abs(c) := eqvo(abs(c), abs(Es(c)), D1l(c), abs(Es(c)), D1r(c))
+let El {V X : *} {F G : V -> X} (p : F -> G) : p == p := Ec(refl(p))
+-- E(e) = l^-1 e, and a first comparison: |l^-1 e| == |l^-1| t == |l^-1| |refl| t == |l^-1| |l| t == t
+let Eh {V X : *} {F G : V -> X} {p q : F -> G} (e : p == q) : p == q := Eq(Es(El(p)), e)
+coh ab4 (V X : *) (F G : V -> X) (p' p q : F -> G) (l : p' == p) (e : p' == q) : abs(Eq(Es(l), e)) == vcomp2(abs(Es(l)), abs(e))
+coh cn4 (V X : *) (F G : V -> X) (p' p q : F -> G) (l : p' == p) (t : p -> q) : vcomp2(abs(Es(l)), vcomp2(abs(l), t)) == t
+let H0 {V X : *} {F G : V -> X} {p q : F -> G} (e : p == q) (t : p -> q) (o : abs(e) == t) : abs(Eh(e)) == t
+  := q4(ab4(El(p), e), q4(w4l(abs(Es(El(p))), q4(o, q4(y4(lu4(t)), w4r(y4(Eo(refl(p))), t)))), cn4(El(p), t)))
+-- the correction: H0 at refl is a loop, and it is taken away for every t
+coh cn2 (V X : *) (F G : V -> X) (p' p : F -> G) (l : p' == p) : refl(p) == Eq(Es(l), l)
+let om {V X : *} {F G : V -> X} (p : F -> G) : abs(refl(p)) == abs(refl(p)) := q4(aqc4(cn2(El(p))), H0(El(p), abs(refl(p)), Eo(refl(p))))
+let Om {V X : *} {F G : V -> X} {p q : F -> G} (t : p -> q) : t == t := q4(y4(lu4(t)), q4(w4r(y4(om(p)), t), lu4(t)))
+let HH {V X : *} {F G : V -> X} {p q : F -> G} (e : p == q) (t : p -> q) (o : abs(e) == t) : abs(Eh(e)) == t := q4(H0(e, t, o), Om(t))
+-- step 1: (c, d) and (E(e(c)), H)
+con C1 (V X : *) (F G : V -> X) (p : F -> G) (q : F -> G) (c : p == q) : c == Eh(Ec(c)) := cn2(El(p))
+coh lr4 (V X : *) (F G : V -> X) (p : F -> G) : lu4(abs(refl(p))) == ru4(abs(refl(p)))
+con omc (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) (s : p -> p) (o : s == s) (a : vcomp2(s, t) == t) (b : vcomp2(s, t) == t) (e : a == b) : q4(y4(a), q4(w4r(o, t), a)) == q4(y4(b), q4(w4r(o, t), b)) := r5(q4(y4(a), q4(w4r(o, t), a)))
+coh psi (V X : *) (F G : V -> X) (p q : F -> G) (z z' : p -> q) (o : z == z') : q4(y4(ru4(z')), q4(w4r(y4(o), abs(refl(q))), ru4(z))) == y4(o)
+let Om0 {V X : *} {F G : V -> X} (p : F -> G) : Om(abs(refl(p))) == y4(om(p)) := q5(omc(y4(om(p)), lr4(p)), psi(om(p)))
+-- composites of cells between comparisons
+coh qc (V X : *) (F G : V -> X) (p q : F -> G) (r s t : p -> q) (e e' : r == s) (h : e == e') (f f' : s == t) (h' : f == f') : q4(e, f) == q4(e', f')
+coh qa (V X : *) (F G : V -> X) (p q : F -> G) (r s t w : p -> q) (e : r == s) (f : s == t) (g : t == w) : q4(e, q4(f, g)) == q4(q4(e, f), g)
+coh qi (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e : r == s) : q4(e, y4(e)) == refl(r)
+coh aq2 (V X : *) (F G : V -> X) (p q : F -> G) (c c2 : p == q) (P P' : c == c2) (b : P == P') : aqc4(P) == aqc4(P')
+-- step 1 at refl: the correction makes the comparison over refl the given one
+let K1r {V X : *} {F G : V -> X} (p : F -> G) : q4(aqc4(C1(refl(p))), HH(El(p), abs(refl(p)), Eo(refl(p)))) == refl(abs(refl(p)))
+  := q5(qc(aq2(C1_beta(p)), qc(refl(H0(El(p), abs(refl(p)), Eo(refl(p)))), Om0(p))), q5(qa(aqc4(cn2(El(p))), H0(El(p), abs(refl(p)), Eo(refl(p))), y4(om(p))), qi(om(p))))
+con K1c (V X : *) (F G : V -> X) (p : F -> G) (q : F -> G) (c : p == q) : q4(aqc4(C1(c)), HH(Ec(c), abs(c), Eo(c))) == refl(abs(c)) := K1r(p)
+coh qu (V X : *) (F G : V -> X) (p q : F -> G) (r s t w : p -> q) (a : r == s) (b : s == t) (g : r == t) (h : q4(a, b) == g) (d : t == w) : q4(a, q4(b, d)) == q4(g, d)
+coh ql (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e : r == s) : q4(refl(r), e) == e
+coh qr (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e : r == s) : q4(e, refl(s)) == e
+coh qrs (V X : *) (F G : V -> X) (p q : F -> G) (r s : p -> q) (e : r == s) : e == q4(e, refl(s))
+con HHc (V X : *) (F G : V -> X) (p q : F -> G) (e : p == q) (t : p -> q) (o o' : abs(e) == t) (k : o == o') : HH(e, t, o) == HH(e, t, o') := r5(HH(e, t, o))
+con HHn (V X : *) (F G : V -> X) (p q : F -> G) (e : p == q) (t : p -> q) (o : abs(e) == t) (t' : p -> q) (d : t == t') : q4(HH(e, t, o), d) == HH(e, t', q4(o, d)) := q5(qr(HH(e, t, o)), HHc(qrs(o)))
+let Ls {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) : abs(Ec(c)) == t := q4(Eo(c), d)
+let K1 {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) : q4(aqc4(C1(c)), HH(Ec(c), t, Ls(c, t, d))) == d
+  := q5(qc(refl(aqc4(C1(c))), y5(HHn(Eo(c), d))), q5(qu(K1c(c), d), ql(d)))
+-- pairs over t compose
+coh Pt (V X : *) (F G : V -> X) (p q : F -> G) (c1 c2 c3 : p == q) (P : c1 == c2) (P' : c2 == c3) : c1 == c3
+coh Py (V X : *) (F G : V -> X) (p q : F -> G) (c1 c2 : p == q) (P : c1 == c2) : c2 == c1
+coh Kc (V X : *) (F G : V -> X) (p q : F -> G) (c1 c2 c3 : p == q) (t : p -> q) (P : c1 == c2) (P' : c2 == c3) (o3 : abs(c3) == t) (o2 : abs(c2) == t) (K' : q4(aqc4(P'), o3) == o2) (o1 : abs(c1) == t) (K : q4(aqc4(P), o2) == o1) : q4(aqc4(Pt(P, P')), o3) == o1
+coh Ks (V X : *) (F G : V -> X) (p q : F -> G) (c1 c2 : p == q) (t : p -> q) (P : c1 == c2) (o2 : abs(c2) == t) (o1 : abs(c1) == t) (K : q4(aqc4(P), o2) == o1) : q4(aqc4(Py(P)), o1) == o2
+-- E applied to a pair
+con EhP (V X : *) (F G : V -> X) (p q : F -> G) (e2 e : p == q) (P : e2 == e) : Eh(e2) == Eh(e) := refl(Eh(e2))
+coh q0 (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (P : c == c) (b : P == refl(c)) (t : p -> q) (o : abs(c) == t) : q4(aqc4(P), o) == o
+coh q0s (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (o : abs(c) == t) : o == q4(aqc4(refl(c)), o)
+con EhK0 (V X : *) (F G : V -> X) (p q : F -> G) (e : p == q) (t : p -> q) (o : abs(e) == t) (e1 : p == q) (P : e1 == e) : q4(aqc4(EhP(P)), HH(e, t, o)) == HH(e1, t, q4(aqc4(P), o)) := q5(q0(EhP_beta(e), HH(e, t, o)), HHc(q0s(o)))
+let EhK {V X : *} {F G : V -> X} {p q : F -> G} (e1 e2 : p == q) (P : e1 == e2) (t : p -> q) (o2 : abs(e2) == t) (o1 : abs(e1) == t) (K : q4(aqc4(P), o2) == o1) : q4(aqc4(EhP(P)), HH(e2, t, o2)) == HH(e1, t, o1) := q5(EhK0(o2, P), HHc(K))
+-- step 2: the inverse data at one t are all joined, given one pair (c, d : |c| == t)
+con Gl (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) (s : q -> p) (s2 : q -> p) (r : vcomp2(t, s2) == id3(p)) (l l2 : vcomp2(s, t) == id3(q)) (e : l == l2) : eqv(t, s, l, s2, r) == eqv(t, s, l2, s2, r) := refl(eqv(t, s, l, s2, r))
+con GlK (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) (s : q -> p) (s2 : q -> p) (r : vcomp2(t, s2) == id3(p)) (l l2 : vcomp2(s, t) == id3(q)) (e : l == l2) : q4(aqc4(Gl(r, e)), eqvo(t, s, l2, s2, r)) == eqvo(t, s, l, s2, r) := q0(Gl_beta(r, l), eqvo(t, s, l, s2, r))
+con Gr (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) (s : q -> p) (l : vcomp2(s, t) == id3(q)) (s2 : q -> p) (r r2 : vcomp2(t, s2) == id3(p)) (e : r == r2) : eqv(t, s, l, s2, r) == eqv(t, s, l, s2, r2) := refl(eqv(t, s, l, s2, r))
+con GrK (V X : *) (F G : V -> X) (p q : F -> G) (t : p -> q) (s : q -> p) (l : vcomp2(s, t) == id3(q)) (s2 : q -> p) (r r2 : vcomp2(t, s2) == id3(p)) (e : r == r2) : q4(aqc4(Gr(l, e)), eqvo(t, s, l, s2, r2)) == eqvo(t, s, l, s2, r) := q0(Gr_beta(l, r), eqvo(t, s, l, s2, r))
+coh wL (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (k : F -> G) (s : k -> p) (z : k -> q) (l : vcomp2(s, t) == z) : s == vcomp2(z, abs(Es(c)))
+coh fL (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (k : F -> G) (z : k -> q) (s : k -> p) (w : s == vcomp2(z, abs(Es(c)))) : vcomp2(s, t) == z
+coh eL (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (k : F -> G) (s : k -> p) (z : k -> q) (l : vcomp2(s, t) == z) : l == fL(d, wL(d, l))
+coh wR (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (k : F -> G) (s : q -> k) (z : p -> k) (l : vcomp2(t, s) == z) : s == vcomp2(abs(Es(c)), z)
+coh fR (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (k : F -> G) (z : p -> k) (s : q -> k) (w : s == vcomp2(abs(Es(c)), z)) : vcomp2(t, s) == z
+coh eR (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (k : F -> G) (s : q -> k) (z : p -> k) (l : vcomp2(t, s) == z) : l == fR(d, wR(d, l))
+con Wl (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (s2 : q -> p) (r : vcomp2(t, s2) == id3(p)) (s : q -> p) (w : s == vcomp2(id3(q), abs(Es(c)))) : eqv(t, s, fL(d, w), s2, r) == eqv(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), s2, r) := refl(eqv(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), s2, r))
+con WlK (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (s2 : q -> p) (r : vcomp2(t, s2) == id3(p)) (s : q -> p) (w : s == vcomp2(id3(q), abs(Es(c)))) : q4(aqc4(Wl(d, r, w)), eqvo(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), s2, r)) == eqvo(t, s, fL(d, w), s2, r) := q0(Wl_beta(d, r), eqvo(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), s2, r))
+con Wr (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (s : q -> p) (w : s == vcomp2(abs(Es(c)), id3(p))) : eqv(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), s, fR(d, w)) == eqv(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), vcomp2(abs(Es(c)), id3(p)), fR(d, refl(vcomp2(abs(Es(c)), id3(p))))) := refl(eqv(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), vcomp2(abs(Es(c)), id3(p)), fR(d, refl(vcomp2(abs(Es(c)), id3(p))))))
+con WrK (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) (s : q -> p) (w : s == vcomp2(abs(Es(c)), id3(p))) : q4(aqc4(Wr(d, w)), eqvo(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), vcomp2(abs(Es(c)), id3(p)), fR(d, refl(vcomp2(abs(Es(c)), id3(p)))))) == eqvo(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), s, fR(d, w)) := q0(Wr_beta(d), eqvo(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), vcomp2(abs(Es(c)), id3(p)), fR(d, refl(vcomp2(abs(Es(c)), id3(p))))))
+let Nn {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) : p == q := eqv(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), vcomp2(abs(Es(c)), id3(p)), fR(d, refl(vcomp2(abs(Es(c)), id3(p)))))
+let No {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) : abs(Nn(c, t, d)) == t := eqvo(t, vcomp2(id3(q), abs(Es(c))), fL(d, refl(vcomp2(id3(q), abs(Es(c))))), vcomp2(abs(Es(c)), id3(p)), fR(d, refl(vcomp2(abs(Es(c)), id3(p)))))
+let JP {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) (s : q -> p) (l : vcomp2(s, t) == id3(q)) (s2 : q -> p) (r : vcomp2(t, s2) == id3(p)) : eqv(t, s, l, s2, r) == Nn(c, t, d)
+  := Pt(Gl(r, eL(d, l)), Pt(Wl(d, r, wL(d, l)), Pt(Gr(fL(d, refl(vcomp2(id3(q), abs(Es(c))))), eR(d, r)), Wr(d, wR(d, r)))))
+let JK {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) (s : q -> p) (l : vcomp2(s, t) == id3(q)) (s2 : q -> p) (r : vcomp2(t, s2) == id3(p)) : q4(aqc4(JP(c, t, d, s, l, s2, r)), No(c, t, d)) == eqvo(t, s, l, s2, r)
+  := Kc(Kc(Kc(WrK(d, wR(d, r)), GrK(fL(d, refl(vcomp2(id3(q), abs(Es(c))))), eR(d, r))), WlK(d, r, wL(d, l))), GlK(r, eL(d, l)))
+-- step 3: the data of c, moved along d : |c| == t
+coh lT (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) : vcomp2(abs(Es(c)), t) == id3(q)
+coh rT (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) : vcomp2(t, abs(Es(c))) == id3(p)
+coh lT0 (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) : D1l(c) == lT(refl(abs(c)))
+coh rT0 (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) : D1r(c) == rT(refl(abs(c)))
+let P20 {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) : Ec(c) == eqv(abs(c), abs(Es(c)), lT(refl(abs(c))), abs(Es(c)), rT(refl(abs(c)))) := Pt(Gl(D1r(c), lT0(c)), Gr(lT(refl(abs(c))), rT0(c)))
+let K20 {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) : q4(aqc4(P20(c)), eqvo(abs(c), abs(Es(c)), lT(refl(abs(c))), abs(Es(c)), rT(refl(abs(c))))) == Eo(c) := Kc(GrK(lT(refl(abs(c))), rT0(c)), GlK(D1r(c), lT0(c)))
+con P2 (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) : Ec(c) == eqv(t, abs(Es(c)), lT(d), abs(Es(c)), rT(d)) := P20(c)
+coh kb (V X : *) (F G : V -> X) (p q : F -> G) (c c2 : p == q) (P P' : c == c2) (b : P == P') (t : p -> q) (o2 : abs(c2) == t) (o : abs(c) == t) (K : q4(aqc4(P'), o2) == o) : q4(aqc4(P), o2) == q4(o, refl(t))
+con K2 (V X : *) (F G : V -> X) (p q : F -> G) (c : p == q) (t : p -> q) (d : abs(c) == t) : q4(aqc4(P2(d)), eqvo(t, abs(Es(c)), lT(d), abs(Es(c)), rT(d))) == q4(Eo(c), d) := kb(P2_beta(c), K20(c))
+-- Lemma E+
+let AP {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) (c0 : p == q) (d0 : abs(c0) == t) : c == Eh(Nn(c0, t, d0)) := Pt(C1(c), EhP(Pt(P2(d), JP(c0, t, d0, abs(Es(c)), lT(d), abs(Es(c)), rT(d)))))
+let AK {V X : *} {F G : V -> X} {p q : F -> G} (c : p == q) (t : p -> q) (d : abs(c) == t) (c0 : p == q) (d0 : abs(c0) == t) : q4(aqc4(AP(c, t, d, c0, d0)), HH(Nn(c0, t, d0), t, No(c0, t, d0))) == d
+  := Kc(EhK(Ec(c), Nn(c0, t, d0), Pt(P2(d), JP(c0, t, d0, abs(Es(c)), lT(d), abs(Es(c)), rT(d))), t, No(c0, t, d0), Ls(c, t, d), Kc(JK(c0, t, d0, abs(Es(c)), lT(d), abs(Es(c)), rT(d)), K2(d))), K1(c, t, d))
+let EP {V X : *} {F G : V -> X} {p q : F -> G} (c c' : p == q) (t : p -> q) (d : abs(c) == t) (d' : abs(c') == t) : c == c' := Pt(AP(c, t, d, c, d), Py(AP(c', t, d', c, d)))
+let EK {V X : *} {F G : V -> X} {p q : F -> G} (c c' : p == q) (t : p -> q) (d : abs(c) == t) (d' : abs(c') == t) : q4(aqc4(EP(c, c', t, d, d')), d') == d := Kc(Ks(AK(c', t, d', c, d)), AK(c, t, d, c, d))

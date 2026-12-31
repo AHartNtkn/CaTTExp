@@ -11,7 +11,7 @@ check" below. Findings and measurements are in
 cargo build --release
 ./target/release/kcheck vignettes/05-nat.ktt          # one line per item
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
-./target/release/kcheck --quiet vignettes/own-prelude/{client,order,names}.ktt   # `import "core"` reads no file; a name has one meaning
+./target/release/kcheck --quiet vignettes/own-prelude/{client,order,names,import-as}.ktt   # `import "core"` reads no file; a name has one meaning
 ./target/release/kcheck --md FILE                     # a markdown table
 ./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
 ./target/release/kcheck --raw-print FILE                 # errors print elaborated heads in full (no folding)
@@ -77,6 +77,8 @@ definitions, registered data) or is a table of terms that the elaborator has
 built. Those terms are checked again where they are used. At the end of an item
 the checker refuses a term with a variable that is not in its context, and a
 context in which a type names an entry that is not before it (`own_vars`, `own_ctx`).
+| 272–279, 287–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 280–286 | (T-hom-pt) at n = 1: homs at points that are 0-truncated give a 1-truncated object | "Build truncation and groupoid closure constructions" |
 
 ## The second check
 
@@ -546,9 +548,18 @@ end S
   others are inferred (spec Q1.2 B). `let` parameters in `{…}` are implicit.
 - Distinct names, no shadowing (Q1.1). A second definition of a name is refused, and the
   message says in which file the first one is. This holds for imported names too, so two
-  files that give one name different meanings cannot be imported together. The same
+  files that give one name different meanings cannot be imported together, except under a
+  prefix (next item). The same
   definition again is allowed. In the vignettes a name that was taken has the number of its
   file added, as `cm_184` for the `cm` of vignette 184 (S199). Composition is diagrammatic (Q0.1).
+- `import "file"` brings the names of a file and of the files it imports in scope.
+  `import "file" as p` brings them as `p::name`, so none of them clashes with a name here
+  (vignettes 282 to 286, `vignettes/own-prelude/import-as.ktt`). A prefix is known only in the file that
+  writes it. A file is read once, with nothing of its importer in scope, so it means the
+  same for everyone. (On the strict surface a `p::name` is not elaborated again at arguments
+  that are not normal, as a plain name is; such a use is refused.) A `con` or an opaque name of a file is one operation along every way.
+  `include "file"` reads the items of a file at that place, with the names that are in
+  scope there (vignettes 19 and 20). The kernel sees no difference: a name stands for its term.
 - Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`
   is β of the initial model N at the model (N, m, succ), apex top, body z.
 - Surface producers (S73(a), `notes/surface-producers.md`; untrusted: the

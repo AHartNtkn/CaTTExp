@@ -16,6 +16,7 @@ use crate::parse::*;
 #[path = "glue.rs"]
 mod glue;
 use crate::stats;
+use std::rc::Rc;
 use crate::syntax::*;
 use crate::fxmap::{HashMap, New};
 use std::time::Instant;
@@ -40,6 +41,20 @@ pub enum EntryNames {
     Of(VarId),
 }
 
+
+/// What is in scope after a file that was read with nothing in scope
+#[derive(Clone)]
+struct Names {
+    defs: HashMap<String, Def>,
+    def_file: HashMap<String, String>,
+    let_src: HashMap<String, (Vec<Binder>, Option<Type>, Expr)>,
+    notation: HashMap<String, String>,
+    fams: HashMap<String, Vs>,
+    star_cells: HashMap<String, (Val, Val, Vec<(TmId, TmId)>)>,
+    prefixes: HashMap<String, String>,
+    imported: Vec<String>,
+    head_order: Vec<String>,
+}
 
 pub struct Elab {
     pub ck: Checker,
@@ -77,6 +92,14 @@ pub struct Elab {
     pending_head: Option<HeadId>,
     pub rejected_heads: Vec<(String, HeadId)>,
     pub imported: Vec<String>,
+    /// the names that `import "core"` gives
+    core_defs: Vec<(String, &'static str, Def)>,
+    /// `import "file" as p`: the prefixes in use here, and the names of the
+    /// files that have been read
+    prefixes: HashMap<String, String>,
+    alone: HashMap<String, Rc<Names>>,
+    /// the files that are being read, the innermost last
+    reading: Vec<String>,
     /// reading core.ktt
     in_core: bool,
     /// reading core.ktt or trunc1.ktt
@@ -260,6 +283,10 @@ impl Elab {
             scopes: vec![],
             results: vec![],
             imported: vec![],
+            core_defs: vec![],
+            prefixes: HashMap::new(),
+            alone: HashMap::new(),
+            reading: vec![],
             in_core: false,
             in_own: false,
             own_src: false,
@@ -3701,7 +3728,8 @@ impl Elab {
     /// `import "core"`: the file src/core.ktt, which the checker carries
     fn import_core(&mut self, dir: &std::path::Path) -> R<()> {
         if !self.ck.core.is_empty() {
-            return Ok(());
+            // read before, perhaps for a qualified import
+            return self.define_core();
         }
         // Both files are part of the checker, and nothing that the user has
         // written is in scope: a symbol says what these two files say
@@ -3724,13 +3752,144 @@ impl Elab {
         let from = std::mem::replace(&mut self.def_file, mine.1);
         let mut own: Vec<(String, Def)> = own.into_iter().collect();
         own.sort_by(|a, b| a.0.cmp(&b.0));
-        for (n, d) in own {
+        self.core_defs = own.into_iter().map(|(n, d)| {
             let f = from.get(&n).map(|f| if f == "core" { "core" } else { "prelude.ktt" }).unwrap_or("core");
+            (n, f, d)
+        }).collect();
+        self.define_core()
+    }
+
+    fn define_core(&mut self) -> R<()> {
+        for (n, f, d) in self.core_defs.clone() {
             let file = std::mem::replace(&mut self.file, f.to_string());
             let r = self.define(&n, d);
             self.file = file;
             r.map_err(|e| format!("import \"core\": {}", e))?;
         }
+        Ok(())
+    }
+
+    fn take_names(&mut self) -> Names {
+        Names {
+            defs: std::mem::take(&mut self.defs),
+            def_file: std::mem::take(&mut self.def_file),
+            let_src: std::mem::take(&mut self.let_src),
+            notation: std::mem::take(&mut self.notation),
+            fams: std::mem::take(&mut self.fams),
+            star_cells: std::mem::take(&mut self.star_cells),
+            prefixes: std::mem::take(&mut self.prefixes),
+            imported: std::mem::take(&mut self.imported),
+            head_order: std::mem::take(&mut self.head_order),
+        }
+    }
+
+    fn put_names(&mut self, n: Names) {
+        (self.defs, self.let_src, self.notation, self.fams) = (n.defs, n.let_src, n.notation, n.fams);
+        self.def_file = n.def_file;
+        (self.star_cells, self.prefixes, self.imported, self.head_order) = (n.star_cells, n.prefixes, n.imported, n.head_order);
+    }
+
+    /// The names of a file, with those of the files it imports. A file is read
+    /// once, with nothing in scope: what it says does not depend on who
+    /// imports it, and one that is imported along two ways has the same `con`s
+    /// and opaque names on both
+    fn read_alone(&mut self, f: &str, path: &std::path::Path, key: &str) -> R<Rc<Names>> {
+        if let Some(n) = self.alone.get(key) {
+            return Ok(n.clone());
+        }
+        if self.reading.iter().any(|k| k == key) {
+            return Err(format!("import \"{}\": the file imports itself", f));
+        }
+        self.reading.push(key.to_string());
+        let outer = self.take_names();
+        let file = std::mem::replace(&mut self.file, f.to_string());
+        let (sections, opaques) = (std::mem::take(&mut self.sections), std::mem::take(&mut self.opaques));
+        let r = self.run_file(path);
+        (self.file, self.sections, self.opaques) = (file, sections, opaques);
+        let mut n = self.take_names();
+        self.put_names(outer);
+        self.reading.pop();
+        r?;
+        // the prefixes of a file are its own
+        n.defs.retain(|x, _| !x.contains("::"));
+        n.notation.retain(|x, _| !x.contains("::"));
+        n.fams.retain(|x, _| !x.contains("::"));
+        n.star_cells.retain(|x, _| !x.contains("::"));
+        n.imported.push(key.to_string());
+        let n = Rc::new(n);
+        self.alone.insert(key.to_string(), n.clone());
+        Ok(n)
+    }
+
+    /// `import "file"`: its names come in scope. Each has one meaning, so one
+    /// that is here with another meaning refuses the import
+    fn import_plain(&mut self, dir: &std::path::Path, f: &str) -> R<()> {
+        let path = dir.join(f);
+        let key = path.canonicalize().map(|x| x.display().to_string()).unwrap_or(f.to_string());
+        if self.imported.contains(&key) {
+            return Ok(());
+        }
+        let n = self.read_alone(f, &path, &key)?;
+        let mut clash: Vec<&String> = vec![];
+        for (x, d) in &n.defs {
+            match self.defs.get(x).cloned() {
+                None => {
+                    self.defs.insert(x.clone(), d.clone());
+                    if let Some(g) = n.def_file.get(x) {
+                        self.def_file.insert(x.clone(), g.clone());
+                    }
+                }
+                Some(old) if !self.same_def(&old, d) => clash.push(x),
+                _ => {}
+            }
+        }
+        if let Some(x) = clash.into_iter().min() {
+            let (g, h) = (n.def_file.get(x).cloned().unwrap_or_default(), self.def_file.get(x).cloned().unwrap_or_default());
+            return Err(format!("import \"{}\": {} means one thing in {} and another in {}; a name has one meaning, so give one of them another name, or import the file under a prefix (`as p`)", f, x, g, h));
+        }
+        for (x, d) in &n.let_src {
+            self.let_src.entry(x.clone()).or_insert_with(|| d.clone());
+        }
+        for (x, d) in &n.notation {
+            self.notation.entry(x.clone()).or_insert_with(|| d.clone());
+        }
+        for (x, d) in &n.fams {
+            self.fams.entry(x.clone()).or_insert_with(|| d.clone());
+        }
+        for (x, d) in &n.star_cells {
+            self.star_cells.entry(x.clone()).or_insert_with(|| d.clone());
+        }
+        let have: crate::fxmap::HashSet<String> = self.head_order.iter().cloned().collect();
+        self.head_order.extend(n.head_order.iter().filter(|x| !have.contains(*x)).cloned());
+        let new: Vec<String> = n.imported.iter().filter(|x| !self.imported.contains(x)).cloned().collect();
+        self.imported.extend(new);
+        Ok(())
+    }
+
+    /// `import "file" as p`: the names of the file and of those it imports are
+    /// bound as p::name, so nothing here changes its meaning. The kernel sees
+    /// no difference: a name stands for the same term
+    fn import_as(&mut self, dir: &std::path::Path, f: &str, p: &str) -> R<()> {
+        let path = dir.join(f);
+        let key = path.canonicalize().map(|x| x.display().to_string()).unwrap_or(f.to_string());
+        if let Some(k) = self.prefixes.get(p) {
+            return if *k == key { Ok(()) } else { Err(format!("import \"{}\" as {}: {} is the prefix of another file", f, p, p)) };
+        }
+        let n = self.read_alone(f, &path, &key)?;
+        for (x, d) in &n.defs {
+            self.defs.insert(format!("{}::{}", p, x), d.clone());
+        }
+        // (not let_src: the source of a let names what its own file has in scope)
+        for (x, d) in &n.notation {
+            self.notation.insert(format!("{}::{}", p, x), d.clone());
+        }
+        for (x, d) in &n.fams {
+            self.fams.insert(format!("{}::{}", p, x), d.clone());
+        }
+        for (x, d) in &n.star_cells {
+            self.star_cells.insert(format!("{}::{}", p, x), d.clone());
+        }
+        self.prefixes.insert(p.to_string(), key);
         Ok(())
     }
 
@@ -3826,15 +3985,24 @@ impl Elab {
                 continue;
             }
             if let Item::Import(f) = &it {
+                self.import_plain(&dir, f)?;
+                continue;
+            }
+            if let Item::Include(f) = &it {
                 let p = dir.join(f);
                 let key = p.canonicalize().map(|x| x.display().to_string()).unwrap_or(f.clone());
-                if !self.imported.contains(&key) {
-                    self.imported.push(key);
-                    let saved = self.file.clone();
-                    self.file = f.clone();
-                    self.run_file(&p)?;
-                    self.file = saved;
+                if self.reading.contains(&key) {
+                    return Err(format!("include \"{}\": the file includes itself", f));
                 }
+                self.reading.push(key);
+                let saved = std::mem::replace(&mut self.file, f.clone());
+                self.run_file(&p)?;
+                self.file = saved;
+                self.reading.pop();
+                continue;
+            }
+            if let Item::ImportAs(f, p) = &it {
+                self.import_as(&dir, f, p)?;
                 continue;
             }
             self.file = fname.clone();
@@ -4018,7 +4186,7 @@ impl Elab {
                 *line,
                 *expect_fail,
             ),
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => unreachable!(),
+            Item::Import(_) | Item::ImportAs(..) | Item::Include(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => unreachable!(),
         };
         self.pending_check = None;
         self.pending_reject = None;
@@ -4257,6 +4425,9 @@ impl Elab {
         match (a, b) {
             (Def::Head { head: h, explicit: e }, Def::Head { head: h2, explicit: e2 }) => h == h2 && e == e2,
             (Def::Let { params: p, explicit: e, body: t, names: l }, Def::Let { params: q, explicit: e2, body: u, names: l2 }) => {
+                if t == u && p == q && e == e2 && matches!((l, l2), (None, None)) {
+                    return true;
+                }
                 if p.len() != q.len() || e != e2 {
                     return false;
                 }
@@ -4456,7 +4627,7 @@ impl Elab {
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))
             }
-            Item::Import(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => Ok((None, None)),
+            Item::Import(_) | Item::ImportAs(..) | Item::Include(_) | Item::Section { .. } | Item::End { .. } | Item::Opaque { .. } => Ok((None, None)),
         }
     }
 

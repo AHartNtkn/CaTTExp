@@ -73,7 +73,19 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
                     break;
                 }
             }
-            out.push((Tok::Id(cs[i..j].iter().collect()), line));
+            // p::name, a name of a file imported `as p`
+            let (mut a, id) = (i, |d: char| d.is_alphanumeric() || d == '_' || d == '\'' || d == '.' || ((d as u32) > 127 && !d.is_whitespace()));
+            let mut w: String = cs[a..j].iter().collect();
+            while j + 2 < cs.len() && cs[j] == ':' && cs[j + 1] == ':' && id(cs[j + 2]) {
+                a = j + 2;
+                j = a;
+                while j < cs.len() && id(cs[j]) {
+                    j += 1;
+                }
+                w.push_str("::");
+                w.extend(&cs[a..j]);
+            }
+            out.push((Tok::Id(w), line));
             i = j;
             continue;
         }
@@ -210,6 +222,10 @@ pub enum Expr {
 #[derive(Clone, Debug)]
 pub enum Item {
     Import(String),
+    /// `import "file" as p`: the names of the file, written p::name
+    ImportAs(String, String),
+    /// `include "file"`: the items of the file, read here
+    Include(String),
     Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, disp: Option<(Vec<(String, String)>, Vec<String>)> },
     /// `con J (Γ) (y : B) (c : u == y) : C := p` (or `c : y == u`): the
     /// contraction rule (con) at (≡), spec/kernel-summary.md §4. J over
@@ -266,6 +282,14 @@ impl Parser {
             Err(format!("line {}: expected '{}', found {:?}", self.line(), s, self.peek()))
         }
     }
+    /// a name that is being defined: not one of a qualified import
+    fn new_name(&mut self) -> PR<String> {
+        let n = self.ident()?;
+        if n.contains("::") {
+            return Err(format!("line {}: '{}' is a name of a qualified import and cannot be defined", self.line(), n));
+        }
+        Ok(n)
+    }
     fn ident(&mut self) -> PR<String> {
         match self.next() {
             Some(Tok::Id(s)) => Ok(s),
@@ -285,12 +309,20 @@ impl Parser {
         let line = self.line();
         let kw = self.ident()?;
         match kw.as_str() {
+            "include" => match self.next() {
+                Some(Tok::Str(s)) => Ok(Item::Include(s)),
+                _ => Err(format!("line {}: include \"file\"", line)),
+            },
             "import" => match self.next() {
+                Some(Tok::Str(s)) if self.is_id("as") => {
+                    self.next();
+                    Ok(Item::ImportAs(s, self.new_name()?))
+                }
                 Some(Tok::Str(s)) => Ok(Item::Import(s)),
                 _ => Err(format!("line {}: import \"file\"", line)),
             },
             "coh" => {
-                let name = self.ident()?;
+                let name = self.new_name()?;
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
@@ -298,7 +330,7 @@ impl Parser {
                 Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, disp })
             }
             "symbol" => {
-                let name = self.ident()?;
+                let name = self.new_name()?;
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
@@ -310,7 +342,7 @@ impl Parser {
                 self.con(line, true)
             }
             "let" => {
-                let name = self.ident()?;
+                let name = self.new_name()?;
                 let ctx = self.ctx()?;
                 let ty = if self.is_sym(":") {
                     self.pos += 1;
@@ -324,7 +356,7 @@ impl Parser {
             }
             "fail" if self.is_id("coh") => {
                 self.pos += 1;
-                let name = self.ident()?;
+                let name = self.new_name()?;
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
@@ -403,7 +435,7 @@ impl Parser {
     }
 
     fn con(&mut self, line: usize, expect_fail: bool) -> PR<Item> {
-        let name = self.ident()?;
+        let name = self.new_name()?;
         let ctx = self.ctx()?;
         self.expect(":")?;
         let ty = self.ty()?;

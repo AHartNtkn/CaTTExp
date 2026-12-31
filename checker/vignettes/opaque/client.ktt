@@ -1,5 +1,5 @@
 -- A client of the Add interface: vignette 05's arithmetic, written against
--- add, add_z, add_s and add_uniq only. Imported unchanged by vignette 19
+-- add, add_z, add_s and add_uniq only. Included unchanged by vignette 19
 -- (implementation 1) and vignette 20 (implementation 2).
 
 let plus (m n : top -> N) : top -> N := comp(n, add(m))

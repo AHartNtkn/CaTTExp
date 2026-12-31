@@ -1,6 +1,6 @@
 # Truncation from homs at points, by cubes
 
-*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". The step in §§2 and 3 is a checked term at n = 1, and so is the induction over all cubes (vignettes 202, 203, 205 to 207, 213 and 229 to 234, §3). The rest is argued, unread. What is left is in §5.*
+*2026-12-30, ledger S94, thread "Build truncation and groupoid closure constructions". (T-hom-pt) at n = 1 is a checked term (`tr1D`, vignette 286, §4). It uses vignettes 202, 203, 205 to 207, 213, 229 to 234 and 280 to 285. For n ≥ 2 the proof in §1 is argued, unread. What is left is in §6.*
 
 (T-hom-pt): let n ≥ 1 and let Hom_C(x, y) be `trunc (n − 1)` for all points x, y of C. Then C is `trunc n`. The proofs so far (`wanted-rows-derivations.md` §4, `rule-replacements.md` Part B, `equivalences-without-directed-descent.md` §2) treat the homs as a family over C × C and use fibrations and transport, some also descent. Here is one that uses only (cubes), which follows from (fill), and (T-lim) at n − 1. "Point" means a map from a groupoid, as in (T-hom-pt) over the core.
 
@@ -81,19 +81,40 @@ The value of d is a term U(X; Ψ) over Core(X) (sheet §8), and T (`TQ`, vignett
 
 *Proof.* The data of the shift, for K = Core(T):
 1. *Z.* The object of arrows of F(x) is the fibre over d(x), by (lift) at d. So the pullback Z of the object of arrows along g is T pulled back along the successor (`ZP`, vignette 233). This is two uses of the pasting of pullbacks (`paste`, vignette 230).
-2. *ψ and φ.* An arrow of T is constant in ℕ, as ℕ is a set. So it is a point of ℕ with an arrow of the fibre over it, which is a point of Z (`RZ`, `ZR`, `ZZ`, vignette 231). Only ψ ; φ ≡ 1_Z is proved, which is what the theorem above asks for.
+2. *ψ and φ.* An arrow of T is constant in ℕ, as ℕ is a set. So it is a point of ℕ with an arrow of the fibre over it, which is a point of Z (`RZ`, `ZR`, `ZZ`, vignette 231). The theorem above asks only for ψ ; φ ≡ 1_Z. The other composite is 1 too (`u_RZ`, vignettes 281 and 285), so Z is equal to [I, T] as an object, and §4 uses that.
 3. *λ.* The leg of a pullback along a map s of sets with a retraction is full and faithful: a pair of parallel 2-cells is one map out of a free such pair, and that map lifts (`laf`, `laE`, vignette 230). The successor has the predecessor as retraction.
 4. *k₀ and k₁.* A map to T lifts to Core(T) if it starts at a groupoid, so K₊ has to be one. A retract of a groupoid is a groupoid (`coL`, vignette 232). K₊ is a retract of Core(T): send a point over a successor to itself, and a point over 0 to the constant arrow at it. This map by cases on ℕ is a value of a map from ℕ to a Π-object (`cases`).
 5. *Level 0.* T₀ is C, so the homs of T over 0 are those of C by 3 (`zeta`). The points over 0 come from points of C because every point of T has a first corner, by recursion on ℕ (`crn`, `crz`). ∎
 
-## 4. What the proof does not use
+## 4. From the cubes to C, at n = 1
+
+*Checked terms, vignettes 280 to 286. The Rocq checker accepts all items of 280 to 284. Vignettes 285 and 286, which hold the induction and the conclusion, have no complete Rocq check: the runs were stopped when this work was paused. Reviewed ([PR 4735](reviews/pr4735-t-hom-pt-n1-and-imports-2026-12-30.md)): it holds.*
+
+> **Theorem** (`tr1C`, `tr1M`, `tr1D`, vignette 286). Let Core(C) → C have truncated homs over ⊤. Then for all arrows f, g : x → y of C, over any object and not only at points,
+> (c) f ≡ g if there is a 2-cell f → g, and
+> (m) parallel 2-cells f → g are equal.
+> So C has the datum (s, ε) of `trunc 1`.
+
+The theorem of §3 is about points of T, and (cubes) is about maps out of Q. They have to be compared, but a term for Core(T) ≃ Core([Q, C]) is not needed. The induction is done on cubes of parallel pairs instead.
+
+Let P₃(B) be the object of parallel pairs a, b : f → g of B. Say that B is *thin at E* if (c) and (m) hold for all such data of B over Core(Y) ⊗ E, for every Y. Write Q ×_ℕ n for the cubes over n : V → ℕ, with V a groupoid.
+
+1. *From E to E ⊗ I* (vignette 282). Let B and [I, B] be thin at E. Then B is thin at E ⊗ I. An arrow of maps Core(Y) ⊗ E ⊗ I → B is an arrow of [I, B] over Core(Y) ⊗ E, given by its ends and its square. So (c) for B at the ends and (m) for the square give (c), and vignette 202 gives (m) in the same way.
+2. *[I, T] is thin where T is.* [I, T] is the pullback of T along the successor (§3), and its map to T is monic, as the successor is. This is where the other composite ψ ; φ is needed.
+3. *From n to n + 1* (vignettes 283 and 285, `gsc`, `gsm`). A cube of dimension n + 1 is r(n + 1, c), where c is the cube, and r is the retraction of ℕ × Q onto the cubes of one dimension (vignettes 215 to 224). It is computed from the last side of c: r(n + 1, c) comes from a map into (Q ×_ℕ n) ⊗ I (`sgmE`). So T is thin at Q ×_ℕ (n + 1) if it is thin at Q ×_ℕ n.
+4. *Dimension 0* (`hc0`, `hm0`). A cube over 0 is a corner, so the data are data at points, and this is the theorem of §3.
+5. *All dimensions* (`hQc`, `hQm`). The object of all n with (c) and (m) has a point over 0 and a map over the successor, so by recursion on ℕ and its uniqueness T is thin at every n. As c = r(p c, c) for every c in Q, T is thin at Q.
+6. *C itself.* C → T is monic (`zeta_234`, §3), so C is thin at Q ×_ℕ n for every n.
+7. *(cubes)* (vignette 286). Let e : P₃(C) → P₃(C) send (x, y, f, g, a, b) to (x, y, f, f, 1, 1). By 6 it fixes every cube of P₃(C), so Cube(e) ≡ 1, and by (cubes) e is an equality. The generic f and g are equal after e, and so are a and b. As e is an equality, f ≡ g and a ≡ b. ∎
+
+So (cubes) is used once, for one endomap, and the tensor and the product differ only by a groupoid factor, where they agree.
+
+*The side of the cubes.* The argument in §1 puts the cube before the cells and `trunc n` puts it after them. That needs no separate proof here: the conclusion is about data over any object, which is what the datum asks for.
+
+## 5. What the proof does not use
 
 No fibration, no transport, no core of a product and no (img). It uses (cubes), (arrow), and limits at n − 1. The statement for all k at once is an induction over ℕ (§3). It uses a first structure with a family over its carrier, for the family of the cubes, and recursion on ℕ. The step at one level uses neither.
 
-## 5. What is left
+## 6. What is left
 
-1. *From the cubes to C.* (cubes) is a checked term (vignette 209). It speaks about Cube(X) = Core([Q, X]), and the theorem of §3 about Core(T). The two have the same points at groupoids, but there is no term for this yet. A plan, argued only. Write G for Core(T) and G ×_ℕ V for the pairs over one n.
-   - *The step.* Both directions need that G ×_ℕ (V ⊗ I) is (G ×_ℕ V) ⊗ I, for any V over ℕ. Then a map Q ×_ℕ G → X, the evaluation of a cube, is given by recursion on Q. The step holds because G is a groupoid: G × − is G ⊗ −. It is false for a general family in place of G.
-   - *Over ℕ.* G ×_ℕ V is a retract of G × V, so it is enough to have the step for G × −. The retraction needs a map ρ(n, −) : T → T_n for each n, with ρ(n, t) ≡ t for t in T_n. It is given by recursion on n: ρ(n + 1, −) sends an arrow t of T_m to the arrow ρ(n, t), and a point over 0 to the constant arrow at its value. This is a map by cases on the dimension of t (`cases`, vignette 232).
-2. *The side of the cubes.* In Lemma 2 the new arrow stands before I, in (V, I′, I ▸ C). So step 2 gives the statement for cells in the gap before the cube. The definition of `trunc n` puts them after it. The two agree, because both say that C has unique fillers for the boundaries of disks of dimension above n + 1. This has to be written out.
-3. *n ≥ 2,* which needs (T-lim) at n − 1 ≥ 1 for this one diagram.
+*n ≥ 2.* The step of §2 needs (T-lim) at n − 1 ≥ 1 for one diagram, two legs with one arrow between them. It is a checked term at n − 1 = 1 (vignettes 190 to 193), so n = 2 is the next case. §4 then has to be redone with one more layer of cells. Paused by Anthony, 2026-12-31. The files that vignettes 285 and 286 need for Rocq are exported with `--rocq` (6 to 7 GB of memory each); the replay is what is left.

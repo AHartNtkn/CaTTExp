@@ -1,7 +1,7 @@
 (* Comparing canonical cylinders after transporting the endpoints of an arrow. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition ContractionReflexivity CylinderEndpointProjection
-  CylinderEvaluationPostcomposition CylinderMoveComposition CylinderMoveCongruence DirectedArrowEquality DirectedPullbackCylinder
+  CylinderEvaluationPostcomposition CylinderMoveLaws DirectedArrowEquality DirectedPullbackCylinder
   InverseCylinderMove LaxCommaProjectionTransport LiftArrowTransformEquations Presupposition ResultTypeFormation UnaryArrowTransport UnaryCanonicalCylinder.
 
 Section EndpointMove.

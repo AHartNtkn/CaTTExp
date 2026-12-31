@@ -1,6 +1,6 @@
 (* Normal forms of the two endpoint paths in the lift transport. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FourEndpointTransports
+From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedEndpointTransportLaws
   Presupposition RunSound SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.

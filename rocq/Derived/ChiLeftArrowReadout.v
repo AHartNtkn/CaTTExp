@@ -1,6 +1,6 @@
 (* Read the directed entry of a left-cone lift using its canonical coordinate paths. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeProjectionFormation ContractionReflexivityTyping DirectedArrowEquality DirectedEndpointTransportCongruence
+From CaTTExp.Facts Require Import ConeProjectionFormation ContractionReflexivityTyping DirectedArrowEquality DirectedEndpointTransportLaws
   FibrationCommaFormation FibrationUnaryWhiskering JudgmentPresentations LaxCommaCellComponent
   LaxCommaProjectionTransport LaxCommaTransport LiftArrowTransformEquations LiftCarrierFormation PastedPullbackLeg Presupposition ProductProjectionTyping ResultTypeFormation
   PullbackCommaArrowPaths PullbackLiftTotalArrow SphereBridgeTyping TermFormation UnaryMapEquations.

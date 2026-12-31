@@ -1,6 +1,6 @@
 (* Combining endpoint transport with the comparison for a postcomposed interval evaluation. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CylinderMoveComposition CylinderMoveCongruence CylinderMovePostcomposition
+From CaTTExp.Facts Require Import CylinderMoveLaws CylinderMovePostcomposition
   ContractionReflexivity DirectedArrowEquality DirectedPullbackCylinder EqualityTelescopeFormation
   FibrationUnaryWhiskering Presupposition ProductProjectionTyping ResultTypeFormation SphereBridgeTyping UnaryWhiskeringEquations.
 Import ListNotations.

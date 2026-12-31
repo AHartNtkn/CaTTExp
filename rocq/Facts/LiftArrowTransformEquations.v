@@ -1,6 +1,6 @@
 (* Equations for the variance-aware whiskering and transport of lift arrows. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivity DirectedArrowEquality DirectedEndpointTransportCongruence
+From CaTTExp.Facts Require Import ContractionReflexivity DirectedArrowEquality DirectedEndpointTransportLaws
   EqualityTelescopeFormation FibrationUnaryWhiskering MovedArrowPostcomposition Presupposition PullbackLiftTotalArrow
   ResultTypeFormation UnaryWhiskeringInterchange.
 Import ListNotations.

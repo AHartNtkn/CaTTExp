@@ -1,10 +1,10 @@
 (* The two projected arrows over the original base agree via the pullback square. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DirectedArrowEquality FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
+From CaTTExp.Facts Require Import DirectedArrowEquality DirectedEndpointTransportLaws FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
   FibrationUnaryWhiskering LiftArrowTransformEquations Presupposition ProductProjectionTyping PullbackArrowSquareTransport
   PastedSquareCancellation PrependMapPathComparison PullbackFormation PullbackLiftBaseEquation PullbackLiftBaseNormalization PullbackLiftTargetPathComparison
   PullbackLiftTargetProjectionCompatibility PullbackLiftTotalArrow PullbackLiftTotalNormalization
-  PullbackSquareProjectionCompatibility ResultTypeFormation SingleEndTransports SphereBridgeTyping UnaryArrowTransport UnaryMapEquations.
+  PullbackSquareProjectionCompatibility ResultTypeFormation SphereBridgeTyping UnaryArrowTransport UnaryMapEquations.
 
 (* Resolve the displayed endpoint names before expanding the raw maps. *)
 Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta reverse_map_equality.

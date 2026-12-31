@@ -1,7 +1,7 @@
 (* The binary projection determines the evaluated arrow once the endpoint paths agree. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ArrowIntervalFormation CanonicalCylinderPostcomposition CylinderEndpointPasting CylinderEndpointProjection
-  CylinderEquationEvaluation CylinderEvaluationComparison CylinderEvaluationPostcomposition CylinderMoveCongruence
+  CylinderEquationEvaluation CylinderEvaluationComparison CylinderEvaluationPostcomposition CylinderMoveLaws
   CylinderPostcomposition DirectedArrowEquality DirectedPullbackCylinder FibrationUnaryWhiskering
   LaxCommaProjectionTransport Presupposition ProductProjectionTyping ResultTypeFormation SphereBridgeTyping UnaryCanonicalCylinder.
 

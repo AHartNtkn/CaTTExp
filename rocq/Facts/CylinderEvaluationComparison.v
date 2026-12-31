@@ -1,7 +1,7 @@
 (* Moving the evaluation of both cylinders to their prescribed endpoints. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition ContractionReflexivity CylinderEvaluationPostcomposition
-  CylinderMoveComposition CylinderMoveCongruence DirectedArrowEquality DirectedPullbackCylinder
+  CylinderMoveLaws DirectedArrowEquality DirectedPullbackCylinder
   LaxCommaProjectionTransport LiftArrowTransformEquations Presupposition ResultTypeFormation.
 
 Section Evaluation.

@@ -750,9 +750,8 @@ Facts/LiftBaseRecovery.v
 Facts/LiftBasePrecomposition.v
 Facts/MovedArrowPostcomposition.v
 Facts/PullbackSourcePathCancellation.v
-Facts/FourEndpointTransports.v
+Facts/DirectedEndpointTransportLaws.v
 Facts/EndpointPathNormalForms.v
-Facts/DirectedEndpointTransportCongruence.v
 Facts/DirectedArrowEquality.v
 Facts/PullbackLiftTransportTower.v
 Facts/PrependMapPathComparison.v
@@ -764,10 +763,8 @@ Facts/PullbackCommaSourcePathTyping.v
 Facts/LiftArrowTransformEquations.v
 Facts/PullbackSquareProjectionRestriction.v
 Facts/PullbackLiftBaseNormalization.v
-Facts/SingleEndTransports.v
 Facts/PullbackLiftTotalNormalization.v
-Facts/CylinderMoveComposition.v
-Facts/CylinderMoveCongruence.v
+Facts/CylinderMoveLaws.v
 Facts/CylinderMovePostcomposition.v
 Facts/CylinderEvaluationPostcomposition.v
 Facts/InverseCylinderMove.v

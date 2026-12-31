@@ -1,7 +1,7 @@
 (* Normalizing the consecutive transports in the lifted total arrow. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DirectedArrowEquality DirectedEndpointTransportCongruence EndpointPathNormalForms
-  FourEndpointTransports Presupposition PullbackConeComparison PullbackLiftTotalArrow ResultTypeFormation UnaryMapEquations.
+From CaTTExp.Facts Require Import DirectedArrowEquality DirectedEndpointTransportLaws EndpointPathNormalForms
+  Presupposition PullbackConeComparison PullbackLiftTotalArrow ResultTypeFormation UnaryMapEquations.
 Import ListNotations.
 Local Abbreviation v := var.
 

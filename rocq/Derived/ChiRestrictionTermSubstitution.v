@@ -31,7 +31,7 @@ Lemma equation_transport_substitution f variance side W X a b A B l r z w e :
   lift_transport_arrow_equation variance side (sub f W) (sub f X) (sub f a) (sub f b) (sub f A) (sub f B)
     (sub f l) (sub f r) (sub f z) (sub f w) (sub f e).
 Proof.
-  unfold lift_transport_arrow_equation, DirectedEndpointTransportCongruence.directed_endpoint_transport_congruence.
+  unfold lift_transport_arrow_equation, DirectedEndpointTransportLaws.directed_endpoint_transport_congruence.
   rewrite subst_gencoh. cbn [sub_args map]. rewrite !subst_reflT, !subst_eqm. reflexivity.
 Qed.
 

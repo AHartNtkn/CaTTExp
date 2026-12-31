@@ -625,9 +625,6 @@ impl Checker {
         }
         let Some((ins, c)) = self.op_parts(b) else { return Ok(None) };
         let Some((cc, dc)) = self.grpd1_any(c) else { return Ok(None) };
-        if ins.is_empty() {
-            return Ok(None);
-        }
         let r = self.grpd1_inv(t, cc, dc)?;
         self.cohinv_datum += 1;
         self.datum_entries(t, r).map(Some)
@@ -673,9 +670,6 @@ impl Checker {
         }
         if let Some((ins, c)) = self.op_parts(b) {
             let Some((cc, dc)) = self.grpd1_any(c) else { return Ok(None) };
-            if ins.is_empty() {
-                return Ok(None);
-            }
             return self.grpd1_inv(t, cc, dc).map(Some);
         }
         if self.datum_target(t)? {
@@ -714,7 +708,7 @@ impl Checker {
                 return Ok(false);
             }
             if let Some((ins, c)) = self.op_parts(b) {
-                return Ok(!ins.is_empty() && self.grpd1_any(c).is_some());
+                return Ok(self.grpd1_any(c).is_some());
             }
             ty = b;
         }
@@ -878,7 +872,7 @@ impl Checker {
         }
         let Some((ins, l)) = self.op_parts(m) else { return Ok(None) };
         let Tm::Sg(SgK::Car(0), b, a) = self.st.tmd(l).clone() else { return Ok(None) };
-        if ins.is_empty() || !a.is_empty() || self.lamc_read(t).is_some() {
+        if !a.is_empty() || self.lamc_read(t).is_some() {
             return Ok(None);
         }
         let Some(legs) = self.cone_legs(b) else { return Ok(None) };

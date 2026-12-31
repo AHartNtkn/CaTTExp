@@ -51,18 +51,18 @@ is taken by main or by an open PR renames its file before merging.
 | 227 | drawn 2-cells | thread "Learn from paper's pasting geometry" |
 | 228 | the directed torus and BN ⊗ BN | thread "Learn from paper's Gray product" |
 | 229–235 | the family of the cubes and its homs at points; a slot beside a cone | "Build truncation and groupoid closure constructions", after PR 4625 |
-| 236 | use_k for k ≥ 2 with several inputs and at every level | thread "Build higher groupoid conditions" |
+| 236 | use_k for k ≥ 2 with several inputs or none and at every level | thread "Build higher groupoid conditions" |
 | 237–243 | cells in inner gaps: the ends of the free arrow and of I ⊗ U | thread "Build level 3 groupoid inverses" |
 | 244 | indexes up to rebracketing, on the strict surface | thread "Fill in more proof steps automatically" |
 | 245–249 | attached directed cells are not invertible, and add no invertible cells (S196) | thread "Learn from paper's free categories" |
 | 250 | 2-cells written as string diagrams | thread "Write 2-cells as string diagrams" |
-| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle (253), the parts of an object without an arrow (254), their first arrows (255), the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
+| 251–259 | inner gaps, continued: maps into a groupoid extend (251, 252), the triangle (253), the parts of an object without an arrow (254), their first arrows (255), the commas along composites (256), maps out of a comma over a pushout (257), the right inverse and Theorem A | thread "Build level 3 groupoid inverses" |
 | 260 | the grpd_k datum of a cone of legs, k ≥ 2 | thread "Build higher groupoid conditions" |
 | 261 | closed loops as words, for `--canon` | "Compute closed terms to canonical form" |
 | 262–269 | attached directed cells, continued: maps of families over an attached arrow, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
 | 270, 271 | interchange inside a composite; maps that preserve entries, with the comparison put in | thread "Fill in more proof steps automatically" |
-| 272–279 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
-| 280, 281 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
+| 272–289 | attached directed cells, continued: the object that joins B to C along a map, and Theorem 3 (S200) | thread "Learn from paper's free categories" |
+| 290, 291 | data of one item do not reach another; cones with 2-cells between composites | PR 4717 |
 
 ## What is kept between items
 
@@ -72,7 +72,7 @@ the memos of terms and types are kept from one item to the next. The entries
 only. So when a context opens and its entries are others than those before, the
 checker forgets the old entries, all that was built from them, and every type and
 signature that it has checked, since these may contain an inverse
-(`set_item_data` in `src/grpd.rs`; S203, vignette 280). What stays is closed (heads,
+(`set_item_data` in `src/grpd.rs`; S203, vignette 290). What stays is closed (heads,
 definitions, registered data) or is a table of terms that the elaborator has
 built. Those terms are checked again where they are used. At the end of an item
 the checker refuses a term with a variable that is not in its context, and a

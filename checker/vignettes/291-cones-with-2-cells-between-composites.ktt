@@ -1,4 +1,4 @@
--- Vignette 281. Cones whose 2-cells go between legs with or without a map after them
+-- Vignette 291. Cones whose 2-cells go between legs with or without a map after them
 -- (S155 (b)), such as comma objects: β at the 2-cell, Λ on cells and its β at a leg,
 -- rw, η (checker/src/acends.rs)
 import "prelude.ktt"

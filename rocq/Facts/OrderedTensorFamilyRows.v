@@ -266,13 +266,14 @@ Proof.
   now exists (val_total (bundled_family_value sources N F t)).
 Qed.
 
-Local Lemma el_typing_from_signature_context Σ Γ es i F :
-  derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
+Local Lemma ordinary_el_layout es i F :
   proj_of es i = None -> el_of es i = Some F ->
-  derivable Σ (j_tm (sg_ctx es ++ Γ) (fam_total F) star) /\
-  derivable Σ (j_tm (sg_ctx es ++ Γ) (fam_map F) (maps [fam_total F] (var i))).
+  exists later earlier v s,
+    es = later ++ el v s :: carrier :: earlier /\
+    i = total entry_size later + fib_size /\
+    F = Fam v s (vs (total entry_size later) fib_size).
 Proof.
-  intros context no_proj found. unfold el_of, proj_of, locate in *.
+  intros no_proj found. unfold el_of, proj_of, locate in *.
   destruct (locate_ [] es i) as [[[[a e] b] j]|] eqn:location; [|discriminate].
   destruct a as [|a0 a]; [now destruct e|].
   destruct a0, e; try discriminate found; try discriminate no_proj.
@@ -287,10 +288,22 @@ Proof.
   assert (offset : i = k + fib_size).
   { unfold k. rewrite reversed_entry_width.
     cbn [total entry_size] in width. lia. }
-  subst i. replace (k + fib_size - fib_size) with k by lia.
-  assert (suffix : skipn k (sg_ctx es) = sg_ctx (el v s :: carrier :: b)).
-  { rewrite layout. exact (signature_context_suffix (rev a) (el v s :: carrier :: b)). }
-  assert (lookup : forall j A, nth_error (sg_ctx (el v s :: carrier :: b)) j = Some A ->
+  exists (rev a), b, v, s. repeat split; try assumption.
+  rewrite offset. now replace (k + fib_size - fib_size) with k by lia.
+Qed.
+
+Local Lemma el_typing_from_signature_context Σ Γ es i F :
+  derivable Σ (j_ctx (sg_ctx es ++ Γ)) ->
+  proj_of es i = None -> el_of es i = Some F ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) (fam_total F) star) /\
+  derivable Σ (j_tm (sg_ctx es ++ Γ) (fam_map F) (maps [fam_total F] (var i))).
+Proof.
+  intros context no_proj found.
+  destruct (ordinary_el_layout es i F no_proj found) as (later & earlier & v & s & layout & -> & ->).
+  set (k := total entry_size later).
+  assert (suffix : skipn k (sg_ctx es) = sg_ctx (el v s :: carrier :: earlier)).
+  { rewrite layout. exact (signature_context_suffix later (el v s :: carrier :: earlier)). }
+  assert (lookup : forall j A, nth_error (sg_ctx (el v s :: carrier :: earlier)) j = Some A ->
       nth_error (sg_ctx es ++ Γ) (k+j) = Some A).
   { intros m A located. rewrite nth_error_app1.
     - now rewrite <- nth_error_skipn, suffix.

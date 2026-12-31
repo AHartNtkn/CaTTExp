@@ -3,6 +3,7 @@ From Stdlib Require Import Arith.PeanoNat Lia Lists.List Sorting.Permutation.
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import DirectedComplex BasisAtoms GlobeComplex Nu PlanarPieces PlanarMaps
   PlanarComplexOrder NuStrictMaps SlotPointUnits.
+From CaTTExp.Facts Require Import PlanarStructureMapFacts.
 From CaTTExp.Facts Require Import KernelPieces TreeEnumeration GeneratorGapUniqueness PlanarMapValues PlanarImageRows
   PlanarImageFunctor PlanarSemanticAction PlanarUniformAction PlanarSemanticDiagram
   PlanarDeclarationRows PlanarDeclarationAtom PlanarStructureMaps.

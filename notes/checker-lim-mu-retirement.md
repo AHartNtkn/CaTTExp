@@ -407,7 +407,7 @@ By the thread "Add limits with 2-cells to checker".
 |---|---|
 | β on cells over a first structure at bodies other than a cell entry or an identity; β at a multimap entry with an input built from X | none now |
 | β at cell entries, η and Λ on cells over a cone with 3-cells, equations between cells or entries ≡ (uniqueness is `Unit{ … }`) | 04 (β at the arrow of the pseudo pullback is now β at a leg) |
-| Inv of Λ on cells, β of Λ on cells at the 2-cell, and a list as the apex, for a cone whose 2-cells go between legs with a map after either end (β, η, Λ on cells and `rw` are built since 2026-12-30: `checker/src/acends.rs`) | none now (21 and 281 pass) |
+| Inv of Λ on cells, β of Λ on cells at the 2-cell, and a list as the apex, for a cone whose 2-cells go between legs with a map after either end (β, η, Λ on cells and `rw` are built since 2026-12-30: `checker/src/acends.rs`) | none now (21 and 291 pass) |
 | the action S(h) at ⊗, cotensor and colimit sources written out and compared with (nat)'s | 13, 22, 24, 25, 26 (now stated by `Mor`) |
 | T-lim at n = 1 with entries of dimension ≥ 4, equations between cells of type ≡, entries in an inner gap or with several inputs, or ends that are not a leg followed by maps (whole diagrams up to dimension 3 are built, vignettes 225 and 226) | none now |
 | Inv of the cube α ⊗ β ⊗ γ from Inv(α ⊗ β), found by the checker | 08 (now a term, `cubeY`, with a coherence `cubeYe` to the cube) |

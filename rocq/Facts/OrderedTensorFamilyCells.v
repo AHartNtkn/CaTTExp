@@ -1,10 +1,9 @@
 (* Def 14 (§6). Last-gap equations on a list of sources.
-   The transport terms and inverse data are supplied at their kernel types.
-   The row formation derives both transport types and the dependent comparison context. *)
+   The row formation types the canonical transport and forms its dependent comparisons. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivity ContractionReflexivityTyping EqualityCongruenceTyping
-  EqualityTelescopeFormation OrderedTensorFamilyRows OrderedTensorSources Presupposition RenamingSound
+  EqualityTelescopeFormation FamilyCommaTransportTyping OrderedTensorFamilyRows OrderedTensorSources Presupposition RenamingSound
   ProductProjectionTyping PullbackFormation ResidualFormation ResultTypeFormation
   SimultaneousWhiskDiskTyping SourceSubstitution Substitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
@@ -240,6 +239,20 @@ Proof.
   now exists (bundled_family_equation_source sources i v G m n).
 Qed.
 
+Local Lemma no_projection_after_field A r es i :
+  proj_of es i = None -> proj_of (field A r :: es) (1+i) = None.
+Proof.
+  unfold proj_of, locate.
+  change (field A r :: es) with ([field A r] ++ es).
+  change (1+i) with (total entry_size [field A r] + i).
+  rewrite RelativePlaceLookup.locate_past_prefix.
+  change (rev [field A r] ++ []) with [field A r].
+  rewrite (RelativePlaceLookup.locate_accumulated [field A r] es i).
+  destruct (locate_ [] es i) as [[[[newer d] earlier] offset]|]; [|easy].
+  destruct newer as [|head rest], d; try easy.
+  destruct head; easy.
+Qed.
+
 Theorem bundled_family_equation_row_formed Σ Γ es sources records i v G m n w c inv1 inv2 total_record :
   definitions_ok Σ ->
   placed FirstOnly [] [] None (Sg First es) -> first_signature_over Σ Γ es ->
@@ -253,14 +266,13 @@ Theorem bundled_family_equation_row_formed Σ Γ es sources records i v G m n w 
   let annotation := over_cell (wk 1 w) (wk 1 c) [wk 1 inv2; wk 1 inv1] total_record in
   let Ξ := sg_ctx prefix ++ Γ in
   let T := cell_transport prefix in
-  derivable Σ (j_tm Ξ (fst_ T) (pT T)) -> derivable Σ (j_tm Ξ (snd_ T) (ty_at (pS T) (fst_ T))) ->
   derivable Σ (j_tm Ξ (wk 1 w) (pT T)) -> derivable Σ (j_tm Ξ (wk 1 c) (ty_at (pS T) (wk 1 w))) ->
   Forall (derivable Σ) (inverse_ok Ξ prefix annotation) ->
   Forall (fun X => recorded prefix X total_record) (inputs (view (pT T))) ->
   first_signature_over Σ Γ (bundled_family_equation_row es sources records i m n w c inv1 inv2 total_record).
 Proof.
   intros checked ordinary formed source_places source_records carrier no_proj el Δ source_types m_type n_type
-    prefix annotation Ξ T transport_map transport_proj value_map value_proj inverse record.
+    prefix annotation Ξ T value_map value_proj inverse record.
   inversion formed as [? _ premises]; subst. clear formed.
   inversion ordinary as [mode vis hid bz P entries full closed_prefix]; subst.
   assert (target_type : derivable Σ (j_tm Δ (var i) star)).
@@ -282,7 +294,12 @@ Proof.
     (Forall_inv premises) no_proj el) as [E_type p_type].
   apply maps_formation_iff in U_type as [_ [_ sources_formed]].
   destruct (OrderedTensorFamilyRows.el_projections_weakened _ _ _ 1 el) as [total_shift map_shift].
-  assert (transport_types : derivable Σ (j_ty Ξ (pT T)) /\ derivable Σ (j_ty (pT T :: Ξ) (pS T))).
+  assert (el_shift : el_of prefix (1+i) = Some (Fam v After (map (wk 1) G))).
+  { exact (RelativeElAtCut.el_of_shifted_present [field A [r]] es i (Fam v After G) el). }
+  destruct (el_comma_lift_typed Σ Γ prefix (1+i) v After (map (wk 1) G)
+    prefix_context (no_projection_after_field A [r] es i no_proj) el_shift) as [α' o'].
+  assert (transport_formed : derivable Σ (j_ty Ξ (pT T)) /\ derivable Σ (j_ty (pT T :: Ξ) (pS T)) /\
+      derivable Σ (j_tm Ξ (fst_ T) (pT T)) /\ derivable Σ (j_tm Ξ (snd_ T) (ty_at (pS T) (fst_ T)))).
   { unfold T, Ξ, prefix.
     rewrite (bundled_family_transport_unfold es sources records i v G m n el). cbn zeta.
     pose proof (weaken_typed_term_aligned Σ Δ [A] _ _ checked prefix_context (Forall_inv sources_formed)) as source'.
@@ -291,22 +308,26 @@ Proof.
     pose proof (weaken_typed_term_aligned Σ Δ [A] _ _ checked prefix_context p_type) as p'.
     pose proof (weaken_typed_term_aligned Σ Δ [A] _ _ checked prefix_context m_lift) as m'.
     pose proof (weaken_typed_term_aligned Σ Δ [A] _ _ checked prefix_context n_lift) as n'.
+    pose proof (variable_derivable Σ (A :: Δ) 0 A prefix_context eq_refl) as equation.
     change (derivable Σ (j_tm (A :: Δ) (wk 1 (fam_map (Fam v After G)))
       (maps [wk 1 (fam_total (Fam v After G))] (wk 1 (var i))))) in p'.
     change (derivable Σ (j_tm (A :: Δ) (wk 1 (fam_total (Fam v After G))) star)) in E'.
     rewrite <- total_shift in E', p'. rewrite <- map_shift in p'.
     destruct v.
-    - exact (transport_pair_types_formed Σ (A :: Δ) _ _ Cocart (map (wk 1) G) _ _ _
-        checked source' target' E' p' m' n').
-    - exact (transport_pair_types_formed Σ (A :: Δ) _ _ Cart (map (wk 1) G) _ _ _
-        checked source' target' E' p' n' m'). }
-  destruct transport_types as [base_type dependent_type].
+    - destruct (transport_pair_types_formed Σ (A :: Δ) _ _ Cocart (map (wk 1) G) _ _ (var 0)
+        checked source' target' E' p' m' n') as [base fiber].
+      exact (conj base (conj fiber (comma_eq_transport_typed Σ (A :: Δ) Cocart (map (wk 1) G) _ _ _ _ _
+        checked E' source' target' p' m' n' equation α' o'))).
+    - destruct (transport_pair_types_formed Σ (A :: Δ) _ _ Cart (map (wk 1) G) _ _ (var 0)
+        checked source' target' E' p' n' m') as [base fiber].
+      exact (conj base (conj fiber (comma_eq_transport_typed Σ (A :: Δ) Cart (map (wk 1) G) _ _ _ _ _
+        checked E' source' target' p' n' m' equation α' o'))). }
+  destruct transport_formed as (base_type & dependent_type & transport_map & transport_proj).
   assert (field_ok : entry_ok FirstOnly [] [] None es (field A [r])).
   { apply ok_field; [exact closed_prefix|exact I| | |now intros _].
     - constructor; [now apply ordered_tensor_source_recorded|constructor].
     - apply between_first; [reflexivity|rewrite app_nil_r|exact carrier].
       constructor; [now apply ordered_tensor_source_covariant|constructor]. }
-  pose proof (RelativeElAtCut.el_of_shifted_present [field A [r]] es i (Fam v After G) el) as el_shift.
   assert (over_ok : entry_ok FirstOnly [] [] None prefix annotation).
   { unfold annotation. eapply ok_over_cell with (k := Eq) (g := 1) (v := v) (s := After)
       (A := maps [wk 1 (ordered_tensor_source sources)] (var (1+i)))

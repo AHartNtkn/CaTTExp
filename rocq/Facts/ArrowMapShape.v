@@ -42,7 +42,7 @@ Qed.
 Lemma product_square_first_reindex R S X m :
   at_arrow (the_I 1) (map_cel [R; I_; I_; S] X m) =
   at_arrow (the_I 1) (Cel (arr_hom [R] [I_; S] X []) m).
-Proof. reflexivity. Qed.
+Proof. lazy. reflexivity. Qed.
 
 Lemma product_square_first_hom R S X m :
   let c := Cel (arr_hom [R] [I_; S] X []) m in

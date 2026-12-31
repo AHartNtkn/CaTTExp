@@ -173,19 +173,22 @@ Proof.
   - apply IH.
 Qed.
 
+Local Definition identity_entry d e rest args earlier :=
+  match e with
+  | el _ _ =>
+      let '(X, E, p) := el_at rest (argument_terms args) in
+      let '(l, r) := compute_self_pull E X p in
+      r :: l :: swap_one E X p :: id_ob E :: earlier
+  | _ => fold_left (fun acc j => identity_component d rest e j args acc :: acc)
+      (seq 0 (mor_size e)) earlier
+  end.
+
 Local Fixpoint shared_identities d es args :=
   match es with
   | [] => []
   | e :: rest =>
-      let earlier := shared_identities d rest (skip_arguments (entry_size e) args) in
-      match e with
-      | el _ _ =>
-          let '(X, E, p) := el_at rest (argument_terms args) in
-          let '(l, r) := compute_self_pull E X p in
-          r :: l :: swap_one E X p :: id_ob E :: earlier
-      | _ => fold_left (fun acc j => identity_component d rest e j args acc :: acc)
-          (seq 0 (mor_size e)) earlier
-      end
+      identity_entry d e rest args
+        (shared_identities d rest (skip_arguments (entry_size e) args))
   end.
 
 Local Lemma shared_identities_eq d es args :
@@ -194,7 +197,7 @@ Local Lemma shared_identities_eq d es args :
 Proof.
   revert args. induction es as [|e rest IH]; intros args correct; [reflexivity|].
   cbn [shared_identities one_mor]. rewrite IH by now apply skip_arguments_correct.
-  destruct e.
+  destruct e; cbn [identity_entry].
   all: try lazymatch goal with
     |- fold_left _ _ _ = fold_left _ _ _ => now apply fold_identity_components end.
   destruct (el_at rest (argument_terms args)) as [[X E] p] eqn:components.
@@ -208,6 +211,43 @@ Local Definition contraction_identities d es σ := shared_identities d es (plain
 Local Lemma contraction_identities_eq d es σ :
   contraction_identities d es σ = one_mor d es σ.
 Proof. apply shared_identities_eq, plain_arguments_correct. Qed.
+
+Local Fixpoint skip_shared_identities d es args k :=
+  match es with
+  | [] => []
+  | e :: rest =>
+      let older := skip_arguments (entry_size e) args in
+      if mor_size e <=? k then skip_shared_identities d rest older (k - mor_size e)
+      else skipn k (identity_entry d e rest args (shared_identities d rest older))
+  end.
+
+Local Lemma skip_shared_identities_eq d es args k :
+  argument_weakenings_correct args ->
+  skip_shared_identities d es args k = skipn k (shared_identities d es args).
+Proof.
+  revert args k. induction es as [|e rest IH]; intros args k correct.
+  - now destruct k.
+  - cbn [skip_shared_identities shared_identities].
+    destruct (mor_size e <=? k) eqn:older; [|reflexivity].
+    rewrite IH by now apply skip_arguments_correct.
+    change (skipn (k - mor_size e) (shared_identities d rest (skip_arguments (entry_size e) args)) =
+      skipn k (shared_identities d (e :: rest) args)).
+    rewrite !shared_identities_eq by now (assumption || apply skip_arguments_correct).
+    cbn [one_mor skip_arguments argument_terms].
+    clear IH.
+    apply Nat.leb_le in older.
+    set (push := fun xs j => one_comp d rest e j (argument_terms args) xs :: xs).
+    assert (width : forall js acc, skipn (length js) (fold_left push js acc) = acc).
+    { induction js as [|j js IH]; intro acc; [reflexivity|].
+      change (skipn (1 + length js) (fold_left push js (push acc j)) = acc).
+      now rewrite <- skipn_skipn, IH. }
+    assert (split : k - mor_size e + mor_size e = k) by lia.
+    rewrite <- split at 2.
+    rewrite <- (skipn_skipn (k - mor_size e) (mor_size e)).
+    pose proof (width (seq 0 (mor_size e))
+      (one_mor d rest (skipn (entry_size e) (argument_terms args)))) as drop.
+    rewrite length_seq in drop. now rewrite drop.
+Qed.
 
 Local Definition delayed_object_source d es σ (h : list suspended_term) t :=
   match source_comp_index es t with
@@ -314,14 +354,17 @@ Proof.
   - apply IH. now apply skip_arguments_correct.
 Qed.
 
+Local Definition delayed_morphism_row P σ τ ones n i :=
+  delayed_morphism_type (dir_of P) (entries (wk_sg i P)) i (plain_arguments (wks i σ)) (wks i τ)
+    (vs 0 i) (map (fun t => delay_term (fun _ => wk (i + n) t)) ones).
+
 Local Definition delayed_morphism_context P σ τ ones n :=
-  map (fun i => delayed_morphism_type (dir_of P) (entries (wk_sg i P)) i (plain_arguments (wks i σ)) (wks i τ)
-    (vs 0 i) (map (fun t => delay_term (fun _ => wk (i + n) t)) ones)) (rev (seq 0 (sg_mor P))).
+  map (delayed_morphism_row P σ τ ones n) (rev (seq 0 (sg_mor P))).
 
 Local Lemma delayed_morphism_context_eq P σ τ ones n :
   delayed_morphism_context P σ τ ones n = mor_ctx P σ τ (wks n ones).
 Proof.
-  unfold delayed_morphism_context, mor_ctx. apply map_ext. intro i.
+  unfold delayed_morphism_context, mor_ctx. apply map_ext. intro i. unfold delayed_morphism_row.
   destruct P as [d es].
   rewrite delayed_morphism_type_eq by apply plain_arguments_correct.
   cbn [argument_terms plain_arguments].
@@ -375,10 +418,33 @@ Local CoFixpoint delay_identities (make : unit -> list tm) : suspended_identitie
 Local Definition force_identities identities :=
   match identities with suspend_identities terms => terms end.
 
-Local Definition rebuilt_morphism_context P σ τ n :=
+Local Fixpoint indexed_identities d es args : suspended_identities * (nat -> list tm) :=
+  match es with
+  | [] => (delay_identities (fun _ => []), fun _ => [])
+  | e :: rest =>
+      let '(earlier, find) := indexed_identities d rest (skip_arguments (entry_size e) args) in
+      let here := delay_identities (fun _ => identity_entry d e rest args (force_identities earlier)) in
+      (here, fun k => if mor_size e <=? k then find (k - mor_size e)
+                      else skipn k (force_identities here))
+  end.
+
+Local Lemma indexed_identities_exact d es args :
+  force_identities (fst (indexed_identities d es args)) = shared_identities d es args /\
+  forall k, snd (indexed_identities d es args) k = skip_shared_identities d es args k.
+Proof.
+  revert args. induction es as [|e rest IH]; intro args; [now split|].
+  cbn [indexed_identities skip_shared_identities shared_identities].
+  specialize (IH (skip_arguments (entry_size e) args)).
+  destruct (indexed_identities d rest (skip_arguments (entry_size e) args)) as [earlier find].
+  cbn [fst snd force_identities] in IH |- *.
+  destruct IH as [full selected]. split; [now rewrite full|].
+  intro k. destruct (mor_size e <=? k); [apply selected|now rewrite full].
+Qed.
+
+Local Definition rebuilt_morphism_rows P σ τ n :=
   let generic_source := leqb eqtm σ (gens P) in
   let generic_target := (n =? 0) && leqb eqtm τ (gens P) in
-  map (fun i =>
+  fun i =>
     let scoped := wk_sg (i + n) P in
     let source := if generic_source then generator_arguments scoped else plain_arguments (wks (i + n) σ) in
     let target := if generic_target then gens scoped else wks i τ in
@@ -386,8 +452,10 @@ Local Definition rebuilt_morphism_context P σ τ n :=
       (fun _ => shared_identities (dir_of P) (entries scoped) source) in
     delayed_morphism_type (dir_of P) (entries scoped) i source target (vs 0 i)
       (map (fun j => delay_term (fun _ => nth j (force_identities identities) (var 0)))
-        (seq 0 (sg_mor P))))
-    (rev (seq 0 (sg_mor P))).
+        (seq 0 (sg_mor P))).
+
+Local Definition rebuilt_morphism_context P σ τ n :=
+  map (rebuilt_morphism_rows P σ τ n) (rev (seq 0 (sg_mor P))).
 
 Local Lemma enumerate_identities ts :
   map (fun i => nth i ts (var 0)) (seq 0 (length ts)) = ts.
@@ -426,7 +494,7 @@ Proof.
     apply Nat.eqb_eq in zero as ->. cbn [andb]. rewrite Nat.add_0_r.
     destruct (leqb eqtm τ (gens P)) eqn:same; [|reflexivity].
     apply (Logic.proj1 (leqb_eq _ eqtm_eq _ _)) in same as ->. symmetry. apply wks_gens. }
-  apply map_ext. intro i.
+  apply map_ext. intro i. unfold rebuilt_morphism_rows, delayed_morphism_row.
   rewrite target, !delayed_morphism_type_eq by first [apply shifts | apply plain_arguments_correct].
   rewrite shared_identities_eq by apply shifts.
   rewrite !source. cbn [argument_terms plain_arguments].
@@ -467,9 +535,59 @@ Proof.
   - now rewrite delayed_morphism_context_eq, wks_zero, contraction_identities_eq.
 Qed.
 
+Local Definition morphism_row_at P row i :=
+  match nth_error (rev (seq 0 (sg_mor P))) i with
+  | Some component => row component
+  | None => star
+  end.
+
+Local Lemma morphism_row_at_eq P row i :
+  morphism_row_at P row i = nth i (map row (rev (seq 0 (sg_mor P)))) star.
+Proof.
+  unfold morphism_row_at. destruct nth_error as [component|] eqn:found.
+  - symmetry. eapply nth_error_nth. now rewrite nth_error_map, found.
+  - symmetry. apply nth_error_nth_None. now rewrite nth_error_map, found.
+Qed.
+
+Local Definition computed_lift_row P σ τ :=
+  if first_or_last_depth_b P then morphism_row_at P (rebuilt_morphism_rows P σ τ 0)
+  else morphism_row_at P
+    (delayed_morphism_row P σ τ (contraction_identities (dir_of P) (entries P) σ) 0).
+
+Local Lemma computed_lift_row_eq P σ τ i :
+  computed_lift_row P σ τ i = nth i (computed_lift_context P σ τ) star.
+Proof.
+  unfold computed_lift_row, computed_lift_context, rebuilt_morphism_context, delayed_morphism_context.
+  destruct (first_or_last_depth_b P); apply morphism_row_at_eq.
+Qed.
+
+Local Definition lift_point_suffix P s i :=
+  map (lft P s) (skipn i (rev (seq 0 (sg_mor P)))).
+
+Local Definition mor_point_suffix P s :=
+  let width := sg_mor P in
+  let find := snd (indexed_identities (dir_of P) (entries P) (plain_arguments s)) in
+  fun i => if i <? width then find i ++ s else skipn (i - width) s.
+
+Local Lemma mor_point_suffix_eq P s i :
+  mor_point_suffix P s i = skipn i (contraction_identities (dir_of P) (entries P) s ++ s).
+Proof.
+  assert (width : length (contraction_identities (dir_of P) (entries P) s) = sg_mor P).
+  { unfold sg_mor. now rewrite contraction_identities_eq, one_mor_length. }
+  unfold mor_point_suffix. rewrite skipn_app, width.
+  destruct (i <? sg_mor P) eqn:inside.
+  - apply Nat.ltb_lt in inside.
+    replace (i - sg_mor P) with 0 by lia. cbn [skipn].
+    unfold contraction_identities.
+    destruct (indexed_identities_exact (dir_of P) (entries P) (plain_arguments s)) as [_ selected].
+    rewrite selected.
+    now rewrite skip_shared_identities_eq by apply plain_arguments_correct.
+  - apply Nat.ltb_ge in inside. rewrite (@skipn_all2 _ i (contraction_identities (dir_of P) (entries P) s)) by now rewrite width. reflexivity.
+Qed.
+
 Local Definition compute_contraction_with {A}
     (package : list judgment -> (unit -> nat) -> (unit -> list ty) -> (unit -> list tm) ->
-      (list ty -> ty -> judgment) -> A) Γ E :=
+      (unit -> nat -> ty) -> (unit -> nat -> list tm) -> (list ty -> ty -> judgment) -> A) Γ E :=
   match E with
   | eLift P s =>
       let Δ := sg_ctx (entries P) in
@@ -479,6 +597,7 @@ Local Definition compute_contraction_with {A}
       option_map (fun ps =>
         package (j_side (s_signature P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
           (fun _ => sg_mor P) (fun _ => computed_lift_context P σ τ) (fun _ => lifts P s (sg_mor P))
+          (fun _ => computed_lift_row P σ τ) (fun _ => lift_point_suffix P s)
           (fun _ C => j_side (s_maps C))) (shared_subst_ok Γ s Δ)
   | eMor P s =>
       let Δ := sg_ctx (entries P) in
@@ -490,14 +609,23 @@ Local Definition compute_contraction_with {A}
           else delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) (force_identities ones) n in
         package (j_side (s_any P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
           (fun _ => sg_mor P + length Δ) (fun _ => types tt ++ Δ) (fun _ => force_identities ones ++ s)
-          (fun E C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
+          (fun _ =>
+            let select :=
+              if any_signature_depth_b P then morphism_row_at P (rebuilt_morphism_rows P s (vs 0 n) n)
+              else morphism_row_at P
+                (delayed_morphism_row (wk_sg n P) (wks n s) (vs 0 n)
+                  (force_identities ones) n) in
+            let width := sg_mor P in
+            fun i => if i <? width then select i else nth (i - width) Δ star)
+          (fun _ => mor_point_suffix P s) (fun E C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
   | _ => option_map (fun K =>
       package (premises K) (fun _ => length (telescope K)) (fun _ => telescope K) (fun _ => point_ K)
+        (fun _ i => nth i (telescope K) star) (fun _ i => skipn i (point_ K))
         (fun _ => condition K)) (contracts_to Γ E)
   end.
 
 Definition compute_contraction Γ E :=
-  compute_contraction_with (fun ps _ types point condition =>
+  compute_contraction_with (fun ps _ types point _ _ condition =>
     let telescope := types tt in Contraction ps telescope (point tt) (condition telescope)) Γ E.
 
 CoInductive suspended_telescope := suspend_telescope (types : list ty).
@@ -508,11 +636,32 @@ Local CoFixpoint delay_telescope (make : unit -> list ty) : suspended_telescope 
 Definition force_telescope ts :=
   match ts with suspend_telescope types => types end.
 
-Definition force_contraction_point := force_identities.
+CoInductive suspended_row_selection := suspend_row_selection (select : nat -> ty).
+
+Local CoFixpoint delay_row_selection (build : unit -> nat -> ty) : suspended_row_selection :=
+  suspend_row_selection (build tt).
+
+Local Definition force_row_selection rows :=
+  match rows with suspend_row_selection select => select end.
+
+Local Definition prepared_rows Γ E :=
+  compute_contraction_with (fun ps width types _ row suffix _ =>
+    let select := delay_row_selection row in
+    (ps, width tt, delay_telescope types, (fun i => force_row_selection select i), suffix tt)) Γ E.
+
+CoInductive suspended_row := suspend_row (A : ty).
+
+Local CoFixpoint delay_row (build : unit -> ty) : suspended_row := suspend_row (build tt).
+
+Local Definition force_row row :=
+  match row with suspend_row A => A end.
 
 Definition prepare_contraction Γ E :=
-  compute_contraction_with (fun ps width types point _ =>
-    (ps, width tt, delay_telescope types, delay_identities point)) Γ E.
+  option_map (fun '(ps, width, _, row, suffix) =>
+    let cells := map (fun i => delay_row (fun _ => row i)) (seq 0 width) in
+    (ps, width, delay_telescope (fun _ => map force_row cells),
+      (fun i => force_row (nth i cells (delay_row (fun _ => star)))), suffix))
+    (prepared_rows Γ E).
 
 Local Lemma delayed_morphism_context_width P σ τ ones n :
   length (delayed_morphism_context P σ τ ones n) = sg_mor P.
@@ -530,22 +679,86 @@ Proof.
   - apply delayed_morphism_context_width.
 Qed.
 
-Lemma prepare_contraction_eq Γ E :
-  prepare_contraction Γ E = option_map (fun K =>
-    (premises K, length (telescope K), delay_telescope (fun _ => telescope K),
-      delay_identities (fun _ => point_ K))) (compute_contraction Γ E).
+Definition prepared_rows_spec prepared computed : Prop :=
+  match prepared, computed with
+  | Some (ps, width, types, row, suffix), Some K =>
+      ps = premises K /\ width = length (telescope K) /\
+      types = delay_telescope (fun _ => telescope K) /\
+      (forall i, row i = nth i (telescope K) star /\ suffix i = skipn i (point_ K))
+  | None, None => True
+  | _, _ => False
+  end.
+
+Local Lemma prepared_rows_exact Γ E : prepared_rows_spec (prepared_rows Γ E) (compute_contraction Γ E).
 Proof.
+  unfold prepared_rows_spec.
   destruct E as [|P s|P s| | ];
-    cbn [prepare_contraction compute_contraction compute_contraction_with];
+    cbn [prepared_rows compute_contraction compute_contraction_with];
     try solve [now destruct contracts_to as [[ps types point condition]|]].
   - destruct (dir_of P); destruct (shared_subst_ok Γ s (sg_ctx (entries P)));
-      cbn [option_map premises telescope point_]; try reflexivity.
-    all: now rewrite computed_lift_context_width.
+      cbn [option_map premises telescope point_]; try exact I.
+    all: rewrite computed_lift_context_width; repeat (split; [reflexivity|]); intro i; split.
+    all: first [apply computed_lift_row_eq | unfold lift_point_suffix, lifts; now rewrite skipn_map].
   - destruct (shared_subst_ok Γ s (sg_ctx (entries P)));
-      cbn [option_map premises telescope point_]; [|reflexivity].
-    rewrite length_app. destruct (any_signature_depth_b P).
-    + now rewrite rebuilt_morphism_context_width.
-    + now rewrite delayed_morphism_context_width, RuleWidths.wk_signature_mor_length.
+      cbn [option_map premises telescope point_]; [|exact I].
+    set (Δ := sg_ctx (entries P)).
+    set (n := sg_size P).
+    set (ones := contraction_identities (dir_of P) (entries P) s).
+    assert (shift_width : sg_mor (wk_sg n P) = sg_mor P)
+      by apply RuleWidths.wk_signature_mor_length.
+    destruct (any_signature_depth_b P) eqn:placement.
+    + rewrite length_app, rebuilt_morphism_context_width.
+      repeat (split; [reflexivity|]). intro i. split; [cbn [force_row_selection delay_row_selection]|apply mor_point_suffix_eq].
+      destruct (i <? sg_mor P) eqn:inside.
+      * rewrite app_nth1 by (rewrite rebuilt_morphism_context_width; now apply Nat.ltb_lt).
+        apply morphism_row_at_eq.
+      * rewrite app_nth2 by (rewrite rebuilt_morphism_context_width; now apply Nat.ltb_ge).
+        now rewrite rebuilt_morphism_context_width.
+    + rewrite length_app, delayed_morphism_context_width, shift_width.
+      repeat (split; [reflexivity|]). intro i. split; [cbn [force_row_selection delay_row_selection]|apply mor_point_suffix_eq].
+      destruct (i <? sg_mor P) eqn:inside.
+      * rewrite app_nth1 by (rewrite delayed_morphism_context_width, shift_width; now apply Nat.ltb_lt).
+        unfold morphism_row_at, delayed_morphism_context. rewrite shift_width.
+        unfold force_identities. change (match nth_error (rev (seq 0 (sg_mor P))) i with
+          | Some component => delayed_morphism_row (wk_sg n P) (wks n s) (vs 0 n) ones n component
+          | None => star
+          end = nth i (map (delayed_morphism_row (wk_sg n P) (wks n s) (vs 0 n) ones n)
+            (rev (seq 0 (sg_mor P)))) star).
+        rewrite <- shift_width. apply morphism_row_at_eq.
+      * rewrite app_nth2 by (rewrite delayed_morphism_context_width, shift_width; now apply Nat.ltb_ge).
+        now rewrite delayed_morphism_context_width, shift_width.
+Qed.
+
+Definition prepared_contraction_spec Γ E : Prop :=
+  prepared_rows_spec (prepare_contraction Γ E) (compute_contraction Γ E).
+
+Lemma prepare_contraction_exact Γ E : prepared_contraction_spec Γ E.
+Proof.
+  pose proof (prepared_rows_exact Γ E) as exact_rows.
+  unfold prepared_contraction_spec, prepare_contraction, prepared_rows_spec in *.
+  destruct (prepared_rows Γ E) as [[[[[ps width] types] row] suffix]|],
+    (compute_contraction Γ E) as [K|]; try contradiction; [|exact I].
+  cbn [option_map]. destruct exact_rows as [-> [-> [_ exact_row]]].
+  assert (same : map row (seq 0 (length (telescope K))) = telescope K).
+  { apply nth_ext with (d := star) (d' := star).
+    - now rewrite length_map, length_seq.
+    - intros i inside. rewrite length_map, length_seq in inside.
+      assert (found : nth_error (seq 0 (length (telescope K))) i = Some i).
+      { rewrite nth_error_nth' with (d := 0) by now rewrite length_seq.
+        now rewrite seq_nth. }
+      erewrite nth_error_nth by now rewrite nth_error_map, found.
+      apply exact_row. }
+  split; [reflexivity|]. split; [reflexivity|]. split.
+  - rewrite map_map.
+    change (delay_telescope (fun _ => map row (seq 0 (length (telescope K)))) =
+      delay_telescope (fun _ => telescope K)). now rewrite same.
+  - intro i. split; [|apply exact_row].
+    rewrite <- (map_nth force_row).
+    change (nth i (map force_row
+      (map (fun j => delay_row (fun _ => row j)) (seq 0 (length (telescope K))))) star
+      = nth i (telescope K) star).
+    rewrite map_map. change (nth i (map row (seq 0 (length (telescope K)))) star = nth i (telescope K) star).
+    now rewrite same.
 Qed.
 
 Lemma compute_contraction_eq Γ E : compute_contraction Γ E = contracts_to Γ E.

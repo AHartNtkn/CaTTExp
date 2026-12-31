@@ -23,19 +23,30 @@ Definition gens_ok Γ P := map (fun i => T Γ (gen P i)) (seq 0 (sg_size P)).
 Definition lifts_ok Γ P s := map (fun i => T Γ (lft P s i)) (seq 0 (sg_mor P)).
 (* The contraction point uses the same types as the rule. Delay each
    instantiation until its test is selected. *)
-Local Definition contraction_point_test Γ types terms i : test :=
+Local Definition contraction_point_test Γ (row : nat -> ty) (suffix : nat -> list tm) i : test :=
   fun _ =>
-    let points := force_contraction_point terms in
-    Check_judgment (j_tm Γ (nth i points (v 0))
-      (shared_sub_ty (skipn (S i) points) (nth i (force_telescope types) star))).
+    let points := suffix i in
+    Check_judgment (j_tm Γ (hd (v 0) points)
+      (shared_sub_ty (tl points) (row i))).
 
 Definition contraction_ok Γ E :=
   match prepare_contraction Γ E with
   | None => [J (j_tm [] (v 0) star)]
-  | Some (ps, width, types, terms) =>
+  | Some (ps, width, types, row, suffix) =>
       map J ps ++ (fun _ => Check_judgment (j_ctx (force_telescope types ++ Γ))) ::
-      map (contraction_point_test Γ types terms) (rev (seq 0 width))
+      map (contraction_point_test Γ row suffix) (rev (seq 0 width))
   end.
+
+Local Lemma hd_skipn_nth A (l : list A) i d : hd d (skipn i l) = nth i l d.
+Proof.
+  replace i with (i + 0) at 2 by apply Nat.add_0_r.
+  rewrite <- nth_skipn. now destruct (skipn i l).
+Qed.
+
+Local Lemma tl_skipn_succ A (l : list A) i : tl (skipn i l) = skipn (S i) l.
+Proof.
+  rewrite <- (skipn_skipn 1 i). now destruct (skipn i l).
+Qed.
 
 Lemma contraction_ok_eq Γ E :
   contraction_ok Γ E =
@@ -48,15 +59,16 @@ Lemma contraction_ok_eq Γ E :
         (rev (seq 0 (length (telescope K))))
   end.
 Proof.
-  unfold contraction_ok.
-  rewrite prepare_contraction_eq, compute_contraction_eq.
-  destruct contracts_to as [K|]; [|reflexivity]. cbn [option_map].
+  pose proof (prepare_contraction_exact Γ E) as exact_views.
+  unfold prepared_contraction_spec, prepared_rows_spec in exact_views. unfold contraction_ok.
+  rewrite <- compute_contraction_eq.
+  destruct (prepare_contraction Γ E) as [[[[[ps width] types] row] suffix]|],
+    (compute_contraction Γ E) as [K|]; try contradiction; [|reflexivity].
+  destruct exact_views as [-> [-> [-> exact_point]]].
   f_equal. f_equal. apply map_ext. intro i.
-  change (J (j_tm Γ (nth i (point_ K) (v 0))
-            (shared_sub_ty (skipn (S i) (point_ K)) (nth i (telescope K) star))) =
-          J (j_tm Γ (nth i (point_ K) (v 0))
-            ((nth i (telescope K) star)[^ skipn (S i) (point_ K)]))).
-  now rewrite shared_sub_ty_eq.
+  unfold contraction_point_test, J.
+  destruct (exact_point i) as [-> ->].
+  now rewrite hd_skipn_nth, tl_skipn_succ, shared_sub_ty_eq.
 Qed.
 
 (* (mor) and (lift) at the generic structure of P. The points are 1_υ and the lift [υ], so all their components are checked *)

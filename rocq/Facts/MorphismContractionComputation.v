@@ -123,14 +123,19 @@ Local Definition shared_gen_C d es a args ones :=
   ty_of (hom_of (along self_pull d (entries (wk_sg K (Sg d es)))
     (wk_atom n K a) (weaken_arguments args K) (vs m n) (vs 0 m) (wks K ones) (var 0))).
 
+Local Lemma shared_gen_C_unfiltered_eq d es a args ones :
+  argument_weakenings_correct args ->
+  shared_gen_C d es a args ones = gen_C self_pull d es a (argument_terms args) ones.
+Proof.
+  intro correct. unfold shared_gen_C, gen_C. cbn zeta. now rewrite correct.
+Qed.
+
 Local Lemma shared_gen_C_eq d es a args ones :
   argument_weakenings_correct args ->
   shared_gen_C d es a args (motive_identities a ones) =
     gen_C self_pull d es a (argument_terms args) (ones tt).
 Proof.
-  intro correct. rewrite <- gen_C_motive_identities.
-  unfold shared_gen_C, gen_C. cbn zeta.
-  now rewrite correct.
+  intro correct. rewrite <- gen_C_motive_identities. now apply shared_gen_C_unfiltered_eq.
 Qed.
 
 Local Definition identity_component d es e j args ones :=
@@ -805,9 +810,9 @@ Proof.
   apply skipn_fold_cons.
 Qed.
 
-(* Fields already choose the identity prefix from their recorded sources.
-   For the other composite entries, build only the preceding components. *)
-Fixpoint compute_lift_type d es i σ τ h : ty :=
+(* Use the retained generator origin for the source throughout a lift. *)
+Local Fixpoint compute_lift_component d es i source τ h : ty :=
+  let σ := argument_terms source in
   match es with
   | [] => star
   | e :: rest =>
@@ -817,32 +822,54 @@ Fixpoint compute_lift_type d es i σ τ h : ty :=
         match e, j with
         | carrier, _ | el _ _, _ => comp_ty d rest e j σ τ h []
         | field A r, 0 =>
-            field_component d rest A r (tl σ) (tl τ) h (hd (var 0) σ) (hd (var 0) τ)
+            let older := skip_arguments 1 source in
+            let atom := Atom A (with_records (inputs (view A)) r) in
+            field_component d rest A r (argument_terms older) (tl τ) h
+              (hd (var 0) σ) (hd (var 0) τ) (shared_gen_C d rest atom older [])
         | _, _ =>
             let ones := preceding_identities d rest e j σ in
-            delayed_component d rest e j (plain_arguments σ) τ h (map (fun t => delay_term (fun _ => t)) ones)
+            delayed_component d rest e j source τ h (map (fun t => delay_term (fun _ => t)) ones)
         end
-      else compute_lift_type d rest i (skipn (entry_size e) σ) (skipn (entry_size e) τ) h
+      else compute_lift_component d rest i (skip_arguments (entry_size e) source) (skipn (entry_size e) τ) h
   end.
 
-Lemma compute_lift_type_eq d es i σ τ h :
-  compute_lift_type d es i σ τ h = mor_ty d es i σ τ h (one_mor d es σ).
+Local Lemma compute_lift_component_eq d es i source τ h :
+  argument_weakenings_correct source ->
+  compute_lift_component d es i source τ h =
+    mor_ty d es i (argument_terms source) τ h (one_mor d es (argument_terms source)).
 Proof.
-  revert σ τ. induction es as [|e rest IH]; intros σ τ; [reflexivity|].
-  cbn [compute_lift_type mor_ty]. destruct (total mor_size rest <=? i).
+  revert source τ. induction es as [|e rest IH]; intros source τ correct; [reflexivity|].
+  cbn [compute_lift_component mor_ty]. destruct (total mor_size rest <=? i).
   - assert (fallback : forall e j,
-        delayed_component d rest e j (plain_arguments σ) τ h
-          (map (fun t => delay_term (fun _ => t)) (preceding_identities d rest e j σ)) =
-        comp_ty d rest e j σ τ h (skipn (mor_size e - j) (one_mor d (e :: rest) σ))).
-    { intros e' j. rewrite delayed_component_eq, map_map by apply plain_arguments_correct. cbn [force_term].
+        delayed_component d rest e j source τ h
+          (map (fun t => delay_term (fun _ => t)) (preceding_identities d rest e j (argument_terms source))) =
+        comp_ty d rest e j (argument_terms source) τ h
+          (skipn (mor_size e - j) (one_mor d (e :: rest) (argument_terms source)))).
+    { intros e' j. rewrite delayed_component_eq, map_map by assumption. cbn [force_term].
       now rewrite map_id, preceding_identities_eq. }
     destruct e; cbv beta iota zeta.
     all: try lazymatch goal with
     | |- delayed_component _ _ _ _ _ _ _ _ = _ => apply fallback
-    | |- comp_ty _ _ _ _ _ _ _ _ = comp_ty _ _ _ _ _ _ _ _ => reflexivity
+    | |- comp_ty _ _ _ _ _ _ _ _ = _ => reflexivity
     end.
     destruct (i - total mor_size rest); [|apply fallback].
-    rewrite field_component_eq. cbn [comp_ty cut part_ty part_sources entry_size mor_size].
-    now destruct σ, τ.
-  - rewrite skipn_one_mor_entry. apply IH.
+    rewrite field_component_eq by (apply shared_gen_C_unfiltered_eq; now apply skip_arguments_correct).
+    cbn [comp_ty cut part_ty part_sources entry_size mor_size skip_arguments argument_terms].
+    now destruct (argument_terms source), τ.
+  - rewrite skipn_one_mor_entry. apply IH. now apply skip_arguments_correct.
+Qed.
+
+Definition compute_lift_type P args i :=
+  let h := lifts P args i in
+  match dir_of P with
+  | First => compute_lift_component First (entries P) i (generator_arguments P) args h
+  | Last => compute_lift_component Last (entries P) i (plain_arguments args) (gens P) h
+  end.
+
+Lemma compute_lift_type_eq P args i :
+  compute_lift_type P args i = lift_result_type P args i.
+Proof.
+  unfold compute_lift_type, lift_result_type.
+  destruct (dir_of P); cbn zeta;
+    now rewrite compute_lift_component_eq by (apply generator_arguments_correct || apply plain_arguments_correct).
 Qed.

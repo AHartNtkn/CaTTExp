@@ -718,10 +718,8 @@ Local Definition shared_rule_tm Σ Γ t : option (list judgment * ty) :=
   | lft P args i =>
       if i <? sg_mor P then
         let '(Δ, ps) := signature_context_and_premises Γ (entries P) in
-        let u := gens P in
-        let '(σ, τ) := match dir_of P with First => (u, args) | Last => (args, u) end in
         Some (j_side (s_signature P) :: j_ctx (Δ ++ Γ) :: ps ++ [j_args Γ args Δ],
-          compute_lift_type (dir_of P) (entries P) i σ τ (lifts P args i))
+          compute_lift_type P args i)
       else None
   | con M C p e =>
       match compute_contraction Γ (motive_tel M) with
@@ -754,7 +752,7 @@ Proof.
       [now rewrite !shared_sub_ty_eq|reflexivity].
   - destruct (i <? sg_size P); [now rewrite signature_context_and_premises_eq, shared_sub_generators_eq|reflexivity].
   - destruct (i <? sg_mor P); [rewrite signature_context_and_premises_eq|reflexivity].
-    destruct (dir_of P); now rewrite compute_lift_type_eq.
+    rewrite compute_lift_type_eq. unfold LiftRenaming.lift_result_type. now destruct (dir_of P).
 Qed.
 
 Local Definition shared_ordered_row Σ first_last_b any_b displayed_b J :=

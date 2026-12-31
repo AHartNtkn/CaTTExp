@@ -52,6 +52,17 @@ Definition family_chi_first_triangle_total_coordinate :=
   chi_triangle_coordinate_pasting W A (gen L 0) E forward backward (gen Q 2) restrict_left (gen L 2) (gen J 2)
     (family_chi_restriction_second_projection variance side S X t G) (reverse_beta false) left_beta.
 
+Definition family_chi_first_triangle_total_return_paste :=
+  chi_triangle_coordinate_return_paste W A (gen L 0) E forward backward (gen Q 2) restrict_left (gen L 2) (gen J 2)
+    (family_chi_restriction_second_projection variance side S X t G) (reverse_beta false) left_beta.
+
+Definition family_chi_first_triangle_total_return :=
+  chi_triangle_coordinate_return W A (gen L 0) E forward backward (gen Q 2) restrict_left (gen L 2) (gen J 2)
+    (family_chi_restriction_second_projection variance side S X t G) (reverse_beta false) left_beta.
+
+Local Definition total_return_type :=
+  eqq W E (gen J 2) (gen J 2) family_chi_first_triangle_total_return_paste (reflT (mapT W E) (gen J 2)).
+
 Local Lemma backward_shape : backward = lft J [reverse_w; reverse_z; reverse_t; A] 0.
 Proof. unfold backward, family_chi_restriction_reverse, FamilyChiRestrictionReverse.restricted_L, J. reflexivity. Qed.
 
@@ -132,12 +143,13 @@ Qed.
 
 Local Opaque thenm.
 
-Theorem family_chi_first_triangle_coordinates_typed Sigma Gamma :
+Local Lemma first_triangle_coordinates_and_return_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) ->
   derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_total_return total_return_type) /\
   derivable Sigma (j_tm Gamma family_chi_first_triangle_comma_coordinate
     (eqm W V (thenm W W V roundtrip (gen J 1)) (gen J 1))) /\
   derivable Sigma (j_tm Gamma family_chi_first_triangle_total_coordinate
@@ -229,13 +241,50 @@ Proof.
     restrict_left (gen L 2) (gen J 2) (family_chi_restriction_second_projection variance side S X t G)
     (reverse_beta false) left_beta registry W_type A_type L_type E_type forward_type backward_type d_type
     restrict_left_type z_L_type z_J_type forward_second backward_second left_second) as total_path.
-  split; [exact comma_path|]. split; [exact total_path|]. split.
-  - exact (transported_arrow_typed Sigma Gamma registry W_type A_type V_type E_type forward_type backward_type
-      t_J_type z_J_type restricted_a arrow_type comma_path total_path).
-  - split.
-    + exact (left_lift_arrow_readout_from_map_typed variance side E V endpoint A reverse_t reverse_z reverse_w
-        Sigma Gamma registry V_type E_type restricted_a backward_type).
-    + exact (left_lift_arrow_readout_from_map_typed variance side E T a W left_t (gen J 2) left_w
-        Sigma Gamma registry T_type E_type a_type left_lift_type).
+  split.
+  - exact (chi_triangle_coordinate_return_typed Sigma Gamma W A (gen L 0) E forward backward (gen Q 2)
+      restrict_left (gen L 2) (gen J 2) (family_chi_restriction_second_projection variance side S X t G)
+      (reverse_beta false) left_beta registry W_type A_type L_type E_type forward_type backward_type d_type
+      restrict_left_type z_L_type z_J_type forward_second backward_second left_second).
+  - split; [exact comma_path|]. split; [exact total_path|]. split.
+    + exact (transported_arrow_typed Sigma Gamma registry W_type A_type V_type E_type forward_type backward_type
+        t_J_type z_J_type restricted_a arrow_type comma_path total_path).
+    + split.
+      * exact (left_lift_arrow_readout_from_map_typed variance side E V endpoint A reverse_t reverse_z reverse_w
+          Sigma Gamma registry V_type E_type restricted_a backward_type).
+      * exact (left_lift_arrow_readout_from_map_typed variance side E T a W left_t (gen J 2) left_w
+          Sigma Gamma registry T_type E_type a_type left_lift_type).
+Qed.
+
+Theorem family_chi_first_triangle_coordinates_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_comma_coordinate
+    (eqm W V (thenm W W V roundtrip (gen J 1)) (gen J 1))) /\
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_total_coordinate
+    (eqm W E (thenm W W E roundtrip (gen J 2)) (gen J 2))) /\
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_transported_arrow (arrv variance side W E first_end (gen J 2))) /\
+  derivable Sigma (j_tm Gamma family_chi_reverse_arrow_readout
+    (left_lift_arrow_readout_type variance side E V endpoint A reverse_t reverse_z reverse_w)) /\
+  derivable Sigma (j_tm Gamma family_chi_left_restriction_arrow_readout
+    (left_lift_arrow_readout_type variance side E T a W left_t (gen J 2) left_w)).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (Logic.proj2 (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
+Qed.
+
+Theorem family_chi_first_triangle_total_return_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_total_return total_return_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (Logic.proj1 (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)).
 Qed.
 End Triangle.

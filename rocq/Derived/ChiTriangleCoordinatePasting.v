@@ -1,7 +1,7 @@
 (* Paste the coordinate comparisons for a forward map and a reverse lift. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution PasteSubstitution Presupposition RunSound
-  SphereBridgeTyping SubstitutionJudgment TermFormation.
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution PasteSubstitution PostcompositionSubstitution Presupposition RunSound
+  SelfPullDataSubstitution SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -20,6 +20,26 @@ Local Definition coordinate_pasting beta_forward beta_reverse beta_final :=
      (3, 2, assoc3 W P U X i e k); (3, 4, right); (4, 5, beta_final)] 0 5.
 End Comparison.
 
+Local Lemma posted_equation_substitution sigma W U X a f k beta :
+  sub sigma (term (postc (sphere_map_equation W U a f beta) X k)) =
+  term (postc (sphere_map_equation (sub sigma W) (sub sigma U) (sub sigma a) (sub sigma f) (sub sigma beta))
+    (sub sigma X) (sub sigma k)).
+Proof.
+  pose proof (f_equal term (postc_substitution sigma (Hm W U a f) beta X k ltac:(discriminate))) as comparison.
+  now rewrite subst_hm in comparison.
+Qed.
+
+Local Lemma coordinate_pasting_substitution sigma W P U X i b e f k j bf br bj :
+  sub sigma (coordinate_pasting W P U X i b e f k j bf br bj) =
+  coordinate_pasting (sub sigma W) (sub sigma P) (sub sigma U) (sub sigma X)
+    (sub sigma i) (sub sigma b) (sub sigma e) (sub sigma f) (sub sigma k) (sub sigma j)
+    (sub sigma bf) (sub sigma br) (sub sigma bj).
+Proof.
+  unfold coordinate_pasting, p0, p1, p2, p3, p4. cbv zeta.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  now rewrite !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
+Qed.
+
 Local Definition frame := tel_ctx
   [star; star; star; star; mapT (v 0) (v 1); mapT (v 1) (v 0); mapT (v 1) (v 2); mapT (v 0) (v 2);
    mapT (v 2) (v 3); mapT (v 0) (v 3);
@@ -36,7 +56,7 @@ Proof.
 Qed.
 
 Definition chi_triangle_coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final :=
-  template[! [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]].
+  coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final.
 
 Theorem chi_triangle_coordinate_pasting_typed Sigma Gamma W P U X i b e f k j beta_forward beta_reverse beta_final :
   definitions_ok Sigma ->
@@ -59,5 +79,106 @@ Proof.
     repeat (apply arguments_ext_iff; split; [|assumption]).
     apply arguments_empty_iff. exact (term_context _ _ _ _ W_type). }
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input generic) as result.
-  rewrite subst_eqm, !subst_thenm in result. exact result.
+  unfold template in result. rewrite coordinate_pasting_substitution, subst_eqm, !subst_thenm in result.
+  exact result.
+Qed.
+
+(* The inverse of a five-edge path followed by its constituent edges. *)
+Local Definition five_path W X a b c d e f p q r s t :=
+  glue (mH W X) [a; b; c; d; e; f] [(0, 1, p); (1, 2, q); (3, 2, r); (3, 4, s); (4, 5, t)] 0 5.
+
+Local Definition return_paste W X a b c d e f p q r s t back :=
+  glue (mH W X) [f; a; b; c; d; e; f]
+    [(0, 1, back); (1, 2, p); (2, 3, q); (4, 3, r); (4, 5, s); (5, 6, t)] 0 6.
+
+Local Definition return_parameters :=
+  [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1); mapT (v 0) (v 1);
+   mapT (v 0) (v 1); mapT (v 0) (v 1);
+   eqm (v 0) (v 1) (v 2) (v 3); eqm (v 0) (v 1) (v 3) (v 4); eqm (v 0) (v 1) (v 5) (v 4);
+   eqm (v 0) (v 1) (v 5) (v 6); eqm (v 0) (v 1) (v 6) (v 7)].
+Local Definition return_comparison_type W X a b c d e f p q r s t :=
+  eqq W X f f
+    (return_paste W X a b c d e f p q r s t (reverse_map_equality W X a f (five_path W X a b c d e f p q r s t)))
+    (reflT (mapT W X) f).
+Local Definition return_comparison W X a b c d e f p q r s t :=
+  gencoh return_parameters
+    (return_comparison_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11) (v 12))
+    [W; X; a; b; c; d; e; f; p; q; r; s; t].
+
+Section Return.
+Context (W P U X i b e f k j : tm).
+
+Local Definition x0 := p0 W P X i b j.
+Local Definition x1 := p1 W P X i b j.
+Local Definition x2 := p2 W P U X i e k.
+Local Definition x3 := p3 W P U X i e k.
+Local Definition x4 := p4 W U X f k.
+Local Definition step0 := assoc3 W P W X i b j.
+Local Definition step1 beta_reverse := wh W P X i (thenm P W X b j) (thenm P U X e k) beta_reverse.
+Local Definition step2 := assoc3 W P U X i e k.
+Local Definition step3 beta_forward :=
+  term (postc (sphere_map_equation W U (thenm W P U i e) f beta_forward) X k).
+
+Definition chi_triangle_coordinate_return_paste beta_forward beta_reverse beta_final :=
+  let outward := chi_triangle_coordinate_pasting W P U X i b e f k j beta_forward beta_reverse beta_final in
+  return_paste W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final
+    (reverse_map_equality W X x0 j outward).
+Local Definition coordinate_return beta_forward beta_reverse beta_final :=
+  return_comparison W X x0 x1 x2 x3 x4 j step0 (step1 beta_reverse) step2 (step3 beta_forward) beta_final.
+End Return.
+
+Local Definition return_type :=
+  eqq (v 12) (v 9) (v 3) (v 3)
+    (chi_triangle_coordinate_return_paste (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3)
+      (v 2) (v 1) (v 0)) (reflT (mapT (v 12) (v 9)) (v 3)).
+Local Definition return_template :=
+  coordinate_return (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
+
+Local Lemma return_template_typed : derivable [] (j_tm frame return_template return_type).
+Proof.
+  assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
+  apply (run_sound [] 80 [] _ empty). vm_compute. reflexivity.
+Qed.
+
+Definition chi_triangle_coordinate_return W P U X i b e f k j beta_forward beta_reverse beta_final :=
+  return_template[! [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]].
+
+Local Lemma return_type_instance W P U X i b e f k j beta_forward beta_reverse beta_final :
+  return_type[^ [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]] =
+  eqq W X j j (chi_triangle_coordinate_return_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
+    (reflT (mapT W X) j).
+Proof.
+  unfold return_type, chi_triangle_coordinate_return_paste, return_paste, x0, x1, x2, x3, x4,
+    step0, step1, step2, step3, p0, p1, p2, p3, p4, chi_triangle_coordinate_pasting.
+  cbv zeta.
+  rewrite subst_eqq, subst_reflT, subst_glue, subst_mH.
+  cbn [sub_args map].
+  rewrite reverse_map_equality_substitution, coordinate_pasting_substitution,
+    !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
+  reflexivity.
+Qed.
+
+Theorem chi_triangle_coordinate_return_typed Sigma Gamma W P U X i b e f k j beta_forward beta_reverse beta_final :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma P star) ->
+  derivable Sigma (j_tm Gamma U star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma i (mapT W P)) -> derivable Sigma (j_tm Gamma b (mapT P W)) ->
+  derivable Sigma (j_tm Gamma e (mapT P U)) -> derivable Sigma (j_tm Gamma f (mapT W U)) ->
+  derivable Sigma (j_tm Gamma k (mapT U X)) -> derivable Sigma (j_tm Gamma j (mapT W X)) ->
+  derivable Sigma (j_tm Gamma beta_forward (eqm W U (thenm W P U i e) f)) ->
+  derivable Sigma (j_tm Gamma beta_reverse (eqm P X (thenm P W X b j) (thenm P U X e k))) ->
+  derivable Sigma (j_tm Gamma beta_final (eqm W X (thenm W U X f k) j)) ->
+  derivable Sigma (j_tm Gamma (chi_triangle_coordinate_return W P U X i b e f k j beta_forward beta_reverse beta_final)
+    (eqq W X j j (chi_triangle_coordinate_return_paste W P U X i b e f k j beta_forward beta_reverse beta_final)
+      (reflT (mapT W X) j))).
+Proof.
+  intros registry W_type P_type U_type X_type i_type b_type e_type f_type k_type j_type left middle last.
+  pose proof (derivable_registry_extension [] Sigma _ return_template_typed) as generic.
+  set (args := [beta_final; beta_reverse; beta_forward; j; k; f; e; b; i; X; U; P; W]).
+  assert (input : derivable Sigma (j_sub Gamma args frame)).
+  { apply substitution_iff. split; [exact (term_context _ _ _ _ generic)|].
+    repeat (apply arguments_ext_iff; split; [|assumption]).
+    apply arguments_empty_iff. exact (term_context _ _ _ _ W_type). }
+  pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input generic) as result.
+  unfold args in result. now rewrite return_type_instance in result.
 Qed.

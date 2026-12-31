@@ -1063,7 +1063,7 @@ Qed.
 
 (* Check an inferred term, its context and its result type in one cache.
    The flag records whether the follow-up checks finished successfully. *)
-Local Definition infer_ordered_stage_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
+Definition infer_ordered_stage_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
   match prepare_ordered_inference Γ t with
   | None => inr (no_rule (j_tm Γ t star))
   | Some (A, (codes, (verdict, cache))) =>
@@ -1078,6 +1078,18 @@ Local Definition infer_ordered_stage_with_checks (Γ : list ty) (t : tm) : (ty *
       | failure => inr failure
       end
   end.
+
+Lemma infer_ordered_stage_with_checks_result Γ t :
+  (match infer_ordered_stage_with_checks Γ t with
+  | inl (A, _) => inl A
+  | inr failure => inr failure
+  end) = infer_ordered_stage Γ t.
+Proof.
+  unfold infer_ordered_stage_with_checks, infer_ordered_stage.
+  destruct (prepare_ordered_inference Γ t) as [[A [codes [verdict cache]]]|]; [|reflexivity].
+  destruct verdict; cbn [fst snd]; try reflexivity.
+  now destruct check_siblings.
+Qed.
 
 Definition infer_ordered_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
   match infer_ordered_stage_with_checks Γ t with
@@ -1095,11 +1107,11 @@ Lemma infer_ordered_with_checks_result Γ t :
   | inr failure => inr failure
   end) = infer_ordered_fast Γ t.
 Proof.
-  unfold infer_ordered_with_checks, infer_ordered_stage_with_checks, infer_ordered_fast, infer_ordered_stage.
-  destruct (prepare_ordered_inference Γ t) as [[A [codes [verdict cache]]]|]; [|reflexivity].
-  destruct verdict; cbn [fst snd]; try reflexivity.
-  - now destruct check_siblings.
-  - now destruct infer_ordered.
+  unfold infer_ordered_with_checks, infer_ordered_fast.
+  rewrite <- infer_ordered_stage_with_checks_result.
+  destruct (infer_ordered_stage_with_checks Γ t) as [[A passed]|failure]; [reflexivity|].
+  destruct failure; try reflexivity.
+  now destruct infer_ordered.
 Qed.
 
 Context (first_last_spec : forall P, first_last_b P = true <-> first_or_last P).
@@ -1155,7 +1167,7 @@ Proof.
 Qed.
 
 
-Local Lemma infer_ordered_stage_with_checks_sound Γ t A :
+Theorem infer_ordered_stage_with_checks_sound Γ t A :
   infer_ordered_stage_with_checks Γ t = inl (A, true) ->
   derivable Σ (j_tm Γ t A) /\ derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
 Proof.

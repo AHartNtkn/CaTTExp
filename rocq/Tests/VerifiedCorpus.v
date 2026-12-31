@@ -171,7 +171,29 @@ Definition stage_check (Σ : list opaque) (J : judgment) :=
 Local Definition stage_infer :=
   infer_ordered_stage [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
 
-Definition stage_matches := matches (stage_check []) stage_infer.
+Local Definition stage_infer_with_checks :=
+  infer_ordered_stage_with_checks [] first_or_last_depth_b any_signature_depth_b
+    displayed_natural_depth_b.
+
+Local Lemma stage_infer_with_checks_result Γ t :
+  (match stage_infer_with_checks Γ t with
+  | inl (A, _) => inl A
+  | inr failure => inr failure
+  end) = stage_infer Γ t.
+Proof. apply infer_ordered_stage_with_checks_result. Qed.
+
+Definition stage_matches expected t :=
+  observation_matches expected
+    (match t tt with
+    | Infer_term Γ term =>
+        match stage_infer_with_checks Γ term with
+        | inl (_, true) => Inferred_checks fine fine
+        | inl (A, false) => Inferred_checks (stage_check [] (j_ctx Γ)) (stage_check [] (j_ty Γ A))
+        | inr fine => Invalid_inference
+        | inr failure => Test_verdict failure
+        end
+    | subject => observe_test (stage_check []) stage_infer (fun _ => subject)
+    end).
 
 Local Lemma stage_check_definitive Σ J :
   stage_check Σ J <> out_of_fuel -> check_kernel Σ J = stage_check Σ J.
@@ -203,16 +225,28 @@ Proof.
   destruct (t tt) as [J | Γ term | J premise].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
-  - intro passes. rewrite stage_infer_definitive.
-    + destruct (stage_infer Γ term) as [A|failure]; [|exact passes].
-      destruct expected; [|discriminate].
-      repeat rewrite andb_true_iff in passes.
-      destruct passes as [[_ context] type].
-      rewrite !stage_check_definitive.
-      * now rewrite context, type.
-      * intro exhausted. rewrite exhausted in type. discriminate.
-      * intro exhausted. rewrite exhausted in context. discriminate.
-    + intro exhausted. rewrite exhausted in passes. discriminate.
+  - pose proof (stage_infer_with_checks_result Γ term) as agrees.
+    intro passes. rewrite stage_infer_definitive; [rewrite <- agrees|].
+    + destruct (stage_infer_with_checks Γ term) as [[A [|]]|failure] eqn:checked;
+        cbn in passes |- *; try exact passes.
+      * apply (infer_ordered_stage_with_checks_sound [] first_or_last_depth_b
+          any_signature_depth_b displayed_natural_depth_b first_or_last_depth_b_spec
+          any_signature_depth_b_spec displayed_natural_depth_b_spec no_definitions) in checked
+          as (_ & context & type).
+        apply (Logic.proj2 (check_kernel_b_spec [] _ no_definitions)) in context, type.
+        unfold check_kernel_b in context, type.
+        destruct (check_kernel [] (j_ctx Γ)), (check_kernel [] (j_ty Γ A));
+          try discriminate; exact passes.
+      * destruct expected; [|discriminate].
+        repeat rewrite andb_true_iff in passes.
+        destruct passes as [[_ context] type].
+        rewrite !stage_check_definitive.
+        -- now rewrite context, type.
+        -- intro exhausted. rewrite exhausted in type. discriminate.
+        -- intro exhausted. rewrite exhausted in context. discriminate.
+    + intro exhausted. rewrite <- agrees in exhausted.
+      destruct (stage_infer_with_checks Γ term) as [[A [|]]|failure]; try discriminate.
+      injection exhausted as ->. discriminate.
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     apply andb_true_iff in passes as [_ refusal].
     apply exact_refusal_sound in refusal as [<- definitive]. exact definitive.

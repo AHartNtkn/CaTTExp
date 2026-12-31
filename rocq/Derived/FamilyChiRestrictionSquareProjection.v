@@ -2,11 +2,11 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluationPostcomposition FamilyPullbackCommaTyping FamilyPullbackLifts
-  FibrationCommaFormation FibrationPremiseTyping LiftArrowTransformEquations PullbackSquarePastingLaws PullbackConeCenterComputation PullbackSquareProjectionCompatibility
+  FibrationCommaFormation FibrationPremiseTyping FibrationUnaryWhiskering LiftArrowTransformEquations LiftCarrierFormation JudgmentPresentations PullbackSquarePastingLaws PullbackConeCenterComputation PullbackSquareProjectionCompatibility
   ProductProjectionTyping PullbackConeComparison PullbackEndpointProjectionPasting PullbackFormation PullbackSquareProjectionRestriction
-  ResidualFormation ResultTypeFormation SphereBridgeTyping.
-From CaTTExp.Derived Require Import ChiConeStructures ChiCoordinateEdgePasting ChiPostMapPasting ChiPostMapTriple ChiProjectedPullbackReturn ChiPullbackSection ChiRestrictionCoordinates ChiRestrictionEquation FamilyChiLeftRestriction
-  FamilyChiRestriction FamilyChiRestrictionCone FibrationCommaTyping.
+  ResidualFormation ResultTypeFormation SphereBridgeTyping SubstitutionJudgment TermFormation.
+From CaTTExp.Derived Require Import ChiConeStructures ChiCoordinateEdgePasting ChiCoordinateTriangleReturn ChiForwardCoordinateReturn ChiRightEndpointReturn ChiRightKNormalization ChiLeftCoordinates ChiPostMapPasting ChiPostMapTriple ChiProjectedPullbackReturn ChiPullbackSection ChiRestrictionCoordinates ChiRestrictionEquation FamilyChiLeftRestriction
+  FamilyChiRestriction FamilyChiRestrictionCone FamilyChiRestrictionReverse FibrationCommaTyping.
 From CaTTExp.Facts Require Import UnaryArrowTransport.
 Import ListNotations.
 
@@ -165,6 +165,54 @@ Definition family_chi_restriction_whiskered_coordinate_square :=
 Definition family_chi_restriction_whiskered_coordinate_square_type :=
   eqq W T (project source) (project target) coordinate_left coordinate_right.
 
+Local Definition left_cone_end := FamilyChiLeftRestriction.f_old variance side S X t G.
+Local Definition left_cone_arrow := FamilyChiLeftRestriction.w_old variance side S X t G.
+Local Definition left_qty := gen (Lsg variance side T E a) 1.
+Local Definition left_cone_beta :=
+  left_coordinate_beta variance side E T a true W left_cone_end (FamilyChiLeftRestriction.z variance side S X t G)
+    left_cone_arrow.
+
+Definition family_chi_left_forward_coordinate_return :=
+  chi_left_forward_coordinate_return W A L T forward (gen Q 2) left_qty left_cone_end left_restriction beta_second left_cone_beta.
+
+Definition family_chi_left_forward_coordinate_return_comparison :=
+  chi_left_forward_coordinate_return_comparison W A L R T forward (gen Q 2) old_chi left_qty pi
+    left_cone_end left_restriction (chi_first_coordinate variance side E X p T u a ell) beta_second left_cone_beta.
+Local Definition right_qty := gen (restricted_chi_right variance side E X p T u a ell V h) 1.
+Local Definition restricted_left_signature := Lsg variance side V E (thenm V T E h a).
+Local Definition restricted_qty := gen restricted_left_signature 1.
+Local Definition restricted_chi_beta := chi_first_coordinate variance side E X p V
+  (thenm V T E h u) (thenm V T E h a) (pre_lift_cell variance side V T E h u a ell).
+Local Definition return_right := chi_right_forward_coordinate_return W A H V T forward (gen Q 1) right_qty h
+  restricted_qty new_chi beta_first restricted_chi_beta.
+Local Definition right_forward_comparison := chi_right_forward_coordinate_return_comparison W A H R V T forward
+  (gen Q 1) right_restriction right_qty h pi restricted_qty new_chi
+  (chi_restriction_first_coordinate variance side E X p T u a ell V h) beta_first restricted_chi_beta.
+Local Definition at_pulled_right := thenm A V T (thenm A H V (gen Q 1) right_qty) h.
+Local Definition at_pulled_left := thenm A L T (gen Q 2) left_qty.
+Local Definition over_right := thenm W A T forward at_pulled_right.
+Local Definition over_left := thenm W A T forward at_pulled_left.
+Local Definition endpoint := thenm W V T restricted_qty h.
+Local Definition projected_right_bound :=
+  chi_projected_right_return W A H R V T forward (gen Q 1) right_restriction right_qty h pi
+    (chi_restriction_first_coordinate variance side E X p T u a ell V h).
+Local Definition projected_left_bound :=
+  chi_projected_left_return W A L R T forward (gen Q 2) old_chi left_qty pi
+    (chi_first_coordinate variance side E X p T u a ell).
+Local Definition projected_middle := wh W A T forward at_pulled_right at_pulled_left
+  (family_chi_coordinate_comparison variance side S X t G).
+
+Definition family_chi_first_coordinate_return :=
+  chi_coordinate_triangle_return W T (project source) (project via_right) (project via_left) (project target)
+    over_right over_left endpoint post_first post_second
+    (FamilyChiLeftRestriction.right_canonical_route variance side S X t G)
+    (FamilyChiLeftRestriction.left_canonical_route variance side S X t G)
+    projected_right_bound projected_left_bound projected_middle return_right family_chi_left_forward_coordinate_return
+    family_chi_restriction_whiskered_coordinate_square right_forward_comparison family_chi_left_forward_coordinate_return_comparison.
+Definition family_chi_first_coordinate_return_type :=
+  eqq W T over_right endpoint return_right
+    (cylinder_endpoint_chain W T over_right over_left endpoint projected_middle family_chi_left_forward_coordinate_return).
+
 Local Opaque thenm wh glue postc cone_beta.
 
 Local Lemma square_routes_shape :
@@ -199,6 +247,25 @@ Proof.
   exact (conj left right).
 Qed.
 
+Local Lemma pair_inputs Sigma Gamma U a b c e f :
+  derivable Sigma (j_tm Gamma (cylinder_endpoint_chain W U a b c e f) (eqm W U a c)) ->
+  derivable Sigma (j_tm Gamma a (mapT W U)) /\ derivable Sigma (j_tm Gamma b (mapT W U)) /\
+  derivable Sigma (j_tm Gamma c (mapT W U)) /\ derivable Sigma (j_tm Gamma e (eqm W U a b)) /\
+  derivable Sigma (j_tm Gamma f (eqm W U b c)).
+Proof.
+  intro path.
+  apply term_derivation_iff in path as (premises & row & typed).
+  change (Some ([j_ty ChiRightKNormalization.pair_domain ChiRightKNormalization.pair_codomain;
+    j_side (s_coherent ChiRightKNormalization.pair_domain ChiRightKNormalization.pair_codomain);
+    j_sub Gamma [f; e; c; b; a; U; W] ChiRightKNormalization.pair_domain], eqm W U a c) =
+    Some (premises, eqm W U a c)) in row.
+  inversion row; subst premises.
+  pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail typed))) as arguments.
+  apply substitution_iff in arguments as [_ arguments].
+  repeat (apply arguments_ext_iff in arguments as [arguments ?]).
+  repeat split; assumption.
+Qed.
+
 Local Lemma normalized_square_and_edges_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -212,7 +279,8 @@ Local Lemma normalized_square_and_edges_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_restriction_normalized_square family_chi_restriction_normalized_square_type) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_coordinate_square family_chi_restriction_coordinate_square_type) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_whiskered_coordinate_square
-    family_chi_restriction_whiskered_coordinate_square_type).
+    family_chi_restriction_whiskered_coordinate_square_type) /\
+  derivable Sigma (j_tm Gamma family_chi_first_coordinate_return family_chi_first_coordinate_return_type).
 Proof.
   intros registry X_type S_type t_type family.
   destruct (family_chi_left_restriction_typed variance side S X t G Sigma Gamma registry X_type S_type t_type family)
@@ -363,10 +431,57 @@ Proof.
       (project target) post_second registry post_second_type)) as compared_right.
   destruct (square_ends Sigma Gamma T (project source) (project target) fully_projected_right coordinate_right
     compare_coordinate_right registry compared_right) as (_ & coordinate_right_type).
-  exact (PullbackConeComparison.square_chain_typed Sigma Gamma W T (project source) (project target)
+  pose proof (PullbackConeComparison.square_chain_typed Sigma Gamma W T (project source) (project target)
     coordinate_left fully_projected_right coordinate_right family_chi_restriction_coordinate_square compare_coordinate_right
     W_type T_type projected_source projected_target coordinate_left_type fully_right_type coordinate_right_type
-    coordinate_square compared_right).
+    coordinate_square compared_right) as return_square.
+  split; [exact return_square|].
+  set (left_signature := Lsg variance side T E a).
+  set (z := FamilyChiLeftRestriction.z variance side S X t G).
+  pose proof left_type as left_map.
+  change (derivable Sigma (j_tm Gamma (lft left_signature [left_cone_arrow; z; left_cone_end; W] 0)
+    (mapT W (gen left_signature 0)))) in left_map.
+  pose proof (Logic.proj1 (left_lift_coordinate_pair_typed variance side E T a Sigma Gamma W left_cone_end z left_cone_arrow
+    registry T_type E_type a_type left_map)) as left_beta.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry left_beta)) as beta_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ beta_formed) as (_ & _ & coordinate & _).
+  pose proof (chi_left_forward_coordinate_return_comparison_typed Sigma Gamma W A L R T forward (gen Q 2) old_chi
+    left_qty pi left_cone_end left_restriction (chi_first_coordinate variance side E X p T u a ell) beta_second left_cone_beta
+    W_type A_type L_type R_type T_type forward_type d_type old_chi_type l_coordinate_type pi_type coordinate left_type
+    beta_l beta_second_type left_beta) as left_strip.
+  pose proof (thenm_typed Sigma Gamma V T E h u V_type T_type E_type h_type u_type) as restricted_u.
+  pose proof (thenm_typed Sigma Gamma V T E h a V_type T_type E_type h_type a_type) as restricted_a.
+  pose proof (pre_lift_cell_typed Sigma Gamma variance side V T E h u a ell
+    registry V_type T_type E_type h_type u_type a_type ell_type) as restricted_ell.
+  destruct (chi_right_structure Sigma Gamma variance side E X p V (thenm V T E h u) (thenm V T E h a)
+    (pre_lift_cell variance side V T E h u a ell) registry E_type X_type p_type V_type restricted_u restricted_a restricted_ell)
+    as (restricted_signed & restricted_fields).
+  destruct (lax_comma_generators_typed Sigma Gamma variance side V E (thenm V T E h a)
+    registry V_type E_type restricted_a) as (_ & restricted_t & _ & _).
+  pose proof (chi_first_coordinate_typed variance side E X p V (thenm V T E h u) (thenm V T E h a)
+    (pre_lift_cell variance side V T E h u a ell) Sigma Gamma V_type registry restricted_signed restricted_fields) as restricted_beta.
+  pose proof (chi_right_forward_coordinate_return_comparison_typed Sigma Gamma W A H R V T forward (gen Q 1)
+    right_restriction right_qty h pi restricted_qty new_chi (chi_restriction_first_coordinate variance side E X p T u a ell V h)
+    beta_first restricted_chi_beta registry W_type A_type H_type R_type V_type T_type forward_type e_type right_type
+    q_type h_type pi_type restricted_t new_chi_type beta_q beta_first_type restricted_beta) as right_strip.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry right_strip)) as right_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ right_formed) as (_ & right_first & right_second & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry left_strip)) as left_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ left_formed) as (_ & left_first & left_second & _).
+  destruct (pair_inputs Sigma Gamma T _ _ _ _ _ right_first) as (_ & _ & endpoint_type & _ & right_route).
+  destruct (pair_inputs Sigma Gamma T _ _ _ _ _ left_first) as (_ & _ & _ & _ & left_route).
+  destruct (pair_inputs Sigma Gamma T _ _ _ _ _ right_second) as (_ & right_type_end & _ & right_bound & right_return).
+  destruct (pair_inputs Sigma Gamma T _ _ _ _ _ left_second) as (_ & left_type_end & _ & left_bound & left_return).
+  destruct (ChiPostMapTriple.triple_inputs Sigma Gamma true W T _ _ _ _ _ _ _ return_type) as (_ & _ & _ & _ & _ & center & _).
+  exact (chi_coordinate_triangle_return_typed Sigma Gamma W T (project source) (project via_right) (project via_left)
+    (project target) over_right over_left endpoint post_first post_second
+    (FamilyChiLeftRestriction.right_canonical_route variance side S X t G)
+    (FamilyChiLeftRestriction.left_canonical_route variance side S X t G)
+    projected_right_bound projected_left_bound projected_middle return_right family_chi_left_forward_coordinate_return
+    family_chi_restriction_whiskered_coordinate_square right_forward_comparison family_chi_left_forward_coordinate_return_comparison
+    registry W_type T_type projected_source projected_via_right projected_via_left projected_target right_type_end left_type_end endpoint_type
+    post_first_type post_second_type right_route left_route right_bound left_bound center right_return left_return
+    return_square right_strip left_strip).
 Qed.
 
 Theorem family_chi_restriction_projected_square_typed Sigma Gamma :
@@ -451,7 +566,21 @@ Theorem family_chi_restriction_whiskered_coordinate_square_typed Sigma Gamma :
 Proof.
   intros registry X_type S_type t_type family.
   destruct (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)
-    as (_ & _ & _ & _ & _ & coordinates).
+    as (_ & _ & _ & _ & _ & coordinates & _).
   exact coordinates.
+Qed.
+
+Theorem family_chi_first_coordinate_return_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_coordinate_return family_chi_first_coordinate_return_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (normalized_square_and_edges_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & _ & _ & _ & _ & _ & coordinate).
+  exact coordinate.
 Qed.
 End Project.

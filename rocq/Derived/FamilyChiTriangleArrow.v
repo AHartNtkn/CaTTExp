@@ -2,8 +2,9 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation FibrationPremiseTyping
-  DirectedArrowEquality FibrationUnaryWhiskering JudgmentPresentations LiftArrowTransformEquations LiftCarrierFormation LaxCommaProjectionTransport
-  ProductProjectionTyping PullbackLiftTotalArrow ResidualFormation ResultTypeFormation SelfPullSupportingCoherences TermFormation.
+  DirectedArrowEquality DirectedEndpointTransportLaws FibrationUnaryWhiskering JudgmentPresentations LiftArrowTransformEquations LiftCarrierFormation LaxCommaProjectionTransport
+  ProductProjectionTyping PullbackLiftTotalArrow ResidualFormation ResultTypeFormation SelfPullSupportingCoherences TermFormation
+  UnaryArrowTransport ContractionReflexivityTyping.
 From CaTTExp.Derived Require Import ChiForwardNaturality ChiLeftArrowReadout ChiTriangleArrowPasting FamilyChiRestrictionCone
   FamilyChiRestrictionReverse FamilyChiTriangleCoordinates FibrationCommaTyping MovedArrowPrecomposition.
 Import ListNotations.
@@ -198,5 +199,53 @@ Proof.
     family_chi_first_triangle_reassociated_arrow family_chi_first_triangle_whiskered_arrow
     family_chi_first_triangle_arrow_pasting family_chi_first_triangle_whiskering registry W_type E_type
     flat_c flat_z left_type middle_type right_type first second).
+Qed.
+Local Abbreviation canonical_source := (FamilyChiTriangleCoordinates.start_path variance side S X t G).
+Local Abbreviation canonical_target := (FamilyChiTriangleCoordinates.finish_path variance side S X t G).
+Local Abbreviation normalized_source := (family_chi_first_triangle_normalized_source_path variance side S X t G).
+
+Definition family_chi_first_triangle_normalized_arrow :=
+  PullbackLiftTotalArrow.move_lift_leg variance side W E (flat c) (flat z) c z
+    normalized_source canonical_target family_chi_first_triangle_whiskered_arrow.
+
+Definition family_chi_first_triangle_arrow_normalization :=
+  directed_endpoint_transport_congruence variance side W E (flat c) (flat z) c z
+    canonical_source canonical_target normalized_source canonical_target carried_arrow
+    family_chi_first_triangle_whiskered_arrow
+    (family_chi_first_triangle_source_posting variance side S X t G)
+    (reflT (eqm W E z (flat z)) canonical_target) family_chi_first_triangle_whiskered_readout.
+
+Theorem family_chi_first_triangle_arrow_normalization_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_arrow_normalization
+    (eqT (arrv variance side W E c z) (family_chi_first_triangle_transported_arrow variance side S X t G)
+      family_chi_first_triangle_normalized_arrow)).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (triangle_inputs_typed Sigma Gamma registry X_type S_type t_type family)
+    as (E_type & _ & W_type & A_type & _ & c_type & z_type & _ & forward_type & backward_type).
+  pose proof (thenm_typed Sigma Gamma W A W forward backward W_type A_type W_type forward_type backward_type) as roundtrip_type.
+  pose proof (thenm_typed Sigma Gamma W W E roundtrip c W_type W_type E_type roundtrip_type c_type) as flat_c.
+  pose proof (thenm_typed Sigma Gamma W W E roundtrip z W_type W_type E_type roundtrip_type z_type) as flat_z.
+  pose proof (family_chi_first_triangle_whiskered_readout_typed Sigma Gamma registry X_type S_type t_type family) as whiskered.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E (flat c) (flat z)
+    carried_arrow family_chi_first_triangle_whiskered_arrow family_chi_first_triangle_whiskered_readout registry whiskered)
+    as (carried_type & whiskered_type).
+  pose proof (family_chi_first_triangle_source_posting_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as posting.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry posting)) as source_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ source_formed) as (_ & source_type & normalized_type & _).
+  destruct (family_chi_first_triangle_coordinates_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as (_ & total & _).
+  pose proof (reverse_map_equality_typed Sigma Gamma W E (flat z) z _ W_type E_type flat_z z_type total) as target_type.
+  pose proof (LiftArrowTransformEquations.map_path_refl_typed Sigma Gamma W E z (flat z) canonical_target registry target_type) as target_refl.
+  exact (directed_endpoint_transport_congruence_typed Sigma Gamma variance side W E (flat c) (flat z) c z
+    canonical_source canonical_target normalized_source canonical_target carried_arrow
+    family_chi_first_triangle_whiskered_arrow _ _ _ W_type E_type flat_c flat_z c_type z_type
+    source_type target_type normalized_type target_type carried_type whiskered_type posting target_refl whiskered).
 Qed.
 End FirstTriangle.

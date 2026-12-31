@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluatio
   FibrationPremiseTyping FibrationUnaryWhiskering ProductProjectionTyping PullbackFormation PullbackLiftTotalArrow ResidualFormation ResultTypeFormation
   SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiLeftArrowReadout ChiLeftCoordinates ChiLeftRestriction ChiPullbackSection ChiRestrictionCoordinates
-  ChiRestrictionEquation ChiRightCoordinate ChiRightKNormalization ChiTriangleCoordinatePasting ChiTriangleCommaReturn ChiPostMapPasting FamilyChiLeftRestriction FamilyChiRestriction
+  ChiRestrictionEquation ChiRightCoordinate ChiRightKNormalization ChiTriangleCoordinatePasting ChiTriangleCommaReturn ChiTriangleSourcePosting ChiPostMapPasting FamilyChiLeftRestriction FamilyChiRestriction
   FamilyChiRestrictionCone FamilyChiRestrictionReverse FamilyChiRestrictionSquareProjection FibrationCommaTyping.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -115,6 +115,16 @@ Local Definition posted_path := term (postc (sphere_map_equation W V (thenm W W 
 Local Definition start_path := ChiRightKNormalization.pair_map_comparison W E first_end flat_start carried_start
   (reverse_map_equality W E flat_start first_end posted_path) (assoc3 W W V E roundtrip (gen J 1) endpoint).
 Local Definition finish_path := reverse_map_equality W E carried_finish (gen J 2) family_chi_first_triangle_total_coordinate.
+Definition family_chi_first_triangle_normalized_source_path :=
+  chi_triangle_normalized_source_path W V T E roundtrip (gen J 1) h a family_chi_first_triangle_posted_comma_return.
+
+Definition family_chi_first_triangle_source_posting :=
+  chi_triangle_source_posting W V T E roundtrip (gen J 1) h a family_chi_first_triangle_comma_coordinate
+    family_chi_first_triangle_posted_comma_return family_chi_first_triangle_posted_comma_comparison.
+
+Local Definition source_posting_type :=
+  eqq W E first_end carried_start start_path family_chi_first_triangle_normalized_source_path.
+
 Definition family_chi_first_triangle_transported_arrow :=
   PullbackLiftTotalArrow.move_lift_leg variance side W E carried_start carried_finish first_end (gen J 2)
     start_path finish_path
@@ -221,7 +231,8 @@ Local Lemma first_triangle_coordinates_and_return_typed Sigma Gamma :
     (left_lift_arrow_readout_type variance side E V endpoint A reverse_t reverse_z reverse_w)) /\
   derivable Sigma (j_tm Gamma family_chi_left_restriction_arrow_readout
     (left_lift_arrow_readout_type variance side E T a W left_t (gen J 2) left_w)) /\
-  derivable Sigma (j_tm Gamma family_chi_first_triangle_posted_comma_comparison family_chi_first_triangle_posted_comma_comparison_type).
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_posted_comma_comparison family_chi_first_triangle_posted_comma_comparison_type) /\
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_source_posting source_posting_type).
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as part_type.
@@ -325,7 +336,16 @@ Proof.
              t_H_type t_J_type h_type forward_first backward_first chi_first) as posted.
            pose proof (family_chi_first_coordinate_return_typed variance side S X t G Sigma Gamma registry
              X_type S_type t_type family) as returned.
-           exact (posted_comma_return_typed Sigma Gamma registry W_type T_type posted returned).
+           pose proof (posted_comma_return_typed Sigma Gamma registry W_type T_type posted returned) as normalized.
+           split; [exact normalized|].
+           pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry normalized)) as formed.
+           destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ formed) as (_ & _ & normalized_path & _).
+           pose proof (thenm_typed Sigma Gamma W A W forward backward W_type A_type W_type forward_type backward_type)
+             as roundtrip_type.
+           exact (chi_triangle_source_posting_typed Sigma Gamma W V T E roundtrip (gen J 1) h a
+             family_chi_first_triangle_comma_coordinate family_chi_first_triangle_posted_comma_return
+             family_chi_first_triangle_posted_comma_comparison registry W_type V_type T_type E_type roundtrip_type
+             t_J_type h_type a_type comma_path normalized_path normalized).
 Qed.
 
 Theorem family_chi_first_triangle_coordinates_typed Sigma Gamma :
@@ -372,7 +392,20 @@ Theorem family_chi_first_triangle_posted_comma_comparison_typed Sigma Gamma :
 Proof.
   intros registry X_type S_type t_type family.
   destruct (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)
-    as (_ & _ & _ & _ & _ & _ & posted).
+    as (_ & _ & _ & _ & _ & _ & posted & _).
+  exact posted.
+Qed.
+Theorem family_chi_first_triangle_source_posting_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_first_triangle_source_posting source_posting_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  destruct (first_triangle_coordinates_and_return_typed Sigma Gamma registry X_type S_type t_type family)
+    as (_ & _ & _ & _ & _ & _ & _ & posted).
   exact posted.
 Qed.
 End Triangle.

@@ -68,7 +68,7 @@ Proof.
     T_typed u_typed) as natural.
   cbv zeta in natural. fold R L B composite cone_image in natural.
   assert (formed : derivable Σ (j_ty Γ (eqm B B composite cone_image))).
-  { unfold back_then_chi_naturality, natural_last_map in natural.
+  { unfold back_then_chi_naturality, chi_left_lift_naturality, natural_last_map in natural.
     apply term_derivation_iff in natural as (ps & row & premises).
     exact (contraction_rule_formation _ _ _ _ _ _ _ _ checked row premises). }
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ formed) as [composite_typed image_typed].

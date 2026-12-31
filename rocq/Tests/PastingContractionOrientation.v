@@ -57,3 +57,30 @@ Proof.
   exact (mirror_reindexed_multimap_reflexivity 0 [var 5; var 4] (var 3) (var 2)
     (Nat.le_0_l _)).
 Qed.
+
+Local Lemma original_contraction : ct generator_context (finish_at 0 lower_map).
+Proof.
+  split.
+  - split.
+    + eapply steps_one; [exact original_step|constructor].
+    + intros c [<-|[<-|[<-|[<-|[]]]]]; vm_compute; tauto.
+  - exists (Vertex (Glob 2 []) 0 3 [Edge 5; Edge 4]). split.
+    + constructor.
+      * reflexivity.
+      * cbn. lia.
+      * constructor; [reflexivity|constructor].
+      * repeat constructor.
+    + cbn. transitivity [2; 3; 5; 4].
+      * apply perm_swap.
+      * apply perm_skip, perm_skip, perm_swap.
+Qed.
+
+Example mirror_reindexed_contracts_the_multimap_equality :
+  exists st',
+    ct (map (orient_reindexed_ty Mirror) generator_context) st' /\
+    reindexed_contraction_state Mirror (finish_at 0 lower_map) st'.
+Proof.
+  apply orient_reindexed_contraction_pasting; [| |exact original_contraction].
+  - vm_compute. repeat constructor.
+  - vm_compute. repeat constructor.
+Qed.

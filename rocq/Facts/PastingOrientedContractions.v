@@ -76,40 +76,6 @@ Local Lemma orient_free_term_renaming sym rho t :
   operation_free t -> orient_free_tm sym (ren rho t) = ren rho (orient_free_tm sym t).
 Proof. intros free. rewrite !ren_tm_as_sub. now apply orient_free_term_substitution. Qed.
 
-Local Lemma orient_free_type_renaming sym rho A :
-  operation_free_ty A -> orient_free_ty sym (ren_ty rho A) = ren_ty rho (orient_free_ty sym A).
-Proof. intros free. rewrite !ren_ty_as_sub. now apply orient_free_type_substitution. Qed.
-
-Local Lemma orient_free_tyat sym D c :
-  Forall operation_free_ty D ->
-  tyat (map (orient_free_ty sym) D) c = orient_free_ty sym (tyat D c).
-Proof.
-  intros free. unfold tyat. rewrite nth_error_map.
-  destruct (nth_error D c) as [A|] eqn:found; [|reflexivity].
-  unfold wk_ty. symmetry. apply orient_free_type_renaming.
-  exact (Logic.proj1 (Forall_forall _ _) free A (nth_error_In _ _ found)).
-Qed.
-
-Local Lemma orient_free_tyat_is_free D c :
-  Forall operation_free_ty D -> operation_free_ty (tyat D c).
-Proof.
-  intros free. unfold tyat. destruct (nth_error D c) as [A|] eqn:found; [|constructor].
-  apply operation_free_type_renaming.
-  exact (Logic.proj1 (Forall_forall _ _) free A (nth_error_In _ _ found)).
-Qed.
-
-Definition orient_contraction_state sym st :=
-  State (fun x => orient_free_tm sym (kappa st x)) (rest st).
-
-Local Lemma orient_current_type sym D st c :
-  Forall operation_free_ty D ->
-  now (map (orient_free_ty sym) D) (orient_contraction_state sym st) c =
-  orient_free_ty sym (now D st c).
-Proof.
-  intros free. unfold now. rewrite orient_free_tyat by exact free.
-  symmetry. apply orient_free_type_substitution, orient_free_tyat_is_free, free.
-Qed.
-
 Local Lemma orient_free_dimension sym A :
   contraction_dimension (orient_free_ty sym A) = contraction_dimension A.
 Proof. induction A; cbn [orient_free_ty contraction_dimension]; congruence. Qed.
@@ -122,30 +88,12 @@ Local Lemma orient_free_is_var sym t z :
   orient_free_tm sym t = var z -> t = var z.
 Proof. destruct t; cbn [orient_free_tm]; try discriminate; now intros ->. Qed.
 
-Local Lemma orient_free_misses sym y u :
-  operation_free u -> misses y u -> misses y (orient_free_tm sym u).
-Proof.
-  intros free [preimage <-]. apply OperationFreeTyping.operation_free_renaming_reflect in free.
-  exists (orient_free_tm sym preimage). now rewrite orient_free_term_renaming.
-Qed.
-
 Theorem orient_object_reflexivity sym g u :
   orient_free_tm sym (refl_at g star u) = refl_at (orient_gap sym 0 g) star (orient_free_tm sym u).
 Proof. destruct sym; reflexivity. Qed.
 
 Definition object_equality_declaration A :=
   match A with cell Eq _ B _ _ => B = star | _ => True end.
-
-Definition oriented_contraction_state sym st st' :=
-  rest st' = rest st /\ forall x, kappa st' x = orient_free_tm sym (kappa st x).
-
-Local Lemma oriented_current_type sym D st st' c :
-  Forall operation_free_ty D -> oriented_contraction_state sym st st' ->
-  now (map (orient_free_ty sym) D) st' c = orient_free_ty sym (now D st c).
-Proof.
-  intros free [_ agrees]. rewrite <- orient_current_type by exact free.
-  unfold now. apply sub_ty_ext. exact agrees.
-Qed.
 
 Local Lemma object_equality_now D st c g B l r :
   Forall object_equality_declaration D ->
@@ -159,104 +107,19 @@ Proof.
   now injection 1 as _ <- _ _.
 Qed.
 
+Local Lemma contraction_replacement_free c y g B u :
+  operation_free_ty B -> operation_free u ->
+  forall n, operation_free (if n =? y then u else if n =? c then refl_at g B u else var n).
+Proof.
+  intros free_B free_u n. destruct (n =? y); [exact free_u|].
+  destruct (n =? c); [now apply ContractionValueExistence.operation_free_reflexivity|constructor].
+Qed.
+
 Local Lemma object_replacement_free c y g u :
   operation_free u ->
   forall n, operation_free (if n =? y then u else if n =? c then refl_at g star u else var n).
 Proof.
-  intros free n. destruct (n =? y); [exact free|].
-  destruct (n =? c); [|constructor].
-  change (operation_free (coh [star] (cell Eq g star (var 0) (var 0)) [u])).
-  constructor; repeat constructor; exact free.
-Qed.
-
-Local Lemma orient_object_replacement sym c y g u n :
-  orient_free_tm sym (if n =? y then u else if n =? c then refl_at g star u else var n) =
-  if n =? y then orient_free_tm sym u
-    else if n =? c then refl_at (orient_gap sym 0 g) star (orient_free_tm sym u) else var n.
-Proof. destruct (n =? y), (n =? c); try reflexivity; apply orient_object_reflexivity. Qed.
-
-Local Lemma orient_object_step sym D st end_st st' :
-  Forall operation_free_ty D ->
-  Forall object_equality_declaration D ->
-  (forall x, operation_free (kappa st x)) ->
-  oriented_contraction_state sym st st' ->
-  step D st end_st ->
-  (forall x, operation_free (kappa end_st x)) /\
-  exists end_st', step (map (orient_free_ty sym) D) st' end_st' /\
-    oriented_contraction_state sym end_st end_st'.
-Proof.
-  intros free_context equality_declarations free_state agrees ran.
-  destruct ran as [st c y u g B l r inside_c inside_y type endpoints occurs max_rank var_order].
-  pose proof (object_equality_now _ _ _ _ _ _ _ equality_declarations type) as ->.
-  assert (free_u : operation_free u).
-  { assert (free_type : operation_free_ty (now D st c)).
-    { apply ContractionValueExistence.operation_free_type_substitution;
-        [exact free_state|now apply orient_free_tyat_is_free]. }
-    rewrite type in free_type. inversion free_type; subst.
-    destruct endpoints as [[<- _]|[_ <-]]; assumption. }
-  split.
-  { intros x. cbn [kappa]. apply ContractionValueExistence.operation_free_term_substitution.
-    - now apply object_replacement_free.
-    - apply free_state. }
-  set (g' := orient_gap sym 0 g).
-  set (u' := orient_free_tm sym u).
-  set (replace' := fun n => if n =? y then u' else if n =? c then refl_at g' star u' else var n).
-  exists (State (fun x => sub replace' (kappa st' x)) (without c y (rest st'))).
-  split.
-  - eapply step_at with (l := orient_free_tm sym l) (r := orient_free_tm sym r); cbv delta [replace'].
-    + now rewrite (Logic.proj1 agrees).
-    + now rewrite (Logic.proj1 agrees).
-    + rewrite (oriented_current_type sym D st st' c free_context agrees), type. reflexivity.
-    + destruct endpoints as [[-> ->]|[-> ->]]; [now left|now right].
-    + now apply orient_free_misses.
-    + intros c' present eq_type.
-      rewrite (Logic.proj1 agrees) in present.
-      rewrite (oriented_current_type sym D st st' c' free_context agrees) in eq_type |- *.
-      rewrite (oriented_current_type sym D st st' c free_context agrees), !orient_free_dimension.
-      apply max_rank; [exact present|now apply (Logic.proj1 (orient_free_is_eq _ _)) in eq_type].
-    + intros z same. apply var_order. exact (orient_free_is_var sym u z same).
-  - split; cbn [rest kappa]; [now rewrite (Logic.proj1 agrees)|].
-    intros x. rewrite (Logic.proj2 agrees x), orient_free_term_substitution by apply free_state.
-    pose proof (sub_ty_ext (maps [] (orient_free_tm sym (kappa st x))) _ _
-      (fun n => eq_sym (orient_object_replacement sym c y g u n))) as same.
-    now injection same.
-Qed.
-
-Local Lemma orient_object_steps sym D st end_st :
-  Forall operation_free_ty D ->
-  Forall object_equality_declaration D ->
-  steps D st end_st ->
-  forall st', (forall x, operation_free (kappa st x)) ->
-  oriented_contraction_state sym st st' ->
-  exists end_st', steps (map (orient_free_ty sym) D) st' end_st' /\
-    oriented_contraction_state sym end_st end_st'.
-Proof.
-  intros free_context equality_declarations run.
-  induction run as [st|st next end_st first _ IH]; intros st' free_state agrees.
-  - exists st'. split; [constructor|exact agrees].
-  - destruct (orient_object_step sym D st next st' free_context equality_declarations free_state agrees first)
-      as (next_free & next' & turned & next_agrees).
-    destruct (IH next' next_free next_agrees) as (end_st' & later & end_agrees).
-    exists end_st'. split; [econstructor; eassumption|exact end_agrees].
-Qed.
-
-Theorem orient_object_contraction sym D st :
-  Forall operation_free_ty D ->
-  Forall object_equality_declaration D ->
-  contracts D st ->
-  exists st', contracts (map (orient_free_ty sym) D) st' /\ oriented_contraction_state sym st st'.
-Proof.
-  intros free declarations [run finished].
-  set (start := State var (seq 0 (length D))) in *.
-  assert (reflected_start : oriented_contraction_state sym start start) by (split; reflexivity).
-  destruct (orient_object_steps sym D start st free declarations run start ltac:(intros x; constructor) reflected_start)
-    as (st' & reflected_run & agrees).
-  exists st'. split; [|exact agrees]. split.
-  - now rewrite length_map.
-  - intros x present equality.
-    rewrite (Logic.proj1 agrees) in present.
-    rewrite (oriented_current_type sym D st st' x free agrees) in equality.
-    apply (finished x present). now apply (Logic.proj1 (orient_free_is_eq _ _)) in equality.
+  intros free. apply contraction_replacement_free; [constructor|exact free].
 Qed.
 
 Local Lemma orient_variable_annotation sym A :
@@ -275,20 +138,235 @@ Proof.
     + destruct (exchange_faces sym (S (levels B))); reflexivity.
 Qed.
 
-Theorem orient_object_contraction_pasting sym D st :
+(* A contraction uses the raw action on declaration shapes and on
+   substituted expressions. Its only constructed term is reflexivity,
+   which must be preserved literally at each permitted base. *)
+Record contraction_orientation (sym : pasting_symmetry) := {
+  contraction_term : tm -> tm;
+  contraction_type : ty -> ty;
+  contraction_allows : nat -> ty -> Prop;
+  contraction_variable : forall x, contraction_term (var x) = var x;
+  contraction_variable_inversion : forall t x, contraction_term t = var x -> t = var x;
+  contraction_star : contraction_type star = star;
+  contraction_equality_type : forall g B x y,
+    contraction_type (cell Eq g B x y) =
+    cell Eq (orient_gap sym (declaration_arity B) g) (contraction_type B)
+      (if orient_exchanges sym B then contraction_term y else contraction_term x)
+      (if orient_exchanges sym B then contraction_term x else contraction_term y);
+  contraction_dimension_preserved : forall A,
+    contraction_dimension (contraction_type A) = contraction_dimension A;
+  contraction_is_eq_preserved : forall A, is_eq (contraction_type A) <-> is_eq A;
+  contraction_term_substitution : forall f t, operation_free t ->
+    contraction_term (sub f t) = sub (fun i => contraction_term (f i)) (contraction_term t);
+  contraction_type_substitution : forall f A, operation_free_ty A ->
+    contraction_type (sub_ty f A) = sub_ty (fun i => contraction_term (f i)) (contraction_type A);
+  contraction_variable_annotation : forall A, variable_annotation A ->
+    contraction_type A = orient_declaration sym A;
+  contraction_reflexivity : forall g B u, contraction_allows g B ->
+    contraction_term (refl_at g B u) =
+    refl_at (orient_gap sym (declaration_arity B) g) (contraction_type B) (contraction_term u)
+}.
+
+Arguments contraction_term {sym} _ _.
+Arguments contraction_type {sym} _ _.
+Arguments contraction_allows {sym} _ _ _.
+
+Definition contraction_state_image {sym} (action : contraction_orientation sym) st st' :=
+  rest st' = rest st /\ forall x, kappa st' x = contraction_term action (kappa st x).
+
+Section Transport.
+Context {sym : pasting_symmetry} (action : contraction_orientation sym).
+
+Local Lemma contraction_substitution_variables (f : nat -> nat) :
+  forall n, contraction_term action (var (f n)) = var (f n).
+Proof. intros n. apply contraction_variable. Qed.
+
+Local Lemma contraction_action_tyat D c :
   Forall operation_free_ty D ->
-  Forall object_equality_declaration D ->
-  ct D st ->
-  exists st', ct (map (orient_free_ty sym) D) st' /\ oriented_contraction_state sym st st'.
+  tyat (map (contraction_type action) D) c = contraction_type action (tyat D c).
 Proof.
-  intros free declarations [contracted pasted].
-  destruct (orient_object_contraction sym D st free declarations contracted)
+  intros free. unfold tyat. rewrite nth_error_map.
+  destruct (nth_error D c) as [A|] eqn:found; [|symmetry; apply contraction_star].
+  cbn [option_map]. unfold wk_ty. rewrite !ren_ty_as_sub.
+  rewrite contraction_type_substitution by
+    exact (Logic.proj1 (Forall_forall _ _) free A (nth_error_In _ _ found)).
+  apply sub_ty_ext. intros n. symmetry. apply contraction_substitution_variables.
+Qed.
+
+Lemma contraction_action_lookup D st st' c :
+  Forall operation_free_ty D -> contraction_state_image action st st' ->
+  now (map (contraction_type action) D) st' c = contraction_type action (now D st c).
+Proof.
+  intros free [_ agrees]. unfold now.
+  rewrite contraction_action_tyat, contraction_type_substitution by
+    (assumption || now apply ContractionValueExistence.operation_free_lookup).
+  now apply sub_ty_ext.
+Qed.
+
+Local Lemma contraction_action_misses y u :
+  operation_free u -> misses y u -> misses y (contraction_term action u).
+Proof.
+  intros free [preimage <-].
+  apply OperationFreeTyping.operation_free_renaming_reflect in free.
+  exists (contraction_term action preimage). rewrite !ren_tm_as_sub.
+  rewrite contraction_term_substitution by exact free.
+  pose proof (sub_ty_ext (maps [] (contraction_term action preimage)) _ _
+    (fun n => eq_sym (contraction_substitution_variables (skip y) n))) as same.
+  now injection same.
+Qed.
+
+Local Lemma contraction_action_replacement c y g B u n :
+  contraction_allows action g B ->
+  contraction_term action
+    (if n =? y then u else if n =? c then refl_at g B u else var n) =
+  if n =? y then contraction_term action u else
+  if n =? c then refl_at (orient_gap sym (declaration_arity B) g)
+    (contraction_type action B) (contraction_term action u) else var n.
+Proof.
+  intros allowed. destruct (n =? y); [reflexivity|].
+  destruct (n =? c); [now apply contraction_reflexivity|apply contraction_variable].
+Qed.
+
+Local Definition allowed_context D :=
+  forall st c g B l r, now D st c = cell Eq g B l r -> contraction_allows action g B.
+
+Theorem contraction_action_step D st end_st st' :
+  Forall operation_free_ty D -> allowed_context D ->
+  (forall x, operation_free (kappa st x)) -> contraction_state_image action st st' ->
+  step D st end_st ->
+  (forall x, operation_free (kappa end_st x)) /\
+  exists end_st', step (map (contraction_type action) D) st' end_st' /\
+    contraction_state_image action end_st end_st'.
+Proof.
+  intros free_context allowed_context free_state agrees ran.
+  destruct ran as [st c y u g B l r inside_c inside_y type endpoints occurs max_rank var_order].
+  assert (allowed : contraction_allows action g B) by (eapply allowed_context; exact type).
+  assert (free_type : operation_free_ty (now D st c)).
+  { apply ContractionValueExistence.operation_free_type_substitution;
+      [exact free_state|now apply ContractionValueExistence.operation_free_lookup]. }
+  rewrite type in free_type.
+  assert (free_B : operation_free_ty B) by now inversion free_type.
+  assert (free_u : operation_free u).
+  { inversion free_type; subst. destruct endpoints as [[<- _]|[_ <-]]; assumption. }
+  split.
+  { intros x. cbn [kappa]. apply ContractionValueExistence.operation_free_term_substitution.
+    - now apply contraction_replacement_free.
+    - apply free_state. }
+  set (g' := orient_gap sym (declaration_arity B) g).
+  set (u' := contraction_term action u).
+  set (base' := contraction_type action B).
+  set (replace' := fun n => if n =? y then u' else if n =? c then refl_at g' base' u' else var n).
+  exists (State (fun x => sub replace' (kappa st' x)) (without c y (rest st'))).
+  split.
+  - eapply step_at with
+      (l := if orient_exchanges sym B then contraction_term action r else contraction_term action l)
+      (r := if orient_exchanges sym B then contraction_term action l else contraction_term action r);
+      cbv delta [replace'].
+    + now rewrite (Logic.proj1 agrees).
+    + now rewrite (Logic.proj1 agrees).
+    + now rewrite (contraction_action_lookup D st st' c free_context agrees), type, contraction_equality_type.
+    + destruct endpoints as [[-> ->]|[-> ->]];
+        rewrite contraction_variable; destruct (orient_exchanges sym B); tauto.
+    + now apply contraction_action_misses.
+    + intros c' present eq_type.
+      rewrite (Logic.proj1 agrees) in present.
+      rewrite (contraction_action_lookup D st st' c' free_context agrees) in eq_type |- *.
+      rewrite (contraction_action_lookup D st st' c free_context agrees), !contraction_dimension_preserved.
+      apply max_rank; [exact present|now apply (Logic.proj1 (contraction_is_eq_preserved _ _ _)) in eq_type].
+    + intros z same. apply var_order. exact (contraction_variable_inversion _ action u z same).
+  - split; cbn [rest kappa]; [now rewrite (Logic.proj1 agrees)|].
+    intros x. rewrite (Logic.proj2 agrees x), contraction_term_substitution by apply free_state.
+    pose proof (sub_ty_ext (maps [] (contraction_term action (kappa st x))) _ _
+      (fun n => eq_sym (contraction_action_replacement c y g B u n allowed))) as same.
+    now injection same.
+Qed.
+
+Theorem contraction_action_steps D st end_st :
+  Forall operation_free_ty D -> allowed_context D -> steps D st end_st ->
+  forall st', (forall x, operation_free (kappa st x)) -> contraction_state_image action st st' ->
+  exists end_st', steps (map (contraction_type action) D) st' end_st' /\
+    contraction_state_image action end_st end_st'.
+Proof.
+  intros free_context allowed run.
+  induction run as [st|st next end_st first _ IH]; intros st' free_state agrees.
+  - exists st'. split; [constructor|exact agrees].
+  - destruct (contraction_action_step D st next st' free_context allowed free_state agrees first)
+      as (next_free & next' & turned & next_agrees).
+    destruct (IH next' next_free next_agrees) as (end_st' & later & end_agrees).
+    exists end_st'. split; [econstructor; eassumption|exact end_agrees].
+Qed.
+
+Theorem contraction_action_contracts D st :
+  Forall operation_free_ty D -> allowed_context D -> contracts D st ->
+  exists st', contracts (map (contraction_type action) D) st' /\ contraction_state_image action st st'.
+Proof.
+  intros free allowed [run finished].
+  set (start := State var (seq 0 (length D))) in *.
+  assert (start_image : contraction_state_image action start start).
+  { split; [reflexivity|]. intros x. apply eq_sym, contraction_variable. }
+  destruct (contraction_action_steps D start st free allowed run start ltac:(intros x; constructor) start_image)
+    as (st' & reflected_run & agrees).
+  exists st'. split; [|exact agrees]. split.
+  - now rewrite length_map.
+  - intros x present equality.
+    rewrite (Logic.proj1 agrees) in present.
+    rewrite (contraction_action_lookup D st st' x free agrees) in equality.
+    apply (finished x present). now apply (Logic.proj1 (contraction_is_eq_preserved _ _ _)) in equality.
+Qed.
+
+Theorem contraction_action_pasting D st :
+  Forall operation_free_ty D -> allowed_context D -> ct D st ->
+  exists st', ct (map (contraction_type action) D) st' /\ contraction_state_image action st st'.
+Proof.
+  intros free allowed [contracted pasted].
+  destruct (contraction_action_contracts D st free allowed contracted)
     as (st' & reflected_run & agrees).
   exists st'. split; [|exact agrees]. split; [exact reflected_run|].
   rewrite (Logic.proj1 agrees).
   rewrite <- (map_id (rest st)).
   eapply pasting_rename_on; [exact (orient_pasting_judgment sym _ _ pasted)|].
   intros c present. cbn beta. rewrite ren_ty_id.
-  rewrite (oriented_current_type sym D st st' c free agrees).
-  apply orient_variable_annotation. exact (pasting_lookup_variable_annotations _ _ pasted c present).
+  rewrite (contraction_action_lookup D st st' c free agrees).
+  apply contraction_variable_annotation. exact (pasting_lookup_variable_annotations _ _ pasted c present).
+Qed.
+End Transport.
+
+Definition object_contraction_orientation sym : contraction_orientation sym.
+Proof.
+  refine {| contraction_term := orient_free_tm sym;
+    contraction_type := orient_free_ty sym;
+    contraction_allows := fun _ B => B = star |}.
+  - reflexivity.
+  - apply orient_free_is_var.
+  - reflexivity.
+  - reflexivity.
+  - apply orient_free_dimension.
+  - apply orient_free_is_eq.
+  - apply orient_free_term_substitution.
+  - apply orient_free_type_substitution.
+  - apply orient_variable_annotation.
+  - intros g B u ->. apply orient_object_reflexivity.
+Defined.
+
+Definition oriented_contraction_state sym :=
+  contraction_state_image (object_contraction_orientation sym).
+
+Theorem orient_object_contraction sym D st :
+  Forall operation_free_ty D ->
+  Forall object_equality_declaration D ->
+  contracts D st ->
+  exists st', contracts (map (orient_free_ty sym) D) st' /\ oriented_contraction_state sym st st'.
+Proof.
+  intros free declarations. apply (contraction_action_contracts (object_contraction_orientation sym)); [exact free|].
+  intros current c g B l r same. exact (object_equality_now _ _ _ _ _ _ _ declarations same).
+Qed.
+
+Theorem orient_object_contraction_pasting sym D st :
+  Forall operation_free_ty D ->
+  Forall object_equality_declaration D ->
+  ct D st ->
+  exists st', ct (map (orient_free_ty sym) D) st' /\ oriented_contraction_state sym st st'.
+Proof.
+  intros free declarations. apply (contraction_action_pasting (object_contraction_orientation sym)); [exact free|].
+  intros current c g B l r same. exact (object_equality_now _ _ _ _ _ _ _ declarations same).
 Qed.

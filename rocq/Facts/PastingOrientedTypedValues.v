@@ -1,12 +1,10 @@
 (* Typed operation-free coherence values through object-equality contractions. *)
 From CaTTExp.Kernel Require Import CompactContext PastingDeclarations Rules.
-From CaTTExp.Facts Require Import AssignedValueRenaming CoherenceDomain CoherenceRankRenaming
-  CoherenceValueRenaming ContractedAssignedValues ContractionChecks ContractionCompactContext
-  ContractionCompactPresentation ContractionCompactSC ContractionPastingOrder ContractionValueExistence
-  PastingDuality PastingDualityGenerators PastingOrientedAnnotations PastingOrientedCoherence
+From CaTTExp.Facts Require Import AssignedValueRenaming CoherenceDomain CoherenceValueRenaming ContractedAssignedValues ContractionChecks
+  ContractionCompactPresentation ContractionValueExistence PastingDuality PastingDualityGenerators PastingOrientedAnnotations
   PastingOrientedContractions PlanarAssignments Presupposition ReflexivityDirected
-  RenamingSyntax StructuralStatementProofs Substitution SubstitutionInduction TypedAssignedValues TypedPlanarMapValues
-  TypedValueUniqueness TypingScope ValueImageSubstitution.
+  RenamingSyntax Substitution SubstitutionInduction TypedAssignedValues TypedPlanarMapValues
+  TypedValueUniqueness ValueImageSubstitution.
 Import ListNotations.
 
 Local Abbreviation oriented := orient_generator.
@@ -164,43 +162,18 @@ Local Lemma orient_contracted_endpoint sym Σ C st q t A :
   orient_endpoint_values sym (now C st) (rest st) (sub (kappa st) t).
 Proof.
   intros checked contracted typed raw_free raw_supported smaller IH a known.
-  pose proof (term_context Σ C t A typed) as formed.
-  destruct (Logic.proj2 contracted) as (T & tree & used).
-  destruct (contraction_pasting_compact_order C st T tree used) as [reorder order].
-  set (names := rev (tree_declarations T)) in *.
-  set (Γ := compact_context C st names).
-  set (rho := compact_survivor_renaming names).
-  set (u := sub (compact_name names) (sub (kappa st) t)).
-  pose proof (typed_contracted_term_in_presentation Σ C st T t A checked
-    (Logic.proj1 contracted) tree used typed) as typed_u.
-  fold names Γ u in typed_u.
-  destruct (checked_term_scope Σ checked C t A typed) as [_ [scope _]].
-  assert (compact_images : forall x,
-    operation_free (compact_name names x) /\ object_equality_templates (compact_name names x)).
-  { intros x. unfold compact_name. destruct (surviving_name_index x names); split; [constructor|exact I|constructor|exact I]. }
-  assert (free_u : operation_free u).
-  { apply ContractionValueExistence.operation_free_term_substitution; [|exact raw_free].
-    intros x. exact (Logic.proj1 (compact_images x)). }
+  destruct (TypedAssignedValues.contracted_endpoint_presentation Σ C st t A checked contracted typed)
+    as (names & typed_u & pasted & compact_free & recovered & lower & domains & agrees).
+  set (Γ := compact_context C st names) in *.
+  set (rho := compact_survivor_renaming names) in *.
+  set (u := sub (compact_name names) (sub (kappa st) t)) in *.
+  pose proof (compact_free raw_free) as free_u.
   assert (supported_u : object_equality_templates u).
   { apply object_equality_term_substitution; [|exact raw_free|exact raw_supported].
-    intros x. exact (Logic.proj2 (compact_images x)). }
-  destruct (formed_contraction_compact_presentation Σ C st names checked formed contracted reorder order)
-    as [labels endpoints].
-  pose proof (endpoints t scope) as recovered. fold rho u in recovered.
-  assert (lower : TypedAssignedValues.lower_term u q).
-  { unfold TypedAssignedValues.lower_term. rewrite <- (coherence_term_rank_renaming rho u), <- recovered.
-    exact smaller. }
-  pose proof (formed_contraction_compact_pasting Σ C st names checked formed contracted reorder order) as pasted.
-  fold Γ in pasted.
+    intros x. unfold compact_name. destruct (surviving_name_index x names); exact I. }
   destruct (typed_operation_free_assigned_value Σ Γ u _ checked pasted typed_u free_u) as (v & certified & _).
-  destruct (IH u lower Γ _ pasted typed_u free_u supported_u _ (assigned_value_is_value _ _ _ _ certified))
+  destruct (IH u (lower q smaller) Γ _ pasted typed_u free_u supported_u _ (assigned_value_is_value _ _ _ _ certified))
     as (w & reflected & related).
-  assert (domains : Permutation (map rho (seq 0 (length Γ))) (rest st)).
-  { unfold Γ, rho. rewrite compact_context_length, compact_survivor_renaming_enumerates.
-    now apply Permutation_sym. }
-  assert (agrees : forall i, In i (seq 0 (length Γ)) -> now C st (rho i) = ren_ty rho (tyat Γ i)).
-  { unfold Γ, rho. rewrite compact_context_length. intros i inside. apply in_seq in inside as [_ bound].
-    exact (labels i bound). }
   pose proof (assigned_value_rename _ _ _ _ _ domains agrees _ _ certified) as renamed.
   rewrite <- recovered in renamed.
   assert (same : Permutation a (map (rename_generator rho) v)).

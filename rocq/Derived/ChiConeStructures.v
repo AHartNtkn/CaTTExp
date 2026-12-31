@@ -104,7 +104,7 @@ Proof.
     now rewrite !subst_thenm.
 Qed.
 
-Local Lemma right_cone_comparison_type_substitution f sign side E X p T u u' a W t z m k :
+Lemma right_cone_comparison_type_substitution f sign side E X p T u u' a W t z m k :
   sub_ty f (right_cone_comparison_type sign side E X p T u u' a W t z m k) =
   right_cone_comparison_type sign side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f u') (sub f a)
     (sub f W) (sub f t) (sub f z) (sub f m) (sub f k).
@@ -123,7 +123,7 @@ Proof.
   apply Substitution.sub_ty_comp. reflexivity.
 Qed.
 
-Local Lemma right_cone_shape sign side E X p T u u' a :
+Lemma right_cone_shape sign side E X p T u u' a :
   Rsg sign side E X p T u u' a =
   extend_right_cone (Lsg sign side T E u)
     (right_cone_base_type sign side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u') (v 3) (v 2) (v 1))
@@ -135,13 +135,39 @@ Proof.
   reflexivity.
 Qed.
 
+Definition chi_arguments sign side E X p T u u' a :=
+  match chi sign side E X p T u u' a with lft _ args _ => args | _ => [] end.
+
+Lemma chi_is_lift sign side E X p T u u' a :
+  chi sign side E X p T u u' a =
+  lft (Rsg sign side E X p T u u' a) (chi_arguments sign side E X p T u u' a) 0.
+Proof. reflexivity. Qed.
+
+Theorem chi_right_structure Σ Γ sign side E X p T u u' a :
+  definitions_ok Σ -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ T star) ->
+  derivable Σ (j_tm Γ u (mapT T E)) -> derivable Σ (j_tm Γ u' (mapT T E)) ->
+  derivable Σ (j_tm Γ a (arrv sign side T E u u')) ->
+  let R := Rsg sign side E X p T u u' a in
+  signature_over Σ Γ Last (entries R) /\
+  derivable Σ (j_args Γ (chi_arguments sign side E X p T u u' a) (sg_ctx (entries R))).
+Proof.
+  intros checked E_typed X_typed p_typed T_typed u_typed u'_typed a_typed R.
+  pose proof (chi_map_typed Σ Γ sign side E X p T u u' a checked
+    E_typed X_typed p_typed T_typed u_typed u'_typed a_typed) as chi_typed.
+  rewrite chi_is_lift in chi_typed. fold R in chi_typed.
+  apply term_derivation_iff in chi_typed as (premises & row & typed).
+  destruct (lift_rule_inputs _ _ _ _ _ _ _ row typed) as (_ & _ & signature & args).
+  exact (conj signature args).
+Qed.
+
 Definition identity_chi_left sign side E T u := Lsg sign side T E u.
 Definition identity_chi_right sign side E X p T u :=
   Rsg sign side E X p T u u (identity_lift_arrow side T E u).
 Definition identity_chi sign side E X p T u :=
   chi sign side E X p T u u (identity_lift_arrow side T E u).
 Definition identity_chi_arguments sign side E X p T u :=
-  match identity_chi sign side E X p T u with lft _ σ _ => σ | _ => [] end.
+  chi_arguments sign side E X p T u u (identity_lift_arrow side T E u).
 
 Lemma identity_chi_is_lift sign side E X p T u :
   identity_chi sign side E X p T u =
@@ -258,9 +284,6 @@ Proof.
   pose proof (identity_lift_arrow_typed Σ Γ side T E u T_typed E_typed u_typed) as id.
   assert (id_typed : derivable Σ (j_tm Γ (identity_lift_arrow side T E u) (arrv sign side T E u u)))
     by now destruct sign.
-  pose proof (chi_map_typed Σ Γ sign side E X p T u u _ checked E_typed X_typed p_typed T_typed u_typed u_typed id_typed) as chi_typed.
-  fold (identity_chi sign side E X p T u) in chi_typed. rewrite identity_chi_is_lift in chi_typed. fold R in chi_typed.
-  apply term_derivation_iff in chi_typed as (premises & row & typed).
-  destruct (lift_rule_inputs _ _ _ _ _ _ _ row typed) as (_ & _ & signature & args).
-  exact (conj signature args).
+  exact (chi_right_structure Σ Γ sign side E X p T u u _ checked
+    E_typed X_typed p_typed T_typed u_typed u_typed id_typed).
 Qed.

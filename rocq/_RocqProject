@@ -521,8 +521,8 @@ Facts/PastingVariableAnnotations.v
 Facts/PastingOrientedContractions.v
 Facts/PastingReflexivityReindexing.v
 Facts/PastingOrientedAnnotations.v
-Facts/PastingOrientedCoherence.v
 Facts/PastingOrientedTypedValues.v
+Facts/PastingOrientedCoherence.v
 Facts/ContractionReindex.v
 Facts/ContractionCompactTyping.v
 Facts/ContractionCompactPresentation.v

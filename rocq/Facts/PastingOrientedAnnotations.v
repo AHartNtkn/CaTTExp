@@ -3,7 +3,8 @@
    in the oriented pasting. *)
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import CoherenceDomain PastingDuality PastingDualityGenerators
-  PastingDualityUniqueness PastingMirrorValues PastingOrientedContractions PlanarAssignments.
+  PastingDualityUniqueness PastingMirrorValues PastingOrientedContractions PastingVariableAnnotations
+  PlanarAssignments ContractionChecks RenamingSyntax TypedOperationFreeValues ValueImageSubstitution.
 Import ListNotations.
 
 Local Abbreviation oriented := orient_generator.
@@ -133,4 +134,102 @@ Proof.
     + intros c _. rewrite PastingDualityUniqueness.map_pointwise_id by apply PastingDualityGenerators.total_dual_generator.
       reflexivity.
   - exact (mirror_assigned_image D names E target_names rho v z ins y assignment shapes).
+Qed.
+
+Local Lemma value_equal_lookup_on_names D E names :
+  (forall c, In c names -> E c = D c) ->
+  forall t z, value_of D names t z -> value_of E names t z.
+Proof.
+  intros agrees t z raw.
+  induction raw as
+    [D names x present object|D names c xs y present inputs output base directed|
+      D names C B s st z v contracted faces args IH].
+  - constructor; [exact present|now rewrite agrees].
+  - apply (value_var E names c xs y); try assumption; now rewrite agrees.
+  - eapply value_coh; [exact contracted|exact faces|]. intros x present. now apply IH.
+Qed.
+
+Local Lemma unique_under_iff P Q z :
+  (forall w, P w <-> Q w) -> exactly_one P z -> exactly_one Q z.
+Proof.
+  intros agrees [found unique]. split; [now apply agrees|].
+  intros w other. apply unique. now apply agrees.
+Qed.
+
+Local Lemma the_cell_equal_lookup_on_names D E names :
+  (forall c, In c names -> E c = D c) ->
+  forall A z, the_cell D names A z -> the_cell E names A z.
+Proof.
+  intros agrees A z typed. destruct typed as
+    [D names xs y z unique|D names g B t u xs y a b z base left right unique|
+      D names g B t u a b left right same].
+  - apply Coherence.one_map. eapply unique_under_iff; [|exact unique].
+    intro w. split; [now apply PastingDualityUniqueness.identical_map_lookup|].
+    apply PastingDualityUniqueness.identical_map_lookup. intros c present. symmetry. now apply agrees.
+  - apply (Coherence.one_cell E names g B t u xs y a b); try assumption.
+    + now apply (value_equal_lookup_on_names D E names).
+    + now apply (value_equal_lookup_on_names D E names).
+    + eapply unique_under_iff; [|exact unique].
+      intro w. split; [now apply PastingDualityUniqueness.identical_cell_lookup|].
+      apply PastingDualityUniqueness.identical_cell_lookup. intros c present. symmetry. now apply agrees.
+  - eapply Coherence.one_eq; [| |exact same];
+      now apply (value_equal_lookup_on_names D E names).
+Qed.
+
+Theorem orient_object_contracted_coherence_value sym D names C B s st rho v z :
+  length s = length C ->
+  Forall operation_free_ty C -> operation_free_ty B ->
+  Forall object_equality_declaration C ->
+  ct C st ->
+  the_cell (now C st) (rest st) (sub_ty (kappa st) B) z ->
+  generator_image_assignment (now C st) (rest st) D names rho v ->
+  (match sub_ty (kappa st) B with
+   | cell To g A _ _ => g <= declaration_arity A
+   | _ => True
+   end) ->
+  (match sub_ty (kappa st) B with
+   | cell _ _ _ t u =>
+       orient_endpoint_values sym (now C st) (rest st) t /\
+       orient_endpoint_values sym (now C st) (rest st) u
+   | _ => True
+   end) ->
+  (forall c, In c (rest st) -> exists w,
+    value_of (orient_lookup sym D) names
+      (orient_free_tm sym (nth c s (var 0))) w /\
+    Permutation (map (orient_generator sym) (v c)) w) ->
+  exists w, value_of (orient_lookup sym D) names (orient_free_tm sym (coh C B s)) w /\
+    Permutation (map (orient_generator sym) (flat_map (image v) z)) w.
+Proof.
+  intros width free_context free_type object_equalities contracted faces assigned bound endpoints values.
+  destruct (orient_object_contraction_pasting sym C st free_context object_equalities contracted)
+    as (st' & contracted' & state).
+  pose proof (Logic.proj1 state) as same_names.
+  pose proof (orient_coherence_annotation sym _ _ _ _
+    (Logic.proj2 contracted) bound endpoints faces) as reflected.
+  assert (lookup' : forall c, In c (rest st) ->
+    now (map (orient_free_ty sym) C) st' c = orient_lookup sym (now C st) c).
+  { intros c present.
+    etransitivity; [exact (contraction_action_lookup (object_contraction_orientation sym) C st st' c free_context state)|].
+    apply PastingOrientedContractions.orient_variable_annotation.
+    now apply (pasting_lookup_variable_annotations _ _ (Logic.proj2 contracted)). }
+  apply (the_cell_equal_lookup_on_names _ _ _ lookup') in reflected.
+  rewrite orient_free_type_substitution in reflected by exact free_type.
+  replace (sub_ty (fun x => orient_free_tm sym (kappa st x)) (orient_free_ty sym B))
+    with (sub_ty (kappa st') (orient_free_ty sym B)) in reflected.
+  2:{ apply sub_ty_ext. exact (Logic.proj2 state). }
+  destruct (choose_on_names [] _ _ values) as (w & chosen).
+  exists (flat_map (image w) (map (orient_generator sym) z)). split.
+  - cbn [orient_free_tm]. eapply value_coh; [exact contracted'|now rewrite same_names|].
+    intros c present. rewrite same_names in present.
+    assert (within : c < length s).
+    { rewrite width. exact (contracts_rest_in_range _ _ (Logic.proj1 contracted) c present). }
+    rewrite (nth_indep _ (var 0) (orient_free_tm sym (var 0))) by now rewrite length_map.
+    rewrite map_nth. exact (Logic.proj1 (chosen c present)).
+  - transitivity (flat_map (image (fun c => map (orient_generator sym) (v c))) (map (orient_generator sym) z)).
+    + symmetry.
+      destruct (ValueImageSubstitution.the_cell_piece_chain _ _ _ _ faces) as (xs & y & shapes).
+      exact (orient_assigned_image sym _ _ _ _ _ _ _ _ _ assigned shapes).
+    + eapply image_chain_permutation; [|reflexivity|].
+      * exact (Logic.proj2 values_supported _ _ _ _ reflected).
+      * intros c present. exact (Logic.proj2 (chosen c present)).
 Qed.

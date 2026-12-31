@@ -48,6 +48,45 @@ Proof.
   - exact (Forall_inv (Forall_inv_tail (Forall_inv_tail premises))).
 Qed.
 
+Local Lemma contracted_endpoint_presentation Σ Θ st t A :
+  definitions_ok Σ -> ct Θ st -> derivable Σ (j_tm Θ t A) ->
+  exists names,
+    let Γ := compact_context Θ st names in
+    let rho := compact_survivor_renaming names in
+    let u := sub (compact_name names) (sub (kappa st) t) in
+    derivable Σ (j_tm Γ u (sub_ty (compact_name names) (sub_ty (kappa st) A))) /\
+    pasting (tyat Γ) (seq 0 (length Γ)) /\
+    (operation_free (sub (kappa st) t) -> operation_free u) /\
+    sub (kappa st) t = ren rho u /\
+    (forall q, lower_term (sub (kappa st) t) q -> lower_term u q) /\
+    Permutation (map rho (seq 0 (length Γ))) (rest st) /\
+    (forall i, In i (seq 0 (length Γ)) -> now Θ st (rho i) = ren_ty rho (tyat Γ i)).
+Proof.
+  intros checked contracted typed.
+  pose proof (term_context Σ Θ t A typed) as formed.
+  destruct (Logic.proj2 contracted) as (T & tree & used).
+  destruct (contraction_pasting_compact_order Θ st T tree used) as [reorder order].
+  set (names := rev (tree_declarations T)) in *.
+  destruct (checked_term_scope Σ checked Θ t A typed) as [_ [scope _]].
+  destruct (formed_contraction_compact_presentation Σ Θ st names checked formed contracted reorder order)
+    as [labels endpoints].
+  exists names. cbv zeta.
+  split.
+  - exact (typed_contracted_term_in_presentation Σ Θ st T t A checked
+      (Logic.proj1 contracted) tree used typed).
+  - split; [exact (formed_contraction_compact_pasting Σ Θ st names checked formed contracted reorder order)|].
+    split.
+    + intros free. apply ContractionValueExistence.operation_free_term_substitution; [|exact free].
+      intros x. unfold compact_name. destruct (surviving_name_index x names); constructor.
+    + pose proof (endpoints t scope) as recovered. split; [exact recovered|].
+      split.
+      * intros q smaller. unfold lower_term. rewrite <- (coherence_term_rank_renaming (compact_survivor_renaming names)), <- recovered.
+        exact smaller.
+      * rewrite compact_context_length. split.
+        -- now rewrite compact_survivor_renaming_enumerates.
+        -- intros i inside. apply in_seq in inside as [_ bound]. exact (labels i bound).
+Qed.
+
 Local Lemma certify_contracted_endpoint Σ Θ st q t A z :
   definitions_ok Σ -> ct Θ st -> Forall operation_free_ty Θ ->
   derivable Σ (j_tm Θ t A) -> operation_free t ->
@@ -57,35 +96,10 @@ Local Lemma certify_contracted_endpoint Σ Θ st q t A z :
   exists w, assigned_value_of (now Θ st) (rest st) (sub (kappa st) t) w /\ Permutation w z.
 Proof.
   intros checked contracted free_context typed free smaller IH known.
-  pose proof (term_context Σ Θ t A typed) as formed.
-  destruct (Logic.proj2 contracted) as (T & tree & used).
-  destruct (contraction_pasting_compact_order Θ st T tree used) as [reorder order].
-  set (names := rev (tree_declarations T)) in *.
-  set (Γ := compact_context Θ st names).
-  set (rho := compact_survivor_renaming names).
-  set (u := sub (compact_name names) (sub (kappa st) t)).
-  pose proof (typed_contracted_term_in_presentation Σ Θ st T t A checked
-    (Logic.proj1 contracted) tree used typed) as typed_image.
-  fold names Γ u in typed_image.
-  destruct (checked_term_scope Σ checked Θ t A typed) as [_ [scope _]].
+  destruct (contracted_endpoint_presentation Σ Θ st t A checked contracted typed)
+    as (names & typed_u & pasted & free_u & recovered & lower & domains & agrees).
   pose proof (operation_free_contraction_image Θ st t free_context contracted free) as raw_free.
-  assert (compact_free : operation_free u).
-  { apply ContractionValueExistence.operation_free_term_substitution; [|exact raw_free].
-    intros x. unfold compact_name. destruct (surviving_name_index x names); constructor. }
-  destruct (formed_contraction_compact_presentation Σ Θ st names checked formed contracted reorder order)
-    as [labels endpoints].
-  pose proof (endpoints t scope) as recovered. fold rho u in recovered.
-  assert (lower : lower_term u q).
-  { unfold lower_term. rewrite <- (coherence_term_rank_renaming rho u), <- recovered. exact smaller. }
-  pose proof (formed_contraction_compact_pasting Σ Θ st names checked formed contracted reorder order) as pasted.
-  fold Γ in pasted.
-  destruct (IH u lower Γ _ pasted typed_image compact_free) as (v & certified & _).
-  assert (domains : Permutation (map rho (seq 0 (length Γ))) (rest st)).
-  { unfold Γ, rho. rewrite compact_context_length, compact_survivor_renaming_enumerates.
-    now apply Permutation_sym. }
-  assert (agrees : forall i, In i (seq 0 (length Γ)) -> now Θ st (rho i) = ren_ty rho (tyat Γ i)).
-  { unfold Γ, rho. rewrite compact_context_length. intros i inside. apply in_seq in inside as [_ bound].
-    exact (labels i bound). }
+  destruct (IH _ (lower q smaller) _ _ pasted typed_u (free_u raw_free)) as (v & certified & _).
   pose proof (assigned_value_rename _ _ _ _ _ domains agrees _ _ certified) as renamed.
   rewrite <- recovered in renamed.
   eexists. split; [exact renamed|].

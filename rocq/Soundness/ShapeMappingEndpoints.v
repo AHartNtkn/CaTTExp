@@ -27,7 +27,7 @@ Section TransportPaths.
     now rewrite !map_shape_restrict.
   Defined.
 
-  Local Definition transport_matching_paths : ShapeMatchingPaths p.
+  Definition transport_matching_paths : ShapeMatchingPaths p.
   Proof.
     refine {| matching_path_space := matching_path_space paths;
       matching_path_ends := translate_path_ends |}.

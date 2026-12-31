@@ -1,9 +1,12 @@
 (* The point of the structured-value comparison over a varying base map. *)
 From Stdlib Require Import List Lia PeanoNat.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping EqualityTelescopeFormation FiniteSubstitution JudgmentPresentations
-  MorphismTelescopeFormation ObjectArrowTyping OrdinaryMorphismFormation PlacesAmbientSyntax Presupposition ProductProjectionTyping PullbackFormation RecordedSourceActions RenamingSound RuleWidths StructureSourceSubstitution StructuredValueInputs StructuredValueProjectionTyping ResidualFormation SelfPullCellComparison SourceSubstitution
-  Substitution SubstitutionJudgment TermFormation TypedRenaming.
+From CaTTExp.Facts Require Import ContractionReflexivityTyping EqualityTelescopeFormation FiniteSubstitution
+  JudgmentPresentations MorphismTelescopeFormation ObjectArrowTyping OrdinaryMorphismFormation
+  PlacesAmbientSyntax Presupposition ProductProjectionTyping PullbackFormation RecordedSourceActions
+  RenamingSound RuleWidths StructureSourceSubstitution StructuredValueInputs StructuredValueProjectionTyping
+  ResidualFormation SelfPullReverseComposite SourceSubstitution Substitution SubstitutionJudgment
+  TermFormation TypedRenaming.
 Import ListNotations.
 
 Local Definition base_map_type Y := maps [Y] Y.

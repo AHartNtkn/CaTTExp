@@ -2,9 +2,9 @@
 From Stdlib Require Import Lia List.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import CarrierSourceFormation ConeSubstitution ElMorphismFormation
-  IdentityComponentScope MorphismContextSubstitution MorphismPrefixFormation
-  MorphismTelescopeFormation PlacesAmbientFrame RuleWidths SelfPullCellComparison
-  SignaturePlacedContextSubstitution SourceSubstitution SubstitutionJudgment.
+  IdentityComponentScope MorphismContextSubstitution MorphismPrefixFormation MorphismTelescopeFormation
+  PlacesAmbientFrame RuleWidths SelfPullReverseComposite SignaturePlacedContextSubstitution SourceSubstitution
+  SubstitutionJudgment.
 Import ListNotations.
 
 (* The four identity components of El in an arbitrary placed structure. *)

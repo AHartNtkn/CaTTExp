@@ -248,11 +248,9 @@ Facts/CoreFormation.v
 Facts/PullbackFormation.v
 Facts/SelfPullFormation.v
 Facts/PullbackMorphismFormation.v
-Facts/SelfPullUnitFormation.v
 Facts/ConeProjectionFormation.v
 Facts/SelfPullProjectionCoherences.v
 Facts/SelfPullMorphismFormation.v
-Facts/SelfPullEndomorphismFormation.v
 Facts/SelfPullPasteFormation.v
 Facts/GlueTyping.v
 Facts/SelfPullNatPasteTemplate.v
@@ -262,8 +260,7 @@ Facts/SelfPullCellCoherences.v
 Facts/SelfPullSupportingCoherences.v
 Facts/SelfPullNestedComparisons.v
 Facts/SelfPullWhiskComparisons.v
-Facts/SelfPullLiftComparisons.v
-Facts/SelfPullCellComparison.v
+Facts/SelfPullReverseComposite.v
 Facts/ElMorphismPrefixFormation.v
 Facts/BasedProjectionFormation.v
 Facts/CheckedSignaturePrefixes.v

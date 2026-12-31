@@ -1,14 +1,356 @@
-(* Typing the cell component of the reverse composite of the self-pull map. *)
+(* Unit witnesses and the reverse composite of the self-pull map. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ConeProjectionFormation ContractionReflexivityTyping
-  EqualityCongruenceTyping EqualityTelescopeFormation GlueTyping PasteSubstitution Presupposition ProductProjectionTyping
-  PullbackFormation ResidualFormation RunSound SelfPullCellCoherences SelfPullDataSubstitution SelfPullEndomorphismFormation SelfPullFormation SelfPullLiftComparisons
-  SelfPullMorphismFormation SelfPullNatPasteTyping SelfPullNestedComparisons
-  SelfPullPasteFormation SelfPullProjectionCoherences SelfPullSupportingCoherences
-  SelfPullWhiskComparisons SourceSubstitution TermFormation RenamingSound TypedRenaming.
+From CaTTExp.Facts Require Import CoherenceSound ConeProjectionFormation ConeSubstitution
+  ContractionReflexivity ContractionReflexivityTyping EqualityCongruenceTyping EqualityTelescopeFormation
+  GlueTyping JudgmentPresentations LiftRenaming PasteSubstitution Presupposition ProductProjectionTyping
+  PullbackFormation PullbackMorphismFormation RenamingSound ResidualFormation RunSound SelfPullCellCoherences
+  SelfPullDataSubstitution SelfPullFormation SelfPullMorphismFormation SelfPullNatPasteTyping
+  SelfPullNestedComparisons SelfPullPasteFormation SelfPullProjectionCoherences SelfPullSupportingCoherences
+  SelfPullWhiskComparisons SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
+Local Lemma instantiate_self_unit_motive B t h :
+  length h = 4 ->
+  (eqT (wk_ty 4 (mapT B B)) (wk 4 t) (var 3))[^ h] = eqm B B t (nth 3 h (var 0)).
+Proof.
+  destruct h as [|h3 [|h2 [|h1 [|h0 [|extra tail]]]]]; intro width; try discriminate.
+  rewrite subst_eqT.
+  change (eqm ((wk (length [h3; h2; h1; h0]) B)[! [h3; h2; h1; h0]])
+    ((wk (length [h3; h2; h1; h0]) B)[! [h3; h2; h1; h0]])
+    ((wk (length [h3; h2; h1; h0]) t)[! [h3; h2; h1; h0]]) h0 = eqm B B t h0).
+  now rewrite !SourceSubstitution.subst_args_cancel_wk.
+Qed.
+
+Theorem self_unit_typed Σ Γ E X p h :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (maps [E] X)) ->
+  let P := pull_sg E X X p (id_ob X) in let B := gen P 0 in let υ := gens P in
+  let T := mor_ctx P υ υ (one_mor Last (entries P) υ) in
+  derivable Σ (j_args Γ h T) ->
+  derivable Σ (j_tm Γ (self_unit E X p h) (eqm B B (lft P υ 0) (nth 3 h (var 0)))).
+Proof.
+  intros registry total base projection P B υ T h_typed.
+  pose proof (object_identity_typed _ _ _ base) as one.
+  assert (signature : last_signature_over Σ Γ (entries P)) by (unfold P; now apply pull_signature_formed).
+  destruct (pullback_identity_morphism _ _ _ _ _ _ _ registry signature) as [frame _].
+  change (derivable Σ (j_ctx (T ++ Γ))) in frame.
+  assert (frame_size : length T = 4) by reflexivity.
+  pose proof (generated_structure_typed Σ Γ Last _ signature) as actual.
+  change (derivable Σ (j_args Γ υ (sg_ctx (entries P)))) in actual.
+  apply signature_over_iff in signature.
+  set (t := lft P υ 0).
+  assert (B_typed : derivable Σ (j_tm Γ B star)) by (unfold B, P; now apply pull_typed).
+  assert (t_typed : derivable Σ (j_tm Γ t (mapT B B))).
+  { eapply derive; [apply r_tm; reflexivity|].
+    change (Forall (derivable Σ) ((j_side (s_signature P) :: sg_ok Γ P) ++ [j_args Γ υ (sg_ctx (entries P))])).
+    apply Forall_app. split; [exact signature|now constructor]. }
+  assert (map_type : derivable Σ (j_ty Γ (mapT B B))).
+  { apply maps_formation_iff. split; [exact (term_context Σ Γ B star B_typed)|].
+    split; [exact B_typed|now constructor]. }
+  pose proof (weaken_typed_term_aligned _ _ _ _ _ registry frame B_typed) as shifted_B.
+  pose proof (weaken_typed_term_aligned _ _ _ _ _ registry frame t_typed) as shifted_t.
+  rewrite frame_size in shifted_B, shifted_t.
+  set (C := eqT (wk_ty 4 (mapT B B)) (wk 4 t) (var 3)).
+  assert (C_formed : derivable Σ (j_ty (T ++ Γ) C)).
+  { unfold C. apply equality_type_formation_at_last_gap; [|exact shifted_t|].
+    - apply maps_formation_iff. split; [exact frame|]. split; [exact shifted_B|now constructor].
+    - apply variable_derivable; [exact frame|].
+      replace (mapT B B) with (mapT (wk 0 B) (wk 0 B)) by now rewrite !wk_zero.
+      reflexivity. }
+  assert (point_typed : derivable Σ (j_tm Γ (reflT (mapT B B) t) (C[^ lifts P υ 4]))).
+  { unfold C. rewrite instantiate_self_unit_motive by reflexivity.
+    change (derivable Σ (j_tm Γ (refl_at 1 (mapT B B) t) (eqm B B t t))).
+    apply (refl_at_typed Σ Γ 1 (mapT B B) t t).
+    exact (equality_type_formation_at_last_gap Σ Γ (mapT B B) t t map_type t_typed t_typed). }
+  pose proof (arguments_length _ _ _ _ h_typed) as width. rewrite frame_size in width.
+  rewrite <- (instantiate_self_unit_motive B t h width).
+  change (derivable Σ (j_tm Γ (con (ordinary_motive (eLift P υ)) C (reflT (mapT B B) t) h) (C[^ h]))).
+  apply arguments_premises_iff in actual as (ps & computed & checked).
+  eapply derive.
+  - apply r_tm. cbn [rule_tm motive_tel contracts_to].
+    change (subst_ok Γ υ (sg_ctx (entries P)) = Some ps) in computed.
+    rewrite computed. reflexivity.
+  - apply Forall_app. split.
+    + change (Forall (derivable Σ) ((j_side (s_signature P) :: sg_ok Γ P) ++ ps)).
+      now apply Forall_app.
+    + change (Forall (derivable Σ) [j_ty (T ++ Γ) C; j_side (s_maps C);
+        j_tm Γ (reflT (mapT B B) t) (C[^ lifts P υ 4]); j_args Γ h T]).
+      constructor; [exact C_formed|].
+      constructor; [eapply derive; [apply r_side; exact I|constructor]|now repeat constructor].
+Qed.
+
+Local Definition unit_glue_domain : list ty := tel_ctx
+  [star; star; mapT (var 0) (var 1); mapT (var 0) (var 1); mapT (var 0) (var 1);
+   eqm (var 0) (var 1) (var 3) (var 2); eqm (var 0) (var 1) (var 3) (var 4)].
+Local Definition unit_glue_codomain := eqm (var 6) (var 5) (var 4) (var 2).
+
+Local Lemma unit_glue_template_formed Σ : derivable Σ (j_ty unit_glue_domain unit_glue_codomain).
+Proof.
+  change Σ with ([] ++ Σ). apply derivable_registry_extension.
+  apply (run_sound [] 24 []).
+  - eapply derive; [apply r_empty|constructor].
+  - vm_compute. reflexivity.
+Qed.
+
+Local Lemma unit_glue_typed Σ Γ W Z k t d e f :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ Z star) ->
+  derivable Σ (j_tm Γ k (mapT W Z)) -> derivable Σ (j_tm Γ t (mapT W Z)) ->
+  derivable Σ (j_tm Γ d (mapT W Z)) -> derivable Σ (j_tm Γ e (eqm W Z t k)) ->
+  derivable Σ (j_tm Γ f (eqm W Z t d)) ->
+  derivable Σ (j_tm Γ (glue (mH W Z) [k; t; d] [(1, 0, e); (1, 2, f)] 0 2) (eqm W Z k d)).
+Proof.
+  intros W_typed Z_typed k_typed t_typed d_typed e_typed f_typed.
+  change (derivable Σ (j_tm Γ (coh unit_glue_domain unit_glue_codomain [f; e; d; t; k; Z; W])
+    (unit_glue_codomain[^ [f; e; d; t; k; Z; W]]))).
+  apply reflexivity_apply_coherence.
+  - apply unit_glue_template_formed.
+  - apply (coherent_b_sound 9). vm_compute. reflexivity.
+  - apply substitution_iff. split.
+    + eapply type_context. exact (unit_glue_template_formed Σ).
+    + repeat (apply arguments_ext_iff; split; [|assumption]).
+      apply arguments_empty_iff. exact (term_context Σ Γ W star W_typed).
+Qed.
+
+Theorem self_pull_right_unit_typed_from_morphism Σ Γ E X p :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (maps [E] X)) ->
+  let P := pull_sg E X X p (id_ob X) in let B := gen P 0 in let υ := gens P in
+  let T := mor_ctx P υ υ (one_mor Last (entries P) υ) in
+  let k := thenm B E B (gen P 1) (self_m E X p) in
+  derivable Σ (j_args Γ [self_i E X p; self_x E X p; self_e E X p; k] T) ->
+  derivable Σ (j_tm Γ (self_pull_right_unit E X p) (eqm B B k (id_ob B))).
+Proof.
+  intros registry total base projection P B υ T k morphism.
+  pose proof (object_identity_typed _ _ _ base) as one.
+  assert (signature : last_signature_over Σ Γ (entries P)) by (unfold P; now apply pull_signature_formed).
+  assert (B_typed : derivable Σ (j_tm Γ B star)) by (unfold B, P; now apply pull_typed).
+  destruct (pullback_identity_morphism _ _ _ _ _ _ _ registry signature) as [_ identity].
+  change (derivable Σ (j_args Γ (cone_ones (entries P) υ) T)) in identity.
+  set (h := [self_i E X p; self_x E X p; self_e E X p; k]).
+  pose proof (self_unit_typed _ _ _ _ _ h registry total base projection morphism) as left.
+  pose proof (self_unit_typed _ _ _ _ _ _ registry total base projection identity) as right.
+  change (derivable Σ (j_tm Γ (self_unit E X p h) (eqm B B (lft P υ 0) k))) in left.
+  change (derivable Σ (j_tm Γ (self_unit E X p (cone_ones (entries P) υ))
+    (eqm B B (lft P υ 0) (id_ob B)))) in right.
+  assert (comparison : derivable Σ (j_ty Γ (eqm B B (lft P υ 0) k))).
+  { apply term_derivation_iff in left as (ps & row & premises).
+    exact (contraction_rule_formation _ _ _ _ _ _ _ _ registry row premises). }
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _ comparison) as [t_typed k_typed].
+  change (derivable Σ (j_tm Γ (glue (mH B B) [k; lft P υ 0; id_ob B]
+    [(1, 0, self_unit E X p h); (1, 2, self_unit E X p (cone_ones (entries P) υ))] 0 2)
+    (eqm B B k (id_ob B)))).
+  apply unit_glue_typed; try assumption. now apply object_identity_typed.
+Qed.
+
+(* Assemble the reverse composite from the three pullback comparisons. *)
+Section PullbackRows.
+Context (E X p W a b i U t s j k h1 h2 : tm).
+Let P := pull_sg E X X p (id_ob X).
+Let σ := [i; b; a; W]. Let τ := [j; s; t; U].
+Let A1 := maps [var 0] (wk 1 E).
+Let A2 := maps [var 1] (wk 2 X).
+Let A3 := eqm (var 2) (wk 3 X)
+  (thenm (var 2) (wk 3 E) (wk 3 X) (var 1) (wk 3 p))
+  (thenm (var 2) (wk 3 X) (wk 3 X) (var 0) (wk 3 (id_ob X))).
+Let field_of A := field A [Some 1].
+Let es1 := [carrier].
+Let es2 := [field_of A1; carrier].
+Let es3 := [field_of A2; field_of A1; carrier].
+Let ones := one_mor Last (entries P) σ.
+
+Lemma pullback_first_morphism_row :
+  mor_ty Last (entries P) 1 σ τ [k] ones =
+  eqm W E (carried_ (part_at P σ 1) [k; U]) (thenm W U E k t).
+Proof.
+  change (mor_ty Last (entries P) 1 σ τ [k] ones) with
+    (comp_at self_pull Last es1 (atom_of A1 [Some 1]) [W] [U] [k] (one_mor Last es1 [W]) a t).
+  pose proof (carrier_cone_morphism_comparison [field_of A3; field_of A2] [i; b] [] A1 (wk 1 E)
+    a [W] t [U] [k] eq_refl carrier_cone_base eq_refl eq_refl eq_refl) as row.
+  cbv zeta in row. cbn [app] in row. fold es1 in row. rewrite row.
+  assert (A : A1[^ [U]] = maps [U] E).
+  { change (maps [U] ((wk (length [U]) E)[! [U]]) = maps [U] E).
+    now rewrite SourceSubstitution.subst_args_cancel_wk. }
+  now rewrite A.
+Qed.
+
+Lemma pullback_second_morphism_row :
+  mor_ty Last (entries P) 2 σ τ [h1; k] ones =
+  eqm W X (carried_ (part_at P σ 2) [h1; k; t; U]) (thenm W U X k s).
+Proof.
+  change (mor_ty Last (entries P) 2 σ τ [h1; k] ones) with
+    (comp_at self_pull Last es2 (atom_of A2 [Some 1]) [a; W] [t; U] [h1; k] (one_mor Last es2 [a; W]) b s).
+  pose proof (carrier_cone_field [] A1 (wk 1 E) carrier_cone_base
+    eq_refl (Nat.le_0_l _) (Nat.le_0_l _)) as first.
+  pose proof (carrier_cone_morphism_comparison [field_of A3] [i] [field_of A1] A2 (wk 2 X)
+    b [a; W] s [t; U] [h1; k] eq_refl first eq_refl eq_refl eq_refl) as row.
+  cbv zeta in row. cbn [app] in row. fold es2 in row. rewrite row.
+  assert (A : A2[^ [t; U]] = maps [U] X).
+  { change (maps [U] ((wk (length [t; U]) X)[! [t; U]]) = maps [U] X).
+    now rewrite SourceSubstitution.subst_args_cancel_wk. }
+  now rewrite A.
+Qed.
+
+Let f := thenm U E X t p.
+Let g := thenm U X X s (id_ob X).
+Lemma pullback_cell_morphism_row :
+  mor_ty Last (entries P) 3 σ τ [h2; h1; k] ones =
+  eqq W X (thenm W U X k f) (thenm W U X k g)
+    (carried_ (part_at P σ 3) [h2; h1; k; s; t; U]) (wh W U X k f g j).
+Proof.
+  change (mor_ty Last (entries P) 3 σ τ [h2; h1; k] ones) with
+    (comp_at self_pull Last es3 (atom_of A3 [Some 1]) [b; a; W] [s; t; U] [h2; h1; k]
+      (one_mor Last es3 [b; a; W]) i j).
+  pose proof (pull_signature_tail_carrier_cone E X X p (id_ob X)) as prefix.
+  change (carrier_cone ([field_of A2; field_of A1] ++ [carrier])) in prefix.
+  pose proof (carrier_cone_morphism_comparison [] [] [field_of A2; field_of A1] A3 (wk 3 X)
+    i [b; a; W] j [s; t; U] [h2; h1; k] eq_refl prefix eq_refl eq_refl eq_refl) as row.
+  cbv zeta in row. cbn [app] in row. fold es3 in row. rewrite row.
+  assert (A : A3[^ [s; t; U]] = eqm U X f g).
+  { unfold A3. rewrite subst_eqm. repeat rewrite subst_thenm.
+    now rewrite !(SourceSubstitution.subst_args_cancel_wk [s; t; U]). }
+  now rewrite A.
+Qed.
+End PullbackRows.
+
+Section SelfPullRows.
+Context (E X p : tm).
+Let P := pull_sg E X X p (id_ob X).
+Let B := gen P 0. Let u := gen P 1. Let q := gen P 2. Let i := gen P 3.
+Let υ := gens P.
+Let ones := one_mor Last (entries P) υ.
+Local Abbreviation m := (self_m E X p).
+Local Abbreviation k := (thenm B E B u m).
+Local Abbreviation h1 := (self_e E X p).
+Local Abbreviation h2 := (self_x E X p).
+Let f := thenm B E X u p.
+Let g := thenm B X X q (id_ob X).
+
+Theorem self_pull_right_unit_typed_from_cell Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (maps [E] X)) ->
+  derivable Σ (j_tm Γ (self_i E X p) (eqq B X (thenm B B X k f) (thenm B B X k g)
+    (carried_ (part_at P υ 3) [h2; h1; k; q; u; B]) (wh B B X k f g i))) ->
+  derivable Σ (j_tm Γ (self_pull_right_unit E X p) (eqm B B k (id_ob B))).
+Proof.
+  intros registry total base projection cell_typed.
+  apply self_pull_right_unit_typed_from_morphism; try assumption.
+  apply pullback_endomorphism_arguments; [exact registry| | | | |].
+  - unfold P. now apply pull_signature_formed; try apply object_identity_typed.
+  - change (derivable Σ (j_tm Γ k (maps [B] B))).
+    assert (B_typed : derivable Σ (j_tm Γ B star)).
+    { unfold B, P. now apply pull_typed; try apply object_identity_typed. }
+    unfold k. apply thenm_typed; try assumption.
+    + unfold u, B, P. now apply pull_first_projection_typed; try apply object_identity_typed.
+    + now apply self_m_typed.
+  - change (derivable Σ (j_tm Γ h1 (mor_ty Last (entries P) 1 υ υ [k] ones))).
+    replace (mor_ty Last (entries P) 1 υ υ [k] ones) with
+      (eqm B E (carried_ (part_at P υ 1) [k; B]) (thenm B B E k u)).
+    + exact (self_e_typed Σ Γ E X p registry total base projection).
+    + symmetry. exact (pullback_first_morphism_row E X p B u q i B u q i k).
+  - change (derivable Σ (j_tm Γ h2 (mor_ty Last (entries P) 2 υ υ [h1; k] ones))).
+    replace (mor_ty Last (entries P) 2 υ υ [h1; k] ones) with
+      (eqm B X (carried_ (part_at P υ 2) [h1; k; u; B]) (thenm B B X k q)).
+    + exact (self_x_typed Σ Γ E X p registry total base projection).
+    + symmetry. exact (pullback_second_morphism_row E X p B u q i B u q i k h1).
+  - change (derivable Σ (j_tm Γ (self_i E X p) (mor_ty Last (entries P) 3 υ υ [h2; h1; k] ones))).
+    replace (mor_ty Last (entries P) 3 υ υ [h2; h1; k] ones) with
+      (eqq B X (thenm B B X k f) (thenm B B X k g)
+        (carried_ (part_at P υ 3) [h2; h1; k; q; u; B]) (wh B B X k f g i)).
+    + exact cell_typed.
+    + symmetry. exact (pullback_cell_morphism_row E X p B u q i B u q i k h1 h2).
+Qed.
+End SelfPullRows.
+
+(* The cells of the lift from the cone defining the self-pull map. *)
+Local Lemma another_lift_component_typed Σ Γ P σ i j A :
+  derivable Σ (j_tm Γ (lft P σ i) A) -> j < sg_mor P ->
+  derivable Σ (j_tm Γ (lft P σ j) (lift_result_type P σ j)).
+Proof.
+  intros typed index.
+  apply term_derivation_iff in typed as (ps & computed & checked).
+  pose proof (f_equal (option_map fst) computed) as premises_eq.
+  rewrite LiftRenaming.lift_row in premises_eq.
+  destruct (i <? sg_mor P); [|discriminate].
+  injection premises_eq as <-.
+  eapply derive; [apply r_tm|exact checked].
+  rewrite LiftRenaming.lift_row.
+  now rewrite (Logic.proj2 (Nat.ltb_lt _ _) index).
+Qed.
+
+Section Comparison.
+Context (Σ : list opaque) (Γ : list ty) (E X p : tm).
+Let P := pull_sg E X X p (id_ob X).
+Let B := gen P 0. Let u := gen P 1. Let q := gen P 2. Let i := gen P 3.
+Let i0 := swap_one E X p.
+Let σ := [i0; p; id_ob E; E].
+Let m := self_m E X p.
+Let h1 := lft P σ 1. Let h2 := lft P σ 2.
+Let f := thenm B E X u p. Let g := thenm B X X q (id_ob X).
+Let cf := thenm E B X m f. Let cg := thenm E B X m g.
+Let em := [h2; h1; m; q; u; B].
+Let D3 := part_at P σ 3.
+
+Lemma self_lift_comparisons_typed :
+  derivable Σ (j_tm Γ m (mapT E B)) ->
+  derivable Σ (j_tm Γ h1 (eqm E E (carried_ (part_at P σ 1) [m; B]) (thenm E B E m u))) /\
+  derivable Σ (j_tm Γ h2 (eqm E X (carried_ (part_at P σ 2) [h1; m; u; B]) (thenm E B X m q))) /\
+  derivable Σ (j_tm Γ (lft P σ 3) (eqq E X cf cg (carried_ D3 em) (wh E B X m f g i))).
+Proof.
+  intro map_typed.
+  change (derivable Σ (j_tm Γ (lft P σ 0) (mapT E B))) in map_typed.
+  assert (width : sg_mor P = 4) by reflexivity.
+  pose proof (another_lift_component_typed Σ Γ P σ 0 1 _ map_typed ltac:(rewrite width; repeat constructor)) as first.
+  pose proof (another_lift_component_typed Σ Γ P σ 0 2 _ map_typed ltac:(rewrite width; repeat constructor)) as second.
+  pose proof (another_lift_component_typed Σ Γ P σ 0 3 _ map_typed ltac:(rewrite width; repeat constructor)) as third.
+  assert (first_type : lift_result_type P σ 1 = eqm E E (carried_ (part_at P σ 1) [m; B]) (thenm E B E m u)).
+  { exact (pullback_first_morphism_row E X p E (id_ob E) p i0 B u q i m). }
+  assert (second_type : lift_result_type P σ 2 = eqm E X (carried_ (part_at P σ 2) [h1; m; u; B]) (thenm E B X m q)).
+  { exact (pullback_second_morphism_row E X p E (id_ob E) p i0 B u q i m h1). }
+  assert (third_type : lift_result_type P σ 3 = eqq E X cf cg (carried_ D3 em) (wh E B X m f g i)).
+  { exact (pullback_cell_morphism_row E X p E (id_ob E) p i0 B u q i m h1 h2). }
+  rewrite first_type in first. rewrite second_type in second. rewrite third_type in third.
+  exact (conj first (conj second third)).
+Qed.
+
+Theorem self_a_typed :
+  definitions_ok Σ -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) ->
+  derivable Σ (j_tm Γ (self_a E X p) (eqq E X cf cg (wh E B X m f g i) (paste E X p σ em))).
+Proof.
+  intros registry E_typed X_typed p_typed.
+  pose proof (object_identity_typed _ _ _ X_typed) as one.
+  pose proof (object_identity_typed _ _ _ E_typed) as E_one.
+  pose proof (swap_one_typed _ _ _ _ _ E_typed X_typed p_typed) as i0_typed.
+  assert (B_typed : derivable Σ (j_tm Γ B star)) by (unfold B, P; now apply pull_typed).
+  assert (u_typed : derivable Σ (j_tm Γ u (mapT B E))) by (unfold u, B, P; now apply pull_first_projection_typed).
+  destruct (pull_second_projection_and_cell_typed _ _ _ _ _ _ _ registry E_typed X_typed X_typed p_typed one)
+    as (q_typed & i_typed).
+  pose proof (self_m_typed _ _ _ _ _ registry E_typed X_typed p_typed) as map_typed.
+  change (derivable Σ (j_tm Γ m (mapT E B))) in map_typed.
+  destruct (self_lift_comparisons_typed map_typed) as (first & second & third).
+  pose proof (nat_paste_typed Σ Γ E X p E (id_ob E) p i0 B u q m h1 h2 registry E_typed X_typed p_typed
+    E_typed E_one p_typed i0_typed B_typed u_typed q_typed map_typed first second) as comparison.
+  destruct (nat_paste_endpoints_typed Σ Γ E X p E (id_ob E) p i0 B u q m h1 h2 registry comparison)
+    as (carried_typed & paste_typed).
+  assert (f_typed : derivable Σ (j_tm Γ f (mapT B X))) by (unfold f; now apply thenm_typed).
+  assert (g_typed : derivable Σ (j_tm Γ g (mapT B X))) by (unfold g; now apply thenm_typed).
+  pose proof (wh_typed Σ Γ E B X m f g i registry E_typed B_typed X_typed
+    map_typed f_typed g_typed i_typed) as whisk_typed.
+  assert (cf_typed : derivable Σ (j_tm Γ cf (mapT E X))).
+  { unfold cf. now apply thenm_typed. }
+  assert (cg_typed : derivable Σ (j_tm Γ cg (mapT E X))).
+  { unfold cg. now apply thenm_typed. }
+  exact (equality_span_typed Σ Γ E X cf cg (wh E B X m f g i) (carried_ D3 em) (paste E X p σ em)
+    (lft P σ 3) (nat_paste E X p σ em) E_typed X_typed cf_typed cg_typed whisk_typed
+    carried_typed paste_typed third comparison).
+Qed.
+End Comparison.
+
+(* Typing the cell component of the reverse composite of the self-pull map. *)
 Local Lemma unary_equality_formed Σ Γ W X f g :
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ f (mapT W X)) -> derivable Σ (j_tm Γ g (mapT W X)) ->

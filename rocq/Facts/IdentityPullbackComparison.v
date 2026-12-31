@@ -1,9 +1,10 @@
 (* The total objects of [itself N F] and [pulled N (id_ob N) N F]. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DisplayValueFields FibrationPremiseTyping Presupposition ProductProjectionTyping
-  PullbackFormation ResultTypeFormation SelfPullCellComparison SelfPullFormation SelfPullProjectionCoherences
-  SignatureProjectionTyping SignatureScope StructuredValueProjectionTyping TermFormation.
+From CaTTExp.Facts Require Import DisplayValueFields FibrationPremiseTyping Presupposition
+  ProductProjectionTyping PullbackFormation ResultTypeFormation SelfPullReverseComposite SelfPullFormation
+  SelfPullProjectionCoherences SignatureProjectionTyping SignatureScope StructuredValueProjectionTyping
+  TermFormation.
 Import ListNotations.
 
 Definition identity_pullback_forward_over E N p : tm :=

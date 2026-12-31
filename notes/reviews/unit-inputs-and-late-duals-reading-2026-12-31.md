@@ -31,4 +31,12 @@
 - **V-3, the cells of type ≡.** D reverses them, so Dκ has the wrong direction for the rule. The image is the instance at the inverse cells. Let C′ be DC with the inverses put in for its variables. The point goes to the lift with the inverses of its cells, the value there is moved along (x⁻¹)⁻¹ ≡ x, and so is the result at h. This is D2 of the first reading. So the images of (unit) and (nat) are derived terms and not literal instances. Thm 15.3 of the list for the external team already allows for this ("lift cells, components of morphisms").
 - **V-6, U(Ψ).** The sheet writes U(Ψ) : (Core(Z) ▸ ⋆), and D has to send it to a family over ⋆⁻. It goes to U(DΨ) over Core(DZ) ≅ D(Core(Z)). Over a groupoid a cocartesian and a cartesian family are the same, so U(DΨ) is a value at either sign. The places of Ψ over Core(Z) are products and fibre products, which D keeps.
 
+## 3. Added the same day: the restated H-1 of `higher-from-lemma-u.md` §2.1
+
+Read at the request of "Check kernel derivations and decidability", which restated it for the sources of today's sheet. **It holds.** §2.1 is about cones, so every target T is over Γ and the residuals are over Γ too.
+- **(K⃗, X, K⃗′).** Maps W → K⃗\T/K⃗′ are the multimaps (K⃗, W, K⃗′ ▸ T), and the cells of θ and θ⁻ stand in the gap after W. So gluing at ⟦Θ₂⟧ after W is what is needed. A cell entry has one more input or a cell ≡, and goes in the same way.
+- **X.N.** N ↓ X ≃ (N ↓ P) ×_P X: a point of either is a, b and an arrow a ; n → b ; x. The function object is a last structure, since its one operation starts from V.N. X ↓ N is the same with P ↓ N.
+- **H-1a.** The map to P comes from the glued earlier entries, so the entries are glued in order and over that map. Written in.
+- **H-1b.** Two shorter forms, written in. The second needs neither the pullback nor (ext).
+
 Nothing is left open here.

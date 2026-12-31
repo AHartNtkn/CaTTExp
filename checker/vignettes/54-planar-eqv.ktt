@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 54 (experimental, local branch). The planar case of (coh) with
 -- ≡-entries (spec §8.1 under the one rule, PR 2843): an entry c : u ≡ y
 -- with y a node is contracted by (E), also when u is a composite; then

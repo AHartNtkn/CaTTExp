@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 96 (S162, notes/associativity-from-connection.md §6). On the free
 -- arrow J := VI(top) : 0 -> 1 there is an arrow mxx : 1_J -> const 1, and at the
 -- end 1 it is |c| for a cell c of type ==. It is made from (arrow) at j = 0 and
@@ -14,24 +15,24 @@ import "112-lift-at-a-list.ktt"
 coh rtt (x y : *) (f g : x -> y) (c : f == g) (h : x -> y) (d : g == h) : tr(sy(c), tr(c, d)) == d
 let ud (A B C : *) (f : A -> B) (g : B -> C) (h : A -> C) (p : comp(f, g) == h) : cmp(A, B, C, f, g) == h := tr(agree(A, B, C, f, g), p)
 let ub (V B C : *) (b0 : V -> B) (c0 : V -> C) (f : V -> B) (h h0 : Mor{ O1(V) | B, b0 | C, c0 }) (l : V -> C) (p : comp(f, h) == l) : cmp1(V, B, C, b0, c0, f, h, h0) == l := tr(agreeb(V, B, C, b0, c0, f, h, h0), p)
-let VIu (V A : *) (f g : V -> A) (a : f ->[0] g) (h : VI(V) -> A) (p0 : comp(ups(VI(V); y0), h) == f) (p1 : comp(ups(VI(V); y1), h) == g) (py : cj(p0, p1, whiskR(ups(VI(V); y), h)) == a) : Vm(V, A, f, g, a) == h
-  := Unit{ VI(V) | A, f, g, a | [k k0 k1 k2 => Vm(V, A, f, g, a) == k] | h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), ub(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), g, p1),
-       tr2(agree2(V, VI(V), A, ups(VI(V); y0), ups(VI(V); y1), ups(VI(V); y), f, g, h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), ub(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0), g, p1)),
-         tr2(cjc(whiskR(ups(VI(V); y), h), rtt(agree(V, VI(V), A, ups(VI(V); y0), h), p0), rtt(agreeb(V, VI(V), A, ups(VI(V); y0), f, ups(VI(V); y1), h, ud(V, VI(V), A, ups(VI(V); y0), h, f, p0)), p1)), py)) | refl(Vm(V, A, f, g, a)) }
-let VIu2 (V A : *) (f g : V -> A) (a : f ->[0] g) (h h' : VI(V) -> A) (p0 : comp(ups(VI(V); y0), h) == f) (p1 : comp(ups(VI(V); y1), h) == g) (py : cj(p0, p1, whiskR(ups(VI(V); y), h)) == a)
-  (p0' : comp(ups(VI(V); y0), h') == f) (p1' : comp(ups(VI(V); y1), h') == g) (py' : cj(p0', p1', whiskR(ups(VI(V); y), h')) == a) : h == h' := tr(sy(VIu(V, A, f, g, a, h, p0, p1, py)), VIu(V, A, f, g, a, h', p0', p1', py'))
+let VIu (V A : *) (f g : V -> A) (a : f ->[0] g) (h : VI_94(V) -> A) (p0 : comp(ups(VI_94(V); y0), h) == f) (p1 : comp(ups(VI_94(V); y1), h) == g) (py : cj_94(p0, p1, whiskR(ups(VI_94(V); y), h)) == a) : Vm_94(V, A, f, g, a) == h
+  := Unit{ VI_94(V) | A, f, g, a | [k k0 k1 k2 => Vm_94(V, A, f, g, a) == k] | h, ud(V, VI_94(V), A, ups(VI_94(V); y0), h, f, p0), ub(V, VI_94(V), A, ups(VI_94(V); y0), f, ups(VI_94(V); y1), h, ud(V, VI_94(V), A, ups(VI_94(V); y0), h, f, p0), g, p1),
+       tr2_94(agree2_94(V, VI_94(V), A, ups(VI_94(V); y0), ups(VI_94(V); y1), ups(VI_94(V); y), f, g, h, ud(V, VI_94(V), A, ups(VI_94(V); y0), h, f, p0), ub(V, VI_94(V), A, ups(VI_94(V); y0), f, ups(VI_94(V); y1), h, ud(V, VI_94(V), A, ups(VI_94(V); y0), h, f, p0), g, p1)),
+         tr2_94(cjc_94(whiskR(ups(VI_94(V); y), h), rtt(agree(V, VI_94(V), A, ups(VI_94(V); y0), h), p0), rtt(agreeb(V, VI_94(V), A, ups(VI_94(V); y0), f, ups(VI_94(V); y1), h, ud(V, VI_94(V), A, ups(VI_94(V); y0), h, f, p0)), p1)), py)) | refl(Vm_94(V, A, f, g, a)) }
+let VIu2 (V A : *) (f g : V -> A) (a : f ->[0] g) (h h' : VI_94(V) -> A) (p0 : comp(ups(VI_94(V); y0), h) == f) (p1 : comp(ups(VI_94(V); y1), h) == g) (py : cj_94(p0, p1, whiskR(ups(VI_94(V); y), h)) == a)
+  (p0' : comp(ups(VI_94(V); y0), h') == f) (p1' : comp(ups(VI_94(V); y1), h') == g) (py' : cj_94(p0', p1', whiskR(ups(VI_94(V); y), h')) == a) : h == h' := tr(sy(VIu(V, A, f, g, a, h, p0, p1, py)), VIu(V, A, f, g, a, h', p0', p1', py'))
 -- arrows in the first gap into T0
 let ev0 (V : *) (h : (I, V |> T0)) : V -> T0 := mcomp(h; ups(I; x0), _)
 let ev1 (V : *) (h : (I, V |> T0)) : V -> T0 := mcomp(h; ups(I; x1), _)
 let evi (V : *) (h : (I, V |> T0)) : ev0(V, h) ->[0] ev1(V, h) := mcomp(h; ups(I; i), _)
 let am (V : *) (f g : V -> T0) (h : (I, V |> T0)) : f ->[0] g := mv(evi(V, h), eqT(V, ev0(V, h), f), eqT(V, ev1(V, h), g))
-let D := VI(T0)
-let j0 := ups(D; y0)
-let j1 := ups(D; y1)
-let jy := ups(D; y)
+let D_96 := VI_94(T0)
+let j0 := ups(D_96; y0)
+let j1 := ups(D_96; y1)
+let jy := ups(D_96; y)
 let b := dlift(j0, j1, jy)
 let tt : (I, T0 |> T0) := mcomp(bang(Ten(I, T0)); uten(I, T0))
-let a : (I, T0 |> D) := mcomp(j1; tt)
+let a : (I, T0 |> D_96) := mcomp(j1; tt)
 let b0 := dlift0(j0, j1, jy)
 let b1 := dlift1(j0, j1, jy)
 let bi := dlifti(j0, j1, jy)
@@ -42,109 +43,109 @@ let a0 : mcomp(a; ups(I; x0), _) == j1 := tr(tr(asM(tt, ups(I; x0), j1), wr(eqT(
 let a1 : mcomp(a; ups(I; x1), _) == j1 := tr(tr(asM(tt, ups(I; x1), j1), wr(eqT(T0, ev1(T0, tt), id(T0)), j1)), luE(j1))
 coh mvtr (x y : *) (u v : x -> y) (X : u ->[0] v) (u' : x -> y) (p : u == u') (v' : x -> y) (q : v == v') (u2 : x -> y) (p2 : u' == u2) (v2 : x -> y) (q2 : v' == v2)
   : mv(X, tr(p, p2), tr(q, q2)) == mv(mv(X, p, q), p2, q2)
-con mvc (x y : *) (u v : x -> y) (X : u ->[0] v) (u' : x -> y) (p : u == u') (v' : x -> y) (q : v == v') (X' : u ->[0] v) (e : X == X') : mv(X, p, q) == mv(X', p, q) := rf2(mv(X, p, q))
+con mvc (x y : *) (u v : x -> y) (X : u ->[0] v) (u' : x -> y) (p : u == u') (v' : x -> y) (q : v == v') (X' : u ->[0] v) (e : X == X') : mv(X, p, q) == mv(X', p, q) := rf2_94(mv(X, p, q))
 coh w1 (x y : *) (g : x -> y) : mv(whiskR(id0(id(x)), g), luE(g), luE(g)) == id0(g)
 con w2 (x y : *) (g : x -> y) (w : id(x) ->[0] id(x)) (e : id0(id(x)) == w) : mv(whiskR(w, g), luE(g), luE(g)) == id0(g) := w1(g)
 let wrM' (K V W : *) (t : (K, V |> W)) (x x' : ( |> K)) (i : x -> x') (T1 T2 : V -> W) (c0 : mcomp(t; x, _) == T1) (c1 : mcomp(t; x', _) == T2) (Y : *) (g : W -> Y) := wrM(refl(t), i, c0, c1, g)
 let ai : mv(mcomp(a; ups(I; i), _), a0, a1) == id0(j1)
-  := tr2(mvtr(mcomp(a; ups(I; i), _), tr(asM(tt, ups(I; x0), j1), wr(eqT(T0, ev0(T0, tt), id(T0)), j1)), tr(asM(tt, ups(I; x1), j1), wr(eqT(T0, ev1(T0, tt), id(T0)), j1)), luE(j1), luE(j1)),
-     tr2(mvc(luE(j1), luE(j1), wrM'(I, T0, T0, tt, ups(I; x0), ups(I; x1), ups(I; i), id(T0), id(T0), eqT(T0, ev0(T0, tt), id(T0)), eqT(T0, ev1(T0, tt), id(T0)), car(D; Y), j1)),
-         w2(j1, eqA(T0, id(T0), id(T0), id0(id(T0)), am(T0, id(T0), id(T0), tt)))))
+  := tr2_94(mvtr(mcomp(a; ups(I; i), _), tr(asM(tt, ups(I; x0), j1), wr(eqT(T0, ev0(T0, tt), id(T0)), j1)), tr(asM(tt, ups(I; x1), j1), wr(eqT(T0, ev1(T0, tt), id(T0)), j1)), luE(j1), luE(j1)),
+     tr2_94(mvc(luE(j1), luE(j1), wrM'(I, T0, T0, tt, ups(I; x0), ups(I; x1), ups(I; i), id(T0), id(T0), eqT(T0, ev0(T0, tt), id(T0)), eqT(T0, ev1(T0, tt), id(T0)), car(D_96; Y), j1)),
+         w2(j1, eqA_94(T0, id(T0), id(T0), id0(id(T0)), am(T0, id(T0), id(T0), tt)))))
 -- the square, and the arrow b -> a over I
 coh sqr (x y : *) (u v : x -> y) (B : u ->[0] v) (j0 : x -> y) (b0 : u == j0) (j1 : x -> y) (b1 : v == j1) (s : x -> y) (a0 : s == j1) (t : x -> y) (a1 : t == j1)
   : vcomp(B, ab0(tr(b1, sy(a1)))) == vcomp(mv(mv(B, b0, b1), sy(b0), sy(a0)), mv(id0(j1), sy(a0), sy(a1)))
 coh mvv (x y : *) (s t : x -> y) (A : s ->[0] t) (s' : x -> y) (a0 : s == s') (t' : x -> y) (a1 : t == t') : mv(mv(A, a0, a1), sy(a0), sy(a1)) == A
 con sqa (x y : *) (s t j1 : x -> y) (A : s ->[0] t) (a0 : s == j1) (a1 : t == j1) (w : j1 ->[0] j1) (e : mv(A, a0, a1) == w) : mv(w, sy(a0), sy(a1)) == A := mvv(A, a0, a1)
-con vcd0 (x y : *) (f g h : x -> y) (a : f ->[0] g) (b : g ->[0] h) (b' : g ->[0] h) (c : b == b') : vcomp(a, b) == vcomp(a, b') := rf2(vcomp(a, b))
+con vcd0 (x y : *) (f g h : x -> y) (a : f ->[0] g) (b : g ->[0] h) (b' : g ->[0] h) (c : b == b') : vcomp(a, b) == vcomp(a, b') := rf2_94(vcomp(a, b))
 coh ab3 (x y : *) (f g : x -> y) (a b : f -> g) (c : a == b) : a -> b
 let mP := mv(mv(mcomp(b; ups(I; i), _), b0, b1), sy(b0), sy(a0))
 let mQ := ab0(tr(b1, sy(a1)))
 let mS : vcomp(mcomp(b; ups(I; i), _), mQ) == vcomp(mP, mcomp(a; ups(I; i), _))
-  := tr2(sqr(mcomp(b; ups(I; i), _), b0, b1, a0, a1), vcd0(mP, sqa(ai)))
+  := tr2_94(sqr(mcomp(b; ups(I; i), _), b0, b1, a0, a1), vcd0(mP, sqa(ai)))
 let bta : b ->[0] a := dlift(b, a, mP, mQ, ab3(mS))
 let bta0 := dlift0(b, a, mP, mQ, ab3(mS))
 let bta1 := dlift1(b, a, mP, mQ, ab3(mS))
-let Ar := Last{ (W : *) (p : W -> D) (q : W -> D) (r : p ->[0] q) }
+let Ar := Last{ (W : *) (p : W -> D_96) (q : W -> D_96) (r : p ->[0] q) }
 -- the lift at the list (I, T0) is one at the tensor TI (vignette 112)
 let TI := Ten(I, T0)
-let hatd := hat(I, T0, D, b)
-let hata := hat(I, T0, D, a)
-let hbta : hatd ->[0] hata := tg(I, T0, D, hatd, hata, b, a, hatb(I, T0, D, b), hatb(I, T0, D, a), bta)
+let hatd := hat(I, T0, D_96, b)
+let hata := hat(I, T0, D_96, a)
+let hbta : hatd ->[0] hata := tg(I, T0, D_96, hatd, hata, b, a, hatb(I, T0, D_96, b), hatb(I, T0, D_96, a), bta)
 let gA : (I, T0 |> Ar) := mcomp(liftS(Ar; TI, hatd, hata, hbta; W); uten(I, T0))
 let PP0 := mcomp(gA; ups(I; x0), _)
 let PP1 := mcomp(gA; ups(I; x1), _)
 let PP01 : PP0 ->[0] PP1 := mcomp(gA; ups(I; i), _)
-let vP : D -> Ar := liftS(D; Ar, PP0, PP1, PP01; Y)
+let vP : D_96 -> Ar := liftS(D_96; Ar, PP0, PP1, PP01; Y)
 let mx := whiskL(vP, ups(Ar; r))
 -- components of a morphism into Ar, as cells
-let A1 := Last{ (W : *) (p : W -> D) }
-let A2 := Last{ (W : *) (p : W -> D) (q : W -> D) }
-let km1 (V V' : *) (p : V -> D) (p' : V' -> D) (h h1 : Mor{ A1 | V, p | V', p' }) (e : V -> D) := Nat{ A1 | V, p | [z z1 ; k k1 => V -> D] | V', p' | h, h1 | e }
-let km1c (V V' : *) (p : V -> D) (p' : V' -> D) (h h1 : Mor{ A1 | V, p | V', p' }) (e : V -> D) : km1(V, V', p, p', h, h1, e) == e
-  := Nat{ A1 | V, p | [z z1 ; k k1 => km1(V, z, p, z1, k, k1, e) == e] | V', p' | h, h1 | NatB{ A1 | V, p | [z z1 ; k k1 => V -> D] | e } }
-let km1c1 (V : *) (p e : V -> D) : km1c(V, V, p, p, oneS(A1; V, p; W), oneS(A1; V, p; p), e) == NatB{ A1 | V, p | [z z1 ; k k1 => V -> D] | e }
-  := NatB{ A1 | V, p | [z z1 ; k k1 => km1(V, z, p, z1, k, k1, e) == e] | NatB{ A1 | V, p | [z z1 ; k k1 => V -> D] | e } }
-let nq (V V' : *) (p : V -> D) (p' : V' -> D) (h h1 : Mor{ A1 | V, p | V', p' }) (e : V -> D) (e' : V' -> D) (h2 : km1(V, V', p, p', h, h1, comp(id(V), e)) == comp(h, e')) : comp(h, e') == e
+let A1 := Last{ (W : *) (p : W -> D_96) }
+let A2 := Last{ (W : *) (p : W -> D_96) (q : W -> D_96) }
+let km1 (V V' : *) (p : V -> D_96) (p' : V' -> D_96) (h h1 : Mor{ A1 | V, p | V', p' }) (e : V -> D_96) := Nat{ A1 | V, p | [z z1 ; k k1 => V -> D_96] | V', p' | h, h1 | e }
+let km1c (V V' : *) (p : V -> D_96) (p' : V' -> D_96) (h h1 : Mor{ A1 | V, p | V', p' }) (e : V -> D_96) : km1(V, V', p, p', h, h1, e) == e
+  := Nat{ A1 | V, p | [z z1 ; k k1 => km1(V, z, p, z1, k, k1, e) == e] | V', p' | h, h1 | NatB{ A1 | V, p | [z z1 ; k k1 => V -> D_96] | e } }
+let km1c1 (V : *) (p e : V -> D_96) : km1c(V, V, p, p, oneS(A1; V, p; W), oneS(A1; V, p; p), e) == NatB{ A1 | V, p | [z z1 ; k k1 => V -> D_96] | e }
+  := NatB{ A1 | V, p | [z z1 ; k k1 => km1(V, z, p, z1, k, k1, e) == e] | NatB{ A1 | V, p | [z z1 ; k k1 => V -> D_96] | e } }
+let nq (V V' : *) (p : V -> D_96) (p' : V' -> D_96) (h h1 : Mor{ A1 | V, p | V', p' }) (e : V -> D_96) (e' : V' -> D_96) (h2 : km1(V, V', p, p', h, h1, comp(id(V), e)) == comp(h, e')) : comp(h, e') == e
   := sy(tr(sy(luE(e)), tr(sy(km1c(V, V', p, p', h, h1, comp(id(V), e))), h2)))
-let nq1 (V : *) (p e : V -> D) : nq(V, V, p, p, id(V), oneS(A1; V, p; p), e, e, oneS(A2; V, p, e; q)) == luE(e) := mtl(luE(e), km1c1(V, p, comp(id(V), e)))
-let kr (V V' : *) (p q : V -> D) (r : p ->[0] q) (p' q' : V' -> D) (h h1 h2 : Mor{ A2 | V, p, q | V', p', q' })
+let nq1 (V : *) (p e : V -> D_96) : nq(V, V, p, p, id(V), oneS(A1; V, p; p), e, e, oneS(A2; V, p, e; q)) == luE(e) := mtl(luE(e), km1c1(V, p, comp(id(V), e)))
+let kr (V V' : *) (p q : V -> D_96) (r : p ->[0] q) (p' q' : V' -> D_96) (h h1 h2 : Mor{ A2 | V, p, q | V', p', q' })
   := Nat{ A2 | V, p, q | [z z1 z2 ; k k1 k2 => comp(k, z1) ->[0] comp(k, z2)] | V', p', q' | h, h1, h2 | whiskL(id(V), r) }
-let krc (V V' : *) (p q : V -> D) (r : p ->[0] q) (p' q' : V' -> D) (h h1 h2 : Mor{ A2 | V, p, q | V', p', q' })
-  : kr(V, V', p, q, r, p', q', h, h1, h2) == cj(sy(mt'(V, V', D, h, p, p', h1)), sy(nq(V, V', p, p', h, h1, q, q', h2)), r)
-  := Nat{ A2 | V, p, q | [z z1 z2 ; k k1 k2 => kr(V, z, p, q, r, z1, z2, k, k1, k2) == cj(sy(mt'(V, z, D, k, p, z1, k1)), sy(nq(V, z, p, z1, k, k1, q, z2, k2)), r)] | V', p', q' | h, h1, h2
-      | tr2(NatB{ A2 | V, p, q | [z z1 z2 ; k k1 k2 => comp(k, z1) ->[0] comp(k, z2)] | whiskL(id(V), r) }, mw3(r, sy3(nq1(V, p, q)), sy3(mt'1(V, D, p)))) }
+let krc (V V' : *) (p q : V -> D_96) (r : p ->[0] q) (p' q' : V' -> D_96) (h h1 h2 : Mor{ A2 | V, p, q | V', p', q' })
+  : kr(V, V', p, q, r, p', q', h, h1, h2) == cj_94(sy(mt'(V, V', D_96, h, p, p', h1)), sy(nq(V, V', p, p', h, h1, q, q', h2)), r)
+  := Nat{ A2 | V, p, q | [z z1 z2 ; k k1 k2 => kr(V, z, p, q, r, z1, z2, k, k1, k2) == cj_94(sy(mt'(V, z, D_96, k, p, z1, k1)), sy(nq(V, z, p, z1, k, k1, q, z2, k2)), r)] | V', p', q' | h, h1, h2
+      | tr2_94(NatB{ A2 | V, p, q | [z z1 z2 ; k k1 k2 => comp(k, z1) ->[0] comp(k, z2)] | whiskL(id(V), r) }, mw3_94(r, sy3(nq1(V, p, q)), sy3(mt'1(V, D_96, p)))) }
 -- the values of [V; p, q, r] at the entries
-let rp (V : *) (p q : V -> D) (r : p ->[0] q) := mt'(V, Ar, D, liftS(Ar; V, p, q, r; W), p, ups(Ar; p), liftS(Ar; V, p, q, r; p))
-let rq (V : *) (p q : V -> D) (r : p ->[0] q) := nq(V, Ar, p, ups(Ar; p), liftS(Ar; V, p, q, r; W), liftS(Ar; V, p, q, r; p), q, ups(Ar; q), liftS(Ar; V, p, q, r; q))
-let rr (V : *) (p q : V -> D) (r : p ->[0] q) : cj(rp(V, p, q, r), rq(V, p, q, r), whiskL(liftS(Ar; V, p, q, r; W), ups(Ar; r))) == r
-  := cjiv1(tr2(sy2(krc(V, Ar, p, q, r, ups(Ar; p), ups(Ar; q), liftS(Ar; V, p, q, r; W), liftS(Ar; V, p, q, r; p), liftS(Ar; V, p, q, r; q))), liftS(Ar; V, p, q, r; r)))
+let rp (V : *) (p q : V -> D_96) (r : p ->[0] q) := mt'(V, Ar, D_96, liftS(Ar; V, p, q, r; W), p, ups(Ar; p), liftS(Ar; V, p, q, r; p))
+let rq (V : *) (p q : V -> D_96) (r : p ->[0] q) := nq(V, Ar, p, ups(Ar; p), liftS(Ar; V, p, q, r; W), liftS(Ar; V, p, q, r; p), q, ups(Ar; q), liftS(Ar; V, p, q, r; q))
+let rr (V : *) (p q : V -> D_96) (r : p ->[0] q) : cj_94(rp(V, p, q, r), rq(V, p, q, r), whiskL(liftS(Ar; V, p, q, r; W), ups(Ar; r))) == r
+  := cjiv1_94(tr2_94(sy2_94(krc(V, Ar, p, q, r, ups(Ar; p), ups(Ar; q), liftS(Ar; V, p, q, r; W), liftS(Ar; V, p, q, r; p), liftS(Ar; V, p, q, r; q))), liftS(Ar; V, p, q, r; r)))
 
 -- values of a multimap at a point and at an arrow of the first input
 coh ptE (K V W : *) (t t' : (K, V |> W)) (tt' : t == t') (x x' : ( |> K)) (xx : x == x') (Y : *) (g : W -> Y) (c : (K, V |> Y)) (e : mcomp(g; t) == c) (l : V -> Y) (d : mcomp(c; x, _) == l) : comp(mcomp(t; x, _), g) == l
 coh ptA (K V W : *) (t t' : (K, V |> W)) (tt' : t == t') (x x' : ( |> K)) (i : x -> x') (Y : *) (g : W -> Y) (c : (K, V |> Y)) (e : mcomp(g; t) == c) (l : V -> Y) (d : mcomp(c; x, _) == l) (l' : V -> Y) (d' : mcomp(c; x', _) == l')
   : mv(whiskR(mcomp(t; i, _), g), ptE(tt', refl(x), e, d), ptE(tt', refl(x'), e, d')) == mv(mcomp(c; i, _), d, d')
-coh cjmv (x y : *) (f g : x -> y) (a : f ->[0] g) (f' : x -> y) (p : f == f') (g' : x -> y) (q : g == g') : cj(p, q, a) == mv(a, p, q)
-let gp : mcomp(ups(Ar; p); gA) == b := chM(rp(TI, hatd, hata, hbta), hatb(I, T0, D, b))
-let gq : mcomp(ups(Ar; q); gA) == a := chM(rq(TI, hatd, hata, hbta), hatb(I, T0, D, a))
+coh cjmv (x y : *) (f g : x -> y) (a : f ->[0] g) (f' : x -> y) (p : f == f') (g' : x -> y) (q : g == g') : cj_94(p, q, a) == mv(a, p, q)
+let gp : mcomp(ups(Ar; p); gA) == b := chM(rp(TI, hatd, hata, hbta), hatb(I, T0, D_96, b))
+let gq : mcomp(ups(Ar; q); gA) == a := chM(rq(TI, hatd, hata, hbta), hatb(I, T0, D_96, a))
 let P0p : comp(PP0, ups(Ar; p)) == j0 := ptE(refl(gA), refl(ups(I; x0)), gp, b0)
 let P1p : comp(PP1, ups(Ar; p)) == j1 := ptE(refl(gA), refl(ups(I; x1)), gp, b1)
 let P0q : comp(PP0, ups(Ar; q)) == j1 := ptE(refl(gA), refl(ups(I; x0)), gq, a0)
 let P1q : comp(PP1, ups(Ar; q)) == j1 := ptE(refl(gA), refl(ups(I; x1)), gq, a1)
-let P01p : cj(P0p, P1p, whiskR(PP01, ups(Ar; p))) == jy := tr2(cjmv(whiskR(PP01, ups(Ar; p)), P0p, P1p), tr2(ptA(refl(gA), ups(I; i), gp, b0, b1), bi))
-let P01q : cj(P0q, P1q, whiskR(PP01, ups(Ar; q))) == id0(j1) := tr2(cjmv(whiskR(PP01, ups(Ar; q)), P0q, P1q), tr2(ptA(refl(gA), ups(I; i), gq, a0, a1), ai))
+let P01p : cj_94(P0p, P1p, whiskR(PP01, ups(Ar; p))) == jy := tr2_94(cjmv(whiskR(PP01, ups(Ar; p)), P0p, P1p), tr2_94(ptA(refl(gA), ups(I; i), gp, b0, b1), bi))
+let P01q : cj_94(P0q, P1q, whiskR(PP01, ups(Ar; q))) == id0(j1) := tr2_94(cjmv(whiskR(PP01, ups(Ar; q)), P0q, P1q), tr2_94(ptA(refl(gA), ups(I; i), gq, a0, a1), ai))
 -- the two ends of mx
 coh ctau (x y : *) (h0 h1 : x -> y) (a : h0 ->[0] h1) (z : *) (g : y -> z) (r0 : x -> z) (th0 : comp(h0, g) == r0) (r1 : x -> z) (th1 : comp(h1, g) == r1) (w : *) (t2 : z -> w) (t0 : x -> w) (b0 : comp(r0, t2) == t0) (t1 : x -> w) (b1 : comp(r1, t2) == t1)
-  : cj(tr(sy(asE(h0, g, t2)), tr(wr(th0, t2), b0)), tr(sy(asE(h1, g, t2)), tr(wr(th1, t2), b1)), whiskR(a, comp(g, t2))) == cj(b0, b1, whiskR(cj(th0, th1, whiskR(a, g)), t2))
-con ctau2 (x z w : *) (t2 : z -> w) (r0 r1 : x -> z) (t0 : x -> w) (b0 : comp(r0, t2) == t0) (t1 : x -> w) (b1 : comp(r1, t2) == t1) (R : r0 ->[0] r1) (R' : r0 ->[0] r1) (e : R == R') : cj(b0, b1, whiskR(R, t2)) == cj(b0, b1, whiskR(R', t2)) := rf2(cj(b0, b1, whiskR(R, t2)))
-let e0 (t2 : Ar -> D) (t0 : T0 -> D) (b : comp(PP0, t2) == t0) : comp(j0, comp(vP, t2)) == t0 := tr(sy(asE(j0, vP, t2)), tr(wr(v0(T0, Ar, PP0, PP1, PP01), t2), b))
-let e1 (t2 : Ar -> D) (t1 : T0 -> D) (b : comp(PP1, t2) == t1) : comp(j1, comp(vP, t2)) == t1 := tr(sy(asE(j1, vP, t2)), tr(wr(v1(T0, Ar, PP0, PP1, PP01), t2), b))
-let ey (t2 : Ar -> D) (t0 t1 : T0 -> D) (b0' : comp(PP0, t2) == t0) (b1' : comp(PP1, t2) == t1) (A : t0 ->[0] t1) (e : cj(b0', b1', whiskR(PP01, t2)) == A) : cj(e0(t2, t0, b0'), e1(t2, t1, b1'), whiskR(jy, comp(vP, t2))) == A
-  := tr2(ctau(jy, v0(T0, Ar, PP0, PP1, PP01), v1(T0, Ar, PP0, PP1, PP01), b0', b1'), tr2(ctau2(b0', b1', vy(T0, Ar, PP0, PP1, PP01)), e))
-let mxs : id(D) == comp(vP, ups(Ar; p)) := VIu2(T0, D, j0, j1, jy, id(D), comp(vP, ups(Ar; p)), ruE(j0), ruE(j1), cjr(jy), e0(ups(Ar; p), j0, P0p), e1(ups(Ar; p), j1, P1p), ey(ups(Ar; p), j0, j1, P0p, P1p, jy, P01p))
-let kD := comp(bang(D), j1)
-let k0 (h : T0 -> D) : comp(h, kD) == j1 := tr(sy(asE(h, bang(D), j1)), tr(wr(eqT(T0, comp(h, bang(D)), id(T0)), j1), luE(j1)))
-coh w1c (x y : *) (g : x -> y) : cj(luE(g), luE(g), whiskR(id0(id(x)), g)) == id0(g)
-let bja := cj(eqT(T0, comp(j0, bang(D)), id(T0)), eqT(T0, comp(j1, bang(D)), id(T0)), whiskR(jy, bang(D)))
-let ky : cj(k0(j0), k0(j1), whiskR(jy, kD)) == id0(j1)
-  := tr2(ctau(jy, eqT(T0, comp(j0, bang(D)), id(T0)), eqT(T0, comp(j1, bang(D)), id(T0)), luE(j1), luE(j1)), tr2(ctau2(luE(j1), luE(j1), eqA(T0, id(T0), id(T0), bja, id0(id(T0)))), w1c(j1)))
-let mxt : comp(vP, ups(Ar; q)) == kD := VIu2(T0, D, j1, j1, id0(j1), comp(vP, ups(Ar; q)), kD, e0(ups(Ar; q), j1, P0q), e1(ups(Ar; q), j1, P1q), ey(ups(Ar; q), j1, j1, P0q, P1q, id0(j1), P01q), k0(j0), k0(j1), ky)
+  : cj_94(tr(sy(asE(h0, g, t2)), tr(wr(th0, t2), b0)), tr(sy(asE(h1, g, t2)), tr(wr(th1, t2), b1)), whiskR(a, comp(g, t2))) == cj_94(b0, b1, whiskR(cj_94(th0, th1, whiskR(a, g)), t2))
+con ctau2 (x z w : *) (t2 : z -> w) (r0 r1 : x -> z) (t0 : x -> w) (b0 : comp(r0, t2) == t0) (t1 : x -> w) (b1 : comp(r1, t2) == t1) (R : r0 ->[0] r1) (R' : r0 ->[0] r1) (e : R == R') : cj_94(b0, b1, whiskR(R, t2)) == cj_94(b0, b1, whiskR(R', t2)) := rf2_94(cj_94(b0, b1, whiskR(R, t2)))
+let e0 (t2 : Ar -> D_96) (t0 : T0 -> D_96) (b : comp(PP0, t2) == t0) : comp(j0, comp(vP, t2)) == t0 := tr(sy(asE(j0, vP, t2)), tr(wr(v0_94(T0, Ar, PP0, PP1, PP01), t2), b))
+let e1 (t2 : Ar -> D_96) (t1 : T0 -> D_96) (b : comp(PP1, t2) == t1) : comp(j1, comp(vP, t2)) == t1 := tr(sy(asE(j1, vP, t2)), tr(wr(v1_94(T0, Ar, PP0, PP1, PP01), t2), b))
+let ey (t2 : Ar -> D_96) (t0 t1 : T0 -> D_96) (b0' : comp(PP0, t2) == t0) (b1' : comp(PP1, t2) == t1) (A : t0 ->[0] t1) (e : cj_94(b0', b1', whiskR(PP01, t2)) == A) : cj_94(e0(t2, t0, b0'), e1(t2, t1, b1'), whiskR(jy, comp(vP, t2))) == A
+  := tr2_94(ctau(jy, v0_94(T0, Ar, PP0, PP1, PP01), v1_94(T0, Ar, PP0, PP1, PP01), b0', b1'), tr2_94(ctau2(b0', b1', vy_94(T0, Ar, PP0, PP1, PP01)), e))
+let mxs : id(D_96) == comp(vP, ups(Ar; p)) := VIu2(T0, D_96, j0, j1, jy, id(D_96), comp(vP, ups(Ar; p)), ruE(j0), ruE(j1), cjr_94(jy), e0(ups(Ar; p), j0, P0p), e1(ups(Ar; p), j1, P1p), ey(ups(Ar; p), j0, j1, P0p, P1p, jy, P01p))
+let kD := comp(bang(D_96), j1)
+let k0 (h : T0 -> D_96) : comp(h, kD) == j1 := tr(sy(asE(h, bang(D_96), j1)), tr(wr(eqT(T0, comp(h, bang(D_96)), id(T0)), j1), luE(j1)))
+coh w1c (x y : *) (g : x -> y) : cj_94(luE(g), luE(g), whiskR(id0(id(x)), g)) == id0(g)
+let bja := cj_94(eqT(T0, comp(j0, bang(D_96)), id(T0)), eqT(T0, comp(j1, bang(D_96)), id(T0)), whiskR(jy, bang(D_96)))
+let ky : cj_94(k0(j0), k0(j1), whiskR(jy, kD)) == id0(j1)
+  := tr2_94(ctau(jy, eqT(T0, comp(j0, bang(D_96)), id(T0)), eqT(T0, comp(j1, bang(D_96)), id(T0)), luE(j1), luE(j1)), tr2_94(ctau2(luE(j1), luE(j1), eqA_94(T0, id(T0), id(T0), bja, id0(id(T0)))), w1c(j1)))
+let mxt : comp(vP, ups(Ar; q)) == kD := VIu2(T0, D_96, j1, j1, id0(j1), comp(vP, ups(Ar; q)), kD, e0(ups(Ar; q), j1, P0q), e1(ups(Ar; q), j1, P1q), ey(ups(Ar; q), j1, j1, P0q, P1q, id0(j1), P01q), k0(j0), k0(j1), ky)
 -- the arrow from the identity of the free arrow to its end
-let mxx : id(D) ->[0] kD := cj(sy(mxs), mxt, mx)
+let mxx : id(D_96) ->[0] kD := cj_94(sy(mxs), mxt, mx)
 -- its value at the end 1 is a cell ==
 coh ptR (K V W : *) (t t' : (K, V |> W)) (tt' : t == t') (x x' : ( |> K)) (xx : x == x') (Y : *) (g g' : W -> Y) (r : g ->[0] g') (c : (K, V |> Y)) (e : mcomp(g; t) == c) (l : V -> Y) (d : mcomp(c; x, _) == l) (c' : (K, V |> Y)) (e' : mcomp(g'; t) == c') (l' : V -> Y) (d' : mcomp(c'; x, _) == l')
-  : cj(ptE(tt', xx, e, d), ptE(tt', xx, e', d'), whiskL(mcomp(t; x, _), r)) == cj(d, d', mcomp(cj(e, e', whiskL(t, r)); x, _))
+  : cj_94(ptE(tt', xx, e, d), ptE(tt', xx, e', d'), whiskL(mcomp(t; x, _), r)) == cj_94(d, d', mcomp(cj_94(e, e', whiskL(t, r)); x, _))
 con ptR2 (K V Y : *) (x x' : ( |> K)) (xx : x == x') (c c2 : (K, V |> Y)) (cc : c == c2) (c' c3 : (K, V |> Y)) (cc' : c' == c3) (l : V -> Y) (d : mcomp(c; x, _) == l) (l' : V -> Y) (d' : mcomp(c'; x, _) == l') (s : c ->[0] c') (s' : c ->[0] c') (ss : s == s')
-  : cj(d, d', mcomp(s; x, _)) == cj(d, d', mcomp(s'; x, _)) := rf2(cj(d, d', mcomp(s; x, _)))
-con cjc3 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f ->[0] g) (b : f ->[0] g) (e : a == b) : cj(p, q, a) == cj(p, q, b) := rf2(cj(p, q, a))
-coh cjab (x y : *) (f g : x -> y) (c : f == g) (f' : x -> y) (p : f == f') (g' : x -> y) (q : g == g') : cj(p, q, ab0(c)) == ab0(tr(sy(p), tr(c, q)))
-let R1 : cj(P1p, P1q, whiskL(PP1, ups(Ar; r))) == cj(b1, a1, mQ) := tr2(ptR(refl(gA), refl(ups(I; x1)), ups(Ar; r), gp, b1, gq, a1), tr2(ptR2(refl(ups(I; x1)), refl(b), refl(a), b1, a1, chA(rr(TI, hatd, hata, hbta), tgb(I, T0, D, hatd, hata, b, a, hatb(I, T0, D, b), hatb(I, T0, D, a), bta))), cjc3(b1, a1, bta1)))
+  : cj_94(d, d', mcomp(s; x, _)) == cj_94(d, d', mcomp(s'; x, _)) := rf2_94(cj_94(d, d', mcomp(s; x, _)))
+con cjc3 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f ->[0] g) (b : f ->[0] g) (e : a == b) : cj_94(p, q, a) == cj_94(p, q, b) := rf2_94(cj_94(p, q, a))
+coh cjab (x y : *) (f g : x -> y) (c : f == g) (f' : x -> y) (p : f == f') (g' : x -> y) (q : g == g') : cj_94(p, q, ab0(c)) == ab0(tr(sy(p), tr(c, q)))
+let R1 : cj_94(P1p, P1q, whiskL(PP1, ups(Ar; r))) == cj_94(b1, a1, mQ) := tr2_94(ptR(refl(gA), refl(ups(I; x1)), ups(Ar; r), gp, b1, gq, a1), tr2_94(ptR2(refl(ups(I; x1)), refl(b), refl(a), b1, a1, chA(rr(TI, hatd, hata, hbta), tgb(I, T0, D_96, hatd, hata, b, a, hatb(I, T0, D_96, b), hatb(I, T0, D_96, a), bta))), cjc3(b1, a1, bta1)))
 coh vend (x y : *) (h : x -> y) (z : *) (g : y -> z) (P : x -> z) (th : comp(h, g) == P) (w : *) (p q : z -> w) (r : p ->[0] q) (l : x -> w) (la : comp(P, p) == l) (l' : x -> w) (la' : comp(P, q) == l') (n : y -> w) (c : comp(g, p) == n) (n' : y -> w) (c' : comp(g, q) == n')
-  : whiskL(h, cj(c, c', whiskL(g, r))) == cj(tr(sy(la), tr(wr(sy(th), p), tr(asE(h, g, p), wl(h, c)))), tr(sy(la'), tr(wr(sy(th), q), tr(asE(h, g, q), wl(h, c')))), cj(la, la', whiskL(P, r)))
-let up (n : D -> D) (c : comp(vP, ups(Ar; p)) == n) : j1 == comp(j1, n) := tr(sy(P1p), tr(wr(sy(v1(T0, Ar, PP0, PP1, PP01)), ups(Ar; p)), tr(asE(j1, vP, ups(Ar; p)), wl(j1, c))))
-let uq (n : D -> D) (c : comp(vP, ups(Ar; q)) == n) : j1 == comp(j1, n) := tr(sy(P1q), tr(wr(sy(v1(T0, Ar, PP0, PP1, PP01)), ups(Ar; q)), tr(asE(j1, vP, ups(Ar; q)), wl(j1, c))))
+  : whiskL(h, cj_94(c, c', whiskL(g, r))) == cj_94(tr(sy(la), tr(wr(sy(th), p), tr(asE(h, g, p), wl(h, c)))), tr(sy(la'), tr(wr(sy(th), q), tr(asE(h, g, q), wl(h, c')))), cj_94(la, la', whiskL(P, r)))
+let up (n : D_96 -> D_96) (c : comp(vP, ups(Ar; p)) == n) : j1 == comp(j1, n) := tr(sy(P1p), tr(wr(sy(v1_94(T0, Ar, PP0, PP1, PP01)), ups(Ar; p)), tr(asE(j1, vP, ups(Ar; p)), wl(j1, c))))
+let uq (n : D_96 -> D_96) (c : comp(vP, ups(Ar; q)) == n) : j1 == comp(j1, n) := tr(sy(P1q), tr(wr(sy(v1_94(T0, Ar, PP0, PP1, PP01)), ups(Ar; q)), tr(asE(j1, vP, ups(Ar; q)), wl(j1, c))))
 let b1a := tr(sy(b1), tr(tr(b1, sy(a1)), a1))
-let b1c := tr(sy(up(id(D), sy(mxs))), tr(b1a, uq(kD, mxt)))
+let b1c := tr(sy(up(id(D_96), sy(mxs))), tr(b1a, uq(kD, mxt)))
 let mx1 : whiskL(j1, mxx) == ab0(b1c)
-  := tr2(vend(v1(T0, Ar, PP0, PP1, PP01), ups(Ar; r), P1p, P1q, sy(mxs), mxt), tr2(cjc3(up(id(D), sy(mxs)), uq(kD, mxt), tr2(R1, cjab(tr(b1, sy(a1)), b1, a1))), cjab(b1a, up(id(D), sy(mxs)), uq(kD, mxt))))
-check "the arrow from 1 to the end of the free arrow" : id(D) ->[0] comp(bang(D), j1) := mxx
+  := tr2_94(vend(v1_94(T0, Ar, PP0, PP1, PP01), ups(Ar; r), P1p, P1q, sy(mxs), mxt), tr2_94(cjc3(up(id(D_96), sy(mxs)), uq(kD, mxt), tr2_94(R1, cjab(tr(b1, sy(a1)), b1, a1))), cjab(b1a, up(id(D_96), sy(mxs)), uq(kD, mxt))))
+check "the arrow from 1 to the end of the free arrow" : id(D_96) ->[0] comp(bang(D_96), j1) := mxx
 check "it is a cell == at the end" : whiskL(j1, mxx) == ab0(b1c) := mx1

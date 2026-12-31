@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 176 (S162, notes/associativity-from-connection.md §6). Vignettes 126 and 175 together. Let f : o -> x be an
 -- arrow of W = W4(Z, z) from the new point to a point x of Z. If the image of f over the walking arrow is the given arrow
 -- (ny), and the arrow z -> x of Z that f comes from (sFm) is m (hm), then f == a;m, with no condition on loops.
@@ -6,15 +7,15 @@ import "175-the-step-to-a-longer-string.ktt"
 import "126-strings-from-the-walking-arrow.ktt"
 -- opaque, so that the proofs of vignette 126 are not unfolded at a concrete string (vignette 177)
 opaque oStep
-let sFy (Z : *) (z x : T0 -> Z) (f : wo(Z, z) ->[0] comp(x, wi(Z, z))) : j0 ->[0] j1 := cj(X0(Z, z), X3(Z, z, x, x), whiskR(nf(Z, z, x, f), yJ(Z, z)))
+let sFy (Z : *) (z x : T0 -> Z) (f : wo(Z, z) ->[0] comp(x, wi(Z, z))) : j0 ->[0] j1 := cj_94(X0(Z, z), X3(Z, z, x, x), whiskR(nf(Z, z, x, f), yJ(Z, z)))
 let sFm (Z : *) (z x : T0 -> Z) (f : wo(Z, z) ->[0] comp(x, wi(Z, z))) (ny : sFy(Z, z, x, f) == jy) : z ->[0] x := st_mf(Z, z, x, f, ny)
-let STEP (Z : *) (z : T0 -> Z) (M : comp(bang(Z), z) ->[0] id(Z)) (Ez : cj(Ay(Z, z, Z, z), ruE(z), whiskL(z, M)) == id0(z)) (x : T0 -> Z) (m : z ->[0] x) (Ex : cj(Ay(Z, x, Z, z), ruE(x), whiskL(x, M)) == m) (f : wo(Z, z) ->[0] comp(x, wi(Z, z))) (ny : sFy(Z, z, x, f) == jy) (hm : sFm(Z, z, x, f, ny) == m) : f == vcomp(wA(Z, z), whiskR(m, wi(Z, z))) := nUQ(Z, z, M, Ez, x, m, Ex, f, sFm(Z, z, x, f, ny), hm, ls(Z, z, x, f, ny), st_rs(Z, z, x, f, ny), ds(Z, z), fl(Z, z, x, f, ny))
+let STEP (Z : *) (z : T0 -> Z) (M : comp(bang(Z), z) ->[0] id(Z)) (Ez : cj_94(Ay(Z, z, Z, z), ruE(z), whiskL(z, M)) == id0(z)) (x : T0 -> Z) (m : z ->[0] x) (Ex : cj_94(Ay(Z, x, Z, z), ruE(x), whiskL(x, M)) == m) (f : wo(Z, z) ->[0] comp(x, wi(Z, z))) (ny : sFy(Z, z, x, f) == jy) (hm : sFm(Z, z, x, f, ny) == m) : f == vcomp(wA(Z, z), whiskR(m, wi(Z, z))) := nUQ(Z, z, M, Ez, x, m, Ex, f, sFm(Z, z, x, f, ny), hm, ls(Z, z, x, f, ny), st_rs(Z, z, x, f, ny), ds(Z, z), fl(Z, z, x, f, ny))
 end oStep
 -- the strings of two and three arrows (vignette 175, 8 and 9)
 let jyy : j0 ->[0] j1 := jy
-let s2y (f : st20 ->[0] st22) : j0 ->[0] j1 := sFy(D, j0, j1, f)
-let s2m (f : st20 ->[0] st22) (ny : s2y(f) == jy) : j0 ->[0] j1 := sFm(D, j0, j1, f, ny)
-let st2S (f : st20 ->[0] st22) (ny : s2y(f) == jy) (hm : s2m(f, ny) == jy) : f == st2c := STEP(D, j0, mnn, bs0, j1, jy, bs1, f, ny, hm)
+let s2y (f : st20 ->[0] st22) : j0 ->[0] j1 := sFy(D_96, j0, j1, f)
+let s2m (f : st20 ->[0] st22) (ny : s2y(f) == jy) : j0 ->[0] j1 := sFm(D_96, j0, j1, f, ny)
+let st2S (f : st20 ->[0] st22) (ny : s2y(f) == jy) (hm : s2m(f, ny) == jy) : f == st2c := STEP(D_96, j0, mnn, bs0, j1, jy, bs1, f, ny, hm)
 let s3y (f : st30 ->[0] st33) : j0 ->[0] j1 := sFy(str2, st20, st22, f)
 let s3m (f : st30 ->[0] st33) (ny : s3y(f) == jy) : st20 ->[0] st22 := sFm(str2, st20, st22, f, ny)
 let st3S (f : st30 ->[0] st33) (ny : s3y(f) == jy) (hm : s3m(f, ny) == st2c) : f == st3c := STEP(str2, st20, st2M, st2a, st22, st2c, st2b, f, ny, hm)

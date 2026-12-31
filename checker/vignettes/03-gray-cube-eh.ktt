@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 3. The Gray cube and Eckmann–Hilton. Ported from
 -- archive/agda/src/CaTTExp/Gray/Cube.agda and spec §2.3 (c).
 -- Both are decided in 𝔉, without any data.

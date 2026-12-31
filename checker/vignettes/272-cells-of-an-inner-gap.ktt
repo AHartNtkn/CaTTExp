@@ -1,0 +1,19 @@
+-- Vignette 272 (S73, notes/surface-producers.md §6). A cell of the first gap
+-- whose ends are written in another bracketing: the ends are moved by ≡, since
+-- such cells do not compose with those of the last gap. The strict surface is
+-- the default, so nothing is said here to turn it on.
+import "prelude.ktt"
+check "an end in another bracketing" (E X W T : *) (p : E -> X) (al : T -> E) (t : W -> T) (e : W -> E) (k : comp(comp(t, al), p) ->[0] comp(e, p))
+  : comp(t, comp(al, p)) ->[0] comp(e, p) := k
+check "in a composite" (E X W T : *) (p : E -> X) (al e2 : T -> E) (l : e2 ->[0] al) (t : W -> T) (e : W -> E) (k : comp(comp(t, al), p) ->[0] comp(e, p))
+  : comp(t, comp(e2, p)) ->[0] comp(e, p) := vcomp(whiskR(whiskL(t, l), p), k)
+let GR (E X T : *) (p : E -> X) (al e2 : T -> E) (l : e2 ->[0] al)
+  := Last{ (W : *) (t : W -> T) (e : W -> E) (m : comp(t, e2) ->[0] e) (k : comp(comp(t, al), p) ->[0] comp(e, p)) (r : whiskR(m, p) == vcomp(whiskR(whiskL(t, l), p), k)) }
+fail "another map" (E X W T : *) (p : E -> X) (al be : T -> E) (t : W -> T) (e : W -> E) (k : comp(comp(t, al), p) ->[0] comp(e, p))
+  : comp(t, comp(be, p)) ->[0] comp(e, p) := k
+fail "a cell of the last gap is none of the first" (E X W T : *) (p : E -> X) (al : T -> E) (t : W -> T) (e : W -> E) (k : comp(comp(t, al), p) -> comp(e, p))
+  : comp(t, comp(al, p)) ->[0] comp(e, p) := k
+check "interchange, at a hole" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b)) := ?
+fail "interchange, where nobody asks" (x y z : *) (f f' : x -> y) (g g' : y -> z) (a : f -> f') (b : g -> g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) == vcomp(whiskR(a, g), whiskL(f', b)) := refl(vcomp(whiskR(a, g), whiskL(f', b)))

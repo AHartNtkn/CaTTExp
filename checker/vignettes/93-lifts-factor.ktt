@@ -59,11 +59,11 @@ con mvth (x y T E : *) (r : x -> y) (t2 : y -> T) (u : T -> E) (e2 : y -> E) (w2
 coh cE1 (x y : *) (h : x -> y) (E : *) (c a : y -> E) (A : c -> a) (e : y -> E) (w : a -> e) (c' : x -> E) (P : comp(h, c) == c') (a' : x -> E) (R : comp(h, a) == a') (e' : x -> E) (q : comp(h, e) == e')
   : cj(P, q, whiskL(h, vcomp(A, w))) == vcomp(cj(P, R, whiskL(h, A)), cj(R, q, whiskL(h, w)))
 coh cE2 (x y : *) (h : x -> y) (T : *) (t' : y -> T) (E : *) (c a : T -> E) (l : c -> a) (t : x -> T) (p : comp(h, t') == t) : cj(EP(p, c), EP(p, a), whiskL(h, whiskL(t', l))) == whiskL(t, l)
-con vcg (x y : *) (f g h : x -> y) (a : f -> g) (b : g -> h) (a' : f -> g) (c : a == a') : vcomp(a, b) == vcomp(a', b) := rf2(vcomp(a, b))
+con vcg_93 (x y : *) (f g h : x -> y) (a : f -> g) (b : g -> h) (a' : f -> g) (c : a == a') : vcomp(a, b) == vcomp(a', b) := rf2(vcomp(a, b))
 con vcd (x y : *) (f g h : x -> y) (a : f -> g) (b : g -> h) (b' : g -> h) (c : b == b') : vcomp(a, b) == vcomp(a, b') := rf2(vcomp(a, b))
 let cE {x y T E : *} (h : x -> y) {t' : y -> T} {c a : T -> E} (l : c -> a) {e' : y -> E} (w : comp(t', a) -> e') {t : x -> T} (p : comp(h, t') == t) {e : x -> E} (q : comp(h, e') == e)
   : mvw(p, vcomp(whiskL(t', l), w), q) == vcomp(whiskL(t, l), mvw(p, w, q))
-  := tr2(cE1(whiskL(t', l), w, EP(p, c), EP(p, a), q), vcg(mvw(p, w, q), cE2(l, p)))
+  := tr2(cE1(whiskL(t', l), w, EP(p, c), EP(p, a), q), vcg_93(mvw(p, w, q), cE2(l, p)))
 -- the factorisation
 let fro (X : *) (F : Fib(X)) (V : *) (t : V -> FT(X, F)) (e : V -> F.E) (m : comp(t, fpr(X, F)) -> e) (k : comp(comp(t, F.al), F.p) -> comp(e, F.p)) (r : whiskR(m, F.p) == vcomp(whiskR(whiskL(t, F.l), F.p), k)) := liftS(FR(X, F); V, t, e, m, k, r; W)
 coh bki (A B : *) (c : A == B) : comp(back(c), abs(c)) == id(B)

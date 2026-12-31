@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 56. Cells in inner gaps (sheet §5, checker-rebuild item 3).
 -- A cell type between multimaps with n inputs names its gap: s ->[g] t
 -- stands after the first g inputs, and s -> t is the last gap (g = n).

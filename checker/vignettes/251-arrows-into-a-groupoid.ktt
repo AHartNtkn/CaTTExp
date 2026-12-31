@@ -31,23 +31,23 @@ let uVG (V B : *) (G : (V, I |> B)) : mcomp(Vm(V, B, G0_251(V, B, G), G1_251(V, 
 -- Part 2: the start vertex of a cube. zz(n) is the vertex 0 of I^n, and omQ is an arrow
 -- from the start vertex of x to x, over N
 let gq0' : Q -> Q := mcomp(qm; _, ups(I; x0))
-let zz : N -> Q := nto(Q, qa, gq0')
-let SX := CC(N, Q, Q, zz, id(Q))
-let Sn := cce(N, Q, Q, zz, id(Q))
-let Sx := ccb(N, Q, Q, zz, id(Q))
-let Sf : comp(Sn, zz) -> comp(Sx, id(Q)) := ccf(N, Q, Q, zz, id(Q))
-let Sa : T0 -> SX := mk(N, Q, Q, zz, id(Q), T0, n0, qa, ab(tr(ntz(Q, qa, gq0'), sy(ruE(qa)))))
+let zz : N -> Q := nto(Q, qa_221, gq0')
+let SX := CC_184(N, Q, Q, zz, id(Q))
+let Sn := cce_184(N, Q, Q, zz, id(Q))
+let Sx := ccb_184(N, Q, Q, zz, id(Q))
+let Sf : comp(Sn, zz) -> comp(Sx, id(Q)) := ccf_184(N, Q, Q, zz, id(Q))
+let Sa : T0 -> SX := mk_184(N, Q, Q, zz, id(Q), T0, n0, qa_221, ab(tr(ntz(Q, qa_221, gq0'), sy(ruE(qa_221)))))
 let gS : (SX, I |> Q) := mcomp(qm; Sx, _)
 coh ssc (A B J C : *) (h : A -> B) (m : (B, J |> C)) (x : ( |> J)) (g : B -> C) (e : mcomp(m; _, x) == g) : comp(h, g) == mcomp(mcomp(m; h, _); _, x)
 -- zz(n + 1) -> x(-, 0)
 let Sp : comp(comp(Sn, nS), zz) -> G0_251(SX, Q, gS)
-  := cj(tr(asE(Sn, zz, gq0'), tr(sy(wl(Sn, nts(Q, qa, gq0'))), sy(asE(Sn, nS, zz)))), tr(wr(ruE(Sx), gq0'), ssc(Sx, rf(gq0'))), whiskR(Sf, gq0'))
+  := cj(tr(asE(Sn, zz, gq0'), tr(sy(wl(Sn, nts(Q, qa_221, gq0'))), sy(asE(Sn, nS, zz)))), tr(wr(ruE(Sx), gq0'), ssc(Sx, rf(gq0'))), whiskR(Sf, gq0'))
 let Smf : comp(comp(Pj(SX), comp(Sn, nS)), zz) -> comp(Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), id(Q))
   := cj(sy(asE(Pj(SX), comp(Sn, nS), zz)), sy(ruE(Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)))), vcomp(whiskL(Pj(SX), Sp), conn(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS))))
-let Sm0 : VI(SX) -> SX := mk(N, Q, Q, zz, id(Q), VI(SX), comp(Pj(SX), comp(Sn, nS)), Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), Smf)
+let Sm0 : VI(SX) -> SX := mk_184(N, Q, Q, zz, id(Q), VI(SX), comp(Pj(SX), comp(Sn, nS)), Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), Smf)
 let Sm : (SX, I |> SX) := mcomp(Sm0; uV(SX))
 let Smx : mcomp(Sx; Sm) == mcomp(qm; Sx, _)
-  := trM(syM(ma1(uV(SX), Sm0, Sx)), trM(ma2(uV(SX), mb(N, Q, Q, zz, id(Q), VI(SX), comp(Pj(SX), comp(Sn, nS)), Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), Smf)), uVG(SX, Q, gS)))
+  := trM(syM(ma1(uV(SX), Sm0, Sx)), trM(ma2(uV(SX), mb_184(N, Q, Q, zz, id(Q), VI(SX), comp(Pj(SX), comp(Sn, nS)), Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), Smf)), uVG(SX, Q, gS)))
 -- over N every arrow is an equality
 con sn1_251 (x y : *) (f g : x -> y) (a b : f == g) (c : a == b) : ab(a) == ab(b) := rf2(ab(a))
 let eqN_251 (V : *) (x y : V -> N) (a b : x -> y) : a == b := tr2(sy2(eqe(a)), tr2(sn1_251(uip(eqc(a), eqc(b))), eqe(b)))
@@ -56,7 +56,7 @@ let sQd (X : *) (p : X -> N) : dlift(comp(p, nS), comp(p, nS), id2(comp(p, nS)))
   := gE(X, N, comp(p, nS), comp(p, nS), id2(comp(p, nS)), sQ(X, p), c3g(pr1x(X, I, ups(I; x0)), luE(comp(p, nS))), c3g(pr1x(X, I, ups(I; x1)), luE(comp(p, nS))), eqN_251(X, comp(p, nS), comp(p, nS), mv(mcomp(sQ(X, p); _, ups(I; i)), c3g(pr1x(X, I, ups(I; x0)), luE(comp(p, nS))), c3g(pr1x(X, I, ups(I; x1)), luE(comp(p, nS)))), id2(comp(p, nS))))
 let Pj0 (V : *) := v0(V, V, id(V), id(V), id2(id(V)))
 let Pj1 (V : *) := v1(V, V, id(V), id(V), id2(id(V)))
-let SmNb := me(N, Q, Q, zz, id(Q), VI(SX), comp(Pj(SX), comp(Sn, nS)), Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), Smf)
+let SmNb := me_184(N, Q, Q, zz, id(Q), VI(SX), comp(Pj(SX), comp(Sn, nS)), Vm(SX, Q, G0_251(SX, Q, gS), G1_251(SX, Q, gS), Ga(SX, Q, gS)), Smf)
 let PjS0 := tr(EP(Pj0(SX), comp(Sn, nS)), luE(comp(Sn, nS)))
 let PjS1 := tr(EP(Pj1(SX), comp(Sn, nS)), luE(comp(Sn, nS)))
 let SmN : mcomp(Sn; Sm) == sQ(SX, Sn)
@@ -67,13 +67,13 @@ let gsn (X : *) (p : X -> N) : mcomp(gs; p, _) == sQ(X, p) := trM(as8(nS, pr1n(X
 -- the cube with its start
 let Sq : Q -> SX := qt(SX, Sa, Sm)
 let Sqx : comp(Sq, Sx) == id(Q)
-  := tr(sy(qtu(Q, qa, qm, comp(Sq, Sx), tr(EP(qta(SX, Sa, Sm), Sx), mb(N, Q, Q, zz, id(Q), T0, n0, qa, ab(tr(ntz(Q, qa, gq0'), sy(ruE(qa)))))), nb1(Q, I, SX, Q, qm, Sq, Sm, qtm(SX, Sa, Sm), Sx, qm, Smx))), qtu(Q, qa, qm, id(Q), ruE(qa), syM(mn1(qm))))
+  := tr(sy(qtu(Q, qa_221, qm, comp(Sq, Sx), tr(EP(qta(SX, Sa, Sm), Sx), mb_184(N, Q, Q, zz, id(Q), T0, n0, qa_221, ab(tr(ntz(Q, qa_221, gq0'), sy(ruE(qa_221)))))), nb1(Q, I, SX, Q, qm, Sq, Sm, qtm(SX, Sa, Sm), Sx, qm, Smx))), qtu(Q, qa_221, qm, id(Q), ruE(qa_221), syM(mn1(qm))))
 let Sqn : comp(Sq, Sn) == qp
-  := tr(sy(qtu(N, n0, gs, comp(Sq, Sn), tr(EP(qta(SX, Sa, Sm), Sn), me(N, Q, Q, zz, id(Q), T0, n0, qa, ab(tr(ntz(Q, qa, gq0'), sy(ruE(qa)))))), nb1(Q, I, SX, N, qm, Sq, Sm, qtm(SX, Sa, Sm), Sn, gs, trM(SmN, syM(gsn(SX, Sn)))))), qtu(N, n0, gs, qp, qoa, trM(qom, syM(gsn(Q, qp)))))
+  := tr(sy(qtu(N, n0, gs, comp(Sq, Sn), tr(EP(qta(SX, Sa, Sm), Sn), me_184(N, Q, Q, zz, id(Q), T0, n0, qa_221, ab(tr(ntz(Q, qa_221, gq0'), sy(ruE(qa_221)))))), nb1(Q, I, SX, N, qm, Sq, Sm, qtm(SX, Sa, Sm), Sn, gs, trM(SmN, syM(gsn(SX, Sn)))))), qtu(N, n0, gs, qp, qoa, trM(qom, syM(gsn(Q, qp)))))
 let omQ : comp(qp, zz) -> id(Q) := cj(EP(Sqn, zz), tr(EP(Sqx, id(Q)), ruE(id(Q))), whiskL(Sq, Sf))
 coh zc1 (A B X Y : *) (u : (A, B |> X)) (h : X -> Y) (v : (A, B |> Y)) (e : mcomp(h; u) == v) (b : ( |> B)) (g : A -> Y) (e2 : mcomp(v; _, b) == g) : comp(mcomp(u; _, b), h) == g
 let zzs : comp(gq0', qp) == comp(qp, nS) := zc1(qom, c3g(pr1x(Q, I, ups(I; x0)), luE(comp(qp, nS))))
-let zzp : comp(zz, qp) == id(N) := tr(sy(ntu(N, n0, nS, comp(zz, qp), tr(EP(ntz(Q, qa, gq0'), qp), qoa), tr(EP(nts(Q, qa, gq0'), qp), tr(a3(zz, zzs), sy(asE(zz, qp, nS)))))), ntu(N, n0, nS, id(N), ruE(n0), nS1))
+let zzp : comp(zz, qp) == id(N) := tr(sy(ntu(N, n0, nS, comp(zz, qp), tr(EP(ntz(Q, qa_221, gq0'), qp), qoa), tr(EP(nts(Q, qa_221, gq0'), qp), tr(a3(zz, zzs), sy(asE(zz, qp, nS)))))), ntu(N, n0, nS, id(N), ruE(n0), nS1))
 -- Part 3: the other connection of the free arrow
 -- the other connection: Vm(r) -> the constant map at y
 coh cdsq (x z : *) (f g : x -> z) (r : f -> g) : vcomp(vcomp(r, ab(sy(ruE(g)))), whiskR(id2(g), id(z))) == vcomp(r, ab(sy(ruE(g))))
@@ -111,7 +111,7 @@ let cocq (V A : *) (x y : V -> A) (r : x -> y) : comp(ups(VI(V); y1), Vm(V, A, x
 let cocE (V A : *) (x y : V -> A) (r : x -> y) : whiskL(ups(VI(V); y1), cocon(V, A, x, y, r)) == ab(cocq(V, A, x, y, r))
   := tr2(cc1(v1(V, AR(A), cnk(V, A, x, y, r), k0A(V, A, y), cdL(V, A, x, y, r)), ups(AR(A); f), cdP(V, A, x, y, r), cdQ(V, A, x, y, r)),
      tr2(cc2(whiskL(k0A(V, A, y), ups(AR(A); f)), k0a(V, A, y), k0b_251(V, A, y), coP(V, A, x, y, r), coQ(V, A, x, y, r)),
-     tr2(cjc3(tr(sy(k0a(V, A, y)), coP(V, A, x, y, r)), tr(sy(k0b_251(V, A, y)), coQ(V, A, x, y, r)), k0f(V, A, y)),
+     tr2(cjc3_184(tr(sy(k0a(V, A, y)), coP(V, A, x, y, r)), tr(sy(k0b_251(V, A, y)), coQ(V, A, x, y, r)), k0f(V, A, y)),
          cc3(sy(ruE(y)), tr(sy(k0a(V, A, y)), coP(V, A, x, y, r)), tr(sy(k0b_251(V, A, y)), coQ(V, A, x, y, r))))))
 -- Part 4: an arrow of A into a comma. For r : b1 -> b and a point (e, b, f) of the comma there
 -- is a map from VI(Z) with these ends
@@ -148,7 +148,7 @@ let endF (E A B : *) (p : E -> B) (x : A -> B) (Z : *) (e : Z -> E) (b1 b : Z ->
   : mfwR(qe1(Z, E, e), v1(Z, A, b1, b, r), Fg(E, A, B, p, x, Z, e, b1, b, r, g)) == vcomp(whiskR(ab(ct(A, Z, b1, b, r)), x), g)
   := tr2(ce1(whiskR(cocon(Z, A, b1, b, r), x), cj(sy(asE(Pj(Z), b, x)), sy(asE(Pj(Z), e, p)), whiskL(Pj(Z), g)), EP(v1(Z, A, b1, b, r), x), EP(qe1(Z, A, b), x), EP(qe1(Z, E, e), p)),
      tr2(ce7(cj(EP(qe1(Z, A, b), x), EP(qe1(Z, E, e), p), whiskL(ups(VI(Z); y1), cj(sy(asE(Pj(Z), b, x)), sy(asE(Pj(Z), e, p)), whiskL(Pj(Z), g)))),
-           tr2(ce2(cocon(Z, A, b1, b, r), v1(Z, A, b1, b, r), qe1(Z, A, b), x), ce9(x, tr2(cjc3(v1(Z, A, b1, b, r), qe1(Z, A, b), cocE(Z, A, b1, b, r)), cc3(cocq(Z, A, b1, b, r), v1(Z, A, b1, b, r), qe1(Z, A, b)))))),
+           tr2(ce2(cocon(Z, A, b1, b, r), v1(Z, A, b1, b, r), qe1(Z, A, b), x), ce9(x, tr2(cjc3_184(v1(Z, A, b1, b, r), qe1(Z, A, b), cocE(Z, A, b1, b, r)), cc3(cocq(Z, A, b1, b, r), v1(Z, A, b1, b, r), qe1(Z, A, b)))))),
          ce8(whiskR(ab(ct(A, Z, b1, b, r)), x), ceG(E, A, B, p, x, Z, e, b, g))))
 -- a map from the comma to a groupoid D has the same value at the ends. gc : the two ends of the generic arrow of D are equal
 coh ls1_251 (U R J B : *) (h : U -> R) (v : (R, J |> B)) (x : ( |> J)) (g : (U, J |> B)) (c : mcomp(v; h, _) == g) : comp(h, mcomp(v; _, x)) == mcomp(g; _, x)

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 187 (S94, S74, sheet §9). The datum of trunc 1: s : P₃(L) → [⟦D¹⟧, L] with
 -- s ; δ₁ ≡ 1, where δ₁ sends an arrow f to the pair (1_f, 1_f). An object has it iff
 -- the two ends of a 2-cell are equal (c) and two parallel 2-cells are equal (m).
@@ -41,7 +42,7 @@ let kA (C V V' : *) (x y : V -> C) (x' y' : V' -> C) (f g : x -> y) (f' g' : x' 
   := Nat{ A2(C) | V, x, y, f, g | [z z1 z2 z3 z4 ; k k1 k2 k3 k4 => whiskL(k, z3) -> whiskL(k, z4)] | V', x', y', f', g' | h, h1, h2, h3, h4 | wlA(id(V), a) }
 let kB (C V V' : *) (x y : V -> C) (x' y' : V' -> C) (f g : x -> y) (f' g' : x' -> y') (a b : f -> g) (a' : f' -> g') (h h1 h2 h3 h4 h5 : Mor{ A3(C) | V, x, y, f, g, a | V', x', y', f', g', a' })
   := Nat{ A3(C) | V, x, y, f, g, a | [z z1 z2 z3 z4 z5 ; k k1 k2 k3 k4 k5 => whiskL(k, z3) -> whiskL(k, z4)] | V', x', y', f', g', a' | h, h1, h2, h3, h4, h5 | wlA(id(V), b) }
-let kc1 (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) := liftS(P3(C); V, x, y, f, g, a, b; a)
+let kc1_187 (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) := liftS(P3(C); V, x, y, f, g, a, b; a)
 let kc2 (C V : *) (x y : V -> C) (f g : x -> y) (a b : f -> g) := liftS(P3(C); V, x, y, f, g, a, b; b)
 -- the 2-cell part of a morphism is conjugation by its arrow parts
 coh tr4 (x y : *) (f g : x -> y) (r s : f -> g) (a b : r -> s) (P : a == b) (d : r -> s) (Q : b == d) : a == d
@@ -83,7 +84,7 @@ let kBa (C V V' : *) (x y : V -> C) (x' y' : V' -> C) (f g : x -> y) (f' g' : x'
      | tr4(NatB{ A3(C) | V, x, y, f, g, a | [z z1 z2 z3 z4 z5 ; k k1 k2 k3 k4 k5 => whiskL(k, z3) -> whiskL(k, z4)] | wlA(id(V), b) }, sy4(NatB{ A2(C) | V, x, y, f, g | [z z1 z2 z3 z4 ; k k1 k2 k3 k4 => whiskL(k, z3) -> whiskL(k, z4)] | wlA(id(V), b) })) }
 -- Part 2: with m, two parallel 2-cells are equal
 coh cnv (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a : f -> g) (a' : f' -> g') (P : cj(p, q, a) == a') : cj(sy(p), sy(q), a') == a
-coh cn0 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (a' b' : f' -> g') (P : cj(p, q, a) == a') (Q : cj(p, q, b) == b') (r : a -> b)
+coh cn0_187 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (a' b' : f' -> g') (P : cj(p, q, a) == a') (Q : cj(p, q, b) == b') (r : a -> b)
   : cj2(cnv(P), cnv(Q), cjm(sy(p), sy(q), cj2(P, Q, cjm(p, q, r)))) == r
 con cjmc (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (r : a -> b) (r2 : a -> b) (e : r == r2) : cjm(p, q, r) == cjm(p, q, r2) := rf4(cjm(p, q, r))
 con c2r (x y : *) (f g : x -> y) (a b a' b' : f -> g) (P : a == a') (Q : b == b') (r : a -> b) (r2 : a -> b) (e : r == r2) : cj2(P, Q, r) == cj2(P, Q, r2) := rf4(cj2(P, Q, r))
@@ -91,7 +92,7 @@ let mpar (C V : *) (m : p3a(C) == p3b(C)) (x y : V -> C) (f g : x -> y) (a b : f
 let mk3e (C V : *) (m : p3a(C) == p3b(C)) (x y : V -> C) (f g : x -> y) (a b : f -> g)
   := tr4(sy4(kAc(C, V, P3(C), x, y, p3x(C), p3y(C), f, g, p3f(C), p3g(C), a, mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f), liftS(P3(C); V, x, y, f, g, a, b; g))), tr4(liftS(P3(C); V, x, y, f, g, a, b; a), tr4(mpar(C, V, m, x, y, f, g, a, b), tr4(sy4(liftS(P3(C); V, x, y, f, g, a, b; b)), tr4(kBa(C, V, P3(C), x, y, p3x(C), p3y(C), f, g, p3f(C), p3g(C), a, b, p3a(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f), liftS(P3(C); V, x, y, f, g, a, b; g), liftS(P3(C); V, x, y, f, g, a, b; a)), kAc(C, V, P3(C), x, y, p3x(C), p3y(C), f, g, p3f(C), p3g(C), b, mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f), liftS(P3(C); V, x, y, f, g, a, b; g)))))))
 let cn1 {x y : *} {f g f' g' : x -> y} (p : f == f') (q : g == g') {a b : f -> g} {a' b' : f' -> g'} (P : cj(p, q, a) == a') (Q : cj(p, q, b) == b') (r r2 : a -> b) (e : cj2(P, Q, cjm(p, q, r)) == cj2(P, Q, cjm(p, q, r2))) : r == r2
-  := tr4(sy4(cn0(P, Q, r)), tr4(c2r(cnv(P), cnv(Q), cjmc(sy(p), sy(q), e)), cn0(P, Q, r2)))
+  := tr4(sy4(cn0_187(P, Q, r)), tr4(c2r(cnv(P), cnv(Q), cjmc(sy(p), sy(q), e)), cn0_187(P, Q, r2)))
 let gpar2 (C V : *) (m : p3a(C) == p3b(C)) (x y : V -> C) (f g : x -> y) (a b : f -> g) : a == b
   := cn1(sy(mt'(V, P3(C), C, mk3(C, V, x, y, f, g, a, b), x, p3x(C), liftS(P3(C); V, x, y, f, g, a, b; x))), sy(nt'(C, V, P3(C), C, x, p3x(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), y, p3y(C), liftS(P3(C); V, x, y, f, g, a, b; y))),
       kU(C, V, P3(C), x, y, p3x(C), p3y(C), f, p3f(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f)), kW(C, V, P3(C), x, y, p3x(C), p3y(C), f, g, p3f(C), p3g(C), mk3(C, V, x, y, f, g, a, b), liftS(P3(C); V, x, y, f, g, a, b; x), liftS(P3(C); V, x, y, f, g, a, b; y), liftS(P3(C); V, x, y, f, g, a, b; f), liftS(P3(C); V, x, y, f, g, a, b; g)), a, b, mk3e(C, V, m, x, y, f, g, a, b))
@@ -121,20 +122,20 @@ let bAf (C V : *) (x y : V -> C) (f : x -> y) : cj(bAx(C, V, x, y, f), bAy(C, V,
   := cjiv1(kU(C, V, A1(C), x, y, ax(C), ay(C), f, af(C), mkA(C, V, x, y, f), liftS(A1(C); V, x, y, f; x), liftS(A1(C); V, x, y, f; y), liftS(A1(C); V, x, y, f; f)))
 coh i2c (x y : *) (f g : x -> y) (r : f -> g) : r -> r
 let d1 (C : *) : A1(C) -> P3(C) := mk3(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)))
-let sP (C : *) : P3(C) -> A1(C) := mkA(C, P3(C), p3x(C), p3y(C), p3f(C))
+let sP_187 (C : *) : P3(C) -> A1(C) := mkA(C, P3(C), p3x(C), p3y(C), p3f(C))
 coh cpw (V D : *) (h : V -> D) (B : *) (g : D -> B) (A : *) (c0 c1 : B -> A) (w : c0 -> c1) (x : D -> A) (p1 : comp(g, c0) == x) (y : D -> A) (q1 : comp(g, c1) == y) (x' : V -> A) (p : comp(h, x) == x') (y' : V -> A) (q : comp(h, y) == y')
   : cj(cpt(h, g, p1, p), cpt(h, g, q1, q), whiskL(comp(h, g), w)) == cj(p, q, whiskL(h, cj(p1, q1, whiskL(g, w))))
 coh lun (x y : *) (f g : x -> y) (w : f -> g) : cj(luE(f), luE(g), whiskL(id(x), w)) == w
-let gdP (C : *) (c : p3f(C) == p3g(C)) (m : p3a(C) == p3b(C)) : comp(sP(C), d1(C)) == id(P3(C))
-  := tr(sy(P3u(C, P3(C), m, p3x(C), p3y(C), p3f(C), p3g(C), p3a(C), p3b(C), comp(sP(C), d1(C)), cpt(sP(C), d1(C), b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAx(C, P3(C), p3x(C), p3y(C), p3f(C))), cpt(sP(C), d1(C), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAy(C, P3(C), p3x(C), p3y(C), p3f(C))),
-        tr2(cpw(p3f(C), b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C))), tr2(cjc3(bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C)), wlc(sP(C), b3f(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))))), bAf(C, P3(C), p3x(C), p3y(C), p3f(C)))),
-        tr2(cpw(p3g(C), b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C))), tr2(cjc3(bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C)), wlc(sP(C), b3g(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))))), tr2(bAf(C, P3(C), p3x(C), p3y(C), p3f(C)), c))))),
+let gdP (C : *) (c : p3f(C) == p3g(C)) (m : p3a(C) == p3b(C)) : comp(sP_187(C), d1(C)) == id(P3(C))
+  := tr(sy(P3u(C, P3(C), m, p3x(C), p3y(C), p3f(C), p3g(C), p3a(C), p3b(C), comp(sP_187(C), d1(C)), cpt(sP_187(C), d1(C), b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAx(C, P3(C), p3x(C), p3y(C), p3f(C))), cpt(sP_187(C), d1(C), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAy(C, P3(C), p3x(C), p3y(C), p3f(C))),
+        tr2(cpw(p3f(C), b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C))), tr2(cjc3_184(bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C)), wlc(sP_187(C), b3f(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))))), bAf(C, P3(C), p3x(C), p3y(C), p3f(C)))),
+        tr2(cpw(p3g(C), b3x(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), b3y(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))), bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C))), tr2(cjc3_184(bAx(C, P3(C), p3x(C), p3y(C), p3f(C)), bAy(C, P3(C), p3x(C), p3y(C), p3f(C)), wlc(sP_187(C), b3g(C, A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C))))), tr2(bAf(C, P3(C), p3x(C), p3y(C), p3f(C)), c))))),
      P3u(C, P3(C), m, p3x(C), p3y(C), p3f(C), p3g(C), p3a(C), p3b(C), id(P3(C)), luE(p3x(C)), luE(p3y(C)), lun(p3f(C)), lun(p3g(C))))
 -- Part 5: the 1-truncation of A
 let T1c (A : *) := First{ (X : *) (i : A -> X) (c : p3f(X) == p3g(X)) (m : p3a(X) == p3b(X)) }
 let tt1 (A : *) := car(T1c(A); X)
 let tt1i (A : *) : A -> tt1(A) := ups(T1c(A); i)
-let tt1s (A : *) : P3(tt1(A)) -> A1(tt1(A)) := sP(tt1(A))
+let tt1s (A : *) : P3(tt1(A)) -> A1(tt1(A)) := sP_187(tt1(A))
 let tt1e (A : *) : comp(tt1s(A), d1(tt1(A))) == id(P3(tt1(A))) := gdP(tt1(A), ups(T1c(A); c), ups(T1c(A); m))
 let tt1r (A C : *) (g : A -> C) (c : p3f(C) == p3g(C)) (m : p3a(C) == p3b(C)) : tt1(A) -> C := liftS(T1c(A); C, g, c, m; X)
 -- Part 6: conversely, a datum s, e gives c and m
@@ -148,7 +149,7 @@ let dsf (C : *) : whiskL(d1(C), p3f(C)) == whiskL(d1(C), p3g(C)) := cjcan(b3x(C,
 let dsa (C : *) : wlA(d1(C), p3a(C)) == wlA(d1(C), p3b(C))
   := tr4(sy4(liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); a)), tr4(sy4(kBa(C, A1(C), P3(C), ax(C), ay(C), p3x(C), p3y(C), af(C), af(C), p3f(C), p3g(C), i2c(af(C)), i2c(af(C)), p3a(C), d1(C), liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); x), liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); y), liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); f), liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); g), liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); a))), liftS(P3(C); A1(C), ax(C), ay(C), af(C), af(C), i2c(af(C)), i2c(af(C)); b)))
 let dc1 (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) : p3f(C) == p3g(C)
-  := tr2(sy2(lun(p3f(C))), tr2(cjc3(luE(p3x(C)), luE(p3y(C)), ur(ur0(P3(C), A1(C), P3(C), C, s, d1(C), p3x(C), p3y(C), p3f(C), p3g(C), dsf(C)), e)), lun(p3g(C))))
+  := tr2(sy2(lun(p3f(C))), tr2(cjc3_184(luE(p3x(C)), luE(p3y(C)), ur(ur0(P3(C), A1(C), P3(C), C, s, d1(C), p3x(C), p3y(C), p3f(C), p3g(C), dsf(C)), e)), lun(p3g(C))))
 let dm1 (C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) : p3a(C) == p3b(C)
   := tr4(sy4(lu2(p3a(C))), tr4(c2r(lun(p3f(C)), lun(p3g(C)), cjmc(luE(p3x(C)), luE(p3y(C)), wAe(wA0(P3(C), A1(C), P3(C), C, s, d1(C), p3x(C), p3y(C), p3f(C), p3g(C), p3a(C), p3b(C), dsa(C)), e))), lu2(p3b(C))))
 check "maps from ‖A‖₁ into an object with the datum of trunc 1" (A C : *) (s : P3(C) -> A1(C)) (e : comp(s, d1(C)) == id(P3(C))) (g : A -> C) : tt1(A) -> C := tt1r(A, C, g, dc1(C, s, e), dm1(C, s, e))
@@ -156,7 +157,7 @@ check "‖A‖₁ has the datum of trunc 1" (A : *) : comp(tt1s(A), d1(tt1(A))) 
 -- a coherence's type may not mention (con) at any depth (sheet §2, operation-free): here
 -- cjc3 is one, below a cell of type ≡, which has no part in the value of the type
 fail coh cn2 (x y : *) (f g f' g' : x -> y) (p : f == f') (q : g == g') (a b : f -> g) (r : a -> b)
-  : cj2(tr2(cjc3(sy(p), sy(q), rf2(cj(p, q, a))), cjcc(p, q, a)), cjcc(p, q, b), cjm(sy(p), sy(q), cjm(p, q, r))) == r
+  : cj2(tr2(cjc3_184(sy(p), sy(q), rf2(cj(p, q, a))), cjcc(p, q, a)), cjcc(p, q, b), cjm(sy(p), sy(q), cjm(p, q, r))) == r
 -- the same where the contraction or the value drops the part with the operation: a type ≡
 -- between objects, and the type of a contracted entry
 fail coh obj1 (x : *) : C2(x, x) == C2(x, x)

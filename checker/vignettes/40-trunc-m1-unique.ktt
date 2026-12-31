@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 40. Truncation at m = 1 decoded (ledger S74(a′); notes/kernel-checker.md K23).
 -- C trunc 0 is C with a grpd₁ datum and fill_C = fl : π_f ⇛ π_g over P₂(C) (vignette 18,
 -- Part 2). This vignette derives from fl that any two parallel 3-cells P, Q : b ⇛ b′

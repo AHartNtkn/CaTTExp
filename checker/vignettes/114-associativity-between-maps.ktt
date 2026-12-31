@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 114 (S168, S162; notes/associativity-from-connection.md §6).
 -- Associativity of arrows between maps V -> Z, from vignette 109, which has it
 -- between points T0 -> Z. A map V -> Z is curried to a point of the residual
@@ -28,35 +29,35 @@ let pt := ups(Point; x)
 let otP (Z : *) (p : ( |> Z)) : Point -> Z := liftS(Point; Z, p; X)
 let otPb (Z : *) (p : ( |> Z)) : mcomp(otP(Z, p); pt) == p := tr0(sy0(agree0(Point, Z, pt, otP(Z, p))), liftS(Point; Z, p; x))
 let bk : T0 -> Point := back(prod0)
-let t0 : ( |> T0) := mcomp(bang(Point); pt)
+let t0_114 : ( |> T0) := mcomp(bang(Point); pt)
 coh backE (X Y : *) (c : X == Y) : comp(abs(c), back(c)) == id(X)
 let bkE : comp(bang(Point), bk) == id(Point) := tr(wr(sy(prod0_over), bk), backE(prod0))
 let Wk (V : *) : T0 -> rres(V, V) := comp(bk, otP(rres(V, V), cutc(r; id(V))))
 coh wk1 (P T Q : *) (x : ( |> P)) (b : P -> T) (k : T -> Q) (m : P -> Q) (c : comp(b, k) == m) (R : *) (l : Q -> R) : mcomp(comp(k, l); mcomp(b; x)) == mcomp(l; mcomp(m; x))
 coh wk2 (P : *) (x : ( |> P)) (R : *) (l : P -> R) (q : ( |> R)) (c : mcomp(l; x) == q) : mcomp(l; mcomp(id(P); x)) == q
-let WkE (V : *) : mcomp(Wk(V); t0) == cutc(r; id(V)) := tr0(wk1(pt, bkE, otP(rres(V, V), cutc(r; id(V)))), wk2(otPb(rres(V, V), cutc(r; id(V)))))
+let WkE (V : *) : mcomp(Wk(V); t0_114) == cutc(r; id(V)) := tr0(wk1(pt, bkE, otP(rres(V, V), cutc(r; id(V)))), wk2(otPb(rres(V, V), cutc(r; id(V)))))
 let pj (V : *) : (T0, V |> V) := mcomp(evr(V, V); Wk(V), _)
 coh pj1 (T R V Z : *) (t : ( |> T)) (w : T -> R) (q : ( |> R)) (c : mcomp(w; t) == q) (e : (R, V |> Z)) : mcomp(mcomp(e; w, _); t, _) == mcomp(e; q, _)
-let pjE (V : *) : mcomp(pj(V); t0, _) == id(V) := tr(pj1(WkE(V), evr(V, V)), rescell(r; id(V)))
+let pjE (V : *) : mcomp(pj(V); t0_114, _) == id(V) := tr(pj1(WkE(V), evr(V, V)), rescell(r; id(V)))
 -- 2. currying of maps and arrows V -> Z to points and arrows of points of Z/V
-coh ept (T J V Z : *) (a b : (J, T, V |> Z)) (r : a == b) (p : ( |> J)) : mcomp(a; p, _, _) == mcomp(b; p, _, _)
+coh ept_114 (T J V Z : *) (a b : (J, T, V |> Z)) (r : a == b) (p : ( |> J)) : mcomp(a; p, _, _) == mcomp(b; p, _, _)
 coh asc (J T R V Z : *) (h : (J, T |> R)) (e : (R, V |> Z)) (p : ( |> J)) : mcomp(e; mcomp(h; p, _), _) == mcomp(mcomp(e; h, _); p, _, _)
 coh cjM (A B Z : *) (f g f' g' : (A, B |> Z)) (p : f == f') (q : g == g') (a : f ->[0] g) : f' ->[0] g'
 coh d5 (J T R V Z : *) (h : (J, T |> R)) (e : (R, V |> Z)) (p0 p1 : ( |> J)) (i : p0 -> p1)
   (L : (J, T, V |> Z)) (r : mcomp(e; h, _) == L) (f : (T, V |> Z)) (k0 : mcomp(L; p0, _, _) == f) (g : (T, V |> Z)) (k1 : mcomp(L; p1, _, _) == g)
   (t : f ->[0] g) (ki : mv(mcomp(L; i, _, _), k0, k1) == t)
-  : cjM(trM(asc(h, e, p0), trM(ept(r, p0), k0)), trM(asc(h, e, p1), trM(ept(r, p1), k1)), mcomp(e; mcomp(h; i, _), _)) == t
+  : cjM(trM(asc(h, e, p0), trM(ept_114(r, p0), k0)), trM(asc(h, e, p1), trM(ept_114(r, p1), k1)), mcomp(e; mcomp(h; i, _), _)) == t
 let wk {V Z : *} (f : V -> Z) : (T0, V |> Z) := mcomp(f; pj(V))
 let wka {V Z : *} {f g : V -> Z} (a : f ->[0] g) : wk(f) ->[0] wk(g) := mcomp(a; pj(V))
 let cv {V Z : *} (f : V -> Z) : T0 -> rres(Z, V) := cutc(r; wk(f))
 let La {V Z : *} {f g : V -> Z} (a : f ->[0] g) : (I, T0, V |> Z) := dlift(wk(f), wk(g), wka(a))
-let ca {V Z : *} {f g : V -> Z} (a : f ->[0] g) : (I, T0 |> rres(Z, V)) := cutc(r; La(a))
-let ka0 {V Z : *} {f g : V -> Z} (a : f ->[0] g) : mcomp(evr(V, Z); mcomp(ca(a); ups(I; x0), _), _) == wk(f)
-  := trM(asc(ca(a), evr(V, Z), ups(I; x0)), trM(ept(rescell(r; La(a)), ups(I; x0)), dlift0(wk(f), wk(g), wka(a))))
-let ka1 {V Z : *} {f g : V -> Z} (a : f ->[0] g) : mcomp(evr(V, Z); mcomp(ca(a); ups(I; x1), _), _) == wk(g)
-  := trM(asc(ca(a), evr(V, Z), ups(I; x1)), trM(ept(rescell(r; La(a)), ups(I; x1)), dlift1(wk(f), wk(g), wka(a))))
-let kai {V Z : *} {f g : V -> Z} (a : f ->[0] g) : cjM(ka0(a), ka1(a), mcomp(evr(V, Z); mcomp(ca(a); ups(I; i), _), _)) == wka(a)
-  := d5[I, T0, rres(Z, V), V, Z, ca(a), evr(V, Z), ups(I; x0), ups(I; x1), ups(I; i), La(a), rescell(r; La(a)), wk(f), dlift0(wk(f), wk(g), wka(a)), wk(g), dlift1(wk(f), wk(g), wka(a)), wka(a), dlifti(wk(f), wk(g), wka(a))]
+let ca_114 {V Z : *} {f g : V -> Z} (a : f ->[0] g) : (I, T0 |> rres(Z, V)) := cutc(r; La(a))
+let ka0 {V Z : *} {f g : V -> Z} (a : f ->[0] g) : mcomp(evr(V, Z); mcomp(ca_114(a); ups(I; x0), _), _) == wk(f)
+  := trM(asc(ca_114(a), evr(V, Z), ups(I; x0)), trM(ept_114(rescell(r; La(a)), ups(I; x0)), dlift0(wk(f), wk(g), wka(a))))
+let ka1 {V Z : *} {f g : V -> Z} (a : f ->[0] g) : mcomp(evr(V, Z); mcomp(ca_114(a); ups(I; x1), _), _) == wk(g)
+  := trM(asc(ca_114(a), evr(V, Z), ups(I; x1)), trM(ept_114(rescell(r; La(a)), ups(I; x1)), dlift1(wk(f), wk(g), wka(a))))
+let kai {V Z : *} {f g : V -> Z} (a : f ->[0] g) : cjM(ka0(a), ka1(a), mcomp(evr(V, Z); mcomp(ca_114(a); ups(I; i), _), _)) == wka(a)
+  := d5[I, T0, rres(Z, V), V, Z, ca_114(a), evr(V, Z), ups(I; x0), ups(I; x1), ups(I; i), La(a), rescell(r; La(a)), wk(f), dlift0(wk(f), wk(g), wka(a)), wk(g), dlift1(wk(f), wk(g), wka(a)), wka(a), dlifti(wk(f), wk(g), wka(a))]
 -- the residual's uniqueness, with its value on the universal arrow
 coh wu (A R V Z : *) (e : (R, V |> Z)) (h k : A -> R) (c : h == k) : mcomp(e; h, _) == mcomp(e; k, _)
 coh rfM2 (A B Z : *) (f g : (A, B |> Z)) (a : f == g) : a == a
@@ -71,33 +72,33 @@ con wuq (A R V Z : *) (e : (R, V |> Z)) (h : A -> R) (s : (A, V |> Z)) (x : mcom
 let cuE {A V Z : *} (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k : mcomp(evr(V, Z); h, _) == s) : trM(wu(evr(V, Z), cu(s, h, k)), k) == rescell(r; s)
   := ResUnit{ s | r | [g c => trM(wu(evr(V, Z), cu(s, g, c)), c) == rescell(r; s)] | h, k | wuq(rescell(r; s), cub(s)) }
 coh RH (T R V Z : *) (t : ( |> T)) (h : T -> R) (u : (R, V |> Z)) (s : (T, V |> Z)) (r : mcomp(u; h, _) == s) (f : V -> Z) (q : mcomp(s; t, _) == f) : mcomp(u; mcomp(h; t), _) == f
-coh ev1 (T R V Z : *) (t : ( |> T)) (u : (R, V |> Z)) (h0 k0 : T -> R) (n0 : h0 == k0) (h1 k1 : T -> R) (n1 : h1 == k1) (M : k0 ->[0] k1)
+coh ev1_114 (T R V Z : *) (t : ( |> T)) (u : (R, V |> Z)) (h0 k0 : T -> R) (n0 : h0 == k0) (h1 k1 : T -> R) (n1 : h1 == k1) (M : k0 ->[0] k1)
   (s0 : (T, V |> Z)) (x0 : mcomp(u; k0, _) == s0) (r0 : mcomp(u; h0, _) == s0) (y0 : trM(wu(u, n0), x0) == r0) (f0 : V -> Z) (q0 : mcomp(s0; t, _) == f0)
   (s1 : (T, V |> Z)) (x1 : mcomp(u; k1, _) == s1) (r1 : mcomp(u; h1, _) == s1) (y1 : trM(wu(u, n1), x1) == r1) (f1 : V -> Z) (q1 : mcomp(s1; t, _) == f1)
   (N : s0 ->[0] s1) (z : cjM(x0, x1, mcomp(u; M, _)) == N)
-  : cj(RH(r0, q0), RH(r1, q1), mcomp(u; mcomp(cj(sy(n0), sy(n1), M); t), _)) == cj(q0, q1, mcomp(N; t, _))
-coh qf (T V W : *) (t : ( |> T)) (p : (T, V |> W)) (m : V -> W) (c : mcomp(p; t, _) == m) (Z : *) (f : W -> Z) (f' : V -> Z) (d : comp(m, f) == f') : mcomp(mcomp(f; p); t, _) == f'
+  : cj_94(RH(r0, q0), RH(r1, q1), mcomp(u; mcomp(cj_94(sy(n0), sy(n1), M); t), _)) == cj_94(q0, q1, mcomp(N; t, _))
+coh qf_114 (T V W : *) (t : ( |> T)) (p : (T, V |> W)) (m : V -> W) (c : mcomp(p; t, _) == m) (Z : *) (f : W -> Z) (f' : V -> Z) (d : comp(m, f) == f') : mcomp(mcomp(f; p); t, _) == f'
 coh qfa (T V W : *) (t : ( |> T)) (p : (T, V |> W)) (m : V -> W) (c : mcomp(p; t, _) == m) (Z : *) (f g : W -> Z) (a : f ->[0] g) (f' : V -> Z) (d : comp(m, f) == f') (g' : V -> Z) (d' : comp(m, g) == g')
-  : cj(qf(c, d), qf(c, d'), mcomp(mcomp(a; p); t, _)) == cj(d, d', whiskL(m, a))
-coh cjl (V Z : *) (f g : V -> Z) (a : f ->[0] g) : cj(luE(f), luE(g), whiskL(id(V), a)) == a
+  : cj_94(qf_114(c, d), qf_114(c, d'), mcomp(mcomp(a; p); t, _)) == cj_94(d, d', whiskL(m, a))
+coh cjl (V Z : *) (f g : V -> Z) (a : f ->[0] g) : cj_94(luE(f), luE(g), whiskL(id(V), a)) == a
 let ha {V Z : *} {f g : V -> Z} (a : f ->[0] g) : cv(f) ->[0] cv(g)
-  := cj(sy(cu(wk(f), mcomp(ca(a); ups(I; x0), _), ka0(a))), sy(cu(wk(g), mcomp(ca(a); ups(I; x1), _), ka1(a))), mcomp(ca(a); ups(I; i), _))
-let ev {V Z : *} (h : T0 -> rres(Z, V)) : V -> Z := mcomp(evr(V, Z); mcomp(h; t0), _)
-let eva {V Z : *} {h k : T0 -> rres(Z, V)} (m : h ->[0] k) : ev(h) ->[0] ev(k) := mcomp(evr(V, Z); mcomp(m; t0), _)
-let rho {V Z : *} (f : V -> Z) : ev(cv(f)) == f := RH(rescell(r; wk(f)), qf(pjE(V), luE(f)))
-let evE {V Z : *} {f g : V -> Z} (a : f ->[0] g) : cj(rho(f), rho(g), eva(ha(a))) == a
-  := tr2(ev1(cuE(wk(f), mcomp(ca(a); ups(I; x0), _), ka0(a)), qf(pjE(V), luE(f)), cuE(wk(g), mcomp(ca(a); ups(I; x1), _), ka1(a)), qf(pjE(V), luE(g)), kai(a)),
-     tr2(qfa(pjE(V), a, luE(f), luE(g)), cjl(a)))
+  := cj_94(sy(cu(wk(f), mcomp(ca_114(a); ups(I; x0), _), ka0(a))), sy(cu(wk(g), mcomp(ca_114(a); ups(I; x1), _), ka1(a))), mcomp(ca_114(a); ups(I; i), _))
+let ev {V Z : *} (h : T0 -> rres(Z, V)) : V -> Z := mcomp(evr(V, Z); mcomp(h; t0_114), _)
+let eva {V Z : *} {h k : T0 -> rres(Z, V)} (m : h ->[0] k) : ev(h) ->[0] ev(k) := mcomp(evr(V, Z); mcomp(m; t0_114), _)
+let rho {V Z : *} (f : V -> Z) : ev(cv(f)) == f := RH(rescell(r; wk(f)), qf_114(pjE(V), luE(f)))
+let evE {V Z : *} {f g : V -> Z} (a : f ->[0] g) : cj_94(rho(f), rho(g), eva(ha(a))) == a
+  := tr2_94(ev1_114(cuE(wk(f), mcomp(ca_114(a); ups(I; x0), _), ka0(a)), qf_114(pjE(V), luE(f)), cuE(wk(g), mcomp(ca_114(a); ups(I; x1), _), ka1(a)), qf_114(pjE(V), luE(g)), kai(a)),
+     tr2_94(qfa(pjE(V), a, luE(f), luE(g)), cjl(a)))
 -- 3. evaluation preserves composites, and associativity at maps
 coh evc (T R V Z : *) (t : ( |> T)) (u : (R, V |> Z)) (h k : T -> R) (a : h ->[0] k) (l : T -> R) (b : k ->[0] l) (f : V -> Z) (p : mcomp(u; mcomp(h; t), _) == f) (g : V -> Z) (q : mcomp(u; mcomp(k; t), _) == g) (e : V -> Z) (r : mcomp(u; mcomp(l; t), _) == e)
-  : cj(p, r, mcomp(u; mcomp(vcomp(a, b); t), _)) == vcomp(cj(p, q, mcomp(u; mcomp(a; t), _)), cj(q, r, mcomp(u; mcomp(b; t), _)))
+  : cj_94(p, r, mcomp(u; mcomp(vcomp(a, b); t), _)) == vcomp(cj_94(p, q, mcomp(u; mcomp(a; t), _)), cj_94(q, r, mcomp(u; mcomp(b; t), _)))
 con eva2 (T R V Z : *) (t : ( |> T)) (u : (R, V |> Z)) (h k : T -> R) (a : h ->[0] k) (f : V -> Z) (p : mcomp(u; mcomp(h; t), _) == f) (g : V -> Z) (q : mcomp(u; mcomp(k; t), _) == g) (b : h ->[0] k) (c : a == b)
-  : cj(p, q, mcomp(u; mcomp(a; t), _)) == cj(p, q, mcomp(u; mcomp(b; t), _)) := rf2(cj(p, q, mcomp(u; mcomp(a; t), _)))
-let E {V Z : *} {f g : V -> Z} (m : cv(f) ->[0] cv(g)) : f ->[0] g := cj(rho(f), rho(g), eva(m))
+  : cj_94(p, q, mcomp(u; mcomp(a; t), _)) == cj_94(p, q, mcomp(u; mcomp(b; t), _)) := rf2_94(cj_94(p, q, mcomp(u; mcomp(a; t), _)))
+let E {V Z : *} {f g : V -> Z} (m : cv(f) ->[0] cv(g)) : f ->[0] g := cj_94(rho(f), rho(g), eva(m))
 let Ec {V Z : *} {f g h : V -> Z} (m : cv(f) ->[0] cv(g)) (n : cv(g) ->[0] cv(h)) : E(vcomp(m, n)) == vcomp(E(m), E(n)) := evc(m, n, rho(f), rho(g), rho(h))
-let vc2 {V Z : *} {f g h : V -> Z} {a a' : f ->[0] g} {b b' : g ->[0] h} (p : a == a') (q : b == b') : vcomp(a, b) == vcomp(a', b') := tr2(vcg(b, p), vcd(a', q))
+let vc2 {V Z : *} {f g h : V -> Z} {a a' : f ->[0] g} {b b' : g ->[0] h} (p : a == a') (q : b == b') : vcomp(a, b) == vcomp(a', b') := tr2_94(vcg_95(b, p), vcd_95(a', q))
 let assocm (V Z : *) (f0 f1 f2 f3 : V -> Z) (a : f0 ->[0] f1) (b : f1 ->[0] f2) (c : f2 ->[0] f3) : vcomp(vcomp(a, b), c) == vcomp(a, vcomp(b, c))
-  := tr2(sy2(tr2(Ec(vcomp(ha(a), ha(b)), ha(c)), vc2(tr2(Ec(ha(a), ha(b)), vc2(evE(a), evE(b))), evE(c)))),
-     tr2(eva2(rho(f0), rho(f3), assoc(rres(Z, V), cv(f0), cv(f1), cv(f2), cv(f3), ha(a), ha(b), ha(c))),
-         tr2(Ec(ha(a), vcomp(ha(b), ha(c))), vc2(evE(a), tr2(Ec(ha(b), ha(c)), vc2(evE(b), evE(c)))))))
+  := tr2_94(sy2_94(tr2_94(Ec(vcomp(ha(a), ha(b)), ha(c)), vc2(tr2_94(Ec(ha(a), ha(b)), vc2(evE(a), evE(b))), evE(c)))),
+     tr2_94(eva2(rho(f0), rho(f3), assoc_109(rres(Z, V), cv(f0), cv(f1), cv(f2), cv(f3), ha(a), ha(b), ha(c))),
+         tr2_94(Ec(ha(a), vcomp(ha(b), ha(c))), vc2(evE(a), tr2_94(Ec(ha(b), ha(c)), vc2(evE(b), evE(c)))))))
 check "composition of arrows between maps is associative" (V Z : *) (f0 f1 f2 f3 : V -> Z) (a : f0 ->[0] f1) (b : f1 ->[0] f2) (c : f2 ->[0] f3) : vcomp(vcomp(a, b), c) == vcomp(a, vcomp(b, c)) := assocm(V, Z, f0, f1, f2, f3, a, b, c)

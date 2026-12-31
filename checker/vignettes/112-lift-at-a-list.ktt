@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 112 (S169). (lift) at a list of inputs is derived.
 --
 -- The sheet has (lift) at an object only (§6), and the limits on a list are
@@ -84,14 +85,14 @@ let tcb (A B Z : *) (F G : Ten(A, B) -> Z) (r : mcomp(F; uten(A, B)) ->[0] mcomp
        trM2(trl(ptM(tce(A, B, Z, F, G, r), refl(mcomp(tcH(A, B, Z, F, G, r); ups(I; x1), _, _))), tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, r); ups(I; x1), _), G, tcq1(A, B, Z, F, G, r))), ptMa(tce(A, B, Z, F, G, r), dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))),
        dlifti(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), r))
 -- the same with the two composites given up to ==
-coh cjMs (A B Z : *) (f g f' g' : (A, B |> Z)) (p : f == f') (q : g == g') (a : f' ->[0] g') (b : f ->[0] g) (e : b == cj(sy(p), sy(q), a)) : cj(p, q, b) == a
-let tg (A B Z : *) (F G : Ten(A, B) -> Z) (f g : (A, B |> Z)) (p : mcomp(F; uten(A, B)) == f) (q : mcomp(G; uten(A, B)) == g) (r : f ->[0] g) : F ->[0] G := tc(A, B, Z, F, G, cj(sy(p), sy(q), r))
-let tgb (A B Z : *) (F G : Ten(A, B) -> Z) (f g : (A, B |> Z)) (p : mcomp(F; uten(A, B)) == f) (q : mcomp(G; uten(A, B)) == g) (r : f ->[0] g) : cj(p, q, whiskL(uten(A, B), tg(A, B, Z, F, G, f, g, p, q, r))) == r
-  := cjMs(tcb(A, B, Z, F, G, cj(sy(p), sy(q), r)))
+coh cjMs (A B Z : *) (f g f' g' : (A, B |> Z)) (p : f == f') (q : g == g') (a : f' ->[0] g') (b : f ->[0] g) (e : b == cj_94(sy(p), sy(q), a)) : cj_94(p, q, b) == a
+let tg (A B Z : *) (F G : Ten(A, B) -> Z) (f g : (A, B |> Z)) (p : mcomp(F; uten(A, B)) == f) (q : mcomp(G; uten(A, B)) == g) (r : f ->[0] g) : F ->[0] G := tc(A, B, Z, F, G, cj_94(sy(p), sy(q), r))
+let tgb (A B Z : *) (F G : Ten(A, B) -> Z) (f g : (A, B |> Z)) (p : mcomp(F; uten(A, B)) == f) (q : mcomp(G; uten(A, B)) == g) (r : f ->[0] g) : cj_94(p, q, whiskL(uten(A, B), tg(A, B, Z, F, G, f, g, p, q, r))) == r
+  := cjMs(tcb(A, B, Z, F, G, cj_94(sy(p), sy(q), r)))
 -- so a component of a structure on T gives one of a structure on (A, B)
 coh chM (A B X : *) (u : (A, B |> X)) (Y : *) (h : X -> Y) (Z : *) (t : Y -> Z) (F : X -> Z) (e : comp(h, t) == F) (f : (A, B |> Z)) (p : mcomp(F; u) == f) : mcomp(t; mcomp(h; u)) == f
-coh chA (A B X : *) (u : (A, B |> X)) (Y : *) (h : X -> Y) (Z : *) (t0 t1 : Y -> Z) (w : t0 ->[0] t1) (F : X -> Z) (e0 : comp(h, t0) == F) (G : X -> Z) (e1 : comp(h, t1) == G) (R : F ->[0] G) (c : cj(e0, e1, whiskL(h, w)) == R)
-  (f : (A, B |> Z)) (p0 : mcomp(F; u) == f) (g : (A, B |> Z)) (p1 : mcomp(G; u) == g) (r : f ->[0] g) (d : cj(p0, p1, whiskL(u, R)) == r) : cj(chM(e0, p0), chM(e1, p1), whiskL(mcomp(h; u), w)) == r
+coh chA (A B X : *) (u : (A, B |> X)) (Y : *) (h : X -> Y) (Z : *) (t0 t1 : Y -> Z) (w : t0 ->[0] t1) (F : X -> Z) (e0 : comp(h, t0) == F) (G : X -> Z) (e1 : comp(h, t1) == G) (R : F ->[0] G) (c : cj_94(e0, e1, whiskL(h, w)) == R)
+  (f : (A, B |> Z)) (p0 : mcomp(F; u) == f) (g : (A, B |> Z)) (p1 : mcomp(G; u) == g) (r : f ->[0] g) (d : cj_94(p0, p1, whiskL(u, R)) == r) : cj_94(chM(e0, p0), chM(e1, p1), whiskL(mcomp(h; u), w)) == r
 -- `lst(A, B)` writes the sources of a map or of a coherence. It is no object
 check "a coherence at a list of sources" (A B C : *) (f : (A, B |> C)) : comp(f, id(C)) == f := ruE(f)
 fail "(lift) at a list" (A B : *) : (A, B |> T0) := liftS(T0; lst(A, B); W)

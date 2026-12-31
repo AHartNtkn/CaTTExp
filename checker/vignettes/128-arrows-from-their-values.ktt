@@ -1,6 +1,7 @@
+-- kcheck: kernel
 -- Vignette 128 (S162, notes/associativity-from-connection.md §6). Arrows into an object
 -- of maps, and arrows out of a tensor, are determined by their values.
---   rc, rcb, ra : an arrow F -> G of maps into Y/J is the same as an arrow of the
+--   rc_128, rcb, ra_128 : an arrow F -> G of maps into Y/J is the same as an arrow of the
 --                 multimaps (A, J |> Y) that they name; ri1, ri2 : two arrows, or two
 --                 cells ==, with the same values are equal;
 --   ta, ti1, ti2 : the same for maps out of Ten(A, B) (vignette 112 has the existence).
@@ -10,21 +11,21 @@
 -- What is used of the coherence rule: as in vignette 92. The proof is by the
 -- uniqueness of (arrow) and of the residual; no arrows are composed.
 import "112-lift-at-a-list.ktt"
--- 1. maps into a residual R = Y/J, from their values: ev(h) : (A, J |> Y)
+-- 1. maps into a residual R = Y/J, from their values: ev_128(h) : (A, J |> Y)
 coh wu (A R V Z : *) (e : (R, V |> Z)) (h k : A -> R) (c : h == k) : mcomp(e; h, _) == mcomp(e; k, _)
-let cu {A V Z : *} (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k : mcomp(evr(V, Z); h, _) == s) : cutc(r; s) == h
+let cu_128 {A V Z : *} (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k : mcomp(evr(V, Z); h, _) == s) : cutc(r; s) == h
   := ResUnit{ s | r | [g c => cutc(r; s) == g] | h, k | refl(cutc(r; s)) }
-let cub {A V Z : *} (s : (A, V |> Z)) : refl(cutc(r; s)) == cu(s, cutc(r; s), rescell(r; s)) := sy3(ResUnitB{ s | r | [g c => cutc(r; s) == g] | refl(cutc(r; s)) })
+let cub {A V Z : *} (s : (A, V |> Z)) : refl(cutc(r; s)) == cu_128(s, cutc(r; s), rescell(r; s)) := sy3(ResUnitB{ s | r | [g c => cutc(r; s) == g] | refl(cutc(r; s)) })
 coh wu0 (A R V Z : *) (e : (R, V |> Z)) (h : A -> R) (s : (A, V |> Z)) (x : mcomp(e; h, _) == s) : trM(wu(e, refl(h)), x) == x
-con wuq (A R V Z : *) (e : (R, V |> Z)) (h : A -> R) (s : (A, V |> Z)) (x : mcomp(e; h, _) == s) (c : h == h) (d : refl(h) == c) : trM(wu(e, c), x) == x := wu0(x)
-let cuE {A V Z : *} (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k : mcomp(evr(V, Z); h, _) == s) : trM(wu(evr(V, Z), cu(s, h, k)), k) == rescell(r; s)
-  := ResUnit{ s | r | [g c => trM(wu(evr(V, Z), cu(s, g, c)), c) == rescell(r; s)] | h, k | wuq(rescell(r; s), cub(s)) }
-let ev {A J Y : *} (h : A -> rres(Y, J)) : (A, J |> Y) := mcomp(evr(J, Y); h, _)
-let ru (A J Y : *) (h h' : A -> rres(Y, J)) (c : ev(h) == ev(h')) : h == h' := tr(sy(cu(ev(h'), h, c)), cu(ev(h'), h', refl(ev(h'))))
+con wuq_128 (A R V Z : *) (e : (R, V |> Z)) (h : A -> R) (s : (A, V |> Z)) (x : mcomp(e; h, _) == s) (c : h == h) (d : refl(h) == c) : trM(wu(e, c), x) == x := wu0(x)
+let cuE_128 {A V Z : *} (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k : mcomp(evr(V, Z); h, _) == s) : trM(wu(evr(V, Z), cu_128(s, h, k)), k) == rescell(r; s)
+  := ResUnit{ s | r | [g c => trM(wu(evr(V, Z), cu_128(s, g, c)), c) == rescell(r; s)] | h, k | wuq_128(rescell(r; s), cub(s)) }
+let ev_128 {A J Y : *} (h : A -> rres(Y, J)) : (A, J |> Y) := mcomp(evr(J, Y); h, _)
+let ru_128 (A J Y : *) (h h' : A -> rres(Y, J)) (c : ev_128(h) == ev_128(h')) : h == h' := tr(sy(cu_128(ev_128(h'), h, c)), cu_128(ev_128(h'), h', refl(ev_128(h'))))
 coh rvm (A B Z : *) (f g h : (A, B |> Z)) (w : f == g) (c : g == h) (v : f == h) (e : trM(w, c) == v) : trM(syM(w), v) == c
 coh ruC (A R J Y : *) (u : (R, J |> Y)) (k h h' : A -> R) (m : k == h) (m' : k == h') (f : (A, J |> Y)) (v : mcomp(u; k, _) == f) (c : mcomp(u; h, _) == f) (e : trM(syM(wu(u, m)), v) == c) (c' : mcomp(u; h', _) == f) (e' : trM(syM(wu(u, m')), v) == c') : wu(u, tr(sy(m), m')) == trM(c, syM(c'))
-let ruE' (A J Y : *) (h h' : A -> rres(Y, J)) (c : ev(h) == ev(h')) : wu(evr(J, Y), ru(A, J, Y, h, h', c)) == c
-  := trM2(ruC(rvm(cuE(ev(h'), h, c)), rvm(cuE(ev(h'), h', refl(ev(h'))))), trr1(c))
+let ruE' (A J Y : *) (h h' : A -> rres(Y, J)) (c : ev_128(h) == ev_128(h')) : wu(evr(J, Y), ru_128(A, J, Y, h, h', c)) == c
+  := trM2(ruC(rvm(cuE_128(ev_128(h'), h, c)), rvm(cuE_128(ev_128(h'), h', refl(ev_128(h'))))), trr1(c))
 -- 2. arrows into a residual
 coh rpt (K A R J Z : *) (N : (K, A |> R)) (u : (R, J |> Z)) (H : (K, A, J |> Z)) (e : mcomp(u; N, _) == H) (x : ( |> K)) (p : (A, J |> Z)) (k : mcomp(H; x, _, _) == p) : mcomp(u; mcomp(N; x, _), _) == p
 coh rptMa (K A R J Z : *) (N : (K, A |> R)) (u : (R, J |> Z)) (H : (K, A, J |> Z)) (e : mcomp(u; N, _) == H) (x : ( |> K)) (p : (A, J |> Z)) (k : mcomp(H; x, _, _) == p) : trM(syM(rpt(e, refl(mcomp(H; x, _, _)))), rpt(e, k)) == k
@@ -32,87 +33,87 @@ coh rcC (K A R J Z : *) (N : (K, A |> R)) (u : (R, J |> Z)) (H : (K, A, J |> Z))
   (F : A -> R) (n0 : mcomp(N; x0, _) == F) (k0 : mcomp(H; x0, _, _) == mcomp(u; F, _)) (a0 : trM(syM(rpt(e, refl(mcomp(H; x0, _, _)))), wu(u, n0)) == k0)
   (G : A -> R) (n1 : mcomp(N; x1, _) == G) (k1 : mcomp(H; x1, _, _) == mcomp(u; G, _)) (a1 : trM(syM(rpt(e, refl(mcomp(H; x1, _, _)))), wu(u, n1)) == k1)
   (r : mcomp(u; F, _) ->[0] mcomp(u; G, _)) (c : mv(mcomp(H; i, _, _), k0, k1) == r) : mcomp(u; mv(mcomp(N; i, _), n0, n1), _) == r
-let rcH (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : (I, A, J |> Y) := dlift(ev(F), ev(G), r)
-let rcN (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : (I, A |> rres(Y, J)) := cutc(r; rcH(A, J, Y, F, G, r))
-let rce (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : mcomp(evr(J, Y); rcN(A, J, Y, F, G, r), _) == rcH(A, J, Y, F, G, r) := rescell(r; rcH(A, J, Y, F, G, r))
-let rcn0 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : mcomp(rcN(A, J, Y, F, G, r); ups(I; x0), _) == F := ru(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x0), _), F, rpt(rce(A, J, Y, F, G, r), dlift0(ev(F), ev(G), r)))
-let rca0 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) := trM2(trl(rpt(rce(A, J, Y, F, G, r), refl(mcomp(rcH(A, J, Y, F, G, r); ups(I; x0), _, _))), ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x0), _), F, rpt(rce(A, J, Y, F, G, r), dlift0(ev(F), ev(G), r)))), rptMa(rce(A, J, Y, F, G, r), dlift0(ev(F), ev(G), r)))
-let rcn1 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : mcomp(rcN(A, J, Y, F, G, r); ups(I; x1), _) == G := ru(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x1), _), G, rpt(rce(A, J, Y, F, G, r), dlift1(ev(F), ev(G), r)))
-let rca1 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) := trM2(trl(rpt(rce(A, J, Y, F, G, r), refl(mcomp(rcH(A, J, Y, F, G, r); ups(I; x1), _, _))), ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x1), _), G, rpt(rce(A, J, Y, F, G, r), dlift1(ev(F), ev(G), r)))), rptMa(rce(A, J, Y, F, G, r), dlift1(ev(F), ev(G), r)))
-let rc (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : F ->[0] G := mv(mcomp(rcN(A, J, Y, F, G, r); ups(I; i), _), rcn0(A, J, Y, F, G, r), rcn1(A, J, Y, F, G, r))
-let eva {A J Y : *} {F G : A -> rres(Y, J)} (w : F ->[0] G) : ev(F) ->[0] ev(G) := mcomp(evr(J, Y); w, _)
-let rcb (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : eva(rc(A, J, Y, F, G, r)) == r := rcC(rca0(A, J, Y, F, G, r), rca1(A, J, Y, F, G, r), dlifti(ev(F), ev(G), r))
+let rcH (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : (I, A, J |> Y) := dlift(ev_128(F), ev_128(G), r)
+let rcN (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : (I, A |> rres(Y, J)) := cutc(r; rcH(A, J, Y, F, G, r))
+let rce (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : mcomp(evr(J, Y); rcN(A, J, Y, F, G, r), _) == rcH(A, J, Y, F, G, r) := rescell(r; rcH(A, J, Y, F, G, r))
+let rcn0 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : mcomp(rcN(A, J, Y, F, G, r); ups(I; x0), _) == F := ru_128(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x0), _), F, rpt(rce(A, J, Y, F, G, r), dlift0(ev_128(F), ev_128(G), r)))
+let rca0 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) := trM2(trl(rpt(rce(A, J, Y, F, G, r), refl(mcomp(rcH(A, J, Y, F, G, r); ups(I; x0), _, _))), ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x0), _), F, rpt(rce(A, J, Y, F, G, r), dlift0(ev_128(F), ev_128(G), r)))), rptMa(rce(A, J, Y, F, G, r), dlift0(ev_128(F), ev_128(G), r)))
+let rcn1 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : mcomp(rcN(A, J, Y, F, G, r); ups(I; x1), _) == G := ru_128(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x1), _), G, rpt(rce(A, J, Y, F, G, r), dlift1(ev_128(F), ev_128(G), r)))
+let rca1 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) := trM2(trl(rpt(rce(A, J, Y, F, G, r), refl(mcomp(rcH(A, J, Y, F, G, r); ups(I; x1), _, _))), ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, r); ups(I; x1), _), G, rpt(rce(A, J, Y, F, G, r), dlift1(ev_128(F), ev_128(G), r)))), rptMa(rce(A, J, Y, F, G, r), dlift1(ev_128(F), ev_128(G), r)))
+let rc_128 (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : F ->[0] G := mv(mcomp(rcN(A, J, Y, F, G, r); ups(I; i), _), rcn0(A, J, Y, F, G, r), rcn1(A, J, Y, F, G, r))
+let eva_128 {A J Y : *} {F G : A -> rres(Y, J)} (w : F ->[0] G) : ev_128(F) ->[0] ev_128(G) := mcomp(evr(J, Y); w, _)
+let rcb (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : eva_128(rc_128(A, J, Y, F, G, r)) == r := rcC(rca0(A, J, Y, F, G, r), rca1(A, J, Y, F, G, r), dlifti(ev_128(F), ev_128(G), r))
 -- 3. two arrows into a residual with the same values are equal
 coh cjM (A B Z : *) (f g f2 g2 : (A, B |> Z)) (p : f == f2) (q : g == g2) (a : f ->[0] g) : f2 ->[0] g2
-coh evc (A R J Y : *) (u : (R, J |> Y)) (f g f' g' : A -> R) (p : f == f') (q : g == g') (w : f ->[0] g) : mcomp(u; cj(p, q, w), _) == cjM(wu(u, p), wu(u, q), mcomp(u; w, _))
+coh evc_128 (A R J Y : *) (u : (R, J |> Y)) (f g f' g' : A -> R) (p : f == f') (q : g == g') (w : f ->[0] g) : mcomp(u; cj_94(p, q, w), _) == cjM(wu(u, p), wu(u, q), mcomp(u; w, _))
 coh sy4T (K A B Z : *) (f g : (K, A, B |> Z)) (a b : f == g) (c : a == b) : b == a
-coh trtr (x y : *) (f g : x -> y) (c : f == g) : refl(g) == tr(sy(c), c)
+coh trtr_128 (x y : *) (f g : x -> y) (c : f == g) : refl(g) == tr(sy(c), c)
 coh wur (A R J Y : *) (u : (R, J |> Y)) (h : A -> R) : refl(mcomp(u; h, _)) == wu(u, refl(h))
-con cuk (A V Z : *) (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k k2 : mcomp(evr(V, Z); h, _) == s) (e : k == k2) : tr(sy(cu(s, h, k)), cu(s, h, k)) == tr(sy(cu(s, h, k2)), cu(s, h, k)) := rf3(tr(sy(cu(s, h, k)), cu(s, h, k)))
-con ru2 (A J Y : *) (h h' : A -> rres(Y, J)) (c : h == h') : c == ru(A, J, Y, h, h', wu(evr(J, Y), c)) := tr3(trtr(cu(ev(h), h, refl(ev(h)))), cuk(wur(evr(J, Y), h)))
-con ruc (A J Y : *) (h h' : A -> rres(Y, J)) (c c' : ev(h) == ev(h')) (e : c == c') : ru(A, J, Y, h, h', c) == ru(A, J, Y, h, h', c') := rf3(ru(A, J, Y, h, h', c))
+con cuk (A V Z : *) (s : (A, V |> Z)) (h : A -> rres(Z, V)) (k k2 : mcomp(evr(V, Z); h, _) == s) (e : k == k2) : tr(sy(cu_128(s, h, k)), cu_128(s, h, k)) == tr(sy(cu_128(s, h, k2)), cu_128(s, h, k)) := rf3(tr(sy(cu_128(s, h, k)), cu_128(s, h, k)))
+con ru2 (A J Y : *) (h h' : A -> rres(Y, J)) (c : h == h') : c == ru_128(A, J, Y, h, h', wu(evr(J, Y), c)) := tr3(trtr_128(cu_128(ev_128(h), h, refl(ev_128(h)))), cuk(wur(evr(J, Y), h)))
+con ruc (A J Y : *) (h h' : A -> rres(Y, J)) (c c' : ev_128(h) == ev_128(h')) (e : c == c') : ru_128(A, J, Y, h, h', c) == ru_128(A, J, Y, h, h', c') := rf3(ru_128(A, J, Y, h, h', c))
 let ri2 (A J Y : *) (h h' : A -> rres(Y, J)) (c c' : h == h') (e : wu(evr(J, Y), c) == wu(evr(J, Y), c')) : c == c' := tr3(ru2(c), tr3(ruc(e), sy3(ru2(c'))))
 coh rfT (K A B Z : *) (f : (K, A, B |> Z)) : f == f
 coh syT (K A B Z : *) (f g : (K, A, B |> Z)) (c : f == g) : g == f
 coh trT (K A B Z : *) (f g h : (K, A, B |> Z)) (c : f == g) (d : g == h) : f == h
 coh wu3 (K A R V Z : *) (e : (R, V |> Z)) (h k : (K, A |> R)) (c : h == k) : mcomp(e; h, _) == mcomp(e; k, _)
-let cu3 {K A V Z : *} (s : (K, A, V |> Z)) (h : (K, A |> rres(Z, V))) (k : mcomp(evr(V, Z); h, _) == s) : cutc(r; s) == h
+let cu3_128 {K A V Z : *} (s : (K, A, V |> Z)) (h : (K, A |> rres(Z, V))) (k : mcomp(evr(V, Z); h, _) == s) : cutc(r; s) == h
   := ResUnit{ s | r | [g c => cutc(r; s) == g] | h, k | rfM(cutc(r; s)) }
 coh sy3M (A B Z : *) (f g : (A, B |> Z)) (a b : f == g) (c : a == b) : b == a
-let cu3b {K A V Z : *} (s : (K, A, V |> Z)) : rfM(cutc(r; s)) == cu3(s, cutc(r; s), rescell(r; s)) := sy3M(ResUnitB{ s | r | [g c => cutc(r; s) == g] | rfM(cutc(r; s)) })
+let cu3b {K A V Z : *} (s : (K, A, V |> Z)) : rfM(cutc(r; s)) == cu3_128(s, cutc(r; s), rescell(r; s)) := sy3M(ResUnitB{ s | r | [g c => cutc(r; s) == g] | rfM(cutc(r; s)) })
 coh wu30 (K A R V Z : *) (e : (R, V |> Z)) (h : (K, A |> R)) (s : (K, A, V |> Z)) (x : mcomp(e; h, _) == s) : trT(wu3(e, rfM(h)), x) == x
 con wu3q (K A R V Z : *) (e : (R, V |> Z)) (h : (K, A |> R)) (s : (K, A, V |> Z)) (x : mcomp(e; h, _) == s) (c : h == h) (d : rfM(h) == c) : trT(wu3(e, c), x) == x := wu30(x)
-let cu3E {K A V Z : *} (s : (K, A, V |> Z)) (h : (K, A |> rres(Z, V))) (k : mcomp(evr(V, Z); h, _) == s) : trT(wu3(evr(V, Z), cu3(s, h, k)), k) == rescell(r; s)
-  := ResUnit{ s | r | [g c => trT(wu3(evr(V, Z), cu3(s, g, c)), c) == rescell(r; s)] | h, k | wu3q(rescell(r; s), cu3b(s)) }
+let cu3E {K A V Z : *} (s : (K, A, V |> Z)) (h : (K, A |> rres(Z, V))) (k : mcomp(evr(V, Z); h, _) == s) : trT(wu3(evr(V, Z), cu3_128(s, h, k)), k) == rescell(r; s)
+  := ResUnit{ s | r | [g c => trT(wu3(evr(V, Z), cu3_128(s, g, c)), c) == rescell(r; s)] | h, k | wu3q(rescell(r; s), cu3b(s)) }
 coh asc2 (K A R J Z : *) (N : (K, A |> R)) (u : (R, J |> Z)) (x : ( |> K)) : mcomp(mcomp(u; N, _); x, _, _) == mcomp(u; mcomp(N; x, _), _)
 coh asi (K A R J Z : *) (N : (K, A |> R)) (u : (R, J |> Z)) (x0 x1 : ( |> K)) (i : x0 -> x1) (F : A -> R) (n0 : mcomp(N; x0, _) == F) (G : A -> R) (n1 : mcomp(N; x1, _) == G) (w : F ->[0] G) (c : mv(mcomp(N; i, _), n0, n1) == w)
   : mv(mcomp(mcomp(u; N, _); i, _, _), trM(asc2(N, u, x0), wu(u, n0)), trM(asc2(N, u, x1), wu(u, n1))) == mcomp(u; w, _)
 coh prT (K A B Z : *) (f g : (K, A, B |> Z)) (c : f == g) (x : ( |> K)) : mcomp(f; x, _, _) == mcomp(g; x, _, _)
 coh prT0 (K A B Z : *) (f : (K, A, B |> Z)) (x : ( |> K)) (p : (A, B |> Z)) (d : mcomp(f; x, _, _) == p) : trM(prT(rfT(f), x), d) == d
 con prTq (K A B Z : *) (f : (K, A, B |> Z)) (x : ( |> K)) (p : (A, B |> Z)) (d : mcomp(f; x, _, _) == p) (c : f == f) (e : rfT(f) == c) : trM(prT(c, x), d) == d := prT0(d)
-coh pm (K A Z : *) (f g : (K, A |> Z)) (c : f == g) (x : ( |> K)) : mcomp(f; x, _) == mcomp(g; x, _)
+coh pm_128 (K A Z : *) (f g : (K, A |> Z)) (c : f == g) (x : ( |> K)) : mcomp(f; x, _) == mcomp(g; x, _)
 coh rcd (K A R J Z : *) (W : (K, A |> R)) (N : (K, A |> R)) (m : N == W) (u : (R, J |> Z)) (H : (K, A, J |> Z)) (eW : H == mcomp(u; W, _)) (e : mcomp(u; N, _) == H) (E : trT(wu3(u, m), syT(eW)) == e)
   (x : ( |> K)) (F : A -> R) (d : mcomp(W; x, _) == F) (h : mcomp(H; x, _, _) == mcomp(u; F, _)) (R0 : trM(prT(eW, x), trM(asc2(W, u, x), wu(u, d))) == h) (z : mcomp(u; mcomp(N; x, _), _) == mcomp(u; F, _)) (Z0 : rpt(e, h) == z)
-  : trM(syM(wu(u, pm(m, x))), z) == wu(u, d)
+  : trM(syM(wu(u, pm_128(m, x))), z) == wu(u, d)
 coh wutr (A R J Y : *) (u : (R, J |> Y)) (f g h : A -> R) (c : g == f) (d : g == h) : wu(u, tr(sy(c), d)) == trM(syM(wu(u, c)), wu(u, d))
-coh rcf (K A R : *) (W N : (K, A |> R)) (m : N == W) (x0 x1 : ( |> K)) (i : x0 -> x1) (F : A -> R) (n0 : mcomp(N; x0, _) == F) (d0 : mcomp(W; x0, _) == F) (e0 : tr(sy(pm(m, x0)), n0) == d0) (G : A -> R) (n1 : mcomp(N; x1, _) == G) (d1 : mcomp(W; x1, _) == G) (e1 : tr(sy(pm(m, x1)), n1) == d1)
+coh rcf (K A R : *) (W N : (K, A |> R)) (m : N == W) (x0 x1 : ( |> K)) (i : x0 -> x1) (F : A -> R) (n0 : mcomp(N; x0, _) == F) (d0 : mcomp(W; x0, _) == F) (e0 : tr(sy(pm_128(m, x0)), n0) == d0) (G : A -> R) (n1 : mcomp(N; x1, _) == G) (d1 : mcomp(W; x1, _) == G) (e1 : tr(sy(pm_128(m, x1)), n1) == d1)
   : mv(mcomp(N; i, _), n0, n1) == mv(mcomp(W; i, _), d0, d1)
-let raW (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : rcH(A, J, Y, F, G, eva(w)) == mcomp(evr(J, Y); dlift(F, G, w), _) := ArrUnit{ ev(F) | ev(G), eva(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva(w)) == d] | mcomp(evr(J, Y); dlift(F, G, w), _), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w))), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w))), asi(evr(J, Y), dlifti(F, G, w)) | rfT(rcH(A, J, Y, F, G, eva(w))) }
-let raW0 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : trM(prT(raW(A, J, Y, F, G, w), ups(I; x0)), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w)))) == dlift0(ev(F), ev(G), eva(w))
-  := ArrUnit{ ev(F) | ev(G), eva(w) | [e e0 e1 ei => trM(prT(ArrUnit{ ev(F) | ev(G), eva(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva(w)) == d] | e, e0, e1, ei | rfT(rcH(A, J, Y, F, G, eva(w))) }, ups(I; x0)), e0) == dlift0(ev(F), ev(G), eva(w))] | mcomp(evr(J, Y); dlift(F, G, w), _), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w))), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w))), asi(evr(J, Y), dlifti(F, G, w)) | prTq(dlift0(ev(F), ev(G), eva(w)), sy4T(ArrUnitB{ ev(F) | ev(G), eva(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva(w)) == d] | rfT(rcH(A, J, Y, F, G, eva(w))) })) }
-let raW1 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : trM(prT(raW(A, J, Y, F, G, w), ups(I; x1)), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w)))) == dlift1(ev(F), ev(G), eva(w))
-  := ArrUnit{ ev(F) | ev(G), eva(w) | [e e0 e1 ei => trM(prT(ArrUnit{ ev(F) | ev(G), eva(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva(w)) == d] | e, e0, e1, ei | rfT(rcH(A, J, Y, F, G, eva(w))) }, ups(I; x1)), e1) == dlift1(ev(F), ev(G), eva(w))] | mcomp(evr(J, Y); dlift(F, G, w), _), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w))), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w))), asi(evr(J, Y), dlifti(F, G, w)) | prTq(dlift1(ev(F), ev(G), eva(w)), sy4T(ArrUnitB{ ev(F) | ev(G), eva(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva(w)) == d] | rfT(rcH(A, J, Y, F, G, eva(w))) })) }
-let raM (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : rcN(A, J, Y, F, G, eva(w)) == dlift(F, G, w) := cu3(rcH(A, J, Y, F, G, eva(w)), dlift(F, G, w), syT(raW(A, J, Y, F, G, w)))
-let raC0 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : tr(sy(pm(raM(A, J, Y, F, G, w), ups(I; x0))), rcn0(A, J, Y, F, G, eva(w))) == dlift0(F, G, w)
-  := ri2(A, J, Y, mcomp(dlift(F, G, w); ups(I; x0), _), F, tr(sy(pm(raM(A, J, Y, F, G, w), ups(I; x0))), rcn0(A, J, Y, F, G, eva(w))), dlift0(F, G, w), trM2(wutr(evr(J, Y), pm(raM(A, J, Y, F, G, w), ups(I; x0)), rcn0(A, J, Y, F, G, eva(w))), rcd(cu3E(rcH(A, J, Y, F, G, eva(w)), dlift(F, G, w), syT(raW(A, J, Y, F, G, w))), raW0(A, J, Y, F, G, w), sy3M(ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, eva(w)); ups(I; x0), _), F, rpt(rce(A, J, Y, F, G, eva(w)), dlift0(ev(F), ev(G), eva(w)))))))) 
-let raC1 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : tr(sy(pm(raM(A, J, Y, F, G, w), ups(I; x1))), rcn1(A, J, Y, F, G, eva(w))) == dlift1(F, G, w)
-  := ri2(A, J, Y, mcomp(dlift(F, G, w); ups(I; x1), _), G, tr(sy(pm(raM(A, J, Y, F, G, w), ups(I; x1))), rcn1(A, J, Y, F, G, eva(w))), dlift1(F, G, w), trM2(wutr(evr(J, Y), pm(raM(A, J, Y, F, G, w), ups(I; x1)), rcn1(A, J, Y, F, G, eva(w))), rcd(cu3E(rcH(A, J, Y, F, G, eva(w)), dlift(F, G, w), syT(raW(A, J, Y, F, G, w))), raW1(A, J, Y, F, G, w), sy3M(ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, eva(w)); ups(I; x1), _), G, rpt(rce(A, J, Y, F, G, eva(w)), dlift1(ev(F), ev(G), eva(w)))))))) 
-let ra (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : rc(A, J, Y, F, G, eva(w)) == w := tr2(rcf(ups(I; i), raC0(A, J, Y, F, G, w), raC1(A, J, Y, F, G, w)), dlifti(F, G, w))
-con rcg (A J Y : *) (F G : A -> rres(Y, J)) (r r' : ev(F) ->[0] ev(G)) (e : r == r') : rc(A, J, Y, F, G, r) == rc(A, J, Y, F, G, r') := rf2(rc(A, J, Y, F, G, r))
-let ri1 (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e : eva(w) == eva(w')) : w == w' := tr2(sy2(ra(A, J, Y, F, G, w)), tr2(rcg(e), ra(A, J, Y, F, G, w')))
+let raW (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : rcH(A, J, Y, F, G, eva_128(w)) == mcomp(evr(J, Y); dlift(F, G, w), _) := ArrUnit{ ev_128(F) | ev_128(G), eva_128(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva_128(w)) == d] | mcomp(evr(J, Y); dlift(F, G, w), _), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w))), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w))), asi(evr(J, Y), dlifti(F, G, w)) | rfT(rcH(A, J, Y, F, G, eva_128(w))) }
+let raW0 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : trM(prT(raW(A, J, Y, F, G, w), ups(I; x0)), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w)))) == dlift0(ev_128(F), ev_128(G), eva_128(w))
+  := ArrUnit{ ev_128(F) | ev_128(G), eva_128(w) | [e e0 e1 ei => trM(prT(ArrUnit{ ev_128(F) | ev_128(G), eva_128(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva_128(w)) == d] | e, e0, e1, ei | rfT(rcH(A, J, Y, F, G, eva_128(w))) }, ups(I; x0)), e0) == dlift0(ev_128(F), ev_128(G), eva_128(w))] | mcomp(evr(J, Y); dlift(F, G, w), _), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w))), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w))), asi(evr(J, Y), dlifti(F, G, w)) | prTq(dlift0(ev_128(F), ev_128(G), eva_128(w)), sy4T(ArrUnitB{ ev_128(F) | ev_128(G), eva_128(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva_128(w)) == d] | rfT(rcH(A, J, Y, F, G, eva_128(w))) })) }
+let raW1 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : trM(prT(raW(A, J, Y, F, G, w), ups(I; x1)), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w)))) == dlift1(ev_128(F), ev_128(G), eva_128(w))
+  := ArrUnit{ ev_128(F) | ev_128(G), eva_128(w) | [e e0 e1 ei => trM(prT(ArrUnit{ ev_128(F) | ev_128(G), eva_128(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva_128(w)) == d] | e, e0, e1, ei | rfT(rcH(A, J, Y, F, G, eva_128(w))) }, ups(I; x1)), e1) == dlift1(ev_128(F), ev_128(G), eva_128(w))] | mcomp(evr(J, Y); dlift(F, G, w), _), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x0)), wu(evr(J, Y), dlift0(F, G, w))), trM(asc2(dlift(F, G, w), evr(J, Y), ups(I; x1)), wu(evr(J, Y), dlift1(F, G, w))), asi(evr(J, Y), dlifti(F, G, w)) | prTq(dlift1(ev_128(F), ev_128(G), eva_128(w)), sy4T(ArrUnitB{ ev_128(F) | ev_128(G), eva_128(w) | [d d0 d1 di => rcH(A, J, Y, F, G, eva_128(w)) == d] | rfT(rcH(A, J, Y, F, G, eva_128(w))) })) }
+let raM (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : rcN(A, J, Y, F, G, eva_128(w)) == dlift(F, G, w) := cu3_128(rcH(A, J, Y, F, G, eva_128(w)), dlift(F, G, w), syT(raW(A, J, Y, F, G, w)))
+let raC0 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : tr(sy(pm_128(raM(A, J, Y, F, G, w), ups(I; x0))), rcn0(A, J, Y, F, G, eva_128(w))) == dlift0(F, G, w)
+  := ri2(A, J, Y, mcomp(dlift(F, G, w); ups(I; x0), _), F, tr(sy(pm_128(raM(A, J, Y, F, G, w), ups(I; x0))), rcn0(A, J, Y, F, G, eva_128(w))), dlift0(F, G, w), trM2(wutr(evr(J, Y), pm_128(raM(A, J, Y, F, G, w), ups(I; x0)), rcn0(A, J, Y, F, G, eva_128(w))), rcd(cu3E(rcH(A, J, Y, F, G, eva_128(w)), dlift(F, G, w), syT(raW(A, J, Y, F, G, w))), raW0(A, J, Y, F, G, w), sy3M(ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, eva_128(w)); ups(I; x0), _), F, rpt(rce(A, J, Y, F, G, eva_128(w)), dlift0(ev_128(F), ev_128(G), eva_128(w)))))))) 
+let raC1 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : tr(sy(pm_128(raM(A, J, Y, F, G, w), ups(I; x1))), rcn1(A, J, Y, F, G, eva_128(w))) == dlift1(F, G, w)
+  := ri2(A, J, Y, mcomp(dlift(F, G, w); ups(I; x1), _), G, tr(sy(pm_128(raM(A, J, Y, F, G, w), ups(I; x1))), rcn1(A, J, Y, F, G, eva_128(w))), dlift1(F, G, w), trM2(wutr(evr(J, Y), pm_128(raM(A, J, Y, F, G, w), ups(I; x1)), rcn1(A, J, Y, F, G, eva_128(w))), rcd(cu3E(rcH(A, J, Y, F, G, eva_128(w)), dlift(F, G, w), syT(raW(A, J, Y, F, G, w))), raW1(A, J, Y, F, G, w), sy3M(ruE'(A, J, Y, mcomp(rcN(A, J, Y, F, G, eva_128(w)); ups(I; x1), _), G, rpt(rce(A, J, Y, F, G, eva_128(w)), dlift1(ev_128(F), ev_128(G), eva_128(w)))))))) 
+let ra_128 (A J Y : *) (F G : A -> rres(Y, J)) (w : F ->[0] G) : rc_128(A, J, Y, F, G, eva_128(w)) == w := tr2_94(rcf(ups(I; i), raC0(A, J, Y, F, G, w), raC1(A, J, Y, F, G, w)), dlifti(F, G, w))
+con rcg (A J Y : *) (F G : A -> rres(Y, J)) (r r' : ev_128(F) ->[0] ev_128(G)) (e : r == r') : rc_128(A, J, Y, F, G, r) == rc_128(A, J, Y, F, G, r') := rf2_94(rc_128(A, J, Y, F, G, r))
+let ri1 (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e : eva_128(w) == eva_128(w')) : w == w' := tr2_94(sy2_94(ra_128(A, J, Y, F, G, w)), tr2_94(rcg(e), ra_128(A, J, Y, F, G, w')))
 -- 4. two arrows out of a tensor with the same values are equal
 con tuk (A B Z : *) (h h' : Ten(A, B) -> Z) (c c' : mcomp(h; uten(A, B)) == mcomp(h'; uten(A, B))) (e : c == c') : tu(A, B, Z, h, h', c) == tu(A, B, Z, h, h', c') := rf3(tu(A, B, Z, h, h', c))
-coh wlr (A B X : *) (u : (A, B |> X)) (Z : *) (h : X -> Z) : refl(mcomp(h; u)) == wlM(u, refl(h))
+coh wlr_128 (A B X : *) (u : (A, B |> X)) (Z : *) (h : X -> Z) : refl(mcomp(h; u)) == wlM(u, refl(h))
 con tmk (A B Z : *) (f : (A, B |> Z)) (h : Ten(A, B) -> Z) (k k2 : mcomp(h; uten(A, B)) == f) (e : k == k2) : tr(sy(tm'(A, B, Z, f, h, k)), tm'(A, B, Z, f, h, k)) == tr(sy(tm'(A, B, Z, f, h, k2)), tm'(A, B, Z, f, h, k)) := rf3(tr(sy(tm'(A, B, Z, f, h, k)), tm'(A, B, Z, f, h, k)))
-con tu2 (A B Z : *) (h h' : Ten(A, B) -> Z) (c : h == h') : c == tu(A, B, Z, h, h', wlM(uten(A, B), c)) := tr3(trtr(tm'(A, B, Z, mcomp(h; uten(A, B)), h, refl(mcomp(h; uten(A, B))))), tmk(wlr(uten(A, B), h)))
+con tu2 (A B Z : *) (h h' : Ten(A, B) -> Z) (c : h == h') : c == tu(A, B, Z, h, h', wlM(uten(A, B), c)) := tr3(trtr_128(tm'(A, B, Z, mcomp(h; uten(A, B)), h, refl(mcomp(h; uten(A, B))))), tmk(wlr_128(uten(A, B), h)))
 let ti2 (A B Z : *) (h h' : Ten(A, B) -> Z) (c c' : h == h') (e : wlM(uten(A, B), c) == wlM(uten(A, B), c')) : c == c' := tr3(tu2[A, B, Z, h, h', c], tr3(tuk[A, B, Z, h, h', wlM(uten(A, B), c), wlM(uten(A, B), c'), e], sy3(tu2[A, B, Z, h, h', c'])))
 -- a cylinder on the tensor is determined by its composite with uten, with the ends
 coh mcl (K A B X R : *) (u : (A, B |> X)) (m : X -> R) (Z : *) (e : (K, R |> Z)) : mcomp(e; _, mcomp(m; u)) == mcomp(mcomp(e; _, m); _, u)
 coh wuu (K A B X Z : *) (u : (A, B |> X)) (N W : (K, X |> Z)) (c : N == W) : mcomp(N; _, u) == mcomp(W; _, u)
 coh wul (K S R Z : *) (e : (K, R |> Z)) (h k : S -> R) (c : h == k) : mcomp(e; _, h) == mcomp(e; _, k)
 coh wulM (K A B R Z : *) (e : (K, R |> Z)) (h k : (A, B |> R)) (c : h == k) : mcomp(e; _, h) == mcomp(e; _, k)
-let lu {K A B Z : *} (s : (K, A, B |> Z)) (h : (A, B |> lres(K, Z))) (k : mcomp(evl(K, Z); _, h) == s) : cutc(l; s) == h
+let lu_128 {K A B Z : *} (s : (K, A, B |> Z)) (h : (A, B |> lres(K, Z))) (k : mcomp(evl(K, Z); _, h) == s) : cutc(l; s) == h
   := ResUnit{ s | l | [g c => cutc(l; s) == g] | h, k | rfM(cutc(l; s)) }
-let lub {K A B Z : *} (s : (K, A, B |> Z)) : rfM(cutc(l; s)) == lu(s, cutc(l; s), rescell(l; s)) := sy3M(ResUnitB{ s | l | [g c => cutc(l; s) == g] | rfM(cutc(l; s)) })
+let lub {K A B Z : *} (s : (K, A, B |> Z)) : rfM(cutc(l; s)) == lu_128(s, cutc(l; s), rescell(l; s)) := sy3M(ResUnitB{ s | l | [g c => cutc(l; s) == g] | rfM(cutc(l; s)) })
 coh wulM0 (K A B R Z : *) (e : (K, R |> Z)) (h : (A, B |> R)) (s : (K, A, B |> Z)) (x : mcomp(e; _, h) == s) : trT(wulM(e, rfM(h)), x) == x
 con wulMq (K A B R Z : *) (e : (K, R |> Z)) (h : (A, B |> R)) (s : (K, A, B |> Z)) (x : mcomp(e; _, h) == s) (c : h == h) (d : rfM(h) == c) : trT(wulM(e, c), x) == x := wulM0(x)
-let luE1 {K A B Z : *} (s : (K, A, B |> Z)) (h : (A, B |> lres(K, Z))) (k : mcomp(evl(K, Z); _, h) == s) : trT(wulM(evl(K, Z), lu(s, h, k)), k) == rescell(l; s)
-  := ResUnit{ s | l | [g c => trT(wulM(evl(K, Z), lu(s, g, c)), c) == rescell(l; s)] | h, k | wulMq(rescell(l; s), lub(s)) }
+let luE1 {K A B Z : *} (s : (K, A, B |> Z)) (h : (A, B |> lres(K, Z))) (k : mcomp(evl(K, Z); _, h) == s) : trT(wulM(evl(K, Z), lu_128(s, h, k)), k) == rescell(l; s)
+  := ResUnit{ s | l | [g c => trT(wulM(evl(K, Z), lu_128(s, g, c)), c) == rescell(l; s)] | h, k | wulMq(rescell(l; s), lub(s)) }
 -- N(H) := evl(1, hat(cut H)) is W if W(1, u) == H
 let tN {K A B Z : *} (H : (K, A, B |> Z)) : (K, Ten(A, B) |> Z) := mcomp(evl(K, Z); _, hat(A, B, lres(K, Z), cutc(l; H)))
 let tNe {K A B Z : *} (H : (K, A, B |> Z)) : mcomp(tN(H); _, uten(A, B)) == H := nh'(K, A, B, Ten(A, B), lres(K, Z), uten(A, B), hat(A, B, lres(K, Z), cutc(l; H)), cutc(l; H), hatb(A, B, lres(K, Z), cutc(l; H)), Z, evl(K, Z), H, rescell(l; H))
 coh nh2 (K A B X R : *) (u : (A, B |> X)) (m : X -> R) (Z : *) (e : (K, R |> Z)) (W : (K, X |> Z)) (d : mcomp(e; _, m) == W) (H : (K, A, B |> Z)) (c : mcomp(W; _, u) == H) : mcomp(e; _, mcomp(m; u)) == H
-let tNk {K A B Z : *} (H : (K, A, B |> Z)) (W : (K, Ten(A, B) |> Z)) (c : mcomp(W; _, uten(A, B)) == H) : cutc(l; H) == mcomp(cutc(l; W); uten(A, B)) := lu(H, mcomp(cutc(l; W); uten(A, B)), nh2(rescell(l; W), c))
+let tNk {K A B Z : *} (H : (K, A, B |> Z)) (W : (K, Ten(A, B) |> Z)) (c : mcomp(W; _, uten(A, B)) == H) : cutc(l; H) == mcomp(cutc(l; W); uten(A, B)) := lu_128(H, mcomp(cutc(l; W); uten(A, B)), nh2(rescell(l; W), c))
 let tNh {K A B Z : *} (H : (K, A, B |> Z)) (W : (K, Ten(A, B) |> Z)) (c : mcomp(W; _, uten(A, B)) == H) : hat(A, B, lres(K, Z), cutc(l; H)) == cutc(l; W) := tm'(A, B, lres(K, Z), cutc(l; H), cutc(l; W), syM(tNk(H, W, c)))
 let tNq {K A B Z : *} (H : (K, A, B |> Z)) (W : (K, Ten(A, B) |> Z)) (c : mcomp(W; _, uten(A, B)) == H) : tN(H) == W := trM(wul(evl(K, Z), tNh(H, W, c)), rescell(l; W))
 coh tNr (A B Z : *) (f n m : (A, B |> Z)) (h : n == f) (g : f == m) (w : n == m) (e : w == trM(h, syM(syM(g)))) : trM(syM(h), w) == g
@@ -125,21 +126,21 @@ coh asiu (K A B X Z : *) (u : (A, B |> X)) (N : (K, X |> Z)) (x0 x1 : ( |> K)) (
   : mv(mcomp(mcomp(N; _, u); i, _, _), trM(asu(u, N, x0), wlM(u, n0)), trM(asu(u, N, x1), wlM(u, n1))) == whiskL(u, w)
 coh tcd (K A B X Z : *) (u : (A, B |> X)) (W N : (K, X |> Z)) (m : N == W) (H : (K, A, B |> Z)) (eW : H == mcomp(W; _, u)) (e : mcomp(N; _, u) == H) (E : trT(wuu(u, m), syT(eW)) == e)
   (x : ( |> K)) (F : X -> Z) (d : mcomp(W; x, _) == F) (h : mcomp(H; x, _, _) == mcomp(F; u)) (R0 : trM(prT(eW, x), trM(asu(u, W, x), wlM(u, d))) == h) (z : mcomp(mcomp(N; x, _); u) == mcomp(F; u)) (Z0 : ptM(e, h) == z)
-  : trM(syM(wlM(u, pm(m, x))), z) == wlM(u, d)
-coh wltr (A B X Z : *) (u : (A, B |> X)) (f g h : X -> Z) (c : g == f) (d : g == h) : wlM(u, tr(sy(c), d)) == trM(syM(wlM(u, c)), wlM(u, d))
+  : trM(syM(wlM(u, pm_128(m, x))), z) == wlM(u, d)
+coh wltr_128 (A B X Z : *) (u : (A, B |> X)) (f g h : X -> Z) (c : g == f) (d : g == h) : wlM(u, tr(sy(c), d)) == trM(syM(wlM(u, c)), wlM(u, d))
 let taW (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tcH(A, B, Z, F, G, whiskL(uten(A, B), w)) == mcomp(dlift(F, G, w); _, uten(A, B)) := ArrUnit{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [d d0 d1 di => tcH(A, B, Z, F, G, whiskL(uten(A, B), w)) == d] | mcomp(dlift(F, G, w); _, uten(A, B)), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x0)), wlM(uten(A, B), dlift0(F, G, w))), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x1)), wlM(uten(A, B), dlift1(F, G, w))), asiu(uten(A, B), dlifti(F, G, w)) | rfT(tcH(A, B, Z, F, G, whiskL(uten(A, B), w))) }
 let taW0 (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : trM(prT(taW(A, B, Z, F, G, w), ups(I; x0)), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x0)), wlM(uten(A, B), dlift0(F, G, w)))) == dlift0(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), whiskL(uten(A, B), w))
   := ArrUnit{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [e e0 e1 ei => trM(prT(ArrUnit{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [d d0 d1 di => tcH(A, B, Z, F, G, whiskL(uten(A, B), w)) == d] | e, e0, e1, ei | rfT(tcH(A, B, Z, F, G, whiskL(uten(A, B), w))) }, ups(I; x0)), e0) == dlift0(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), whiskL(uten(A, B), w))] | mcomp(dlift(F, G, w); _, uten(A, B)), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x0)), wlM(uten(A, B), dlift0(F, G, w))), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x1)), wlM(uten(A, B), dlift1(F, G, w))), asiu(uten(A, B), dlifti(F, G, w)) | prTq(dlift0(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), whiskL(uten(A, B), w)), sy4T(ArrUnitB{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [d d0 d1 di => tcH(A, B, Z, F, G, whiskL(uten(A, B), w)) == d] | rfT(tcH(A, B, Z, F, G, whiskL(uten(A, B), w))) })) }
 let taW1 (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : trM(prT(taW(A, B, Z, F, G, w), ups(I; x1)), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x1)), wlM(uten(A, B), dlift1(F, G, w)))) == dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), whiskL(uten(A, B), w))
   := ArrUnit{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [e e0 e1 ei => trM(prT(ArrUnit{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [d d0 d1 di => tcH(A, B, Z, F, G, whiskL(uten(A, B), w)) == d] | e, e0, e1, ei | rfT(tcH(A, B, Z, F, G, whiskL(uten(A, B), w))) }, ups(I; x1)), e1) == dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), whiskL(uten(A, B), w))] | mcomp(dlift(F, G, w); _, uten(A, B)), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x0)), wlM(uten(A, B), dlift0(F, G, w))), trM(asu(uten(A, B), dlift(F, G, w), ups(I; x1)), wlM(uten(A, B), dlift1(F, G, w))), asiu(uten(A, B), dlifti(F, G, w)) | prTq(dlift1(mcomp(F; uten(A, B)), mcomp(G; uten(A, B)), whiskL(uten(A, B), w)), sy4T(ArrUnitB{ mcomp(F; uten(A, B)) | mcomp(G; uten(A, B)), whiskL(uten(A, B), w) | [d d0 d1 di => tcH(A, B, Z, F, G, whiskL(uten(A, B), w)) == d] | rfT(tcH(A, B, Z, F, G, whiskL(uten(A, B), w))) })) }
 let taM (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tcN(A, B, Z, F, G, whiskL(uten(A, B), w)) == dlift(F, G, w) := tNq(tcH(A, B, Z, F, G, whiskL(uten(A, B), w)), dlift(F, G, w), syT(taW(A, B, Z, F, G, w)))
-let taC0 (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tr(sy(pm(taM(A, B, Z, F, G, w), ups(I; x0))), tcn0(A, B, Z, F, G, whiskL(uten(A, B), w))) == dlift0(F, G, w)
-  := ti2(A, B, Z, mcomp(dlift(F, G, w); ups(I; x0), _), F, tr(sy(pm(taM(A, B, Z, F, G, w), ups(I; x0))), tcn0(A, B, Z, F, G, whiskL(uten(A, B), w))), dlift0(F, G, w), trM2(wltr(uten(A, B), pm(taM(A, B, Z, F, G, w), ups(I; x0)), tcn0(A, B, Z, F, G, whiskL(uten(A, B), w))), tcd(tNE(tcH(A, B, Z, F, G, whiskL(uten(A, B), w)), dlift(F, G, w), syT(taW(A, B, Z, F, G, w))), taW0(A, B, Z, F, G, w), sy3M(tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, whiskL(uten(A, B), w)); ups(I; x0), _), F, tcq0(A, B, Z, F, G, whiskL(uten(A, B), w)))))))
-let taC1 (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tr(sy(pm(taM(A, B, Z, F, G, w), ups(I; x1))), tcn1(A, B, Z, F, G, whiskL(uten(A, B), w))) == dlift1(F, G, w)
-  := ti2(A, B, Z, mcomp(dlift(F, G, w); ups(I; x1), _), G, tr(sy(pm(taM(A, B, Z, F, G, w), ups(I; x1))), tcn1(A, B, Z, F, G, whiskL(uten(A, B), w))), dlift1(F, G, w), trM2(wltr(uten(A, B), pm(taM(A, B, Z, F, G, w), ups(I; x1)), tcn1(A, B, Z, F, G, whiskL(uten(A, B), w))), tcd(tNE(tcH(A, B, Z, F, G, whiskL(uten(A, B), w)), dlift(F, G, w), syT(taW(A, B, Z, F, G, w))), taW1(A, B, Z, F, G, w), sy3M(tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, whiskL(uten(A, B), w)); ups(I; x1), _), G, tcq1(A, B, Z, F, G, whiskL(uten(A, B), w)))))))
-let ta (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tc(A, B, Z, F, G, whiskL(uten(A, B), w)) == w := tr2(rcf(ups(I; i), taC0(A, B, Z, F, G, w), taC1(A, B, Z, F, G, w)), dlifti(F, G, w))
-con tcg (A B Z : *) (F G : Ten(A, B) -> Z) (r r' : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) (e : r == r') : tc(A, B, Z, F, G, r) == tc(A, B, Z, F, G, r') := rf2(tc(A, B, Z, F, G, r))
-let ti1 (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (e : whiskL(uten(A, B), w) == whiskL(uten(A, B), w')) : w == w' := tr2(sy2(ta(A, B, Z, F, G, w)), tr2(tcg[A, B, Z, F, G, whiskL(uten(A, B), w), whiskL(uten(A, B), w'), e], ta(A, B, Z, F, G, w')))
-check "an arrow into a residual, from its values" (A J Y : *) (F G : A -> rres(Y, J)) (r : ev(F) ->[0] ev(G)) : eva(rc(A, J, Y, F, G, r)) == r := rcb(A, J, Y, F, G, r)
-check "it is determined by them" (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e : eva(w) == eva(w')) : w == w' := ri1(A, J, Y, F, G, w, w', e)
+let taC0 (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tr(sy(pm_128(taM(A, B, Z, F, G, w), ups(I; x0))), tcn0(A, B, Z, F, G, whiskL(uten(A, B), w))) == dlift0(F, G, w)
+  := ti2(A, B, Z, mcomp(dlift(F, G, w); ups(I; x0), _), F, tr(sy(pm_128(taM(A, B, Z, F, G, w), ups(I; x0))), tcn0(A, B, Z, F, G, whiskL(uten(A, B), w))), dlift0(F, G, w), trM2(wltr_128(uten(A, B), pm_128(taM(A, B, Z, F, G, w), ups(I; x0)), tcn0(A, B, Z, F, G, whiskL(uten(A, B), w))), tcd(tNE(tcH(A, B, Z, F, G, whiskL(uten(A, B), w)), dlift(F, G, w), syT(taW(A, B, Z, F, G, w))), taW0(A, B, Z, F, G, w), sy3M(tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, whiskL(uten(A, B), w)); ups(I; x0), _), F, tcq0(A, B, Z, F, G, whiskL(uten(A, B), w)))))))
+let taC1 (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tr(sy(pm_128(taM(A, B, Z, F, G, w), ups(I; x1))), tcn1(A, B, Z, F, G, whiskL(uten(A, B), w))) == dlift1(F, G, w)
+  := ti2(A, B, Z, mcomp(dlift(F, G, w); ups(I; x1), _), G, tr(sy(pm_128(taM(A, B, Z, F, G, w), ups(I; x1))), tcn1(A, B, Z, F, G, whiskL(uten(A, B), w))), dlift1(F, G, w), trM2(wltr_128(uten(A, B), pm_128(taM(A, B, Z, F, G, w), ups(I; x1)), tcn1(A, B, Z, F, G, whiskL(uten(A, B), w))), tcd(tNE(tcH(A, B, Z, F, G, whiskL(uten(A, B), w)), dlift(F, G, w), syT(taW(A, B, Z, F, G, w))), taW1(A, B, Z, F, G, w), sy3M(tuE(A, B, Z, mcomp(tcN(A, B, Z, F, G, whiskL(uten(A, B), w)); ups(I; x1), _), G, tcq1(A, B, Z, F, G, whiskL(uten(A, B), w)))))))
+let ta (A B Z : *) (F G : Ten(A, B) -> Z) (w : F ->[0] G) : tc(A, B, Z, F, G, whiskL(uten(A, B), w)) == w := tr2_94(rcf(ups(I; i), taC0(A, B, Z, F, G, w), taC1(A, B, Z, F, G, w)), dlifti(F, G, w))
+con tcg (A B Z : *) (F G : Ten(A, B) -> Z) (r r' : mcomp(F; uten(A, B)) ->[0] mcomp(G; uten(A, B))) (e : r == r') : tc(A, B, Z, F, G, r) == tc(A, B, Z, F, G, r') := rf2_94(tc(A, B, Z, F, G, r))
+let ti1 (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (e : whiskL(uten(A, B), w) == whiskL(uten(A, B), w')) : w == w' := tr2_94(sy2_94(ta(A, B, Z, F, G, w)), tr2_94(tcg[A, B, Z, F, G, whiskL(uten(A, B), w), whiskL(uten(A, B), w'), e], ta(A, B, Z, F, G, w')))
+check "an arrow into a residual, from its values" (A J Y : *) (F G : A -> rres(Y, J)) (r : ev_128(F) ->[0] ev_128(G)) : eva_128(rc_128(A, J, Y, F, G, r)) == r := rcb(A, J, Y, F, G, r)
+check "it is determined by them" (A J Y : *) (F G : A -> rres(Y, J)) (w w' : F ->[0] G) (e : eva_128(w) == eva_128(w')) : w == w' := ri1(A, J, Y, F, G, w, w', e)
 check "an arrow out of a tensor is determined by its values" (A B Z : *) (F G : Ten(A, B) -> Z) (w w' : F ->[0] G) (e : whiskL(uten(A, B), w) == whiskL(uten(A, B), w')) : w == w' := ti1(A, B, Z, F, G, w, w', e)

@@ -20,7 +20,7 @@
 //!   An opaque name is an atom with its arguments: it is never unfolded for
 //!   the comparison, and its body's normal form is never computed.
 //!
-//! Gate (pragma `-- kcheck: surface`): the inserter (insert.rs) closes a
+//! Gate (on, unless the file says `-- kcheck: kernel` or `insert`): the inserter (insert.rs) closes a
 //! gap u ⇝ u′ only when u ≈ u′. A gap that the kernel would close but ≈
 //! does not (an interchanger, a cell between different atoms) is reported.
 

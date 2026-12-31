@@ -1,6 +1,6 @@
--- The user's own definitions are not in scope in core.ktt, and they stay
--- after it.
-coh comp (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) (W : *) (h : Z -> W) : X -> W
+-- The user's own definitions are not in scope in core.ktt. Its names for its
+-- own use, such as om1, stay free, and om1 here is still the user's after it.
+coh om1 (X Y : *) (f : X -> Y) (Z : *) (g : Y -> Z) (W : *) (h : Z -> W) : X -> W
 import "core"
-check "comp is still the one above" (X Y : *) (f : X -> Y) : X -> Top := comp(f, id(Y), bang(Y))
-fail "and not the checker's" (X Y : *) (f : X -> Y) : X -> Top := comp(f, bang(Y))
+check "om1 is still the one above" (X Y : *) (f : X -> Y) : X -> Top := om1(f, id(Y), bang(Y))
+fail "and not the checker's" (X Y : *) (f : X -> Y) : X -> Top := om1(f, bang(Y))

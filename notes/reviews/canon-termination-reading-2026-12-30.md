@@ -162,3 +162,71 @@ U-3 then holds with g′ replaced by nothing, and M(g₁) < M(g) is immediate. T
 | V-1 | §8.8: add the invariant that the letters of the word of t are built from proper parts of t, and do the left whiskering by υ_d by induction on letters |
 | V-2 | §8.8: list the (eqv) data l, r and the Inv-given cells among the generators, or name their clause |
 | U-3 | no counterexample. Suggested: apply e₀ to the value \|i\|(z′) instead of to (e, s, g′), which gives U-3 by construction |
+
+## Fourth reading: the termination proof of §8.7, and the new clauses of §8.8
+
+*2026-12-30, after PR 4714.*
+
+**Verdict.** The structure of the proof is right, and it is better than the multiset order. A point whose word has the largest letter r is ≡ to a point t whose path has only letters before r. So the induction is on that largest letter, and U-3 is no longer needed. Two points remain, one of them substantial (X-2).
+
+**X-1. Say "largest", not "last".** ρ(g) has to be the letter of g that comes latest *in the order of the signature*, not the last letter in the word. The step for |e_j^±1| uses "r_j is r or before it" for *every* letter r_j of g, and that holds only for the maximum. With that reading, the three steps check:
+- z ; |i′| is in 𝒞, since c′ is an atom;
+- each |e_j^±1| keeps 𝒞, since its letters come before r by U-2 and its paths have words in the letters of e_j and of v, by V-1 of §8.8;
+- the final |i⁻¹| at t is the induction hypothesis.
+
+(Place 1 of the request holds, given V-1. A cell of X that §8.8 keeps as a generator gives no word, and then step 1 refuses.)
+
+**X-2. "S and W are over Γ" is not given by the sheet.** Place 2 of the request rests on it. A value over a first entry d : S⃗ → X is a term of ⋆ over S⃗, of the form t ; G (sheet §8), and the source S⃗ is any covariant expression. It can contain carriers of Δ. The object W of the value can be the total object of the El of a carrier.
+
+*The smallest example, in the kernel as it stands* (corrected wording; no universe rule is involved). The rules are a carrier over ⋆ (sheet §6, *Bases*), a first entry whose source is that carrier (§6, grammar), and the first form t ; G of a term of ⋆, with G := El of a carrier (§8):
+```
+Δ := ( X over ⋆;   c : ⊤ → X  over ℤ;   d : X → X  over El_X;   r : c ≡ c  over the successor of ℤ )
+```
+The value over d is El_X itself, through t := 1_X, so the fibre over d(x) is the fibre over x. Here the source of d is S = X, and the object of its value is W = E, the total object of El_X. Neither is over Γ. A path of the circle-like kind through d(c), such as (c ◃ r) followed by its image under d, puts a cell of X into s, which is a point of S = X. Base change along that cell then brings in the letter r.
+
+Then base change moves s by a cell κ of S, and κ ▹ d can be a cell of X whose word contains letters, possibly r itself, since κ is read off "s ; d and a ; x are the same word". The same holds for paths inside points of W. Then 𝒞 (letters before r) is not kept.
+
+**Repair:** either refuse values over an entry whose source, or whose W, is not over Γ, and add that to the refusals of §8.7, or say where `over.rs` already refuses it ("the base point of", "an object that is no pullback" and "a value of another family" may cover some of it). The other option is to extend the measure to the letters inside s and W, which needs a separate argument.
+
+**X-3. The other ways to stop.** "A value, or a refusal" leaves out the step limit of §8.6 item 8, and internal errors. Neither of these is a gap in the argument, but the claim should say "apart from the step limit".
+
+**§8.8, the new clauses.**
+- **Clause 6** holds. |eqv(t, …)| ≡ t ≡ |c|, and cells of type ≡ with equal arrows are equal (vignette 218). It makes no recursive call except the search for c.
+- **Clause 2 for composites.** Moving h_X left past each operation turns the source of that operation into S(h). That is h_Y only if the source is a carrier Y. At a compound source it is 1⟨h⟩, and the next step is no longer of the form "h_X before an operation". So N_u is defined when every operation after the first has a carrier as the source that the next one meets. Otherwise the side stays a generator. Please say so in the clause, or in the list of generators.
+
+| Item | Status |
+|---|---|
+| X-1 | write "the letter of g that comes latest in the order of Δ" |
+| X-2 | sources and W over Γ: enforce and list it as a refusal, or extend the measure |
+| X-3 | add the step limit to the claim |
+| clause 2 | say when N_u exists for composites |
+
+## Fifth reading: active letters and condition (P)
+
+*2026-12-30, after PR 4724.*
+
+**Verdict.** Active letters are the right refinement. Places (1) and (2) of the request hold. Place (3) holds for the base point a, but **W needs a condition too** (Y-3).
+
+**Y-1. Place (1) holds, for a simpler reason.** Every atom of κ ▹ d ends in the operation d, so no letter in it is active, whatever κ is made of. The list "β cells and the cells k of step 5" is also incomplete: when |e_j| is a map over S, its cell o : e_j ; pb ≡ pb (sheet §6, *Bases*: a cell of families is a map m with a cell o) becomes part of κ too. This is harmless, by the same reason. Suggested wording: "κ is a cell of S, so every atom of κ ▹ d ends in d and is not active".
+
+**Y-2. Place (2) holds, given two refusals.** The only clause that rewrites "letter, then map" is clause 3 of §8.8. It fires only for a map out of the letter's own first structure. For a letter of Δ that is recursion out of a structure over ⋆, which is refused (§8.7). (con) at a signature over ⋆ is refused by `con.rs`, because `read` needs `sig_stars(b)` to be empty.
+
+For a letter ℓ of another structure A, clause 3 replaces ℓ ▹ [σ] by σ_ℓ, which may hold active letters of Δ. But these are parts of a term: of g, where step 1 counts them before ρ(g) is taken, or of e_j, where U-2 puts them before r_j. Please name these two refusals in the proof, since the claim depends on them.
+
+**Y-3. W needs a condition, or an argument.** "W needs no condition" does not follow. The value over an entry is t ; G (§8). For G := El_X and t not the identity, W is the pullback Pb(p, t) over X, and its points hold a path of X. The smallest case:
+```
+Δ := ( X over ⋆;  c : ⊤ → X over ℤ;  d₁ : X → X over El_X;  r : c ≡ c over the successor;  d₂ : X → X over d₁ ; El_X )
+```
+Here W for d₂ is Pb(p, d₁). A point z of it has a path z ▹ o : e ; p ≡ x ; d₁, which may hold active letters in its middle, r among them.
+
+At a point over d₂ the input e is z ; m, and ρ(g) does not count the letters of z. The evaluation of e_j can reach |i⁻¹| for d₁ at z, or at a point made from z's path and letters of e_j, and its active letters may be ≥ r. Then the induction hypothesis is not available. That is the same obstacle that (P) avoids for S.
+
+There are two repairs:
+- extend (P) to the object of every value, so that W is not made from a pullback over X (in the example of X-2, W = E, so it holds);
+- or define the level of a point as the largest active letter *anywhere in it*, nested paths included, and show that the term t that replaces (e, s, g) has a smaller level. That is the open case without (P), in another form.
+
+| Item | Status |
+|---|---|
+| Y-1 | reword "what comes back in step 6": κ ▹ d ends in d |
+| Y-2 | name the two refusals that place (2) needs |
+| Y-3 | add W to (P), or give the argument with nested paths |

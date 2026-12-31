@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 225 (S74, sheet §9). (T-lim) at n = 1 for a whole diagram: the lemmas from which the
 -- checker builds the datum of trunc 1 at a limit L from those of its legs. Vignettes 193, 194
 -- and 198 add one entry at a time; here L is any last structure with one carrier W and legs
@@ -14,17 +15,17 @@ import "198-entries-of-dimension-2-and-above.ktt"
 -- kcheck: trunc-lim tl
 -- 1. c and m of L from E ; k ≡ k
 let tlK (L : *) : PB(P3(L)) -> L := B2(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L))
-let tlD (L : *) (Kc : comp(be2(P3(L)), tlK(L)) == tlK(L)) (Km : comp(be(P3(L)), tlK(L)) == tlK(L)) : comp(sP(L), d1(L)) == id(P3(L))
-  := gdP(L, eq1(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L), Kc), eq2(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L), Km))
+let tlD (L : *) (Kc : comp(be2(P3(L)), tlK(L)) == tlK(L)) (Km : comp(be_188(P3(L)), tlK(L)) == tlK(L)) : comp(sP_187(L), d1(L)) == id(P3(L))
+  := gdP(L, eq1_193(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L), Kc), eq2(P3(L), L, p3x(L), p3y(L), p3f(L), p3g(L), p3a(L), p3b(L), Km))
 -- E = be2 and E = be, with b0 ; E ≡ b0 and b1 ; E ≡ b1
 let tlE2 (V : *) : PB(V) -> PB(V) := be2(V)
 let tlE20 (V : *) : comp(b0(V), tlE2(V)) == b0(V) := B0(V, PB(V), b0(V), b1(V), by(V), by(V), i2c(by(V)), i2c(by(V)))
 let tlE21 (V : *) : comp(b1(V), tlE2(V)) == b1(V) := B1(V, PB(V), b0(V), b1(V), by(V), by(V), i2c(by(V)), i2c(by(V)))
-let tlE1 (V : *) : PB(V) -> PB(V) := be(V)
+let tlE1 (V : *) : PB(V) -> PB(V) := be_188(V)
 let tlE10 (V : *) : comp(b0(V), tlE1(V)) == b0(V) := B0(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V))
 let tlE11 (V : *) : comp(b1(V), tlE1(V)) == b1(V) := B1(V, PB(V), b0(V), b1(V), by(V), bz(V), ba(V), ba(V))
 -- 2. at a leg X, with the values at b0 and b1
-let tlLc (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : comp(tlE2(V), h) == h := cn(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
+let tlLc (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : comp(tlE2(V), h) == h := cn_193(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
 let tlLc0 (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : wlE(b0(V), tlLc(V, X, h)) == EQ(tlE20(V), h) := cnv0(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
 let tlLc1 (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : wlE(b1(V), tlLc(V, X, h)) == EQ(tlE21(V), h) := cnv1(V, X, dc1(X, tX.s, tX.e), dm1(X, tX.s, tX.e), h)
 let tlLb (V X : *) {tX : Trunc(X, 1)} (h : PB(V) -> X) : comp(tlE1(V), h) == h := bn(V, X, dm1(X, tX.s, tX.e), h)
@@ -54,7 +55,7 @@ coh tI0a (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (L : *) (k : D2 -> L) (X 
 coh tI0b (V D : *) (b : V -> D) (D2 : *) (E : D -> D2) (b' : V -> D2) (B : comp(b, E) == b') (L : *) (k : D2 -> L) (X : *) (u : L -> X) : tr(wlE(b, asE(E, k, u)), EQ(B, comp(k, u))) == tr(tCC(B, k, u), wlE(b', refl(comp(k, u))))
 let tlB1 (D : *) (E : D -> D) (L : *) (k : D -> L) (X : *) (u : L -> X) (n : comp(E, comp(k, u)) == comp(k, u)) : comp(comp(E, k), u) == comp(k, u) := tr(asE(E, k, u), n)
 let tlI0 (V D : *) (b : V -> D) (E : D -> D) (B : comp(b, E) == b) (L : *) (k : D -> L) (X : *) (u : L -> X) (n : comp(E, comp(k, u)) == comp(k, u)) (H : wlE(b, n) == EQ(B, comp(k, u))) : wlE(b, tlB1(D, E, L, k, X, u, n)) == tr(tCC(B, k, u), wlE(b, refl(comp(k, u))))
-  := tr3(tI0a(b, n), tr3(trc2(wlE(b, asE(E, k, u)), H), tI0b(B, k, u)))
+  := tr3(tI0a(b, n), tr3(trc2_192(wlE(b, asE(E, k, u)), H), tI0b(B, k, u)))
 coh tSw (V D : *) (b : V -> D) (M : *) (K : D -> M) (X : *) (u : M -> X) (z : V -> X) (w : comp(b, comp(K, u)) == z) (Y : *) (t : X -> Y) : comp(b, comp(K, comp(u, t))) == comp(z, t)
 coh tI1a (V D : *) (b : V -> D) (M : *) (K : D -> M) (X : *) (u : M -> X) (c : D -> X) (a : comp(K, u) == c) (Y : *) (t : X -> Y) : wlE(b, Cv(a, t)) == tr(tSw(wlE(b, a), t), FG(b, c, t))
 con tI1c (V D : *) (b : V -> D) (M : *) (K : D -> M) (X : *) (u : M -> X) (c : D -> X) (Y : *) (t : X -> Y) (w w' : comp(b, comp(K, u)) == comp(b, c)) (H : w == w') : tr(tSw(w, t), FG(b, c, t)) == tr(tSw(w', t), FG(b, c, t)) := rf3(tr(tSw(w, t), FG(b, c, t)))

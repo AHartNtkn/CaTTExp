@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 200 (S94, S74, sheet §9). The recursions that give List(A) the cells c and m, and so
 -- the datum of trunc 1 (dListr). List(A) maps to the objects QC and QM of vignette 197 over
 -- List(A). The steps at the empty list and at cons are entries here (dn, dc for c; en, ec for
@@ -6,15 +7,15 @@
 import "197-lists-after-cons-and-nil.ktt"
 -- the two recursions
 opaque o_dn_c
-let dn_c (A : *) : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A))) := pr0(A, KD(LX(A), T0, ln(A)), cce(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3y(LX(A))), ccf(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A))))
+let dn_c (A : *) : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A))) := pr0(A, KD(LX(A), T0, ln(A)), cce_184(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3y(LX(A))), ccf_184(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A))))
 end o_dn_c
-let a_c (A : *) : C2(A, QC(LX(A))) -> SL(A) := ac(A, QC(LX(A)), LX(A), qcy(LX(A)))
+let a_c (A : *) : C2(A, QC(LX(A))) -> SL(A) := ac_185(A, QC(LX(A)), LX(A), qcy(LX(A)))
 let y_c (A : *) : C2(A, QC(LX(A))) -> LX(A) := comp(a_c(A), lc(A))
 let K_c (A : *) := KD(LX(A), C2(A, QC(LX(A))), y_c(A))
 let k_c (A : *) : K_c(A) -> P3(LX(A)) := kdb(LX(A), C2(A, QC(LX(A))), y_c(A))
-let e_c (A : *) : K_c(A) -> C2(A, QC(LX(A))) := cce(C2(A, QC(LX(A))), P3(LX(A)), LX(A), y_c(A), p3x(LX(A)))
+let e_c (A : *) : K_c(A) -> C2(A, QC(LX(A))) := cce_184(C2(A, QC(LX(A))), P3(LX(A)), LX(A), y_c(A), p3x(LX(A)))
 let z_c (A : *) : K_c(A) -> SL(A) := comp(e_c(A), a_c(A))
-let f_c (A : *) : comp(z_c(A), lc(A)) -> comp(k_c(A), p3x(LX(A))) := cj(sy(asE(e_c(A), a_c(A), lc(A))), refl(comp(k_c(A), p3x(LX(A)))), ccf(C2(A, QC(LX(A))), P3(LX(A)), LX(A), y_c(A), p3x(LX(A))))
+let f_c (A : *) : comp(z_c(A), lc(A)) -> comp(k_c(A), p3x(LX(A))) := cj(sy(asE(e_c(A), a_c(A), lc(A))), refl(comp(k_c(A), p3x(LX(A)))), ccf_184(C2(A, QC(LX(A))), P3(LX(A)), LX(A), y_c(A), p3x(LX(A))))
 let b_c (A : *) : K_c(A) -> QC(LX(A)) := comp(e_c(A), ce(A, QC(LX(A))))
 opaque o_bz_c
 let bz_c (A : *) : comp(z_c(A), ce(A, LX(A))) == comp(b_c(A), qcy(LX(A))) := tr(asE(e_c(A), a_c(A), ce(A, LX(A))), tr(wl(e_c(A), ace(A, QC(LX(A)), LX(A), qcy(LX(A)))), sy(asE(e_c(A), ce(A, QC(LX(A))), qcy(LX(A))))))
@@ -28,23 +29,23 @@ let H_c (A : *) (dn : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX
 opaque o_Hi_c
 let Hi_c (A : *) (dn : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A)))) (dc : whiskL(k_c(A), p3f(LX(A))) == whiskL(k_c(A), p3g(LX(A)))) : comp(H_c(A, dn, dc), qcy(LX(A))) == id(LX(A))
   := tr(sy(ltu(A, LX(A), ln(A), lc(A), comp(H_c(A, dn, dc), qcy(LX(A))), tr(sy(asE(ln(A), H_c(A, dn, dc), qcy(LX(A)))), tr(wr(ltz(A, QC(LX(A)), mn_c(A, dn), mc_c(A, dc)), qcy(LX(A))), mkCy(LX(A), T0, ln(A), dn))),
-        tr(sy(asE(lc(A), H_c(A, dn, dc), qcy(LX(A)))), tr(wr(lts(A, QC(LX(A)), mn_c(A, dn), mc_c(A, dc)), qcy(LX(A))), tr(asE(ac(A, LX(A), QC(LX(A)), H_c(A, dn, dc)), mc_c(A, dc), qcy(LX(A))),
-          tr(wl(ac(A, LX(A), QC(LX(A)), H_c(A, dn, dc)), mkCy(LX(A), C2(A, QC(LX(A))), y_c(A), dc)), tr(sy(asE(ac(A, LX(A), QC(LX(A)), H_c(A, dn, dc)), a_c(A), lc(A))), wr(sy(acc(A, LX(A), QC(LX(A)), LX(A), H_c(A, dn, dc), qcy(LX(A)))), lc(A))))))))),
+        tr(sy(asE(lc(A), H_c(A, dn, dc), qcy(LX(A)))), tr(wr(lts(A, QC(LX(A)), mn_c(A, dn), mc_c(A, dc)), qcy(LX(A))), tr(asE(ac_185(A, LX(A), QC(LX(A)), H_c(A, dn, dc)), mc_c(A, dc), qcy(LX(A))),
+          tr(wl(ac_185(A, LX(A), QC(LX(A)), H_c(A, dn, dc)), mkCy(LX(A), C2(A, QC(LX(A))), y_c(A), dc)), tr(sy(asE(ac_185(A, LX(A), QC(LX(A)), H_c(A, dn, dc)), a_c(A), lc(A))), wr(sy(acc(A, LX(A), QC(LX(A)), LX(A), H_c(A, dn, dc), qcy(LX(A)))), lc(A))))))))),
       ltu(A, LX(A), ln(A), lc(A), id(LX(A)), ruE(ln(A)), tr(ruE(lc(A)), tr(sy(luE(lc(A))), wr(sy(acI(A, LX(A))), lc(A))))))
 end o_Hi_c
 opaque o_cListr
 let cListr (A : *) (dn : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A)))) (dc : whiskL(k_c(A), p3f(LX(A))) == whiskL(k_c(A), p3g(LX(A)))) : p3f(LX(A)) == p3g(LX(A)) := useC(LX(A), P3(LX(A)), comp(p3x(LX(A)), H_c(A, dn, dc)), p3x(LX(A)), p3y(LX(A)), ab(tr(asE(p3x(LX(A)), H_c(A, dn, dc), qcy(LX(A))), tr(wl(p3x(LX(A)), Hi_c(A, dn, dc)), ruE(p3x(LX(A)))))), p3f(LX(A)), p3g(LX(A)), p3a(LX(A)))
 end o_cListr
 opaque o_dn_m
-let dn_m (A : *) : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A))) := m0L(A, KD(LX(A), T0, ln(A)), cce(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3y(LX(A))), ccf(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A))), wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))), wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A))))
+let dn_m (A : *) : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A))) := m0L(A, KD(LX(A), T0, ln(A)), cce_184(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3x(LX(A))), comp(kdb(LX(A), T0, ln(A)), p3y(LX(A))), ccf_184(T0, P3(LX(A)), LX(A), ln(A), p3x(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))), whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A))), wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))), wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A))))
 end o_dn_m
-let a_m (A : *) : C2(A, QM(LX(A))) -> SL(A) := ac(A, QM(LX(A)), LX(A), qmy(LX(A)))
+let a_m (A : *) : C2(A, QM(LX(A))) -> SL(A) := ac_185(A, QM(LX(A)), LX(A), qmy(LX(A)))
 let y_m (A : *) : C2(A, QM(LX(A))) -> LX(A) := comp(a_m(A), lc(A))
 let K_m (A : *) := KD(LX(A), C2(A, QM(LX(A))), y_m(A))
 let k_m (A : *) : K_m(A) -> P3(LX(A)) := kdb(LX(A), C2(A, QM(LX(A))), y_m(A))
-let e_m (A : *) : K_m(A) -> C2(A, QM(LX(A))) := cce(C2(A, QM(LX(A))), P3(LX(A)), LX(A), y_m(A), p3x(LX(A)))
+let e_m (A : *) : K_m(A) -> C2(A, QM(LX(A))) := cce_184(C2(A, QM(LX(A))), P3(LX(A)), LX(A), y_m(A), p3x(LX(A)))
 let z_m (A : *) : K_m(A) -> SL(A) := comp(e_m(A), a_m(A))
-let f_m (A : *) : comp(z_m(A), lc(A)) -> comp(k_m(A), p3x(LX(A))) := cj(sy(asE(e_m(A), a_m(A), lc(A))), refl(comp(k_m(A), p3x(LX(A)))), ccf(C2(A, QM(LX(A))), P3(LX(A)), LX(A), y_m(A), p3x(LX(A))))
+let f_m (A : *) : comp(z_m(A), lc(A)) -> comp(k_m(A), p3x(LX(A))) := cj(sy(asE(e_m(A), a_m(A), lc(A))), refl(comp(k_m(A), p3x(LX(A)))), ccf_184(C2(A, QM(LX(A))), P3(LX(A)), LX(A), y_m(A), p3x(LX(A))))
 let b_m (A : *) : K_m(A) -> QM(LX(A)) := comp(e_m(A), ce(A, QM(LX(A))))
 opaque o_bz_m
 let bz_m (A : *) : comp(z_m(A), ce(A, LX(A))) == comp(b_m(A), qmy(LX(A))) := tr(asE(e_m(A), a_m(A), ce(A, LX(A))), tr(wl(e_m(A), ace(A, QM(LX(A)), LX(A), qmy(LX(A)))), sy(asE(e_m(A), ce(A, QM(LX(A))), qmy(LX(A))))))
@@ -52,14 +53,14 @@ end o_bz_m
 opaque o_dc_m
 let dc_m (A : *) (mA : p3a(A) == p3b(A)) : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A))) := m1L(A, K_m(A), mA, z_m(A), comp(k_m(A), p3x(LX(A))), comp(k_m(A), p3y(LX(A))), f_m(A), whiskL(k_m(A), p3f(LX(A))), whiskL(k_m(A), p3g(LX(A))), wlA(k_m(A), p3a(LX(A))), wlA(k_m(A), p3b(LX(A))), b_m(A), bz_m(A))
 end o_dc_m
-let mn_m (A : *) (dn : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A)))) : T0 -> QM(LX(A)) := mkM(LX(A), T0, ln(A), dn)
-let mc_m (A : *) (dc : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A)))) : C2(A, QM(LX(A))) -> QM(LX(A)) := mkM(LX(A), C2(A, QM(LX(A))), y_m(A), dc)
+let mn_m (A : *) (dn : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A)))) : T0 -> QM(LX(A)) := mkM_197(LX(A), T0, ln(A), dn)
+let mc_m (A : *) (dc : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A)))) : C2(A, QM(LX(A))) -> QM(LX(A)) := mkM_197(LX(A), C2(A, QM(LX(A))), y_m(A), dc)
 let H_m (A : *) (dn : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A)))) (dc : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A)))) : LX(A) -> QM(LX(A)) := lto(A, QM(LX(A)), mn_m(A, dn), mc_m(A, dc))
 opaque o_Hi_m
 let Hi_m (A : *) (dn : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A)))) (dc : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A)))) : comp(H_m(A, dn, dc), qmy(LX(A))) == id(LX(A))
   := tr(sy(ltu(A, LX(A), ln(A), lc(A), comp(H_m(A, dn, dc), qmy(LX(A))), tr(sy(asE(ln(A), H_m(A, dn, dc), qmy(LX(A)))), tr(wr(ltz(A, QM(LX(A)), mn_m(A, dn), mc_m(A, dc)), qmy(LX(A))), mkMy(LX(A), T0, ln(A), dn))),
-        tr(sy(asE(lc(A), H_m(A, dn, dc), qmy(LX(A)))), tr(wr(lts(A, QM(LX(A)), mn_m(A, dn), mc_m(A, dc)), qmy(LX(A))), tr(asE(ac(A, LX(A), QM(LX(A)), H_m(A, dn, dc)), mc_m(A, dc), qmy(LX(A))),
-          tr(wl(ac(A, LX(A), QM(LX(A)), H_m(A, dn, dc)), mkMy(LX(A), C2(A, QM(LX(A))), y_m(A), dc)), tr(sy(asE(ac(A, LX(A), QM(LX(A)), H_m(A, dn, dc)), a_m(A), lc(A))), wr(sy(acc(A, LX(A), QM(LX(A)), LX(A), H_m(A, dn, dc), qmy(LX(A)))), lc(A))))))))),
+        tr(sy(asE(lc(A), H_m(A, dn, dc), qmy(LX(A)))), tr(wr(lts(A, QM(LX(A)), mn_m(A, dn), mc_m(A, dc)), qmy(LX(A))), tr(asE(ac_185(A, LX(A), QM(LX(A)), H_m(A, dn, dc)), mc_m(A, dc), qmy(LX(A))),
+          tr(wl(ac_185(A, LX(A), QM(LX(A)), H_m(A, dn, dc)), mkMy(LX(A), C2(A, QM(LX(A))), y_m(A), dc)), tr(sy(asE(ac_185(A, LX(A), QM(LX(A)), H_m(A, dn, dc)), a_m(A), lc(A))), wr(sy(acc(A, LX(A), QM(LX(A)), LX(A), H_m(A, dn, dc), qmy(LX(A)))), lc(A))))))))),
       ltu(A, LX(A), ln(A), lc(A), id(LX(A)), ruE(ln(A)), tr(ruE(lc(A)), tr(sy(luE(lc(A))), wr(sy(acI(A, LX(A))), lc(A))))))
 end o_Hi_m
 opaque o_mListr
@@ -67,7 +68,7 @@ let mListr (A : *) (dn : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A)
 end o_mListr
 -- so List(A) has the datum of trunc 1
 opaque o_dListr
-let dListr (A : *) (dn : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A)))) (dc : whiskL(k_c(A), p3f(LX(A))) == whiskL(k_c(A), p3g(LX(A)))) (en : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A)))) (ec : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A)))) : comp(sP(LX(A)), d1(LX(A))) == id(P3(LX(A))) := gdP(LX(A), cListr(A, dn, dc), mListr(A, en, ec))
+let dListr (A : *) (dn : whiskL(kdb(LX(A), T0, ln(A)), p3f(LX(A))) == whiskL(kdb(LX(A), T0, ln(A)), p3g(LX(A)))) (dc : whiskL(k_c(A), p3f(LX(A))) == whiskL(k_c(A), p3g(LX(A)))) (en : wlA(kdb(LX(A), T0, ln(A)), p3a(LX(A))) == wlA(kdb(LX(A), T0, ln(A)), p3b(LX(A)))) (ec : wlA(k_m(A), p3a(LX(A))) == wlA(k_m(A), p3b(LX(A)))) : comp(sP_187(LX(A)), d1(LX(A))) == id(P3(LX(A))) := gdP(LX(A), cListr(A, dn, dc), mListr(A, en, ec))
 end o_dListr
 -- a point of List(A) after any map, not after the tail, is refused
 fail "the tail has to be a point of QM" (A V : *) (mA : p3a(A) == p3b(A)) (z : V -> SL(A)) (x y : V -> LX(A)) (f : comp(z, lc(A)) -> x) (F G : x -> y) (u v : F -> G) (b : V -> QC(LX(A))) (h : comp(z, ce(A, LX(A))) == comp(b, qcy(LX(A)))) : u == v := m1L(A, V, mA, z, x, y, f, F, G, u, v, b, h)

@@ -2,7 +2,9 @@
    the requested source maps do not inspect. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import FieldMorphismComputation SelfPullComputation SharedArgumentSubstitution SourceSubstitution.
+From CaTTExp.Facts Require Import ConeSubstitution Equality FieldMorphismComputation LiftRenaming
+  LiftSignatureSubstitution PlacementDepthComplete PlacesAmbientSyntax RuleWidths
+  SelfPullComputation SharedArgumentSubstitution SignatureSourceSubstitution SourceSubstitution.
 Import ListNotations.
 
 Local Definition uses_identity (s : source) :=
@@ -243,6 +245,138 @@ Proof.
   cbn [map]. now rewrite wk_zero, IH.
 Qed.
 
+Local Lemma wk_sg_add a b P : wk_sg a (wk_sg b P) = wk_sg (a + b) P.
+Proof.
+  pose proof (wk_add a b (gen P 0)) as same.
+  change (gen (wk_sg a (wk_sg b P)) 0 = gen (wk_sg (a + b) P) 0) in same.
+  now injection same.
+Qed.
+
+Local Lemma wks_add a b args : wks a (wks b args) = wks (a + b) args.
+Proof. unfold wks. rewrite map_map. apply map_ext, wk_add. Qed.
+
+Local Lemma wks_as_sub n args : wks n args = sub_args (fun i => var (n + i)) args.
+Proof. unfold wks, sub_args. now apply map_ext, wk_as_sub. Qed.
+
+Local Lemma wks_gens n P : wks n (gens P) = gens (wk_sg n P).
+Proof.
+  rewrite wks_as_sub, ConeSubstitution.wk_sg_as_sub.
+  apply LiftRenaming.gens_substitution.
+Qed.
+
+Local Lemma wk_sg_dir n P : dir_of (wk_sg n P) = dir_of P.
+Proof. now destruct P. Qed.
+
+Local Lemma rebuilt_identities_eq n P σ :
+  (exists m bz, all_entries m [] [] bz (entries P)) -> length σ = sg_size P ->
+  contraction_identities (dir_of P) (entries (wk_sg n P)) (wks n σ) =
+  wks n (contraction_identities (dir_of P) (entries P) σ).
+Proof.
+  intros (m & bz & placed) width.
+  rewrite !contraction_identities_eq.
+  destruct P as [d es].
+  change (length σ = total entry_size es) in width.
+  change (one_mor d (entries (wk_sg n (Sg d es))) (wks n σ) = wks n (one_mor d es σ)).
+  rewrite ConeSubstitution.wk_sg_as_sub, substitute_entries_direction, !wks_as_sub.
+  symmetry.
+  apply (one_mor_placed_substitution _ m d es σ (bz := bz)); try assumption.
+  now apply (placed_signature_cut_atoms_substitution _ d m [] [] bz).
+Qed.
+
+(* Source maps contain references to the earlier identities. Construct
+   them at the required depth so those references remain shared. *)
+CoInductive suspended_identities :=
+| suspend_identities (terms : list tm).
+
+Local CoFixpoint delay_identities (make : unit -> list tm) : suspended_identities :=
+  suspend_identities (make tt).
+
+Local Definition force_identities identities :=
+  match identities with suspend_identities terms => terms end.
+
+Local Definition rebuilt_morphism_context P σ τ n :=
+  let generic_source := leqb eqtm σ (gens P) in
+  let generic_target := (n =? 0) && leqb eqtm τ (gens P) in
+  map (fun i =>
+    let scoped := wk_sg (i + n) P in
+    let source := if generic_source then gens scoped else wks (i + n) σ in
+    let target := if generic_target then gens scoped else wks i τ in
+    let identities := delay_identities
+      (fun _ => contraction_identities (dir_of P) (entries scoped) source) in
+    delayed_morphism_type (dir_of P) (entries scoped) i source target (vs 0 i)
+      (map (fun j => delay_term (fun _ => nth j (force_identities identities) (var 0)))
+        (seq 0 (sg_mor P))))
+    (rev (seq 0 (sg_mor P))).
+
+Local Lemma enumerate_identities ts :
+  map (fun i => nth i ts (var 0)) (seq 0 (length ts)) = ts.
+Proof.
+  apply nth_ext with (d := var 0) (d' := var 0).
+  - now rewrite length_map, length_seq.
+  - intros i bound. rewrite length_map, length_seq in bound.
+    rewrite (@nth_indep tm _ i (var 0) (nth 0 ts (var 0))) by
+      now rewrite length_map, length_seq.
+    now rewrite (map_nth (fun j => nth j ts (var 0)) _ 0), seq_nth by exact bound.
+Qed.
+
+Local Lemma rebuilt_morphism_context_eq P σ τ n :
+  (exists m bz, all_entries m [] [] bz (entries P)) -> length σ = sg_size P ->
+  rebuilt_morphism_context P σ τ n =
+    delayed_morphism_context (wk_sg n P) (wks n σ) τ
+      (contraction_identities (dir_of P) (entries P) σ) n.
+Proof.
+  intros placed width.
+  unfold rebuilt_morphism_context, delayed_morphism_context.
+  rewrite RuleWidths.wk_signature_mor_length.
+  assert (source : forall i,
+    (if leqb eqtm σ (gens P) then gens (wk_sg (i + n) P) else wks (i + n) σ) =
+    wks (i + n) σ).
+  { intro i. destruct (leqb eqtm σ (gens P)) eqn:same; [|reflexivity].
+    apply (Logic.proj1 (leqb_eq _ eqtm_eq _ _)) in same as ->. symmetry. apply wks_gens. }
+  assert (target : forall i,
+    (if (n =? 0) && leqb eqtm τ (gens P) then gens (wk_sg (i + n) P) else wks i τ) =
+    wks i τ).
+  { intro i. destruct (n =? 0) eqn:zero; [|reflexivity].
+    apply Nat.eqb_eq in zero as ->. cbn [andb]. rewrite Nat.add_0_r.
+    destruct (leqb eqtm τ (gens P)) eqn:same; [|reflexivity].
+    apply (Logic.proj1 (leqb_eq _ eqtm_eq _ _)) in same as ->. symmetry. apply wks_gens. }
+  apply map_ext. intro i.
+  rewrite source, target, !delayed_morphism_type_eq, wk_sg_add, wks_add, wk_sg_dir.
+  f_equal. rewrite !map_map.
+  set (identities := contraction_identities (dir_of P) (entries (wk_sg (i + n) P)) (wks (i + n) σ)).
+  change (map (fun j => nth j identities (var 0)) (seq 0 (sg_mor P)) =
+    wks (i + n) (contraction_identities (dir_of P) (entries P) σ)).
+  replace (sg_mor P) with (length identities).
+  - rewrite enumerate_identities. apply rebuilt_identities_eq; assumption.
+  - unfold identities. rewrite contraction_identities_eq, one_mor_length.
+    exact (RuleWidths.wk_signature_mor_length (i + n) P).
+Qed.
+
+Local Lemma wk_sg_zero P : wk_sg 0 P = P.
+Proof.
+  pose proof (wk_zero (gen P 0)) as same.
+  change (gen (wk_sg 0 P) 0 = gen P 0) in same. now injection same.
+Qed.
+
+Local Definition computed_lift_context P σ τ :=
+  if first_or_last_depth_b P then rebuilt_morphism_context P σ τ 0
+  else delayed_morphism_context P σ τ
+    (contraction_identities (dir_of P) (entries P) σ) 0.
+
+Local Lemma computed_lift_context_eq P σ τ :
+  length σ = sg_size P ->
+  computed_lift_context P σ τ = mor_ctx P σ τ (one_mor (dir_of P) (entries P) σ).
+Proof.
+  intro width. unfold computed_lift_context.
+  destruct (first_or_last_depth_b P) eqn:checked.
+  - apply first_or_last_depth_b_spec in checked.
+    destruct (first_or_last_entries _ checked) as [bz placed].
+    rewrite rebuilt_morphism_context_eq by (assumption || now exists (mode_of P), bz).
+    rewrite wk_sg_zero, wks_zero.
+    now rewrite delayed_morphism_context_eq, wks_zero, contraction_identities_eq.
+  - now rewrite delayed_morphism_context_eq, wks_zero, contraction_identities_eq.
+Qed.
+
 Definition compute_contraction Γ E :=
   match E with
   | eLift P s =>
@@ -251,16 +385,18 @@ Definition compute_contraction Γ E :=
       let u := gens P in
       let '(σ, τ) := match d with First => (u, s) | Last => (s, u) end in
       option_map (fun ps =>
-        let ones := contraction_identities d (entries P) σ in
         Contraction (j_side (s_signature P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
-          (delayed_morphism_context P σ τ ones 0) (lifts P s (sg_mor P))
+          (computed_lift_context P σ τ) (lifts P s (sg_mor P))
           (fun C => j_side (s_maps C))) (shared_subst_ok Γ s Δ)
   | eMor P s =>
       let Δ := sg_ctx (entries P) in
       option_map (fun ps =>
         let n := sg_size P in
         let ones := contraction_identities (dir_of P) (entries P) s in
-        let E := delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) ones n ++ Δ in
+        let types :=
+          if any_signature_depth_b P then rebuilt_morphism_context P s (vs 0 n) n
+          else delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) ones n in
+        let E := types ++ Δ in
         Contraction (j_side (s_any P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
           E (ones ++ s) (fun C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
   | _ => contracts_to Γ E
@@ -269,11 +405,23 @@ Definition compute_contraction Γ E :=
 Lemma compute_contraction_eq Γ E : compute_contraction Γ E = contracts_to Γ E.
 Proof.
   destruct E as [|P args|P args| | ]; try reflexivity.
-  - cbn [compute_contraction contracts_to sg_ok].
-    destruct (dir_of P);
-      now rewrite delayed_morphism_context_eq, wks_zero, contraction_identities_eq, shared_subst_ok_eq.
-  - cbn [compute_contraction contracts_to sg_ok].
-    now rewrite delayed_morphism_context_eq, contraction_identities_eq, shared_subst_ok_eq.
+  - cbn [compute_contraction contracts_to sg_ok]. rewrite shared_subst_ok_eq.
+    destruct (subst_ok Γ args (sg_ctx (entries P))) as [ps|] eqn:checked;
+      destruct (dir_of P) eqn:direction; cbn [option_map]; try reflexivity.
+    + rewrite (computed_lift_context_eq P (gens P) args (LiftRenaming.gens_length P)).
+      now rewrite direction.
+    + apply subst_ok_length in checked. rewrite sg_ctx_length in checked.
+      rewrite (computed_lift_context_eq P args (gens P) checked).
+      now rewrite direction.
+  - cbn [compute_contraction contracts_to sg_ok]. rewrite shared_subst_ok_eq.
+    destruct (subst_ok Γ args (sg_ctx (entries P))) as [ps|] eqn:checked; [|reflexivity].
+    cbn [option_map]. apply subst_ok_length in checked. rewrite sg_ctx_length in checked.
+    destruct (any_signature_depth_b P) eqn:placement.
+    + apply any_signature_depth_b_spec in placement.
+      destruct (any_signature_entries _ placement) as [bz placed].
+      rewrite rebuilt_morphism_context_eq by (exact checked || now exists AnySignature, bz).
+      now rewrite delayed_morphism_context_eq, contraction_identities_eq.
+    + now rewrite delayed_morphism_context_eq, contraction_identities_eq.
 Qed.
 
 

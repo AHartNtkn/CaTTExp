@@ -41,6 +41,7 @@ let select what items index =
 let run_group output limit index name (expected, tests) =
   let started = Unix.gettimeofday () in
   let tests = tests () in
+  let test_count = List.length tests in
   let wrong = ref 0 in
   List.iteri (fun index_in_group test ->
     let passed, message = verdict limit expected test in
@@ -52,7 +53,7 @@ let run_group output limit index name (expected, tests) =
         (String.sub message 0 (min 300 (String.length message)))
     end) tests;
   Printf.fprintf output "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!"
-    index name (List.length tests) !wrong (Unix.gettimeofday () -. started);
+    index name test_count !wrong (Unix.gettimeofday () -. started);
   !wrong = 0
 
 let suite slow =

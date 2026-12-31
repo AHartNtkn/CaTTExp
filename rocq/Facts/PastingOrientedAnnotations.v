@@ -10,64 +10,81 @@ Import ListNotations.
 Local Abbreviation oriented := orient_generator.
 Local Abbreviation lookup := orient_lookup.
 
-Local Lemma orient_free_cell sym k g B t u :
+Fixpoint map_annotation_terms (f : tm -> tm) A :=
+  match A with
+  | star => star
+  | maps xs y => maps (map f xs) (f y)
+  | cell k g B t u => cell k g (map_annotation_terms f B) (f t) (f u)
+  end.
+
+Local Lemma mapped_orient_cell sym f k g B t u :
   B <> star ->
-  orient_free_ty sym (cell k g B t u) =
-    cell k (orient_gap sym (declaration_arity B) g) (orient_free_ty sym B)
-      (if exchange_faces sym (levels B) then orient_free_tm sym u else orient_free_tm sym t)
-      (if exchange_faces sym (levels B) then orient_free_tm sym t else orient_free_tm sym u).
+  map_annotation_terms f (orient_declaration sym (cell k g B t u)) =
+    cell k (orient_gap sym (declaration_arity B) g) (map_annotation_terms f (orient_declaration sym B))
+      (if exchange_faces sym (levels B) then f u else f t)
+      (if exchange_faces sym (levels B) then f t else f u).
 Proof.
-  destruct B; [contradiction| |]; cbn [orient_free_ty orient_exchanges];
-    destruct (exchange_faces sym _); reflexivity.
+  intros nonobject. rewrite PastingDuality.orient_declaration_cell by exact nonobject.
+  now destruct (exchange_faces sym (levels B)).
 Qed.
 
-Local Lemma orient_free_names sym xs :
-  map (orient_free_tm sym) (map var xs) = map var xs.
-Proof. now induction xs; cbn [map orient_free_tm]; rewrite ?IHxs. Qed.
+Local Lemma map_fixed_names f xs :
+  (forall n, f (var n) = var n) -> map f (map var xs) = map var xs.
+Proof. intros fixed. induction xs; cbn [map]; [reflexivity|now rewrite fixed, IHxs]. Qed.
 
-Local Lemma orient_free_levels sym B :
-  levels (orient_free_ty sym B) = levels B.
-Proof.
-  induction B as [|xs y|k g B IH t u]; [reflexivity|reflexivity|].
-  destruct B; [reflexivity| |]; rewrite orient_free_cell by discriminate;
-    cbn [levels] in *; now rewrite IH.
-Qed.
+Local Lemma map_annotation_levels f B :
+  levels (map_annotation_terms f B) = levels B.
+Proof. induction B; cbn [map_annotation_terms levels]; congruence. Qed.
 
-Local Lemma orient_free_base sym B xs y :
+Local Lemma mapped_orient_base sym f B xs y :
+  (forall n, f (var n) = var n) ->
   base_of (view B) = Some (map var xs, var y) ->
-  base_of (view (orient_free_ty sym B)) = Some (map var (orient_inputs sym xs), var y).
+  base_of (view (map_annotation_terms f (orient_declaration sym B))) =
+    Some (map var (orient_inputs sym xs), var y).
 Proof.
-  induction B as [|Xs Y|k g B IH t u]; [discriminate| |].
+  intros fixes. induction B as [|Xs Y|k g B IH t u]; [discriminate| |].
   - intros same. injection same as -> ->.
-    cbn [orient_free_ty view base_of orient_free_tm]. rewrite orient_free_names.
-    apply f_equal. f_equal. exact (PastingDualityGenerators.orient_inputs_maps sym xs).
+    cbn [orient_declaration map_annotation_terms view base_of].
+    now rewrite PastingDualityGenerators.orient_inputs_maps, map_fixed_names, fixes.
   - intro base. change (base_of (view B) = Some (map var xs, var y)) in base.
-    destruct B; [discriminate| |];
-      rewrite orient_free_cell by discriminate; now apply IH.
+    destruct B; [discriminate| |]; rewrite mapped_orient_cell by discriminate; now apply IH.
 Qed.
 
-Definition orient_endpoint_values sym D names t :=
-  forall a, value_of D names t a -> exists a',
-  value_of (lookup sym D) names (orient_free_tm sym t) a' /\
-  Permutation (map (oriented sym) a) a'.
+Local Lemma orient_free_annotation sym A :
+  orient_free_ty sym A = map_annotation_terms (orient_free_tm sym) (orient_declaration sym A).
+Proof.
+  induction A as [|xs y|k g A IH t u]; [reflexivity| |].
+  - cbn [orient_free_ty orient_declaration map_annotation_terms].
+    destruct sym; cbn [orient_inputs]; [reflexivity|now rewrite map_rev].
+  - destruct A; [reflexivity| |]; rewrite mapped_orient_cell by discriminate;
+      now rewrite <- IH.
+Qed.
 
-Theorem orient_coherence_annotation sym D names A z :
+Definition oriented_endpoint_values sym f D names t :=
+  forall a, value_of D names t a -> exists a',
+  value_of (lookup sym D) names (f t) a' /\ Permutation (map (oriented sym) a) a'.
+
+Definition orient_endpoint_values sym := oriented_endpoint_values sym (orient_free_tm sym).
+
+Theorem orient_coherence_annotation_with sym f D names A z :
+  (forall n, f (var n) = var n) ->
   pasting D names ->
   (match A with
    | cell To g B _ _ => g <= declaration_arity B
    | _ => True
    end) ->
   (match A with
-   | cell _ _ _ t u => orient_endpoint_values sym D names t /\ orient_endpoint_values sym D names u
+   | cell _ _ _ t u => oriented_endpoint_values sym f D names t /\ oriented_endpoint_values sym f D names u
    | _ => True
    end) ->
   the_cell D names A z ->
-  the_cell (lookup sym D) names (orient_free_ty sym A) (map (oriented sym) z).
+  the_cell (lookup sym D) names (map_annotation_terms f (orient_declaration sym A)) (map (oriented sym) z).
 Proof.
-  intros pasted bound endpoints typed. destruct typed as
+  intros fixes pasted bound endpoints typed. destruct typed as
     [D names xs y z unique | D names g B t u xs y a b z base left right unique |
      D names g B t u a b left right same].
-  - cbn [orient_free_ty orient_free_tm]. rewrite orient_free_names, PastingDualityGenerators.orient_inputs_maps.
+  - cbn [orient_declaration map_annotation_terms].
+    rewrite PastingDualityGenerators.orient_inputs_maps, map_fixed_names, fixes by exact fixes.
     apply Coherence.one_map. now apply orient_unique_map.
   - destruct endpoints as [lt rt].
     destruct (lt _ left) as (a' & left' & same_a).
@@ -86,11 +103,11 @@ Proof.
     pose proof (orient_unique_cell sym _ _ g xs y (S (levels B)) a b z
       pasted ltac:(now rewrite <- width) unique) as reflected.
     rewrite choice, other in reflected.
-    rewrite orient_free_cell, width by exact nonobject.
-    pose proof (orient_free_base sym B xs y base) as base'.
+    rewrite mapped_orient_cell, width by exact nonobject.
+    pose proof (mapped_orient_base sym f B xs y fixes base) as base'.
     destruct (exchange_faces sym (levels B)); eapply Coherence.one_cell;
       [exact base'|exact right'|exact left'| |exact base'|exact left'|exact right'|];
-      rewrite orient_free_levels;
+      rewrite map_annotation_levels, PastingDualityGenerators.orient_declaration_levels;
       eapply exactly_one_cell_permute_endpoints; eassumption.
   - destruct endpoints as [lt rt].
     destruct (lt _ left) as (a' & left' & same_a).
@@ -99,11 +116,24 @@ Proof.
     { transitivity (map (oriented sym) a); [now symmetry|].
       transitivity (map (oriented sym) b); [now apply Permutation_map|exact same_b]. }
     destruct B as [|xs y|k h C l r].
-    + cbn [orient_free_ty]. eapply Coherence.one_eq; eassumption.
-    + rewrite orient_free_cell by discriminate.
+    + cbn [map_annotation_terms orient_declaration]. eapply Coherence.one_eq; eassumption.
+    + rewrite mapped_orient_cell by discriminate.
       destruct (exchange_faces sym (levels (maps xs y))); eapply Coherence.one_eq; eauto using Permutation_sym.
-    + rewrite orient_free_cell by discriminate.
+    + rewrite mapped_orient_cell by discriminate.
       destruct (exchange_faces sym (levels (cell k h C l r))); eapply Coherence.one_eq; eauto using Permutation_sym.
+Qed.
+
+Theorem orient_coherence_annotation sym D names A z :
+  pasting D names ->
+  (match A with | cell To g B _ _ => g <= declaration_arity B | _ => True end) ->
+  (match A with
+   | cell _ _ _ t u => orient_endpoint_values sym D names t /\ orient_endpoint_values sym D names u
+   | _ => True
+   end) ->
+  the_cell D names A z ->
+  the_cell (lookup sym D) names (orient_free_ty sym A) (map (oriented sym) z).
+Proof.
+  rewrite orient_free_annotation. apply orient_coherence_annotation_with. reflexivity.
 Qed.
 
 Local Lemma orient_variable_value sym D names x a :
@@ -176,6 +206,53 @@ Proof.
       now apply (value_equal_lookup_on_names D E names).
 Qed.
 
+Theorem orient_contracted_coherence_value_with sym (action : contraction_orientation sym)
+  D names C B s st st' rho v z :
+  length s = length C ->
+  Forall operation_free_ty C -> operation_free_ty B ->
+  ct C st ->
+  ct (map (contraction_type action) C) st' -> contraction_state_image action st st' ->
+  the_cell (now C st) (rest st) (sub_ty (kappa st) B) z ->
+  the_cell (lookup sym (now C st)) (rest st) (contraction_type action (sub_ty (kappa st) B))
+    (map (oriented sym) z) ->
+  generator_image_assignment (now C st) (rest st) D names rho v ->
+  (forall c, In c (rest st) -> exists w,
+    value_of (lookup sym D) names (contraction_term action (nth c s (var 0))) w /\
+    Permutation (map (oriented sym) (v c)) w) ->
+  exists w, value_of (lookup sym D) names (coh (map (contraction_type action) C)
+      (contraction_type action B) (map (contraction_term action) s)) w /\
+    Permutation (map (oriented sym) (flat_map (image v) z)) w.
+Proof.
+  intros width free_context free_type contracted contracted' state faces reflected assigned values.
+  pose proof (Logic.proj1 state) as same_names.
+  assert (lookup' : forall c, In c (rest st) ->
+    now (map (contraction_type action) C) st' c = lookup sym (now C st) c).
+  { intros c present.
+    rewrite (contraction_action_lookup action C st st' c free_context state).
+    apply contraction_variable_annotation.
+    now apply (pasting_lookup_variable_annotations _ _ (Logic.proj2 contracted)). }
+  apply (the_cell_equal_lookup_on_names _ _ _ lookup') in reflected.
+  rewrite contraction_type_substitution in reflected by exact free_type.
+  replace (sub_ty (fun x => contraction_term action (kappa st x)) (contraction_type action B))
+    with (sub_ty (kappa st') (contraction_type action B)) in reflected.
+  2:{ apply sub_ty_ext. exact (Logic.proj2 state). }
+  destruct (choose_on_names [] _ _ values) as (w & chosen).
+  exists (flat_map (image w) (map (oriented sym) z)). split.
+  - eapply value_coh; [exact contracted'|now rewrite same_names|].
+    intros c present. rewrite same_names in present.
+    assert (within : c < length s).
+    { rewrite width. exact (contracts_rest_in_range _ _ (Logic.proj1 contracted) c present). }
+    rewrite (nth_indep _ (var 0) (contraction_term action (var 0))) by now rewrite length_map.
+    rewrite map_nth. exact (Logic.proj1 (chosen c present)).
+  - transitivity (flat_map (image (fun c => map (oriented sym) (v c))) (map (oriented sym) z)).
+    + symmetry.
+      destruct (ValueImageSubstitution.the_cell_piece_chain _ _ _ _ faces) as (xs & y & shapes).
+      exact (orient_assigned_image sym _ _ _ _ _ _ _ _ _ assigned shapes).
+    + eapply image_chain_permutation; [|reflexivity|].
+      * exact (Logic.proj2 values_supported _ _ _ _ reflected).
+      * intros c present. exact (Logic.proj2 (chosen c present)).
+Qed.
+
 Theorem orient_object_contracted_coherence_value sym D names C B s st rho v z :
   length s = length C ->
   Forall operation_free_ty C -> operation_free_ty B ->
@@ -203,33 +280,7 @@ Proof.
   intros width free_context free_type object_equalities contracted faces assigned bound endpoints values.
   destruct (orient_object_contraction_pasting sym C st free_context object_equalities contracted)
     as (st' & contracted' & state).
-  pose proof (Logic.proj1 state) as same_names.
-  pose proof (orient_coherence_annotation sym _ _ _ _
-    (Logic.proj2 contracted) bound endpoints faces) as reflected.
-  assert (lookup' : forall c, In c (rest st) ->
-    now (map (orient_free_ty sym) C) st' c = orient_lookup sym (now C st) c).
-  { intros c present.
-    etransitivity; [exact (contraction_action_lookup (object_contraction_orientation sym) C st st' c free_context state)|].
-    apply PastingOrientedContractions.orient_variable_annotation.
-    now apply (pasting_lookup_variable_annotations _ _ (Logic.proj2 contracted)). }
-  apply (the_cell_equal_lookup_on_names _ _ _ lookup') in reflected.
-  rewrite orient_free_type_substitution in reflected by exact free_type.
-  replace (sub_ty (fun x => orient_free_tm sym (kappa st x)) (orient_free_ty sym B))
-    with (sub_ty (kappa st') (orient_free_ty sym B)) in reflected.
-  2:{ apply sub_ty_ext. exact (Logic.proj2 state). }
-  destruct (choose_on_names [] _ _ values) as (w & chosen).
-  exists (flat_map (image w) (map (orient_generator sym) z)). split.
-  - cbn [orient_free_tm]. eapply value_coh; [exact contracted'|now rewrite same_names|].
-    intros c present. rewrite same_names in present.
-    assert (within : c < length s).
-    { rewrite width. exact (contracts_rest_in_range _ _ (Logic.proj1 contracted) c present). }
-    rewrite (nth_indep _ (var 0) (orient_free_tm sym (var 0))) by now rewrite length_map.
-    rewrite map_nth. exact (Logic.proj1 (chosen c present)).
-  - transitivity (flat_map (image (fun c => map (orient_generator sym) (v c))) (map (orient_generator sym) z)).
-    + symmetry.
-      destruct (ValueImageSubstitution.the_cell_piece_chain _ _ _ _ faces) as (xs & y & shapes).
-      exact (orient_assigned_image sym _ _ _ _ _ _ _ _ _ assigned shapes).
-    + eapply image_chain_permutation; [|reflexivity|].
-      * exact (Logic.proj2 values_supported _ _ _ _ reflected).
-      * intros c present. exact (Logic.proj2 (chosen c present)).
+  exact (orient_contracted_coherence_value_with sym (object_contraction_orientation sym)
+    D names C B s st st' rho v z width free_context free_type contracted contracted' state faces
+    (orient_coherence_annotation sym _ _ _ _ (Logic.proj2 contracted) bound endpoints faces) assigned values).
 Qed.

@@ -12,7 +12,7 @@
 4. **Statements.** Each statement against its number in the list, word by word: every quantifier, dimension, gap, side, variance, number of inputs and carriers, and nesting depth. A restricted form counts as missing. A premise that cannot be met, or that contains the conclusion, is a defect.
 5. **Definitions (Part A).** Each changed definition against the sheet, clause by clause: a missing case, an extra premise, an extra rule. One syntax and one set of judgments (H.4).
 6. **Known holes.** The refused tests of H.6 stay refused, above all those that made earlier versions inconsistent (G.5): a family over Γ that is not a fibration, a part of `El`, a value U(Ψ) not over Core(Z), the value of an entry ≡ over ⋆ that is not invertible, and an entry whose value uses the entry itself (S166).
-7. **The rest of Part H:** no examples in the library, and the time limits of H.7.
+7. **The rest of Part H:** no examples in the library, and the time limits of H.7 (for Parts A and B in total, a guideline of 5 minutes).
 
 Unfinished work is not a defect. It is recorded as open and not as a finding, unless a statement or comment claims more than is proved.
 
@@ -367,6 +367,14 @@ Only files of `Facts/` changed, and no statement, rule or checker file did. The 
 - **R-11, build time: 213 s** (252 s in review 22, limit 120 s). The processor time went from 773 to 643 seconds.
 
 *Open for the team:* as in review 21.
+
+### R-11, the build time: settled by a change of H.7 (2026-12-31)
+
+Anthony agreed that the total of 2 minutes for Parts A and B becomes a guideline of 5 minutes. Going over it is a reason to look for the cause, not a failure. The 2 minutes were set when the whole kernel built in about 15 seconds. The limits of 10 seconds for a file and 2 seconds for a command stay, and so do the totals for Parts C and D, for Part E and for `make tests`. The list says this now (H.7 and item 1 of Part I), and later reviews use it.
+
+I ran `make timing` at `eaf5fd3d8` with only the limit for the build stages raised, so that it could finish. It passes. Parts A and B take 231 s, the tests 60 s, Parts C and D 18 s and Part E 48 s, as far as these parts exist. The slowest file takes 7.1 s, and no command reaches 2 s.
+
+*Left for the team:* `BUILD_LIMIT = 120` in `rocq/check_timing.py` still stops the build of Parts A and B, so `make timing` never gets to the limits for files and commands.
 
 ### R-9, a family that is never displayed (2026-12-29)
 

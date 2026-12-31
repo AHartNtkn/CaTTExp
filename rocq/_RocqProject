@@ -439,6 +439,7 @@ Facts/MorphismContractionComputation.v
 Facts/SharedOperationSymbols.v
 Facts/OrderedFastPath.v
 Facts/CertifiedLiftRow.v
+Facts/CertifiedMorphismRow.v
 Facts/CertifiedContractionPoint.v
 Facts/KernelDecidable.v
 Facts/RegistrySound.v

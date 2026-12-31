@@ -994,6 +994,8 @@ Derived/ChiRightRestrictionPoint.v
 Derived/ChiRightRestrictionNaturality.v
 Derived/ChiRightCoordinate.v
 Derived/ChiLeftCoordinates.v
+Derived/ChiLeftCoordinateIdentity.v
+Derived/ChiLeftCanonicalCoordinate.v
 Derived/ChiLeftArrowReadout.v
 Derived/ChiTriangleCoordinatePasting.v
 Derived/ChiTriangleArrowPasting.v
@@ -1004,6 +1006,7 @@ Derived/ChiRightRestrictionCoordinateNaturality.v
 Derived/RelativeMapPathEquations.v
 Derived/RelativeMapPathPasting.v
 Derived/ChiCoordinateEdgePasting.v
+Derived/ChiCoordinateRouteCongruence.v
 Derived/ChiRightTopCoordinateProjection.v
 Derived/ChiRightRebaseCoordinateProjection.v
 Derived/ChiRightCarrierCoordinateProjection.v

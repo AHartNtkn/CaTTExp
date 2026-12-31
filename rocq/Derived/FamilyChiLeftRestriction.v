@@ -4,10 +4,11 @@ From CaTTExp.Kernel Require Import Judgments.
 Import ListNotations.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
   ContractionReflexivityTyping CylinderEvaluationPostcomposition FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation
-  ProductProjectionTyping ResidualFormation ResultTypeFormation UnaryArrowTransport.
+  ProductProjectionTyping PullbackConeComparison PullbackEndpointProjectionPasting ResidualFormation ResultTypeFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiConeAction ChiForwardNaturality ChiLeftInverse ChiLeftRestriction ChiPullbackSection
   ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLastInstance ChiRightConeCarrierComparison
-  ChiCoordinateEdgePasting ChiForwardCoordinateNaturality ChiRestrictionCoordinates ChiRightCoordinate ChiRightCarrierCoordinateProjection
+  ChiCoordinateEdgePasting ChiCoordinateRouteCongruence ChiForwardCoordinateNaturality
+  ChiLeftCanonicalCoordinate ChiLeftCoordinates ChiRestrictionCoordinates ChiRightCoordinate ChiRightCarrierCoordinateProjection
   ChiRightRestrictionCoordinateNaturality ChiRightTopCoordinateProjection ChiRightRestriction ChiRightRestrictionNaturality ChiRightRestrictionPoint FibrationCommaTyping LastMapNaturality LastRelativeMapEquations RelativeMapPathEquations.
 
 Section Restriction.
@@ -149,19 +150,49 @@ Local Definition left_coordinate_route :=
     (chi variance side E X p T u a ell) f_old (gen (Lsg variance side T E a) 1)
     (chi_first_coordinate variance side E X p T u a ell) left_relative_coordinate.
 
+Local Definition original_left := gen (Lsg variance side T E a) 0.
+Local Definition original_left_coordinate := gen (Lsg variance side T E a) 1.
+Local Definition original_chi := chi variance side E X p T u a ell.
+Local Definition first_projection := gen R 1.
+Local Definition left_route_start := thenm W (gen R 0) T left_composite first_projection.
+Local Definition nested_left_coordinate := thenm original_left (gen R 0) T original_chi first_projection.
+Local Definition left_route_middle := thenm W original_left T family_chi_left_restriction nested_left_coordinate.
+Local Definition left_lift_coordinate := thenm W original_left T family_chi_left_restriction original_left_coordinate.
+Local Definition left_coordinate_association :=
+  assoc3 W original_left (gen R 0) T family_chi_left_restriction original_chi first_projection.
+Local Definition left_coordinate_whiskering :=
+  wh W original_left T family_chi_left_restriction nested_left_coordinate original_left_coordinate
+    (chi_first_coordinate variance side E X p T u a ell).
+Local Definition left_canonical_projection := left_coordinate_beta variance side E T a true W f_old z w_old.
+Local Definition left_projection_agreement :=
+  left_canonical_coordinate_comparison variance side E T a W f_old z w_old.
+Local Definition left_canonical_route :=
+  chain_three_maps W T left_route_start left_route_middle left_lift_coordinate f_old
+    left_coordinate_association left_coordinate_whiskering left_canonical_projection.
+Local Definition left_route_agreement :=
+  chi_coordinate_route_congruence W T left_route_start left_route_middle left_lift_coordinate f_old
+    left_coordinate_association left_coordinate_whiskering left_relative_coordinate left_canonical_projection left_projection_agreement.
+Local Definition left_coordinate_paste :=
+  cylinder_endpoint_chain W T left_route_start (thenm W (gen R 0) T left_point first_projection) f_old
+    (PullbackEndpointProjectionPasting.post_path W (gen R 0) T first_projection left_composite left_point family_chi_left_composite)
+    new_coordinate.
+Local Definition left_canonical_naturality :=
+  PullbackConeComparison.square_chain W T left_route_start f_old left_coordinate_paste left_coordinate_route left_canonical_route
+    family_chi_left_restriction_coordinate_naturality left_route_agreement.
+
 Definition family_chi_supplied_coordinate_bridge :=
   chi_coordinate_bridge W (gen R 0) T (gen R 1) right_composite left_composite f_old
-    right_coordinate_route left_coordinate_route.
+    right_coordinate_route left_canonical_route.
 
 Definition family_chi_supplied_coordinate_bridge_comparison :=
   chi_coordinate_edge_pasting W (gen R 0) T (gen R 1) right_composite right_point left_point left_composite f_old
     right_naturality family_chi_restriction_carrier family_chi_left_composite old_coordinate new_coordinate
-    right_coordinate_route left_coordinate_route family_chi_right_restriction_coordinate_naturality
-    family_chi_restriction_carrier_coordinate family_chi_left_restriction_coordinate_naturality.
+    right_coordinate_route left_canonical_route family_chi_right_restriction_coordinate_naturality
+    family_chi_restriction_carrier_coordinate left_canonical_naturality.
 
 Definition family_chi_supplied_coordinate_bridge_comparison_type :=
   chi_coordinate_edge_pasting_type W (gen R 0) T (gen R 1) right_composite right_point left_point left_composite f_old
-    right_naturality family_chi_restriction_carrier family_chi_left_composite right_coordinate_route left_coordinate_route.
+    right_naturality family_chi_restriction_carrier family_chi_left_composite right_coordinate_route left_canonical_route.
 
 Definition family_chi_restriction_square :=
   chain_three_maps W (gen R 0) right_composite right_point left_point left_composite
@@ -333,13 +364,29 @@ Proof.
         (eqm W T (thenm W (gen R 0) T right_composite (gen R 1)) f_old))) in right_route.
       change (derivable Sigma (j_tm Gamma left_coordinate_route
         (eqm W T (thenm W (gen R 0) T left_composite (gen R 1)) f_old))) in left_route.
+      pose proof (left_canonical_coordinate_comparison_typed Sigma Gamma variance side E T a W f_old z w_old
+        registry E_type T_type a_type left_args) as projection_agreement.
+      pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry projection_agreement)) as canonical_formed.
+      destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ canonical_formed) as (_ & _ & canonical_projection & _).
+      pose proof (chi_coordinate_route_congruence_typed Sigma Gamma W T left_route_start left_route_middle
+        left_lift_coordinate f_old left_coordinate_association left_coordinate_whiskering left_relative_coordinate
+        left_canonical_projection left_projection_agreement W_type T_type left_route canonical_projection
+        projection_agreement) as route_agreement.
+      pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry route_agreement)) as route_formed.
+      destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ route_formed) as (_ & _ & canonical_route & _).
+      destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ left_formed) as (left_map & itinerary & _ & _).
+      destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ left_map) as (_ & left_start & _ & _).
+      pose proof (PullbackConeComparison.square_chain_typed Sigma Gamma W T left_route_start f_old
+        left_coordinate_paste left_coordinate_route left_canonical_route family_chi_left_restriction_coordinate_naturality
+        left_route_agreement W_type T_type left_start f_old_type itinerary left_route canonical_route left_projected route_agreement)
+        as canonical_left.
       exact (chi_coordinate_edge_pasting_typed Sigma Gamma W (gen R 0) T (gen R 1)
         right_composite right_point left_point left_composite f_old right_naturality family_chi_restriction_carrier
-        family_chi_left_composite old_coordinate new_coordinate right_coordinate_route left_coordinate_route
+        family_chi_left_composite old_coordinate new_coordinate right_coordinate_route left_canonical_route
         family_chi_right_restriction_coordinate_naturality family_chi_restriction_carrier_coordinate
-        family_chi_left_restriction_coordinate_naturality W_type R_type T_type pi_type right_type right_point_type
-        left_point_type left_type f_old_type right_natural carrier left_natural beta_old beta_new right_route left_route
-        right_projected carrier_coordinate left_projected). }
+        left_canonical_naturality W_type R_type T_type pi_type right_type right_point_type
+        left_point_type left_type f_old_type right_natural carrier left_natural beta_old beta_new right_route canonical_route
+        right_projected carrier_coordinate canonical_left). }
     pose proof (reverse_map_equality_typed Sigma Gamma W (gen R 0) left_composite left_point family_chi_left_composite
       W_type R_type left_type left_point_type left_natural) as left_reverse.
     exact (chain_three_maps_typed Sigma Gamma W (gen R 0) right_composite right_point left_point left_composite

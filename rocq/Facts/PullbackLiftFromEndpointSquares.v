@@ -20,7 +20,7 @@ Local Definition endpoint_type := pullback_lift_endpoint_commutation_type varian
 Local Definition make_path := pullback_lift_endpoint_path variance side E S X p t a o old_ell old_c.
 Local Definition first := make_path false first_square.
 Local Definition last := make_path true last_square.
-Local Definition projected_type := pullback_lift_endpoint_projection_agreement variance side E S X p t a o old_ell old_c.
+Local Definition projected_type := pullback_lift_endpoint_projection_agreement variance side E S X p t a o old_ell old_c false.
 Definition pullback_lift_arrow_from_endpoint_squares :=
   pullback_lift_extracted_arrow variance side E S X p t a o old_ell old_c first last.
 Definition pullback_lift_equation_from_endpoint_squares :=
@@ -49,7 +49,7 @@ Proof.
   pose proof (pullback_lift_endpoint_path_typed variance side E S X p t a o old_ell old_c true last_square Sigma Gamma
     registry E_type S_type X_type p_type t_type a_type o_type old_ell_type old_c_type last_square_type) as last_type.
   exact (pullback_lift_cylinder_extraction_typed variance side E S X p t a o old_ell old_c first last
-    first_projected last_projected Sigma Gamma registry E_type S_type X_type p_type t_type a_type o_type
+    Sigma Gamma first_projected last_projected registry E_type S_type X_type p_type t_type a_type o_type
     old_ell_type old_c_type first_type last_type).
 Qed.
 End Lift.

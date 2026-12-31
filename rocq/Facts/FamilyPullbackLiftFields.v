@@ -1,4 +1,4 @@
-(* The first six fibration fields of the ordinary pullback of a checked family. *)
+(* The first six pullback fibration fields and the comparison with the original lift. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackDirectedLift
@@ -28,13 +28,16 @@ Definition family_pullback_lift_judgments Gamma :=
    j_tm Gamma target (field_type 2); j_tm Gamma over (field_type 3);
    j_tm Gamma lift (field_type 4); j_tm Gamma equation (field_type 5)].
 
-Theorem family_pullback_lift_fields_typed Sigma Gamma :
+Theorem family_pullback_lift_fields_and_comparison_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) ->
   derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
-  Forall (derivable Sigma) (family_pullback_lift_judgments Gamma).
+  Forall (derivable Sigma) (family_pullback_lift_judgments Gamma) /\
+  derivable Sigma (j_tm Gamma
+    (family_pullback_directed_lift_comparison variance side E S X p t a o old_lift old_equation)
+    (family_pullback_directed_lift_comparison_type variance side E S X p t a o old_lift old_equation)).
 Proof.
   intros registry base_type source_type change_type family_type.
   destruct (ordinary_family_pullback_lift_targets_typed Sigma Gamma variance side S X t G
@@ -44,7 +47,12 @@ Proof.
     Sigma Gamma registry (part_type 0 ltac:(cbv; lia)) source_type base_type
     (part_type 1 ltac:(cbv; lia)) change_type (part_type 2 ltac:(cbv; lia)) (part_type 3 ltac:(cbv; lia))
     (part_type 4 ltac:(cbv; lia)) (part_type 5 ltac:(cbv; lia))) as [lift_type equation_type].
-  unfold family_pullback_lift_judgments.
-  repeat (apply Forall_cons; [assumption|]). apply Forall_nil.
+  split.
+  - unfold family_pullback_lift_judgments.
+    repeat (apply Forall_cons; [assumption|]). apply Forall_nil.
+  - exact (family_pullback_directed_lift_comparison_typed variance side E S X p t a o old_lift old_equation
+      Sigma Gamma registry (part_type 0 ltac:(cbv; lia)) source_type base_type
+      (part_type 1 ltac:(cbv; lia)) change_type (part_type 2 ltac:(cbv; lia)) (part_type 3 ltac:(cbv; lia))
+      (part_type 4 ltac:(cbv; lia)) (part_type 5 ltac:(cbv; lia))).
 Qed.
 End LiftFields.

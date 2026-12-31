@@ -145,43 +145,44 @@ Proof.
   apply ordinary_contraction_computation; [exact computation|].
   rewrite shape. exact comparison.
 Qed.
-Local Definition base := gen P 2.
-Local Definition center_base := on W U S base center.
-Local Definition a0 := post_path W U S base center center center_path.
-Local Definition b0 := post_path W U S base center center r.
-Local Definition c0 := reflT (mapT W S) center_base.
+Local Definition center_image Z q := on W U Z q center.
+Local Definition image_path Z q := post_path W U Z q center center center_path.
+Local Definition image_of_reflexivity Z q := post_path W U Z q center center r.
+Local Definition image_reflexivity Z q := reflT (mapT W Z) (center_image Z q).
 
-Definition pullback_cone_center_projection_computation :=
-  PullbackConeComparison.square_chain W S center_base center_base a0 b0 c0
-    (post_equation W U S base center center center_path r pullback_cone_center_computation)
-    (post_refl W U S base center).
+Definition pullback_cone_center_postcomputation Z q :=
+  PullbackConeComparison.square_chain W Z (center_image Z q) (center_image Z q)
+    (image_path Z q) (image_of_reflexivity Z q) (image_reflexivity Z q)
+    (post_equation W U Z q center center center_path r pullback_cone_center_computation)
+    (post_refl W U Z q center).
 
-Theorem pullback_cone_center_projection_computation_typed Sigma Gamma :
+Theorem pullback_cone_center_postcomputation_typed Sigma Gamma Z q :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma S star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma t (mapT S X)) ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma e (mapT W E)) -> derivable Sigma (j_tm Gamma x (mapT W S)) ->
   derivable Sigma (j_tm Gamma square (eqm W X (thenm W E X e p) (thenm W S X x t))) ->
-  derivable Sigma (j_tm Gamma pullback_cone_center_projection_computation (eqq W S center_base center_base a0 c0)).
+  derivable Sigma (j_tm Gamma Z star) -> derivable Sigma (j_tm Gamma q (mapT U Z)) ->
+  derivable Sigma (j_tm Gamma (pullback_cone_center_postcomputation Z q)
+    (eqq W Z (center_image Z q) (center_image Z q) (image_path Z q) (image_reflexivity Z q))).
 Proof.
-  intros registry E_type S_type X_type p_type t_type W_type e_type x_type square_type.
+  intros registry E_type S_type X_type p_type t_type W_type e_type x_type square_type Z_type q_type.
   pose proof (into_pull_typed Sigma Gamma E S X p t W e x square registry E_type S_type X_type p_type t_type
     W_type e_type x_type square_type) as center_type.
   pose proof (pull_typed Sigma Gamma E S X p t registry E_type S_type X_type p_type t_type) as U_type.
-  destruct (pull_second_projection_and_cell_typed Sigma Gamma E S X p t registry E_type S_type X_type p_type t_type)
-    as [base_type _].
-  pose proof (thenm_typed Sigma Gamma W U S center base W_type U_type S_type center_type base_type) as center_base_type.
+  pose proof (thenm_typed Sigma Gamma W U Z center q W_type U_type Z_type center_type q_type) as center_image_type.
   pose proof (pullback_cone_center_computation_typed Sigma Gamma registry E_type S_type X_type p_type t_type
     W_type e_type x_type square_type) as computed.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry computed)))
     as [center_path_type r_type].
-  pose proof (post_equation_typed Sigma Gamma W U S base center center center_path r pullback_cone_center_computation
-    W_type U_type S_type base_type center_type center_type center_path_type r_type computed) as post_eq.
-  pose proof (post_refl_typed Sigma Gamma W U S base center W_type U_type S_type base_type center_type) as post_r.
+  pose proof (post_equation_typed Sigma Gamma W U Z q center center center_path r pullback_cone_center_computation
+    W_type U_type Z_type q_type center_type center_type center_path_type r_type computed) as post_eq.
+  pose proof (post_refl_typed Sigma Gamma W U Z q center W_type U_type Z_type q_type center_type) as post_r.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry post_eq)))
     as [a0_type b0_type].
-  pose proof (unary_map_refl_typed Sigma Gamma W S center_base W_type S_type center_base_type) as c0_type.
-  exact (PullbackConeComparison.square_chain_typed Sigma Gamma W S center_base center_base a0 b0 c0 _ _
-    W_type S_type center_base_type center_base_type a0_type b0_type c0_type post_eq post_r).
+  pose proof (unary_map_refl_typed Sigma Gamma W Z (center_image Z q) W_type Z_type center_image_type) as c0_type.
+  exact (PullbackConeComparison.square_chain_typed Sigma Gamma W Z (center_image Z q) (center_image Z q) (image_path Z q) (image_of_reflexivity Z q) (image_reflexivity Z q) _ _
+    W_type Z_type center_image_type center_image_type a0_type b0_type c0_type post_eq post_r).
 Qed.
+
 End Computation.

@@ -3,9 +3,9 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import AmbientOperationFormation CarrierSourceFormation ConeSubstitution
   LiftCarrierFormation LiftRenaming MorphismTelescopeFormation OrdinaryMorphismFormation
-  RecordedSignatureSyntax RenamingSound RenamingSyntax RuleWidths SourceSubstitution SubstitutionJudgment
+  PasteSubstitution Presupposition RecordedSignatureSyntax RecordedSourceActions RenamingSound RenamingSyntax RuleWidths SourceSubstitution SubstitutionJudgment
   TypedRenaming.
-From CaTTExp.Derived Require Import LastCarrierUnits LastMapNaturality LastRelativeMapEquations.
+From CaTTExp.Derived Require Import LastCarrierUnits LastMapNaturality LastRelativeEquationAction LastRelativeMapEquations.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -173,6 +173,65 @@ Proof.
   unfold LastMapNaturality.first_structure, LastMapNaturality.first_morphism, LastMapNaturality.natural_width in comparison.
   fold k n m in comparison.
   apply comparison; try assumption; try (rewrite ?n_first, ?m_first; lia).
+  - replace (m - 1) with (total mor_size later) by (rewrite m_first; lia).
+    replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).
+    exact (last_first_carrier_identity later σ).
+  - exact (relative R F F_type).
+  - exact (relative X G G_type).
+Qed.
+Theorem last_relative_map_equation_naturality_typed Σ Γ σ R X p F G e :
+  definitions_ok Σ -> operation_entries es -> signature_over Σ Γ Last es ->
+  derivable Σ (j_args Γ σ (sg_ctx es)) ->
+  derivable Σ (j_tm Γ R star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT R X)) ->
+  let W := nth (n - 1) σ (v 0) in
+  derivable Σ (j_tm Γ (F[! σ]) (mapT W R)) ->
+  derivable Σ (j_tm Γ (G[! σ]) (mapT W X)) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) F (mapT (v (n - 1)) (wk n R))) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) G (mapT (v (n - 1)) (wk n X))) ->
+  derivable Σ (j_tm (sg_ctx es ++ Γ) e (eqm (v (n - 1)) (wk n X)
+    (thenm (v (n - 1)) (wk n R) (wk n X) F (wk n p)) G)) ->
+  derivable Σ (j_tm Γ (natural_last_map_equation P σ R X p F G e (gens P) (lifts P σ m))
+    (relative_map_equation_naturality_type W (gen P 0) R X (lft P σ 0) p
+      (F[! σ]) (F[! gens P]) (G[! σ]) (G[! gens P]) (e[! σ]) (e[! gens P])
+      (natural_last_map P σ (gens P) (lifts P σ m) R F)
+      (natural_last_map P σ (gens P) (lifts P σ m) X G))).
+Proof.
+  intros checked fragment signed source R_type X_type p_type W Fσ Gσ F_type G_type equation.
+  assert (σ_width : length σ = n) by (rewrite (arguments_length _ _ _ _ source), sg_ctx_length; reflexivity).
+  destruct (last_relative_map_frame_typed Σ Γ σ checked fragment signed source)
+    as (contract & lift_args & W_type & W' & h & relative).
+  pose proof (substitute_relative_term Σ Γ (sg_ctx es) σ e _ checked source equation) as source_eq.
+  rewrite subst_eqm, subst_thenm in source_eq.
+  rewrite <- σ_width in source_eq.
+  rewrite !SourceSubstitution.subst_args_cancel_wk in source_eq.
+  assert (first_source : (v (length σ - 1))[! σ] = W).
+  { change (nth (length σ - 1) σ (v (length σ - 1 - length σ)) = nth (n - 1) σ (v 0)).
+    rewrite σ_width. replace (n - 1 - n) with 0 by lia. reflexivity. }
+  rewrite first_source in source_eq.
+  pose proof (term_context _ _ _ _ h) as frame.
+  set (H := mor_ctx (wk_sg n P) (wks n σ) (vs 0 n) (wks n (one_mor Last es σ))).
+  assert (H_width : length H = m).
+  { unfold H, m. now rewrite mor_ctx_length, RuleWidths.wk_signature_mor_length. }
+  assert (shifted_frame : derivable Σ (j_ctx (H ++ (sg_ctx es ++ Γ)))) by (rewrite app_assoc; exact frame).
+  pose proof (weaken_typed_term_aligned Σ (sg_ctx es ++ Γ) H _ _ checked shifted_frame equation) as target_eq.
+  rewrite H_width, app_assoc in target_eq.
+  unfold wk_ty in target_eq. rewrite ren_ty_as_sub, subst_eqm, subst_thenm, <- !SourceSubstitution.wk_as_sub in target_eq.
+  rewrite !wk_add, (Nat.add_comm m n) in target_eq.
+  change (wk m (v (n - 1))) with (v (m + (n - 1))) in target_eq.
+  replace (m + (n - 1)) with (k - 1) in target_eq by (unfold k; rewrite n_first; lia).
+  pose proof (natural_last_map_equation_typed P σ R X p F G e Σ Γ (gens P) (lifts P σ m) checked) as comparison.
+  unfold LastRelativeEquationAction.W, LastRelativeEquationAction.n, LastRelativeEquationAction.m,
+    LastRelativeEquationAction.width, LastMapNaturality.first_structure, LastMapNaturality.first_morphism in comparison.
+  fold k n m in comparison. rewrite LiftRenaming.gens_length, LiftRenaming.lifts_length in comparison.
+  assert (generated : nth (n - 1) (gens P) (v 0) = gen P 0).
+  { replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).
+    exact (LastCarrierUnits.first_generated_carrier later). }
+  assert (lifted : nth (m - 1) (lifts P σ m) (v 0) = lft P σ 0).
+  { replace (m - 1) with (total mor_size later) by (rewrite m_first; lia).
+    exact (LastCarrierUnits.first_lift_carrier later σ). }
+  rewrite generated, lifted in comparison.
+  apply comparison; try assumption; try (rewrite ?n_first, ?m_first; lia); try reflexivity.
   - replace (m - 1) with (total mor_size later) by (rewrite m_first; lia).
     replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).
     exact (last_first_carrier_identity later σ).

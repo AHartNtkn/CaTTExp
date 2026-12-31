@@ -2,6 +2,7 @@
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Checker Require Import RecursiveSliceWitnesses.
+From CaTTExp.Facts Require Import FreeVariableTestsCorrect.
 From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders PlacesAmbientSyntax PlacesSound.
 From CaTTExp.Facts Require Import PullbackOriginComplete PullbackWitnesses SignatureProjectionTyping SignatureScope SliceWitnesses SourceMap SourceSubstitution StarCommaWitnesses.
 
@@ -281,7 +282,7 @@ Local Lemma fixed_step_checks_value_total previous fuel hid Z vis E :
   checked_value_total_b fuel previous hid Z E = true ->
   fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) E) = true.
 Proof.
-  intro total. unfold fixed_step. apply orb_true_iff. right.
+  intro total. rewrite fixed_step_eq. apply orb_true_iff. right.
   apply andb_true_iff. split.
   - apply over_last_iff. now exists E.
   - rewrite unwk_wk. now apply orb_true_iff; right.

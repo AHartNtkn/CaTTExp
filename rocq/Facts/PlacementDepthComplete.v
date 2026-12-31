@@ -1,6 +1,7 @@
 (* A production step has one smaller placement budget and a separate
    projection search with that budget. *)
 From Stdlib Require Import Lia.
+From CaTTExp.Facts Require Import FreeVariableTestsCorrect.
 From CaTTExp.Facts Require Import EntryChecks Equality PlaceChecks
   PlacementBaseTransport PlacementCheckSteps PlacementDepth PlacementDepthInterface PlacementSliceBounds
   PlacesAmbientFamilies
@@ -51,14 +52,14 @@ Local Lemma fixed_bound_step vis hid bz t :
 Proof.
   intros valid enough. change (fixed_step (checks_at n) n vis hid bz t = true).
   destruct valid as [vis hid bz t ambient |vis hid Z N E p source|vis hid Z].
-  - unfold fixed_step. apply orb_true_iff. left. now apply over_last_iff.
-  - unfold fixed_step. apply orb_true_iff. right. apply andb_true_iff. split.
+  - rewrite fixed_step_eq. apply orb_true_iff. left. now apply over_last_iff.
+  - rewrite fixed_step_eq. apply orb_true_iff. right. apply andb_true_iff. split.
     + apply over_last_iff. now exists E.
     + rewrite unwk_wk. apply orb_true_iff. right.
       eapply checked_value_total_checks_origin; [apply checks_at_sound|].
       eapply (origin n previous); [exact source|].
       unfold fixed_fuel in enough. rewrite tm_depth_wk in enough. placement_fuel_inequality.
-  - unfold fixed_step. apply orb_true_iff. right. apply andb_true_iff. split.
+  - rewrite fixed_step_eq. apply orb_true_iff. right. apply andb_true_iff. split.
     + apply over_last_iff. now exists (core Z).
     + rewrite unwk_wk. apply orb_true_iff. left. now apply eqtm_eq.
 Qed.

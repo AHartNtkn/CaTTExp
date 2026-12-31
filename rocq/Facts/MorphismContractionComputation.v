@@ -69,66 +69,145 @@ Proof.
   - now apply gen_C_without_identity.
 Qed.
 
-Local Definition identity_component d es e j σ ones :=
+Local Lemma wks_as_sub n args : wks n args = sub_args (fun i => var (n + i)) args.
+Proof. unfold wks, sub_args. now apply map_ext, wk_as_sub. Qed.
+
+Local Lemma wks_gens n P : wks n (gens P) = gens (wk_sg n P).
+Proof.
+  rewrite wks_as_sub, ConeSubstitution.wk_sg_as_sub.
+  apply LiftRenaming.gens_substitution.
+Qed.
+
+(* A generic argument list can be weakened by shifting its signature once.
+   Removing the newest arguments preserves that representation. *)
+Record morphism_arguments := MorphismArguments {
+  argument_terms : list tm;
+  generator_origin : option (sg * nat)
+}.
+
+Local Definition weaken_arguments args n :=
+  match generator_origin args with
+  | Some (P, removed) => skipn removed (gens (wk_sg n P))
+  | None => wks n (argument_terms args)
+  end.
+
+Local Definition argument_weakenings_correct args :=
+  forall n, weaken_arguments args n = wks n (argument_terms args).
+
+Local Definition plain_arguments ts := MorphismArguments ts None.
+Local Definition generator_arguments P := MorphismArguments (gens P) (Some (P, 0)).
+
+Local Definition skip_arguments removed args :=
+  MorphismArguments (skipn removed (argument_terms args))
+    (option_map (fun '(P, n) => (P, removed + n)) (generator_origin args)).
+
+Local Lemma plain_arguments_correct ts : argument_weakenings_correct (plain_arguments ts).
+Proof. intro n. reflexivity. Qed.
+
+Local Lemma generator_arguments_correct P : argument_weakenings_correct (generator_arguments P).
+Proof. intro n. symmetry. apply wks_gens. Qed.
+
+Local Lemma skip_arguments_correct removed args :
+  argument_weakenings_correct args -> argument_weakenings_correct (skip_arguments removed args).
+Proof.
+  destruct args as [ts [[P offset]|]]; intros correct n; [|reflexivity].
+  specialize (correct n).
+  cbn [weaken_arguments skip_arguments generator_origin argument_terms option_map] in *.
+  rewrite <- skipn_skipn, correct. apply skipn_map.
+Qed.
+
+Local Definition shared_gen_C d es a args ones :=
+  let n := total entry_size es in
+  let m := total mor_size es in
+  let K := n + m in
+  ty_of (hom_of (along self_pull d (entries (wk_sg K (Sg d es)))
+    (wk_atom n K a) (weaken_arguments args K) (vs m n) (vs 0 m) (wks K ones) (var 0))).
+
+Local Lemma shared_gen_C_eq d es a args ones :
+  argument_weakenings_correct args ->
+  shared_gen_C d es a args (motive_identities a ones) =
+    gen_C self_pull d es a (argument_terms args) (ones tt).
+Proof.
+  intro correct. rewrite <- gen_C_motive_identities.
+  unfold shared_gen_C, gen_C. cbn zeta.
+  now rewrite correct.
+Qed.
+
+Local Definition identity_component d es e j args ones :=
+  let σ := argument_terms args in
   match e with
   | carrier | el _ _ => one_comp d es e j σ ones
   | _ =>
       let k := entry_size e - j in
       let prefix := cut e j es in
       let a := Atom (part_ty es e j) (part_sources es e j) in
-      let σ' := skipn k σ in
+      let earlier := skip_arguments k args in
+      let σ' := argument_terms earlier in
       let x := nth (k - 1) σ (var 0) in
       conb (ordinary_motive (eMor (Sg d prefix) σ'))
-        (gen_C self_pull d prefix a σ' (motive_identities a (fun _ => ones)))
+        (shared_gen_C d prefix a earlier (motive_identities a (fun _ => ones)))
         (point_of self_pull d prefix a σ' ones x)
   end.
 
-Local Lemma identity_component_eq d es e j σ ones :
-  identity_component d es e j σ ones = one_comp d es e j σ ones.
+Local Lemma identity_component_eq d es e j args ones :
+  argument_weakenings_correct args ->
+  identity_component d es e j args ones = one_comp d es e j (argument_terms args) ones.
 Proof.
-  destruct e; cbn [identity_component one_comp one_at];
-    try rewrite gen_C_motive_identities; reflexivity.
+  intro correct. destruct e; cbn [identity_component one_comp].
+  1,3: reflexivity.
+  all: rewrite shared_gen_C_eq by now apply skip_arguments_correct.
+  all: cbn [argument_terms skip_arguments]; reflexivity.
 Qed.
 
-Local Lemma fold_identity_components d es e σ js ones :
-  fold_left (fun acc j => identity_component d es e j σ acc :: acc) js ones =
-  fold_left (fun acc j => one_comp d es e j σ acc :: acc) js ones.
+Local Lemma fold_identity_components d es e args js ones :
+  argument_weakenings_correct args ->
+  fold_left (fun acc j => identity_component d es e j args acc :: acc) js ones =
+  fold_left (fun acc j => one_comp d es e j (argument_terms args) acc :: acc) js ones.
 Proof.
-  revert ones. induction js as [|j js IH]; intro ones; cbn [fold_left]; [reflexivity|].
-  transitivity (fold_left (fun acc k => identity_component d es e k σ acc :: acc) js
-    (one_comp d es e j σ ones :: ones)).
+  intro correct. revert ones. induction js as [|j js IH]; intro ones; cbn [fold_left]; [reflexivity|].
+  transitivity (fold_left (fun acc k => identity_component d es e k args acc :: acc) js
+    (one_comp d es e j (argument_terms args) ones :: ones)).
   - exact (f_equal (fun t =>
-      fold_left (fun acc k => identity_component d es e k σ acc :: acc) js (t :: ones))
-      (identity_component_eq d es e j σ ones)).
+      fold_left (fun acc k => identity_component d es e k args acc :: acc) js (t :: ones))
+      (identity_component_eq d es e j args ones correct)).
   - apply IH.
 Qed.
 
-Local Fixpoint contraction_identities d es σ :=
+Local Fixpoint shared_identities d es args :=
   match es with
   | [] => []
   | e :: rest =>
-      let earlier := contraction_identities d rest (skipn (entry_size e) σ) in
+      let earlier := shared_identities d rest (skip_arguments (entry_size e) args) in
       match e with
       | el _ _ =>
-          let '(X, E, p) := el_at rest σ in
+          let '(X, E, p) := el_at rest (argument_terms args) in
           let '(l, r) := compute_self_pull E X p in
           r :: l :: swap_one E X p :: id_ob E :: earlier
-      | _ => fold_left (fun acc j => identity_component d rest e j σ acc :: acc)
+      | _ => fold_left (fun acc j => identity_component d rest e j args acc :: acc)
           (seq 0 (mor_size e)) earlier
       end
   end.
 
-Local Lemma contraction_identities_eq d es σ :
-  contraction_identities d es σ = one_mor d es σ.
+Local Lemma shared_identities_eq d es args :
+  argument_weakenings_correct args ->
+  shared_identities d es args = one_mor d es (argument_terms args).
 Proof.
-  revert σ. induction es as [|e rest IH]; intro σ; [reflexivity|].
-  cbn [contraction_identities one_mor]. rewrite IH. destruct e.
-  all: try lazymatch goal with |- fold_left _ _ _ = fold_left _ _ _ => apply fold_identity_components end.
-  destruct (el_at rest σ) as [[X E] p] eqn:components.
+  revert args. induction es as [|e rest IH]; intros args correct; [reflexivity|].
+  cbn [shared_identities one_mor]. rewrite IH by now apply skip_arguments_correct.
+  destruct e.
+  all: try lazymatch goal with
+    |- fold_left _ _ _ = fold_left _ _ _ => now apply fold_identity_components end.
+  destruct (el_at rest (argument_terms args)) as [[X E] p] eqn:components.
   rewrite compute_self_pull_eq.
   cbn [mor_size seq fold_left one_comp]. rewrite components.
   now destruct (self_pull E X p).
 Qed.
+
+Local Definition contraction_identities d es σ := shared_identities d es (plain_arguments σ).
+
+Local Lemma contraction_identities_eq d es σ :
+  contraction_identities d es σ = one_mor d es σ.
+Proof. apply shared_identities_eq, plain_arguments_correct. Qed.
 
 Local Definition delayed_object_source d es σ (h : list suspended_term) t :=
   match source_comp_index es t with
@@ -182,51 +261,61 @@ Proof.
   apply map_ext, delayed_source_eq.
 Qed.
 
-Local Definition delayed_component d es e j σ τ h ones :=
+Local Definition delayed_component d es e j args τ h ones :=
+  let σ := argument_terms args in
   match e with
   | carrier | el _ _ => comp_ty d es e j σ τ h []
   | _ =>
       let k := entry_size e - j in
       let prefix := cut e j es in
       let a := Atom (part_ty es e j) (part_sources es e j) in
-      let σ' := skipn k σ in let τ' := skipn k τ in
+      let earlier := skip_arguments k args in
+      let σ' := argument_terms earlier in let τ' := skipn k τ in
       let x := nth (k - 1) σ (var 0) in let y := nth (k - 1) τ (var 0) in
       let needed := motive_identities a (fun _ => map force_term ones) in
       let R := along self_pull d prefix a σ' τ' h needed y in
       let from := con (ordinary_motive (eMor (Sg d prefix) σ'))
-        (gen_C self_pull d prefix a σ' needed) (delayed_point d prefix a σ' ones x) (h ++ τ') in
+        (shared_gen_C d prefix a earlier needed) (delayed_point d prefix a σ' ones x) (h ++ τ') in
       eqT (ty_of (hom_of R)) from (term R)
   end.
 
-Local Lemma delayed_component_eq d es e j σ τ h ones :
-  delayed_component d es e j σ τ h ones = comp_ty d es e j σ τ h (map force_term ones).
+Local Lemma delayed_component_eq d es e j args τ h ones :
+  argument_weakenings_correct args ->
+  delayed_component d es e j args τ h ones =
+    comp_ty d es e j (argument_terms args) τ h (map force_term ones).
 Proof.
-  destruct e; cbn [delayed_component comp_ty comp_at carried];
-    try rewrite along_motive_identities, gen_C_motive_identities, delayed_point_eq; reflexivity.
+  intro correct. destruct e; cbn [delayed_component comp_ty comp_at carried].
+  1,3: reflexivity.
+  all: rewrite along_motive_identities, delayed_point_eq.
+  all: rewrite shared_gen_C_eq by now apply skip_arguments_correct.
+  all: cbn [argument_terms skip_arguments]; reflexivity.
 Qed.
 
-Local Fixpoint delayed_morphism_type d es i σ τ h ones : ty :=
+Local Fixpoint delayed_morphism_type d es i args τ h ones : ty :=
   match es with
   | [] => star
   | e :: rest =>
       let m := total mor_size rest in
       if m <=? i then
-        let j := i - m in delayed_component d rest e j σ τ h (skipn (mor_size e - j) ones)
+        let j := i - m in delayed_component d rest e j args τ h (skipn (mor_size e - j) ones)
       else delayed_morphism_type d rest i
-        (skipn (entry_size e) σ) (skipn (entry_size e) τ) h (skipn (mor_size e) ones)
+        (skip_arguments (entry_size e) args) (skipn (entry_size e) τ) h (skipn (mor_size e) ones)
   end.
 
-Local Lemma delayed_morphism_type_eq d es i σ τ h ones :
-  delayed_morphism_type d es i σ τ h ones = mor_ty d es i σ τ h (map force_term ones).
+Local Lemma delayed_morphism_type_eq d es i args τ h ones :
+  argument_weakenings_correct args ->
+  delayed_morphism_type d es i args τ h ones =
+    mor_ty d es i (argument_terms args) τ h (map force_term ones).
 Proof.
-  revert σ τ ones. induction es as [|e rest IH]; intros σ τ ones; [reflexivity|].
+  revert args τ ones. induction es as [|e rest IH]; intros args τ ones correct; [reflexivity|].
   cbn [delayed_morphism_type mor_ty].
-  destruct (total mor_size rest <=? i); rewrite skipn_map;
-    [apply delayed_component_eq|apply IH].
+  destruct (total mor_size rest <=? i); rewrite skipn_map.
+  - now apply delayed_component_eq.
+  - apply IH. now apply skip_arguments_correct.
 Qed.
 
 Local Definition delayed_morphism_context P σ τ ones n :=
-  map (fun i => delayed_morphism_type (dir_of P) (entries (wk_sg i P)) i (wks i σ) (wks i τ)
+  map (fun i => delayed_morphism_type (dir_of P) (entries (wk_sg i P)) i (plain_arguments (wks i σ)) (wks i τ)
     (vs 0 i) (map (fun t => delay_term (fun _ => wk (i + n) t)) ones)) (rev (seq 0 (sg_mor P))).
 
 Local Lemma delayed_morphism_context_eq P σ τ ones n :
@@ -234,7 +323,8 @@ Local Lemma delayed_morphism_context_eq P σ τ ones n :
 Proof.
   unfold delayed_morphism_context, mor_ctx. apply map_ext. intro i.
   destruct P as [d es].
-  rewrite delayed_morphism_type_eq.
+  rewrite delayed_morphism_type_eq by apply plain_arguments_correct.
+  cbn [argument_terms plain_arguments].
   unfold wks. rewrite !map_map. f_equal. apply map_ext.
   intro t. change (wk (i + n) t = wk i (wk n t)). symmetry. apply wk_add.
 Qed.
@@ -254,15 +344,6 @@ Qed.
 
 Local Lemma wks_add a b args : wks a (wks b args) = wks (a + b) args.
 Proof. unfold wks. rewrite map_map. apply map_ext, wk_add. Qed.
-
-Local Lemma wks_as_sub n args : wks n args = sub_args (fun i => var (n + i)) args.
-Proof. unfold wks, sub_args. now apply map_ext, wk_as_sub. Qed.
-
-Local Lemma wks_gens n P : wks n (gens P) = gens (wk_sg n P).
-Proof.
-  rewrite wks_as_sub, ConeSubstitution.wk_sg_as_sub.
-  apply LiftRenaming.gens_substitution.
-Qed.
 
 Local Lemma wk_sg_dir n P : dir_of (wk_sg n P) = dir_of P.
 Proof. now destruct P. Qed.
@@ -299,10 +380,10 @@ Local Definition rebuilt_morphism_context P σ τ n :=
   let generic_target := (n =? 0) && leqb eqtm τ (gens P) in
   map (fun i =>
     let scoped := wk_sg (i + n) P in
-    let source := if generic_source then gens scoped else wks (i + n) σ in
+    let source := if generic_source then generator_arguments scoped else plain_arguments (wks (i + n) σ) in
     let target := if generic_target then gens scoped else wks i τ in
     let identities := delay_identities
-      (fun _ => contraction_identities (dir_of P) (entries scoped) source) in
+      (fun _ => shared_identities (dir_of P) (entries scoped) source) in
     delayed_morphism_type (dir_of P) (entries scoped) i source target (vs 0 i)
       (map (fun j => delay_term (fun _ => nth j (force_identities identities) (var 0)))
         (seq 0 (sg_mor P))))
@@ -329,10 +410,15 @@ Proof.
   unfold rebuilt_morphism_context, delayed_morphism_context.
   rewrite RuleWidths.wk_signature_mor_length.
   assert (source : forall i,
-    (if leqb eqtm σ (gens P) then gens (wk_sg (i + n) P) else wks (i + n) σ) =
+    argument_terms
+      (if leqb eqtm σ (gens P) then generator_arguments (wk_sg (i + n) P) else plain_arguments (wks (i + n) σ)) =
     wks (i + n) σ).
   { intro i. destruct (leqb eqtm σ (gens P)) eqn:same; [|reflexivity].
     apply (Logic.proj1 (leqb_eq _ eqtm_eq _ _)) in same as ->. symmetry. apply wks_gens. }
+  assert (shifts : forall i,
+    argument_weakenings_correct
+      (if leqb eqtm σ (gens P) then generator_arguments (wk_sg (i + n) P) else plain_arguments (wks (i + n) σ))).
+  { intro i. destruct (leqb eqtm σ (gens P)); [apply generator_arguments_correct|apply plain_arguments_correct]. }
   assert (target : forall i,
     (if (n =? 0) && leqb eqtm τ (gens P) then gens (wk_sg (i + n) P) else wks i τ) =
     wks i τ).
@@ -341,8 +427,12 @@ Proof.
     destruct (leqb eqtm τ (gens P)) eqn:same; [|reflexivity].
     apply (Logic.proj1 (leqb_eq _ eqtm_eq _ _)) in same as ->. symmetry. apply wks_gens. }
   apply map_ext. intro i.
-  rewrite source, target, !delayed_morphism_type_eq, wk_sg_add, wks_add, wk_sg_dir.
+  rewrite target, !delayed_morphism_type_eq by first [apply shifts | apply plain_arguments_correct].
+  rewrite shared_identities_eq by apply shifts.
+  rewrite !source. cbn [argument_terms plain_arguments].
+  rewrite wk_sg_add, wks_add, wk_sg_dir.
   f_equal. rewrite !map_map.
+  rewrite <- contraction_identities_eq.
   set (identities := contraction_identities (dir_of P) (entries (wk_sg (i + n) P)) (wks (i + n) σ)).
   change (map (fun j => nth j identities (var 0)) (seq 0 (sg_mor P)) =
     wks (i + n) (contraction_identities (dir_of P) (entries P) σ)).
@@ -377,7 +467,9 @@ Proof.
   - now rewrite delayed_morphism_context_eq, wks_zero, contraction_identities_eq.
 Qed.
 
-Definition compute_contraction Γ E :=
+Local Definition compute_contraction_with {A}
+    (package : list judgment -> (unit -> nat) -> (unit -> list ty) -> (unit -> list tm) ->
+      (list ty -> ty -> judgment) -> A) Γ E :=
   match E with
   | eLift P s =>
       let Δ := sg_ctx (entries P) in
@@ -385,27 +477,82 @@ Definition compute_contraction Γ E :=
       let u := gens P in
       let '(σ, τ) := match d with First => (u, s) | Last => (s, u) end in
       option_map (fun ps =>
-        Contraction (j_side (s_signature P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
-          (computed_lift_context P σ τ) (lifts P s (sg_mor P))
-          (fun C => j_side (s_maps C))) (shared_subst_ok Γ s Δ)
+        package (j_side (s_signature P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
+          (fun _ => sg_mor P) (fun _ => computed_lift_context P σ τ) (fun _ => lifts P s (sg_mor P))
+          (fun _ C => j_side (s_maps C))) (shared_subst_ok Γ s Δ)
   | eMor P s =>
       let Δ := sg_ctx (entries P) in
       option_map (fun ps =>
         let n := sg_size P in
-        let ones := contraction_identities (dir_of P) (entries P) s in
-        let types :=
+        let ones := delay_identities (fun _ => contraction_identities (dir_of P) (entries P) s) in
+        let types _ :=
           if any_signature_depth_b P then rebuilt_morphism_context P s (vs 0 n) n
-          else delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) ones n in
-        let E := types ++ Δ in
-        Contraction (j_side (s_any P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
-          E (ones ++ s) (fun C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
-  | _ => contracts_to Γ E
+          else delayed_morphism_context (wk_sg n P) (wks n s) (vs 0 n) (force_identities ones) n in
+        package (j_side (s_any P) :: (j_ctx (Δ ++ Γ) :: entry_premises Γ (entries P)) ++ ps)
+          (fun _ => sg_mor P + length Δ) (fun _ => types tt ++ Δ) (fun _ => force_identities ones ++ s)
+          (fun E C => j_natural (E ++ Γ) P C no_families)) (shared_subst_ok Γ s Δ)
+  | _ => option_map (fun K =>
+      package (premises K) (fun _ => length (telescope K)) (fun _ => telescope K) (fun _ => point_ K)
+        (fun _ => condition K)) (contracts_to Γ E)
   end.
+
+Definition compute_contraction Γ E :=
+  compute_contraction_with (fun ps _ types point condition =>
+    let telescope := types tt in Contraction ps telescope (point tt) (condition telescope)) Γ E.
+
+CoInductive suspended_telescope := suspend_telescope (types : list ty).
+
+Local CoFixpoint delay_telescope (make : unit -> list ty) : suspended_telescope :=
+  suspend_telescope (make tt).
+
+Definition force_telescope ts :=
+  match ts with suspend_telescope types => types end.
+
+Definition force_contraction_point := force_identities.
+
+Definition prepare_contraction Γ E :=
+  compute_contraction_with (fun ps width types point _ =>
+    (ps, width tt, delay_telescope types, delay_identities point)) Γ E.
+
+Local Lemma delayed_morphism_context_width P σ τ ones n :
+  length (delayed_morphism_context P σ τ ones n) = sg_mor P.
+Proof. unfold delayed_morphism_context. now rewrite length_map, length_rev, length_seq. Qed.
+
+Local Lemma rebuilt_morphism_context_width P σ τ n :
+  length (rebuilt_morphism_context P σ τ n) = sg_mor P.
+Proof. unfold rebuilt_morphism_context. now rewrite length_map, length_rev, length_seq. Qed.
+
+Local Lemma computed_lift_context_width P σ τ :
+  length (computed_lift_context P σ τ) = sg_mor P.
+Proof.
+  unfold computed_lift_context. destruct (first_or_last_depth_b P).
+  - apply rebuilt_morphism_context_width.
+  - apply delayed_morphism_context_width.
+Qed.
+
+Lemma prepare_contraction_eq Γ E :
+  prepare_contraction Γ E = option_map (fun K =>
+    (premises K, length (telescope K), delay_telescope (fun _ => telescope K),
+      delay_identities (fun _ => point_ K))) (compute_contraction Γ E).
+Proof.
+  destruct E as [|P s|P s| | ];
+    cbn [prepare_contraction compute_contraction compute_contraction_with];
+    try solve [now destruct contracts_to as [[ps types point condition]|]].
+  - destruct (dir_of P); destruct (shared_subst_ok Γ s (sg_ctx (entries P)));
+      cbn [option_map premises telescope point_]; try reflexivity.
+    all: now rewrite computed_lift_context_width.
+  - destruct (shared_subst_ok Γ s (sg_ctx (entries P)));
+      cbn [option_map premises telescope point_]; [|reflexivity].
+    rewrite length_app. destruct (any_signature_depth_b P).
+    + now rewrite rebuilt_morphism_context_width.
+    + now rewrite delayed_morphism_context_width, RuleWidths.wk_signature_mor_length.
+Qed.
 
 Lemma compute_contraction_eq Γ E : compute_contraction Γ E = contracts_to Γ E.
 Proof.
-  destruct E as [|P args|P args| | ]; try reflexivity.
-  - cbn [compute_contraction contracts_to sg_ok]. rewrite shared_subst_ok_eq.
+  destruct E as [|P args|P args| | ];
+    try solve [cbn [compute_contraction compute_contraction_with]; now destruct contracts_to as [[ps types point condition]|]].
+  - cbn [compute_contraction compute_contraction_with contracts_to sg_ok]. rewrite shared_subst_ok_eq.
     destruct (subst_ok Γ args (sg_ctx (entries P))) as [ps|] eqn:checked;
       destruct (dir_of P) eqn:direction; cbn [option_map]; try reflexivity.
     + rewrite (computed_lift_context_eq P (gens P) args (LiftRenaming.gens_length P)).
@@ -413,9 +560,9 @@ Proof.
     + apply subst_ok_length in checked. rewrite sg_ctx_length in checked.
       rewrite (computed_lift_context_eq P args (gens P) checked).
       now rewrite direction.
-  - cbn [compute_contraction contracts_to sg_ok]. rewrite shared_subst_ok_eq.
+  - cbn [compute_contraction compute_contraction_with contracts_to sg_ok]. rewrite shared_subst_ok_eq.
     destruct (subst_ok Γ args (sg_ctx (entries P))) as [ps|] eqn:checked; [|reflexivity].
-    cbn [option_map]. apply subst_ok_length in checked. rewrite sg_ctx_length in checked.
+    cbn [option_map force_identities]. apply subst_ok_length in checked. rewrite sg_ctx_length in checked.
     destruct (any_signature_depth_b P) eqn:placement.
     + apply any_signature_depth_b_spec in placement.
       destruct (any_signature_entries _ placement) as [bz placed].
@@ -426,7 +573,7 @@ Qed.
 
 
 Local Definition preceding_identities d es e j σ :=
-  fold_left (fun acc k => identity_component d es e k σ acc :: acc)
+  fold_left (fun acc k => identity_component d es e k (plain_arguments σ) acc :: acc)
     (seq 0 (Nat.min j (mor_size e)))
     (contraction_identities d es (skipn (entry_size e) σ)).
 
@@ -434,7 +581,7 @@ Local Lemma preceding_identities_eq d es e j σ :
   preceding_identities d es e j σ =
   skipn (mor_size e - j) (one_mor d (e :: es) σ).
 Proof.
-  unfold preceding_identities. rewrite contraction_identities_eq, fold_identity_components.
+  unfold preceding_identities. rewrite contraction_identities_eq, fold_identity_components by apply plain_arguments_correct.
   set (used := Nat.min j (mor_size e)).
   set (unused := mor_size e - j).
   assert (used + unused = mor_size e) as split_width by (unfold used, unused; lia).
@@ -460,7 +607,7 @@ Fixpoint compute_lift_type d es i σ τ h : ty :=
             field_component d rest A r (tl σ) (tl τ) h (hd (var 0) σ) (hd (var 0) τ)
         | _, _ =>
             let ones := preceding_identities d rest e j σ in
-            delayed_component d rest e j σ τ h (map (fun t => delay_term (fun _ => t)) ones)
+            delayed_component d rest e j (plain_arguments σ) τ h (map (fun t => delay_term (fun _ => t)) ones)
         end
       else compute_lift_type d rest i (skipn (entry_size e) σ) (skipn (entry_size e) τ) h
   end.
@@ -471,10 +618,10 @@ Proof.
   revert σ τ. induction es as [|e rest IH]; intros σ τ; [reflexivity|].
   cbn [compute_lift_type mor_ty]. destruct (total mor_size rest <=? i).
   - assert (fallback : forall e j,
-        delayed_component d rest e j σ τ h
+        delayed_component d rest e j (plain_arguments σ) τ h
           (map (fun t => delay_term (fun _ => t)) (preceding_identities d rest e j σ)) =
         comp_ty d rest e j σ τ h (skipn (mor_size e - j) (one_mor d (e :: rest) σ))).
-    { intros e' j. rewrite delayed_component_eq, map_map. cbn [force_term].
+    { intros e' j. rewrite delayed_component_eq, map_map by apply plain_arguments_correct. cbn [force_term].
       now rewrite map_id, preceding_identities_eq. }
     destruct e; cbv beta iota zeta.
     all: try lazymatch goal with

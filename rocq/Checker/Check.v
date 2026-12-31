@@ -3,7 +3,7 @@
    Facts/NaturalityPremises.v validates the returned naturality premises.
    The kernel relation [derivable] defines derivability. *)
 From CaTTExp.Checker Require Export RecursiveSliceWitnesses.
-From CaTTExp.Checker Require Import CoherenceChoices.
+From CaTTExp.Checker Require Import CoherenceChoices FreeVariableTests.
 
 Section CheckStep.
 Context (previous : signature_checks) (projection_fuel : nat).
@@ -15,11 +15,11 @@ Definition cov_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
       match bz with None => check_placed previous m vis hid (Some top) P | Some _ => false end) | _ => false end.
 
 Definition fixed_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
-  over_last (total entry_size (vis ++ hid)) t ||
+  fast_over_last (total entry_size (vis ++ hid)) t ||
   match bz with
   | Some Z =>
       let width := total entry_size vis in
-      over_last width t &&
+      fast_over_last width t &&
       let E := unwk width t in
       (eqtm E (core Z) || checked_value_total_b projection_fuel previous hid Z E)
   | None => false

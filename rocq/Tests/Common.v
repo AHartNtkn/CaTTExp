@@ -23,16 +23,18 @@ Definition gens_ok Γ P := map (fun i => T Γ (gen P i)) (seq 0 (sg_size P)).
 Definition lifts_ok Γ P s := map (fun i => T Γ (lft P s i)) (seq 0 (sg_mor P)).
 (* The contraction point uses the same types as the rule. Delay each
    instantiation until its test is selected. *)
-Local Definition contraction_point_test Γ K i : test :=
-  fun _ => Check_judgment (j_tm Γ (nth i (point_ K) (v 0))
-    (shared_sub_ty (skipn (S i) (point_ K)) (nth i (telescope K) star))).
+Local Definition contraction_point_test Γ types terms i : test :=
+  fun _ =>
+    let points := force_contraction_point terms in
+    Check_judgment (j_tm Γ (nth i points (v 0))
+      (shared_sub_ty (skipn (S i) points) (nth i (force_telescope types) star))).
 
 Definition contraction_ok Γ E :=
-  match compute_contraction Γ E with
+  match prepare_contraction Γ E with
   | None => [J (j_tm [] (v 0) star)]
-  | Some K =>
-      map J (premises K) ++ context_ok (telescope K ++ Γ) ::
-      map (contraction_point_test Γ K) (rev (seq 0 (length (telescope K))))
+  | Some (ps, width, types, terms) =>
+      map J ps ++ (fun _ => Check_judgment (j_ctx (force_telescope types ++ Γ))) ::
+      map (contraction_point_test Γ types terms) (rev (seq 0 width))
   end.
 
 Lemma contraction_ok_eq Γ E :
@@ -47,7 +49,8 @@ Lemma contraction_ok_eq Γ E :
   end.
 Proof.
   unfold contraction_ok.
-  rewrite compute_contraction_eq. destruct contracts_to as [K|]; [|reflexivity].
+  rewrite prepare_contraction_eq, compute_contraction_eq.
+  destruct contracts_to as [K|]; [|reflexivity]. cbn [option_map].
   f_equal. f_equal. apply map_ext. intro i.
   change (J (j_tm Γ (nth i (point_ K) (v 0))
             (shared_sub_ty (skipn (S i) (point_ K)) (nth i (telescope K) star))) =

@@ -2,6 +2,7 @@
 From CaTTExp.Kernel Require Import Syntax.
 From CaTTExp.Kernel Require Import Places.
 From CaTTExp.Checker Require Import PullbackWitnesses.
+From CaTTExp.Facts Require Import FreeVariableTestsCorrect.
 From CaTTExp.Facts Require Import Equality PlaceChecks PlaceDecoders SignatureScope SourceSubstitution.
 
 Local Lemma exact_value_origin_sound N E p w w' :
@@ -213,7 +214,7 @@ Lemma fixed_step_sound previous fuel :
   signature_checks_sound previous ->
   forall vis hid bz t, fixed_step previous fuel vis hid bz t = true -> fixed vis hid bz t.
 Proof.
-  intros sound vis hid bz t. unfold fixed_step. rewrite orb_true_iff.
+  intros sound vis hid bz t. rewrite fixed_step_eq. rewrite orb_true_iff.
   intros [over|relative].
   - apply fixed_over. now apply over_last_sound.
   - destruct bz as [Z|]; [|discriminate].

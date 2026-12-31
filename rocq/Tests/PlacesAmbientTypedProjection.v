@@ -1,6 +1,6 @@
 (* A displayed ambient map supplies the projection of its source. *)
 From CaTTExp.Checker Require Import Check SliceWitnesses RecursiveSliceWitnesses.
-From CaTTExp.Facts Require Import CoreFormation DemandedProjectionProvenance Equality PlaceChecks Presupposition ProductProjectionTyping
+From CaTTExp.Facts Require Import CoreFormation DemandedProjectionProvenance Equality FreeVariableTestsCorrect PlaceChecks Presupposition ProductProjectionTyping
   SignatureScope SliceWitnesses SourceMap SourceSubstitution StructureSourceWeakening TypedRenaming.
 From CaTTExp.Facts Require Import PlacesAmbientOrdinaryComma PullbackOriginComplete PullbackWitnesses
   SliceProjectionSteps.
@@ -631,7 +631,7 @@ Proof.
   - exists 1. intros [|fuel] enough; [now inversion enough|].
     change (fixed_step (checks_at fuel) fuel nested_value_carrier_prefix hidden_pull_entries
       (Some hidden_pull_carrier) (wk 2 (core hidden_pull_carrier)) = true).
-    unfold fixed_step. apply orb_true_iff. right. apply andb_true_iff. split.
+    rewrite fixed_step_eq. apply orb_true_iff. right. apply andb_true_iff. split.
     + apply over_last_iff. now exists (core hidden_pull_carrier).
     + rewrite unwk_wk. apply orb_true_iff. left. now apply eqtm_eq.
 Qed.

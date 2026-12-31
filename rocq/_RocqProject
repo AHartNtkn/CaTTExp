@@ -38,6 +38,7 @@ Checker/CellSearch.v
 Checker/Decide.v
 Checker/CoherenceEvalRank.v
 Checker/SignatureChecks.v
+Checker/FreeVariableTests.v
 Checker/Check.v
 Checker/SliceWitnesses.v
 Checker/PullbackWitnesses.v
@@ -77,6 +78,7 @@ Facts/MapCompleteness.v
 Facts/PacketChecks.v
 Facts/PastingChecks.v
 Facts/PlaceChecks.v
+Facts/FreeVariableTestsCorrect.v
 Facts/PlaceDecoders.v
 Facts/PlacesSound.v
 Facts/Presupposition.v

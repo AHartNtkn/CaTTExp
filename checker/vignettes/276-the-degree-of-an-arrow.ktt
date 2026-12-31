@@ -8,7 +8,7 @@ import "275-maps-out-of-a-product-with-two-points.ktt"
 let NX_276 := nX(TWO, tw1)
 let NZ_276 := nz(TWO, tw1)
 let NA_276 := na(TWO, tw1)
-let NM := nm(TWO, tw1)
+let NM := nm_245(TWO, tw1)
 let NP_276 := np(TWO, tw1)
 let NE_276 := nfE(TWO, tw1)
 let zv_276 (V : *) : V -> NX_276 := comp(bang(V), NZ_276)

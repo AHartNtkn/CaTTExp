@@ -19,40 +19,75 @@ Local Lemma orient_inputs_map {A B} sym (f : A -> B) xs :
   map f (orient_inputs sym xs) = orient_inputs sym (map f xs).
 Proof. destruct sym; cbn [orient_inputs]; [reflexivity|apply map_rev]. Qed.
 
-Section Substitution.
-Context (sym : pasting_symmetry) (f : nat -> tm).
+Section OperationFree.
+Context (head : nat -> Prop).
 
-Fixpoint orient_free_term_substitution t (free : operation_free t) {struct free} :
+Fixpoint operation_free_orientable t (free : operation_free t) {struct free} :
+  orientable_tm head t
+with operation_free_type_orientable A (free : operation_free_ty A) {struct free} :
+  orientable_ty head A.
+Proof.
+  - destruct free as [x|D A s declarations annotation args]; constructor.
+    + induction declarations; constructor; auto.
+    + now apply operation_free_type_orientable.
+    + induction args; constructor; auto.
+  - destruct free as [|Xs Y args target|k g A x y base source target]; constructor; auto.
+    induction args; constructor; auto.
+Qed.
+End OperationFree.
+
+Section Substitution.
+Context (sym : pasting_symmetry) (f : nat -> tm) (head : nat -> Prop).
+
+Fixpoint orient_structural_term_substitution t (free : orientable_tm head t) {struct free} :
   orient_free_tm sym (sub f t) =
   sub (fun x => orient_free_tm sym (f x)) (orient_free_tm sym t)
-with orient_free_type_substitution A (free : operation_free_ty A) {struct free} :
+with orient_structural_type_substitution A (free : orientable_ty head A) {struct free} :
   orient_free_ty sym (sub_ty f A) =
   sub_ty (fun x => orient_free_tm sym (f x)) (orient_free_ty sym A).
 Proof.
-  - destruct free as [x|D A s _ _ args]; [reflexivity|].
-    cbn [sub tr_tm orient_free_tm]. rewrite !map_map. f_equal.
-    induction args as [|t s free _ tail]; [reflexivity|].
-    cbn [map]. now rewrite (orient_free_term_substitution t free), tail.
+  - destruct free as [x|D A s _ _ args|h s _ args]; [reflexivity| |].
+    all: cbn [sub tr_tm orient_free_tm]; rewrite !map_map; f_equal;
+      induction args as [|t s free _ tail]; cbn [map]; [reflexivity|];
+      now rewrite (orient_structural_term_substitution t free), tail.
   - destruct free as [|Xs Y args target|k g A x y base source target]; [reflexivity| |].
     + change (maps (orient_inputs sym (map (orient_free_tm sym) (map (sub f) Xs)))
         (orient_free_tm sym (sub f Y)) =
         maps (map (sub (fun x => orient_free_tm sym (f x)))
           (orient_inputs sym (map (orient_free_tm sym) Xs)))
           (sub (fun x => orient_free_tm sym (f x)) (orient_free_tm sym Y))).
-      rewrite (orient_free_term_substitution Y target). f_equal.
+      rewrite (orient_structural_term_substitution Y target). f_equal.
       assert (mapped : map (orient_free_tm sym) (map (sub f) Xs) =
         map (sub (fun x => orient_free_tm sym (f x))) (map (orient_free_tm sym) Xs)).
       { induction args as [|t s free _ tail]; cbn [map]; [reflexivity|].
-        now rewrite (orient_free_term_substitution t free), tail. }
+        now rewrite (orient_structural_term_substitution t free), tail. }
       now rewrite orient_inputs_map, mapped.
     + change (orient_free_ty sym (cell k g (sub_ty f A) (sub f x) (sub f y)) =
         sub_ty (fun i => orient_free_tm sym (f i)) (orient_free_ty sym (cell k g A x y))).
       cbn [orient_free_ty]. rewrite sub_ty_arity, sub_ty_exchanges.
-      rewrite (orient_free_type_substitution A base).
+      rewrite (orient_structural_type_substitution A base).
       destruct (orient_exchanges sym A);
-        now rewrite (orient_free_term_substitution x source), (orient_free_term_substitution y target).
+        now rewrite (orient_structural_term_substitution x source), (orient_structural_term_substitution y target).
 Qed.
 End Substitution.
+
+Lemma orient_free_term_substitution sym f t :
+  operation_free t ->
+  orient_free_tm sym (sub f t) =
+    sub (fun x => orient_free_tm sym (f x)) (orient_free_tm sym t).
+Proof.
+  intros free. exact (orient_structural_term_substitution sym f (fun _ => False) t
+    (operation_free_orientable _ t free)).
+Qed.
+
+Lemma orient_free_type_substitution sym f A :
+  operation_free_ty A ->
+  orient_free_ty sym (sub_ty f A) =
+    sub_ty (fun x => orient_free_tm sym (f x)) (orient_free_ty sym A).
+Proof.
+  intros free. exact (orient_structural_type_substitution sym f (fun _ => False) A
+    (operation_free_type_orientable _ A free)).
+Qed.
 
 Local Lemma orient_free_term_renaming sym rho t :
   operation_free t -> orient_free_tm sym (ren rho t) = ren rho (orient_free_tm sym t).

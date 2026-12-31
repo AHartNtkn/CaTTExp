@@ -302,43 +302,35 @@ Qed.
 
 Section OperationFreeReindexing.
 Context (sym : pasting_symmetry).
-Local Fixpoint operation_free_reindex_tm t (free : operation_free t) {struct free} :
-  operation_free (reindex_reflexivity_tm sym t)
-with operation_free_reindex_ty A (free : operation_free_ty A) {struct free} :
-  operation_free_ty (reindex_reflexivity_ty sym A).
+
+Fixpoint operation_free_orient_reindexed_tm t (free : operation_free t) {struct free} :
+  operation_free (orient_reindexed_tm sym t)
+with operation_free_orient_reindexed_ty A (free : operation_free_ty A) {struct free} :
+  operation_free_ty (orient_reindexed_ty sym A).
 Proof.
   - destruct free as [x|C B s context annotation args]; [constructor|].
-    cbn [reindex_reflexivity_tm]. unfold reindex_reflexivity_template.
-    assert (args' : Forall operation_free (map (reindex_reflexivity_tm sym) s)).
-    { induction args; cbn [map]; constructor; [now apply operation_free_reindex_tm|exact IHargs]. }
-    destruct (selected sym C B) as [[H shape]|].
+    rewrite reindexed_coherence_form. unfold reindex_reflexivity_template.
+    assert (args' : Forall operation_free (map (orient_reindexed_tm sym) s)).
+    { induction args; cbn [map]; constructor; [now apply operation_free_orient_reindexed_tm|exact IHargs]. }
+    destruct (selected sym (map (orient_free_ty sym) C) (orient_free_ty sym B)) as [[H shape]|].
     + rewrite reflexivity_annotation_normal_form.
       destruct (reflexivity_template_operation_free H) as [context' annotation'].
       apply free_coh; [exact context'|exact annotation'|].
       eapply Permutation_Forall; [symmetry; apply reindex_args_permutation|exact args'].
-    + apply free_coh; [|now apply operation_free_reindex_ty|exact args'].
-      induction context; cbn [map]; constructor; [now apply operation_free_reindex_ty|exact IHcontext].
-  - destruct free as [|xs y args output|k g B t u base left right]; cbn [reindex_reflexivity_ty].
+    + apply free_coh; [|now apply operation_free_orient_reindexed_ty|exact args'].
+      induction context; cbn [map]; constructor; [now apply operation_free_orient_reindexed_ty|exact IHcontext].
+  - destruct free as [|xs y args output|k g B t u base left right].
     + constructor.
-    + constructor; [|now apply operation_free_reindex_tm].
-      induction args; cbn [map]; constructor; [now apply operation_free_reindex_tm|exact IHargs].
-    + constructor; [now apply operation_free_reindex_ty|now apply operation_free_reindex_tm|now apply operation_free_reindex_tm].
+    + unfold orient_reindexed_ty. cbn [orient_free_ty reindex_reflexivity_ty].
+      rewrite PastingOrientedContractions.orient_inputs_map, map_map.
+      change (operation_free_ty (maps (orient_inputs sym (map (orient_reindexed_tm sym) xs))
+        (orient_reindexed_tm sym y))).
+      apply free_maps; [apply PastingReflexivityReindexing.orient_inputs_forall|now apply operation_free_orient_reindexed_tm].
+      induction args; cbn [map]; constructor; [now apply operation_free_orient_reindexed_tm|exact IHargs].
+    + rewrite PastingReflexivityReindexing.reindexed_cell_type. destruct (orient_exchanges sym B); constructor;
+        auto using operation_free_orient_reindexed_ty, operation_free_orient_reindexed_tm.
 Qed.
 End OperationFreeReindexing.
-
-Theorem operation_free_orient_reindexed_tm sym t :
-  operation_free t -> operation_free (orient_reindexed_tm sym t).
-Proof.
-  intros free. apply operation_free_reindex_tm.
-  now apply PastingReflexivityReindexing.oriented_free_term.
-Qed.
-
-Theorem operation_free_orient_reindexed_ty sym A :
-  operation_free_ty A -> operation_free_ty (orient_reindexed_ty sym A).
-Proof.
-  intros free. apply operation_free_reindex_ty.
-  now apply PastingReflexivityReindexing.oriented_free_type.
-Qed.
 
 Local Lemma orient_reindexed_contracted_endpoint Σ sym C st t A :
   definitions_ok Σ -> Forall operation_free_ty C -> ct C st ->

@@ -948,6 +948,9 @@ Derived/ChiSourceChange.v
 Derived/InvertibleUnaryLift.v
 Derived/ChiIdentityMaps.v
 Derived/LastMapNaturality.v
+Derived/ChiPullbackSection.v
+Derived/ChiPullbackObjectEquality.v
+Derived/ChiPullbackMapComparison.v
 Derived/ChiConeStructures.v
 Derived/LastCarrierUnits.v
 Derived/ChiConeAction.v

@@ -124,6 +124,20 @@ Local Ltac apply_checked_template context T arguments :=
       ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) arguments) <: result)
   end.
 
+Theorem slice_inverse_map_typed Σ Γ E B c :
+  derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ B star) ->
+  derivable Σ (j_tm Γ c (Inv1 E B)) ->
+  derivable Σ (j_tm Γ (slice_inverse E B c) (mapT B E)).
+Proof.
+  intros total pulled object_equality.
+  assert (context : derivable Σ (j_ctx Γ)) by (eapply term_context; exact total).
+  assert (args : derivable Σ (j_args Γ (rev [E; B; c]) (tel_ctx inverse_parameters))).
+  { repeat (apply arguments_ext_iff; split; [|assumption]). now apply arguments_empty_iff. }
+  pose proof (checked_template_context inverse_parameters ltac:(vm_compute; reflexivity)) as inverse_context.
+  apply_checked_template inverse_context (mapT (var 1) (var 0)) args.
+Qed.
+
 Theorem slice_inverse_data_typed Σ Γ E B N c m d q p forward_over :
   derivable Σ (j_tm Γ E star) ->
   derivable Σ (j_tm Γ B star) ->
@@ -138,15 +152,12 @@ Theorem slice_inverse_data_typed Σ Γ E B N c m d q p forward_over :
 Proof.
   intros total pulled base object_equality forward underlying_map pull_projection projection over.
   assert (context : derivable Σ (j_ctx Γ)) by (eapply term_context; exact total).
-  assert (inverse_args : derivable Σ (j_args Γ (rev [E; B; c]) (tel_ctx inverse_parameters))).
-  { repeat (apply arguments_ext_iff; split; [|assumption]). now apply arguments_empty_iff. }
   assert (args : derivable Σ (j_args Γ
     (rev [E; B; N; c; m; d; q; p; forward_over]) (tel_ctx slice_parameters))).
   { repeat (apply arguments_ext_iff; split; [|assumption]). now apply arguments_empty_iff. }
-  pose proof (checked_template_context inverse_parameters ltac:(vm_compute; reflexivity)) as inverse_context.
   pose proof (checked_template_context slice_parameters ltac:(vm_compute; reflexivity)) as slice_context.
   constructor.
-  - apply_checked_template inverse_context (mapT (var 1) (var 0)) inverse_args.
+  - exact (slice_inverse_map_typed Σ Γ E B c total pulled object_equality).
   - apply_checked_template slice_context slice_inverse_projection_type args.
   - apply_checked_template slice_context slice_section_type args.
   - apply_checked_template slice_context slice_retraction_type args.

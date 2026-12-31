@@ -165,6 +165,14 @@ Definition proof_Thm16_operation_free : Statements.Thm16_operation_free :=
   proof_operation_free_orientation Orientation.Mirror.
 Print Assumptions proof_Thm16_operation_free.
 
+Definition proof_Thm15_opaque : Statements.Thm15_opaque :=
+  orient_opaque_preservation Orientation.TotalDual.
+Print Assumptions proof_Thm15_opaque.
+
+Definition proof_Thm16_opaque : Statements.Thm16_opaque :=
+  orient_opaque_preservation Orientation.Mirror.
+Print Assumptions proof_Thm16_opaque.
+
 Definition proof_Thm25_groupoid_after : Statements.Thm25_groupoid_after :=
   existT _ (fun v => groupoid_fibration_projection v After)
     (existT _ (fun v => groupoid_fibration_over v After)

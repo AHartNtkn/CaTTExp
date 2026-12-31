@@ -1,4 +1,4 @@
-(* The total dual and mirror on operation-free syntax. The second pass
+(* The total dual and mirror on variables, coherences and opaque calls. The second pass
    recognizes closed reflexivity annotations and reindexes the canonical
    bound names and their arguments. *)
 From CaTTExp.Kernel Require Import Equal Rules.
@@ -26,6 +26,7 @@ Fixpoint orient_free_tm sym t :=
   match t with
   | coh D A s => coh (map (orient_free_ty sym) D) (orient_free_ty sym A)
       (map (orient_free_tm sym) s)
+  | op h s => op h (map (orient_free_tm sym) s)
   | _ => t
   end
 with orient_free_ty sym A :=
@@ -117,6 +118,7 @@ Fixpoint reindex_reflexivity_tm sym t :=
   | coh D A s => reindex_reflexivity_template sym D A
       (map (reindex_reflexivity_ty sym) D) (reindex_reflexivity_ty sym A)
       (map (reindex_reflexivity_tm sym) s)
+  | op h s => op h (map (reindex_reflexivity_tm sym) s)
   | _ => t
   end
 with reindex_reflexivity_ty sym A :=
@@ -130,25 +132,66 @@ with reindex_reflexivity_ty sym A :=
 Definition orient_reindexed_tm sym t := reindex_reflexivity_tm sym (orient_free_tm sym t).
 Definition orient_reindexed_ty sym A := reindex_reflexivity_ty sym (orient_free_ty sym A).
 
-(* The preserved structural judgments of the operation-free fragment. *)
-Definition reindexed_judgment Σ sym J : Prop :=
+(* These constructors can be mapped before specifying the images of the
+   individual operation symbols. *)
+Inductive orientable_tm (head : nat -> Prop) : tm -> Prop :=
+| orientable_var x : orientable_tm head (var x)
+| orientable_coh D A s : Forall (orientable_ty head) D -> orientable_ty head A ->
+    Forall (orientable_tm head) s -> orientable_tm head (coh D A s)
+| orientable_op h s : head h -> Forall (orientable_tm head) s -> orientable_tm head (op h s)
+with orientable_ty (head : nat -> Prop) : ty -> Prop :=
+| orientable_star : orientable_ty head star
+| orientable_maps Xs Z : Forall (orientable_tm head) Xs -> orientable_tm head Z ->
+    orientable_ty head (maps Xs Z)
+| orientable_cell k g A t u : orientable_ty head A -> orientable_tm head t -> orientable_tm head u ->
+    orientable_ty head (cell k g A t u).
+
+Definition opaque_orientation_head h := symbol_count <= h.
+Definition orientable_opaque o :=
+  Forall (orientable_ty opaque_orientation_head) (arity o) /\
+  orientable_ty opaque_orientation_head (result o) /\
+  orientable_tm opaque_orientation_head (body o).
+
+Definition orient_opaque sym o :=
+  Opaque (map (orient_reindexed_ty sym) (arity o)) (orient_reindexed_ty sym (result o))
+    (orient_reindexed_tm sym (body o)).
+
+Definition orient_registry sym := map (orient_opaque sym).
+
+(* The structural judgments supported by an orientation action. *)
+Definition orientation_judgment Σ sym (term : tm -> Prop) (typ : ty -> Prop) J : Prop :=
   match J with
-  | j_ctx Γ => Forall operation_free_ty Γ ->
+  | j_ctx Γ => Forall typ Γ ->
       derivable Σ (j_ctx (map (orient_reindexed_ty sym) Γ))
-  | j_ty Γ A => Forall operation_free_ty Γ -> operation_free_ty A ->
+  | j_ty Γ A => Forall typ Γ -> typ A ->
       derivable Σ (j_ty (map (orient_reindexed_ty sym) Γ) (orient_reindexed_ty sym A))
-  | j_tm Γ t A => Forall operation_free_ty Γ -> operation_free t ->
+  | j_tm Γ t A => Forall typ Γ -> term t ->
       derivable Σ (j_tm (map (orient_reindexed_ty sym) Γ) (orient_reindexed_tm sym t) (orient_reindexed_ty sym A))
-  | j_args Γ s Δ => Forall operation_free_ty Γ -> Forall operation_free s -> Forall operation_free_ty Δ ->
+  | j_args Γ s Δ => Forall typ Γ -> Forall term s -> Forall typ Δ ->
       derivable Σ (j_args (map (orient_reindexed_ty sym) Γ) (map (orient_reindexed_tm sym) s) (map (orient_reindexed_ty sym) Δ))
-  | j_sub Γ s Δ => Forall operation_free_ty Γ -> Forall operation_free s -> Forall operation_free_ty Δ ->
+  | j_sub Γ s Δ => Forall typ Γ -> Forall term s -> Forall typ Δ ->
       derivable Σ (j_sub (map (orient_reindexed_ty sym) Γ) (map (orient_reindexed_tm sym) s) (map (orient_reindexed_ty sym) Δ))
   | _ => True
   end.
+
+Definition reindexed_judgment Σ sym :=
+  orientation_judgment Σ sym operation_free operation_free_ty.
 
 Definition operation_free_orientation_preservation sym : Prop :=
   (forall Σ J, definitions_ok Σ -> derivable Σ J -> reindexed_judgment Σ sym J) /\
   (forall f t, operation_free t ->
     orient_reindexed_tm sym (sub f t) = sub (fun i => orient_reindexed_tm sym (f i)) (orient_reindexed_tm sym t)) /\
   (forall f A, operation_free_ty A ->
+    orient_reindexed_ty sym (sub_ty f A) = sub_ty (fun i => orient_reindexed_tm sym (f i)) (orient_reindexed_ty sym A)).
+
+(* Calls keep their head index in the image registry. Primitive operations
+   have a fixed table and are outside this fragment. *)
+Definition opaque_orientation_preservation sym : Prop :=
+  (forall Σ, definitions_ok Σ -> Forall orientable_opaque Σ ->
+    definitions_ok (orient_registry sym Σ) /\
+    (forall J, derivable Σ J -> orientation_judgment (orient_registry sym Σ) sym
+      (orientable_tm opaque_orientation_head) (orientable_ty opaque_orientation_head) J)) /\
+  (forall f t, orientable_tm opaque_orientation_head t ->
+    orient_reindexed_tm sym (sub f t) = sub (fun i => orient_reindexed_tm sym (f i)) (orient_reindexed_tm sym t)) /\
+  (forall f A, orientable_ty opaque_orientation_head A ->
     orient_reindexed_ty sym (sub_ty f A) = sub_ty (fun i => orient_reindexed_tm sym (f i)) (orient_reindexed_ty sym A)).

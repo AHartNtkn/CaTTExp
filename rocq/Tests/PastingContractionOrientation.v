@@ -1,6 +1,8 @@
 (* The in-place raw mirror cannot be used unchanged for higher reflexivity. *)
-From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Facts Require Import PastingDuality PastingOrientedContractions PastingReflexivityReindexing.
+From CaTTExp.Kernel Require Import Coherence Rules.
+From CaTTExp.Checker Require Import Registry.
+From CaTTExp.Facts Require Import PastingDuality PastingOrientedContractions PastingReflexivityReindexing
+  KernelDecidable PastingReindexedTyping RegistrySound.
 Import ListNotations.
 
 Local Definition generator_context : list ty :=
@@ -155,4 +157,72 @@ Proof.
   - exact (orient_reindexed_reflexivity Mirror 2 two_dimensional_base (var 0)
       (fun _ => eq_refl) (fun _ _ => Nat.le_refl _)).
   - vm_compute. reflexivity.
+Qed.
+
+(* The second result depends on the first call, which also appears in the
+   arguments of its reflexivity body. *)
+Local Definition opaque_arity := [maps [var 1; var 0] (var 2); star; star; star].
+Local Definition opaque_base := maps [var 2; var 1] (var 3).
+Local Definition opaque_args := [var 0; var 1; var 2; var 3].
+Local Definition earlier_call := op symbol_count opaque_args.
+Local Definition later_call := op (S symbol_count) opaque_args.
+Local Definition earlier_result := cell Eq 0 opaque_base (var 0) (var 0).
+Local Definition later_result := cell Eq 0 earlier_result earlier_call earlier_call.
+Local Definition earlier_def := Opaque opaque_arity earlier_result (refl_at 0 opaque_base (var 0)).
+Local Definition later_def := Opaque opaque_arity later_result (refl_at 0 earlier_result earlier_call).
+Local Definition dependent_registry := [earlier_def; later_def].
+
+Local Lemma dependent_registry_checked : definitions_ok dependent_registry.
+Proof.
+  apply (check_kernel_definition_admitted [earlier_def] later_def); [|lazy; reflexivity].
+  apply (check_kernel_definition_admitted [] earlier_def); [constructor|lazy; reflexivity].
+Qed.
+
+Local Lemma dependent_registry_supported : Forall orientable_opaque dependent_registry.
+Proof.
+  vm_compute. repeat (first [constructor | split | lia]).
+Qed.
+
+Local Lemma dependent_call_typed : derivable dependent_registry (j_tm opaque_arity later_call later_result).
+Proof.
+  apply (Logic.proj1 (KernelDecidable.check_kernel_b_spec dependent_registry _ dependent_registry_checked)).
+  lazy. reflexivity.
+Qed.
+
+Example mirror_preserves_dependent_opaque_call :
+  derivable (orient_registry Mirror dependent_registry)
+    (j_tm [maps [var 0; var 1] (var 2); star; star; star] later_call
+      (cell Eq 2 (cell Eq 2 (maps [var 1; var 2] (var 3)) (var 0) (var 0)) earlier_call earlier_call)).
+Proof.
+  pose proof (Logic.proj1 (orient_opaque_preservation Mirror) dependent_registry
+    dependent_registry_checked dependent_registry_supported) as [_ preservation].
+  pose proof (preservation _ dependent_call_typed) as typed.
+  apply typed; repeat (first [constructor | lia]).
+Qed.
+
+Example mirror_reindexes_reflexivity_inside_opaque_arguments :
+  orient_reindexed_tm Mirror (op symbol_count [refl_at 0 opaque_base (var 0)]) =
+    op symbol_count [refl_at 2 (maps [var 1; var 2] (var 3)) (var 0)].
+Proof. vm_compute. reflexivity. Qed.
+
+Local Definition directed_arity :=
+  [cell To 0 (maps [] (var 2)) (var 1) (var 0); maps [] (var 1); maps [] (var 0); star].
+Local Definition directed_result := cell To 0 (maps [] (var 3)) (var 2) (var 1).
+Local Definition directed_def := Opaque directed_arity directed_result
+  (coh directed_arity directed_result opaque_args).
+
+Example total_dual_reverses_distinct_opaque_endpoints :
+  derivable (orient_registry TotalDual [directed_def])
+    (j_tm [cell To 0 (maps [] (var 2)) (var 0) (var 1); maps [] (var 1); maps [] (var 0); star]
+      earlier_call (cell To 0 (maps [] (var 3)) (var 1) (var 2))).
+Proof.
+  assert (checked : definitions_ok [directed_def]).
+  { apply (check_kernel_definition_admitted [] directed_def); [constructor|lazy; reflexivity]. }
+  assert (supported : Forall orientable_opaque [directed_def]).
+  { vm_compute. repeat (first [constructor | split]). }
+  assert (typed : derivable [directed_def] (j_tm directed_arity earlier_call directed_result)).
+  { apply (Logic.proj1 (KernelDecidable.check_kernel_b_spec [directed_def] _ checked)). lazy. reflexivity. }
+  pose proof (Logic.proj1 (orient_opaque_preservation TotalDual) [directed_def] checked supported)
+    as [_ preservation].
+  apply (preservation _ typed); repeat (first [constructor | lia]).
 Qed.

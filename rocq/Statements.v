@@ -441,6 +441,10 @@ Definition Thm14_current : Type :=
 Definition Thm15_operation_free : Prop := operation_free_orientation_preservation TotalDual.
 Definition Thm16_operation_free : Prop := operation_free_orientation_preservation Mirror.
 
+(* Thms 15 and 16 for the structural fragment with opaque calls. *)
+Definition Thm15_opaque : Prop := opaque_orientation_preservation TotalDual.
+Definition Thm16_opaque : Prop := opaque_orientation_preservation Mirror.
+
 (* Thm 25, the groupoid clause at After for both variances. The witness
    functions supply the projection comparison, the comparison over the base,
    and the two parts of invertibility of χ at the identity lift. *)

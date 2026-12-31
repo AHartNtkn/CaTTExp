@@ -167,19 +167,19 @@ Proof.
 Qed.
 
 Section ReindexSubstitution.
-Context (sym : pasting_symmetry) (f : nat -> tm).
+Context (sym : pasting_symmetry) (f : nat -> tm) (head : nat -> Prop).
 
-Local Fixpoint reindex_tm_substitution t (free : operation_free t) {struct free} :
+Local Fixpoint reindex_tm_substitution t (free : orientable_tm head t) {struct free} :
   reindex_reflexivity_tm sym (sub f t) =
   sub (fun x => reindex_reflexivity_tm sym (f x)) (reindex_reflexivity_tm sym t)
-with reindex_ty_substitution A (free : operation_free_ty A) {struct free} :
+with reindex_ty_substitution A (free : orientable_ty head A) {struct free} :
   reindex_reflexivity_ty sym (sub_ty f A) =
   sub_ty (fun x => reindex_reflexivity_tm sym (f x)) (reindex_reflexivity_ty sym A).
 Proof.
-  - destruct free as [x|D A s _ _ args]; [reflexivity|].
-    cbn [sub tr_tm reindex_reflexivity_tm]. rewrite <- reindex_template_substitution.
-    f_equal. induction args as [|t s free _ tail]; [reflexivity|].
-    cbn [map]. now rewrite (reindex_tm_substitution t free), tail.
+  - destruct free as [x|D A s _ _ args|h s _ args]; [reflexivity| |].
+    all: cbn [sub tr_tm reindex_reflexivity_tm]; try rewrite <- reindex_template_substitution;
+      f_equal; induction args as [|t s free _ tail]; cbn [map]; [reflexivity|];
+      now rewrite (reindex_tm_substitution t free), tail.
   - destruct free as [|Xs Y args target|k g B x y base source target]; [reflexivity| |].
     + change (maps (map (reindex_reflexivity_tm sym) (map (sub f) Xs))
         (reindex_reflexivity_tm sym (sub f Y)) =
@@ -204,42 +204,60 @@ Local Lemma orient_inputs_forall {A} sym (P : A -> Prop) xs :
   Forall P xs -> Forall P (orient_inputs sym xs).
 Proof. destruct sym; cbn [orient_inputs]; [tauto|apply Forall_rev]. Qed.
 
-Section OrientationFree.
-Context (sym : pasting_symmetry).
+Section OrientationStructural.
+Context (sym : pasting_symmetry) (head : nat -> Prop).
 
-Local Fixpoint oriented_free_term t (free : operation_free t) {struct free} :
-  operation_free (orient_free_tm sym t)
-with oriented_free_type A (free : operation_free_ty A) {struct free} :
-  operation_free_ty (orient_free_ty sym A).
+Local Fixpoint oriented_structural_term t (free : orientable_tm head t) {struct free} :
+  orientable_tm head (orient_free_tm sym t)
+with oriented_structural_type A (free : orientable_ty head A) {struct free} :
+  orientable_ty head (orient_free_ty sym A).
 Proof.
-  - destruct free as [x|D A s declarations annotation args]; [constructor|].
-    cbn [orient_free_tm]. constructor.
-    + induction declarations; cbn [map]; constructor.
-      * now apply oriented_free_type.
-      * exact IHdeclarations.
-    + now apply oriented_free_type.
-    + induction args; cbn [map]; constructor.
-      * now apply oriented_free_term.
-      * exact IHargs.
+  - destruct free as [x|D A s declarations annotation args|h s permitted args].
+    + constructor.
+    + cbn [orient_free_tm]. constructor.
+      * induction declarations; cbn [map]; constructor; auto.
+      * now apply oriented_structural_type.
+      * induction args; cbn [map]; constructor; auto.
+    + cbn [orient_free_tm]. constructor; [exact permitted|].
+      induction args; cbn [map]; constructor; auto.
   - destruct free as [|Xs Y args target|k g A x y base source target]; [constructor| |].
     + cbn [orient_free_ty]. constructor.
       * apply orient_inputs_forall. induction args; cbn [map]; constructor.
-        -- now apply oriented_free_term.
+        -- now apply oriented_structural_term.
         -- exact IHargs.
-      * now apply oriented_free_term.
+      * now apply oriented_structural_term.
     + cbn [orient_free_ty]. destruct (orient_exchanges sym A);
-        constructor; auto using oriented_free_type, oriented_free_term.
+        constructor; auto using oriented_structural_type, oriented_structural_term.
 Qed.
-End OrientationFree.
+End OrientationStructural.
+
+Theorem orient_reindexed_structural_term_substitution sym f head t :
+  orientable_tm head t ->
+  orient_reindexed_tm sym (sub f t) =
+  sub (fun x => orient_reindexed_tm sym (f x)) (orient_reindexed_tm sym t).
+Proof.
+  intros free. unfold orient_reindexed_tm.
+  rewrite (orient_structural_term_substitution sym f head t free).
+  apply (reindex_tm_substitution sym _ head), oriented_structural_term, free.
+Qed.
+
+Theorem orient_reindexed_structural_type_substitution sym f head A :
+  orientable_ty head A ->
+  orient_reindexed_ty sym (sub_ty f A) =
+  sub_ty (fun x => orient_reindexed_tm sym (f x)) (orient_reindexed_ty sym A).
+Proof.
+  intros free. unfold orient_reindexed_ty, orient_reindexed_tm.
+  rewrite (orient_structural_type_substitution sym f head A free).
+  apply (reindex_ty_substitution sym _ head), oriented_structural_type, free.
+Qed.
 
 Theorem orient_reindexed_term_substitution sym f t :
   operation_free t ->
   orient_reindexed_tm sym (sub f t) =
   sub (fun x => orient_reindexed_tm sym (f x)) (orient_reindexed_tm sym t).
 Proof.
-  intros free. unfold orient_reindexed_tm.
-  rewrite orient_free_term_substitution by exact free.
-  apply reindex_tm_substitution, oriented_free_term, free.
+  intros free. apply (orient_reindexed_structural_term_substitution sym f (fun _ => False)),
+    operation_free_orientable, free.
 Qed.
 
 Theorem orient_reindexed_type_substitution sym f A :
@@ -247,9 +265,8 @@ Theorem orient_reindexed_type_substitution sym f A :
   orient_reindexed_ty sym (sub_ty f A) =
   sub_ty (fun x => orient_reindexed_tm sym (f x)) (orient_reindexed_ty sym A).
 Proof.
-  intros free. unfold orient_reindexed_ty, orient_reindexed_tm.
-  rewrite orient_free_type_substitution by exact free.
-  apply reindex_ty_substitution, oriented_free_type, free.
+  intros free. apply (orient_reindexed_structural_type_substitution sym f (fun _ => False)),
+    operation_free_type_orientable, free.
 Qed.
 
 Local Lemma reindexed_variable sym x : orient_reindexed_tm sym (var x) = var x.

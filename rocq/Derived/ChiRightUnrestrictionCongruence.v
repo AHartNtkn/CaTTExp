@@ -208,6 +208,8 @@ Proof.
     in original.
   pose proof (right_prefix_return_typed Sigma Gamma variance side W V T E t h u u' ell
     W_type V_type T_type E_type t_type h_type u_type u'_type ell_type) as compared.
+  unfold right_restriction_prefix_comparison, right_restriction_return_with_inverse_prefix,
+    right_restriction_return, right_unrestriction_at_cone, ChiRightUnrestriction.canonical_prefix.
   exact (right_unrestriction_prefix_comparison_typed variance side W E X p T u u' ell V h t s coordinate z m k r
     Sigma Gamma canonical inverse _ registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type
     t_type coordinate_type original compared).

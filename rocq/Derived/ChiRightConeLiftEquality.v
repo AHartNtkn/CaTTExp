@@ -1,7 +1,7 @@
 (* Equality of carrier lifts after changing the three right-cone entries. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution EqualityTelescopeFormation FibrationSubstitution FibrationUnaryWhiskering JudgmentPresentations
-  PasteSubstitution Presupposition ResidualFormation RunSound SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming UnaryWhiskeringEquations.
+  GenericTemplateInstantiation PasteSubstitution Presupposition ResidualFormation RunSound SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiRestrictionEquation ChiRightConeRebase ChiRightConeTopChange ChiRightFrameSupport EqualityMapCongruence LastLiftTopChange.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -298,7 +298,16 @@ Proof.
     all: apply arguments_ext_iff; split; [|exact k'_type].
     all: apply arguments_ext_iff; split; [|exact mp_type].
     all: apply arguments_ext_iff; split; [|exact m'_type].
-    all: apply arguments_ext_iff; split; [|exact r_type].
+    all: apply arguments_ext_iff; split; [|
+      let args := constr:([E; X; p; T; u; u'; a; W; t; z; m; k]) in
+      lazymatch type of r_type with
+      | derivable _ (j_tm _ _ (right_cone_comparison_type ?variance ?side _ _ _ _ _ _ _ _ _ _ _ _)) =>
+      change (derivable Sigma (j_tm Gamma r
+        ((lower_ty (length args) (right_cone_comparison_type variance side (v 0) (v 1) (v 2) (v 3)
+          (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11))) [^ rev args])));
+      rewrite template_lower_instance, right_cone_comparison_type_substitution;
+      exact r_type
+      end].
     all: apply arguments_ext_iff; split; [|exact k_type].
     all: apply arguments_ext_iff; split; [|exact m_type].
     all: apply arguments_ext_iff; split; [|exact z_type].

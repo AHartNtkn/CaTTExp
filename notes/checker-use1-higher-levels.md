@@ -137,6 +137,12 @@ Let q : R → Ar be any map to the free arrow a₀ → a₁ and D a groupoid. Le
 
 *For the triangle*, with q = p t₂: e₀ = c t₁, e₁ = c i₀ pr t₁, and φ is c t₁ ≡ c t₂ at the end r₁, by `atH`, with c t₂ ≡ c i₀ pr at the start, by `atL`. This gives e : R → D. Its value on the diagonal (t, t) is a map c′ : T → D. That c′ is f pr is the uniqueness for the map p : T → Ar: both have the values f at the two ends, and on an arrow κ from one end to the other φ is c(κ), then c(κ) backwards, then f(pr κ).
 
+*Where this stopped* (paused by Anthony, 2026-12-31). **Vignette 259** has the glued object 𝒴 → R (`Yq`, `yq`) and the first arrows at the points of both kinds: a map v from the arrows x → 𝒴 to a groupoid is constant for x in E₀ (`yXc`), and for x in E₁ with an arrow a₁ → q(x) (`yHc`). The native checker accepts it; it has not been cross-checked with the Rocq checker. Left, in this order:
+1. The hypotheses of `const_eq` (252) for 𝒴 → R: the section over Core(Π) and the arrows r → 𝒴, by cases on Core(Ar) (vignette 238 and (S3)), with `yXc` and `yHc` in the two cases. These two are stated with Pi over x; `const_eq` uses PiR over 𝒴 → R, so the equalities have to be moved from one to the other.
+2. For the triangle: the triple (e₀, e₁, φ) below, with `atL` and `atH` (254), so e : R → D, and its diagonal.
+3. (S5), Theorem A for U a core, then for all U by `omQ` (251).
+4. The use in `checker/src` for use₁ in inner gaps.
+
 *(S5) The right inverse.* Let y : i₀ → i₁ be the arrow of T in the first gap. In R, (y, 1) followed by (1, y) is (y, y), with the arrows a from the connections of I. After e the first is c and the third is constant at f. So the second is a right inverse of c.
 
 What does not work: to define f ≡ g directly, or the reversed arrow by transport, needs an arrow i₀u → i₁u for a general u. That is (cen), and it cannot be had without (C1′).

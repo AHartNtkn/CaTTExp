@@ -997,6 +997,8 @@ Derived/FamilyChiReverseRightPaths.v
 Derived/ChiRightEquationTransport.v
 Derived/ChiRightUnrestriction.v
 Derived/ChiRightReturnFields.v
+Derived/ChiRightPrefixReturn.v
+Derived/ChiRightUnrestrictionCongruence.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v

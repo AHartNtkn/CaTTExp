@@ -1,7 +1,7 @@
 (* Read the restricted right cone at a point and its original comma coordinate. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CompleteSubstitution ConeSubstitution CylinderEvaluationPostcomposition FibrationCommaFormation
-  FibrationUnaryWhiskering GenericTemplateInstantiation LiftCarrierFormation PasteSubstitution
+  FibrationSubstitution FibrationUnaryWhiskering GenericTemplateInstantiation LiftCarrierFormation PasteSubstitution
   Presupposition ProductProjectionTyping PullbackConeBaseNaturality PullbackEndpointProjectionPasting
   PullbackLiftTotalArrow ResultTypeFormation RunSound SelfPullDataSubstitution SelfPullSupportingCoherences
   SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
@@ -123,17 +123,20 @@ Local Definition constant := reflT (mapT W E) z.
 Local Definition m_at_t := move variance side W E (observed u) z (nested u) z (path u) constant m.
 Local Definition k_at_t :=
   ChiRightEquationTransport.moved_k variance side W E X p (observed u') z (nested u') z (path u') constant k.
-Local Definition r_at_t :=
+Local Definition equation_at_prefix prefix :=
   move_cone_equation variance side W E X p (observed u) (observed u') z (nested u) (nested u') z
     (path u) (path u') constant (original_prefix variance side W T E u u' ell s)
     (restricted_prefix variance side W V T E t h u u' ell)
-    (prefix_readout variance side W V T E t h u u' ell s coordinate) m k r.
+    prefix m k r.
 
-Definition right_unrestriction_at_cone := lft H [r_at_t; k_at_t; m_at_t; z; t; W] 0.
+Local Definition canonical_prefix := prefix_readout variance side W V T E t h u u' ell s coordinate.
+Local Definition r_at_t := equation_at_prefix canonical_prefix.
+Definition right_unrestriction_at_prefix prefix := lft H [equation_at_prefix prefix; k_at_t; m_at_t; z; t; W] 0.
+Definition right_unrestriction_at_cone := right_unrestriction_at_prefix canonical_prefix.
 
 Local Opaque thenm assoc3 postc.
 
-Theorem right_unrestriction_at_cone_typed Sigma Gamma :
+Theorem right_unrestriction_at_prefix_typed Sigma Gamma prefix :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
@@ -143,9 +146,10 @@ Theorem right_unrestriction_at_cone_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma t (mapT W V)) ->
   derivable Sigma (j_tm Gamma coordinate (eqm W T (middle W V T t h) s)) ->
   derivable Sigma (j_args Gamma [r; k; m; z; s; W] (sg_ctx (entries P))) ->
-  derivable Sigma (j_tm Gamma right_unrestriction_at_cone (mapT W (gen H 0))).
+  derivable Sigma (j_tm Gamma prefix (prefix_type variance side W V T E t h u u' ell s coordinate)) ->
+  derivable Sigma (j_tm Gamma (right_unrestriction_at_prefix prefix) (mapT W (gen H 0))).
 Proof.
-  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type coordinate_type fields.
+  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type coordinate_type fields prefix_typed.
   destruct (read_right_cone Sigma Gamma variance side E X p T u u' ell W s z m k r fields)
     as (left_fields & k_type & r_type).
   destruct (read_left_cone Sigma Gamma variance side E T u W s z m left_fields) as (W_type & s_type & z_type & m_type).
@@ -177,10 +181,8 @@ Proof.
     registry W_type T_type E_type s_type u_type u'_type ell_type) as old_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W V E t (restricted V T E h u)
     (restricted V T E h u') _ registry W_type V_type E_type t_type restricted_u restricted_u' restricted_ell) as new_type.
-  pose proof (prefix_readout_typed Sigma Gamma variance side W V T E t h u u' ell s coordinate
-    registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type s_type coordinate_type) as prefix_type.
   pose proof (unary_map_refl_typed Sigma Gamma W E z W_type E_type z_type) as constant_type.
-  unfold ChiRightUnrestriction.prefix_type in prefix_type.
+  unfold ChiRightUnrestriction.prefix_type in prefix_typed.
   rewrite right_comparison_shape in r_type.
   change (derivable Sigma (j_tm Gamma r
     (ChiRightEquationTransport.old_equation_type variance side W E X p (observed u) (observed u') z
@@ -188,9 +190,9 @@ Proof.
   pose proof (move_cone_equation_typed Sigma Gamma variance side W E X p (observed u) (observed u') z
     (nested u) (nested u') z (path u) (path u') constant
     (original_prefix variance side W T E u u' ell s) (restricted_prefix variance side W V T E t h u u' ell)
-    (prefix_readout variance side W V T E t h u u' ell s coordinate) m k r registry W_type E_type X_type p_type
+    prefix m k r registry W_type E_type X_type p_type
     observed_u observed_u' z_type nested_u nested_u' z_type path_u path_u' constant_type old_type new_type
-    prefix_type m_type k_type r_type) as moved_equation.
+    prefix_typed m_type k_type r_type) as moved_equation.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E (observed u) z
     (nested u) z (path u) constant m W_type E_type observed_u z_type nested_u z_type path_u constant_type m_type)
     as moved_m.
@@ -211,14 +213,66 @@ Proof.
   destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & left_args) .
   destruct (chi_right_structure Sigma Gamma _ _ E X p V (restricted V T E h u) (restricted V T E h u') _
     registry E_type X_type p_type V_type restricted_u restricted_u' restricted_ell) as (H_signed & _) .
-  assert (r_checked : derivable Sigma (j_tm Gamma r_at_t
+  assert (r_checked : derivable Sigma (j_tm Gamma (equation_at_prefix prefix)
     (right_cone_comparison_type variance side E X p V (restricted V T E h u) (restricted V T E h u')
       (restricted_arrow variance side V T E h u u' ell) W t z m_at_t k_at_t))).
   { rewrite right_comparison_shape. exact moved_equation. }
   exact (right_cone_lift_typed Sigma Gamma _ _ E X p V (restricted V T E h u) (restricted V T E h u')
-    _ W t z m_at_t k_at_t r_at_t H_signed left_args moved_k_type r_checked).
+    _ W t z m_at_t k_at_t (equation_at_prefix prefix) H_signed left_args moved_k_type r_checked).
+Qed.
+
+Theorem right_unrestriction_at_cone_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_tm Gamma t (mapT W V)) ->
+  derivable Sigma (j_tm Gamma coordinate (eqm W T (middle W V T t h) s)) ->
+  derivable Sigma (j_args Gamma [r; k; m; z; s; W] (sg_ctx (entries P))) ->
+  derivable Sigma (j_tm Gamma right_unrestriction_at_cone (mapT W (gen H 0))).
+Proof.
+  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type coordinate_type fields.
+  destruct (read_right_cone Sigma Gamma variance side E X p T u u' ell W s z m k r fields) as (left_fields & _).
+  destruct (read_left_cone Sigma Gamma variance side E T u W s z m left_fields) as (W_type & s_type & _).
+  pose proof (prefix_readout_typed Sigma Gamma variance side W V T E t h u u' ell s coordinate
+    registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type s_type coordinate_type) as prefix_typed.
+  exact (right_unrestriction_at_prefix_typed Sigma Gamma canonical_prefix registry E_type X_type p_type T_type
+    u_type u'_type ell_type V_type h_type t_type coordinate_type fields prefix_typed).
 Qed.
 End Point.
+
+Local Lemma unrestriction_path_substitution f W V T E t h s coordinate q :
+  sub f (transport W V T E t h s coordinate q) =
+  transport (sub f W) (sub f V) (sub f T) (sub f E) (sub f t) (sub f h) (sub f s) (sub f coordinate) (sub f q).
+Proof.
+  unfold transport, back, flat, indexed, original, middle, restricted, cylinder_endpoint_chain,
+    PullbackEndpointProjectionPasting.post_path.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  now rewrite reverse_map_equality_substitution, PullbackConeBaseNaturality.unary_post_path_substitution,
+    subst_assoc3, !subst_thenm.
+Qed.
+
+Lemma unrestriction_at_prefix_substitution f variance side W E X p T u u' ell V h t s coord z m k r prefix :
+  sub f (right_unrestriction_at_prefix variance side W E X p T u u' ell V h t s coord z m k r prefix) =
+  right_unrestriction_at_prefix variance side (sub f W) (sub f E) (sub f X) (sub f p) (sub f T)
+    (sub f u) (sub f u') (sub f ell) (sub f V) (sub f h) (sub f t) (sub f s)
+    (sub f coord) (sub f z) (sub f m) (sub f k) (sub f r) (sub f prefix).
+Proof.
+  unfold right_unrestriction_at_prefix.
+  assert (lift_sub : forall P args, sub f (lft P args 0) = lft (sub_sg f P) (sub_args f args) 0) by reflexivity.
+  rewrite lift_sub. cbn [sub_args map].
+  unfold restricted_chi_right. rewrite rsg_substitution.
+  unfold ChiRestrictionEquation.restrict, ChiRestrictionEquation.arrow.
+  unfold equation_at_prefix, k_at_t, m_at_t, ChiRightEquationTransport.moved_k, ChiRightEquationTransport.on, constant,
+    original_prefix, restricted_prefix, restricted_arrow.
+  rewrite move_cone_equation_substitution, !move_arrow_substitution, !UnaryWhiskeringEquations.pre_lift_cell_substitution.
+  unfold PullbackEndpointProjectionPasting.post_path.
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !unrestriction_path_substitution.
+  unfold original, indexed, restricted.
+  now rewrite subst_reflT, SelfPullSubstitution.subst_mapT, !subst_thenm.
+Qed.
 
 Section GeneratedPoint.
 Context (variance : sign) (side : side) (E X p T u u' ell V h : tm).

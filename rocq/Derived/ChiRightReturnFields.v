@@ -1,10 +1,10 @@
 (* The two directed entries returned by right restriction and unrestriction. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CylinderEvaluationPostcomposition
-  DirectedArrowEquality FibrationUnaryWhiskering Presupposition ProductProjectionTyping
+From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition ConeSubstitution CylinderEvaluationPostcomposition
+  DirectedArrowEquality FibrationUnaryWhiskering LiftArrowTransformEquations NamedTermSubstitution PasteSubstitution Presupposition ProductProjectionTyping
   PullbackEndpointProjectionPasting PullbackLiftTotalArrow PullbackSquarePastingLaws
   SelfPullSupportingCoherences SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiForwardNaturality ChiRestrictionEquation ChiRightRestrictionPoint
+From CaTTExp.Derived Require Import ChiForwardNaturality ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightRestrictionPoint
   ChiRightUnrestriction ChiTriangleTransportCancellation.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -37,6 +37,24 @@ Local Definition posted_parameters := return_parameters ++ [star; mapT (v 2) (v 
 Local Definition posted_loop W T E a p b eta X q :=
   gencoh posted_parameters (posted_loop_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))
     [W; T; E; a; p; b; eta; X; q].
+
+Local Lemma back_typed Sigma Gamma W T E a p b eta :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT W T)) -> derivable Sigma (j_tm Gamma p (mapT T E)) ->
+  derivable Sigma (j_tm Gamma b (mapT W E)) -> derivable Sigma (j_tm Gamma eta (eqm W E (thenm W T E a p) b)) ->
+  derivable Sigma (j_tm Gamma (back W T E a p b eta) (eqm W E b (thenm W T E a p))).
+Proof.
+  intros registry W_type T_type E_type a_type p_type b_type eta_type.
+  pose proof (thenm_typed Sigma Gamma W T E a p W_type T_type E_type a_type p_type) as flat_type.
+  pose proof (reverse_map_equality_typed Sigma Gamma W E (thenm W T E a p) b eta
+    W_type E_type flat_type b_type eta_type) as reversed.
+  pose proof (unary_map_refl_typed Sigma Gamma W T a W_type T_type a_type) as a_refl.
+  pose proof (sphere_post_equation_typed Sigma Gamma W T E a a (reflT (mapT W T) a) p registry
+    W_type T_type E_type a_type a_type a_refl p_type) as posted_refl.
+  exact (cylinder_endpoint_chain_typed Sigma Gamma W E b (thenm W T E a p) (thenm W T E a p) _ _
+    W_type E_type b_type flat_type flat_type reversed posted_refl).
+Qed.
 
 Local Lemma source_loop_typed Sigma Gamma W T E a p b eta :
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
@@ -181,14 +199,9 @@ Proof.
     pose proof (thenm_typed Sigma Gamma W V E t (thenm V T E h q) W_type V_type E_type t_type restricted_q) as nested_q.
     pose proof (thenm_typed Sigma Gamma W T E s q W_type T_type E_type s_type q_type) as old_q.
     pose proof (assoc3_typed Sigma Gamma W V T E t h q W_type V_type T_type E_type t_type h_type q_type) as assoc_q.
-    pose proof (reverse_map_equality_typed Sigma Gamma W E (old q) (nested q) (assoc q)
-      W_type E_type old_q nested_q assoc_q) as unassociate.
-    pose proof (unary_map_refl_typed Sigma Gamma W T s W_type T_type s_type) as s_refl.
-    pose proof (sphere_post_equation_typed Sigma Gamma W T E s s coordinate q registry
-      W_type T_type E_type s_type s_type s_refl q_type) as posted_refl.
     split; [exact old_q|]. split; [exact nested_q|]. split; [exact assoc_q|].
-    exact (cylinder_endpoint_chain_typed Sigma Gamma W E (nested q) (old q) (old q) _ _
-      W_type E_type nested_q old_q old_q unassociate posted_refl). }
+    exact (back_typed Sigma Gamma W T E s q (nested q) (assoc q)
+      registry W_type T_type E_type s_type q_type nested_q assoc_q). }
   destruct (ends u u_type) as (old_u & nested_u & assoc_u & path_u).
   destruct (ends u' u'_type) as (old_u' & nested_u' & assoc_u' & path_u').
   pose proof (unary_map_refl_typed Sigma Gamma W E z W_type E_type z_type) as z_refl.
@@ -258,3 +271,28 @@ Proof.
 Qed.
 
 End Generators.
+
+Local Lemma inverse_readout_substitution f variance side W E a b A B l r L R z w e sl sr :
+  sub f (reverse_transport_readout variance side W E a b A B l r L R z w e sl sr) =
+  reverse_transport_readout variance side (sub f W) (sub f E) (sub f a) (sub f b) (sub f A) (sub f B)
+    (sub f l) (sub f r) (sub f L) (sub f R) (sub f z) (sub f w) (sub f e) (sub f sl) (sub f sr).
+Proof.
+  unfold reverse_transport_readout, LaxCommaProjectionTransport.chain at 1 2.
+  cbv zeta. rewrite subst_gencoh. cbn [sub_args map].
+  rewrite equation_transport_substitution.
+  unfold ChiTriangleTransportCancellation.roundtrip, ChiTriangleTransportCancellation.reverse_chain.
+  rewrite !arrow_chain_substitution.
+  unfold ChiTriangleTransportCancellation.pair_transport,
+    ChiTriangleTransportCancellation.identity_transport_computation,
+    ChiTriangleTransportCancellation.replace_return,
+    DirectedEndpointTransportLaws.directed_endpoint_transport_congruence.
+  rewrite !subst_gencoh. cbn [sub_args map].
+  unfold ChiTriangleTransportCancellation.image, ChiTriangleTransportCancellation.preimage,
+    ChiTriangleTransportCancellation.reducing, ChiTriangleTransportCancellation.source_return,
+    ChiTriangleTransportCancellation.target_return, ChiTriangleTransportCancellation.unchanged,
+    ChiTriangleTransportCancellation.identity_transport.
+  rewrite !move_arrow_substitution, !subst_reflT, !SelfPullSubstitution.subst_mapT,
+    FibrationUnaryWhiskering.whisker_type_substitution.
+  unfold CylinderEvaluationPostcomposition.cylinder_endpoint_chain.
+  rewrite !subst_glue, !subst_mH. reflexivity.
+Qed.

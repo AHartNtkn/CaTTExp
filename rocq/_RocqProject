@@ -963,6 +963,8 @@ Derived/LastRelativeMapNaturality.v
 Derived/ChiForwardNaturality.v
 Derived/ChiLeftRestriction.v
 Derived/ChiRestrictionBoundary.v
+Derived/ChiRestrictionLast.v
+Derived/ChiRestrictionLastInstance.v
 Derived/FamilyChiLeftRestriction.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopChange.v

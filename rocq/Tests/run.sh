@@ -3,57 +3,38 @@
 set -e
 cd "$(dirname "$0")"
 [ ! -f ../env.sh ] || . ../env.sh
-out=${OUT:-_build}; mkdir -p "$out"
-# Follow the actual Rocq imports when reusing compiled test files.
-cached=(Common Terms Structures OverStar NotionCases Refused ContractionDomain Naturality
-  Pasting CoherenceChecks ContractionChoices CutScopeProbe NaturalityScope LiftSubstitution
-  CoreSliceMorphisms FamilyCellTargets)
-objects=("${cached[@]/%/.vo}")
-dependencies=$(rocq dep -Q .. CaTTExp "${cached[@]/%/.v}")
-MAKEFLAGS= make -s -f - "${objects[@]}" <<EOF
+build_proofs() {
+  # Start the longest compilations first. Rocq supplies the import order.
+  local proofs=(
+    CoreSliceLiftCounterexample PlacesAmbientTypedProjection StandaloneDecisions CutScopeProbe
+    NestedCoreChecks NaturalityScope VerifiedH6Contractions Common Terms Structures OverStar
+    NotionCases Refused ContractionDomain Naturality Pasting CoherenceChecks ContractionChoices
+    LiftSubstitution CoreSliceMorphisms FamilyCellTargets NaturalityRenaming
+    DisplayedPresupposition IntrinsicRenaming RecordedSourcePresupposition
+    PlacesAmbientCounterexample PlacesAmbientBareStructure AmbientFixedPullback
+    CoreSliceProjectionPremises PieceFillerDecisions RawCoherenceChoices StructuralValueTotals
+    NestedTotalTargets OrderedCheckerRank DetachedElCuts OrdinaryLastLift TwoBases
+    StandaloneJudgments ContractionValueCounterexample SubstitutionVariables SubstitutionJudgments
+    VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases TestCorpus VerifiedCorpus
+    InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases
+    VerifiedH6FamilyRefusal VerifiedStarLift OpaqueUnfolding VerifiedOpaqueLifts
+  )
+  local objects=("${proofs[@]/%/.vo}") dependencies
+  dependencies=$(rocq dep -Q .. CaTTExp "${proofs[@]/%/.v}")
+  "${MAKE:-make}" -s -f - "${objects[@]}" <<EOF
+.DELETE_ON_ERROR:
 ${objects[*]}: %.vo: %.v
 	rocq compile -native-compiler no -w none -Q .. CaTTExp \$<
 $dependencies
 EOF
-rocq compile -native-compiler no -w none -Q .. CaTTExp NaturalityRenaming.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp DisplayedPresupposition.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp IntrinsicRenaming.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp RecordedSourcePresupposition.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientCounterexample.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientBareStructure.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp PlacesAmbientTypedProjection.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp AmbientFixedPullback.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp CoreSliceProjectionPremises.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp CoreSliceLiftCounterexample.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp NestedCoreChecks.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp PieceFillerDecisions.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp RawCoherenceChoices.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp StructuralValueTotals.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp NestedTotalTargets.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp OrderedCheckerRank.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp DetachedElCuts.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp OrdinaryLastLift.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp TwoBases.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneJudgments.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp StandaloneDecisions.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp ContractionValueCounterexample.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionJudgments.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6OverValue.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp H6NestedContractions.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp H6CircleLoop.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp H6CircleCases.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp TestCorpus.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedCorpus.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp InterchangerDirections.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp TernaryInterchangers.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedFastPath.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedSignatureCases.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6Contractions.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6FamilyRefusal.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedStarLift.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp OpaqueUnfolding.v
-rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedOpaqueLifts.v
+}
+
+case "${1-}" in
+  --build-proofs) build_proofs; exit ;;
+  --proofs-built) shift ;;
+  *) build_proofs ;;
+esac
+out=${OUT:-_build}; mkdir -p "$out"
 if [ "${1-}" = verified ]; then
   shift
   exec bash verify.sh "$@"

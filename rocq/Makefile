@@ -1,4 +1,4 @@
-.PHONY: all parts-ab parts-cd part-e check-project check-stages audit tests tests-verified replay timing clean
+.PHONY: all parts-ab parts-cd part-e check-project check-stages audit tests tests-verified test-proofs replay timing clean
 
 # Serialize the stage drivers even with -j4. Each Rocq submake uses the jobserver.
 .NOTPARALLEL:
@@ -22,11 +22,14 @@ check-stages: check-project
 audit: all
 	python3 -B check_project.py --audit
 
-tests: parts-ab
-	bash Tests/run.sh
+test-proofs: parts-ab
+	+MAKE="$(MAKE)" bash Tests/run.sh --build-proofs
 
-tests-verified: parts-ab
-	bash Tests/run.sh verified
+tests: test-proofs
+	bash Tests/run.sh --proofs-built
+
+tests-verified: test-proofs
+	bash Tests/run.sh --proofs-built verified
 
 replay: Makefile.rocq
 	+$(MAKE) -f Makefile.rocq Kernel/Notions.vo Facts/RegistrySound.vo

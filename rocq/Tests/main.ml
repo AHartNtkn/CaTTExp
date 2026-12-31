@@ -38,7 +38,7 @@ let select what items index =
   | Some item -> item
   | None -> invalid_arg ("no such " ^ what ^ " " ^ index)
 
-let run_group limit index name (expected, tests) =
+let run_group output limit index name (expected, tests) =
   let started = Unix.gettimeofday () in
   let tests = tests () in
   let wrong = ref 0 in
@@ -48,10 +48,10 @@ let run_group limit index name (expected, tests) =
       incr wrong;
       let message = message () in
       let message = if message = "ok" then "accepted, and it must be refused" else message in
-      Printf.printf "  %d, test %d: %s\n%!" index index_in_group
+      Printf.fprintf output "  %d, test %d: %s\n%!" index index_in_group
         (String.sub message 0 (min 300 (String.length message)))
     end) tests;
-  Printf.printf "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!"
+  Printf.fprintf output "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!"
     index name (List.length tests) !wrong (Unix.gettimeofday () -. started);
   !wrong = 0
 
@@ -60,9 +60,131 @@ let suite slow =
 
 let limit slow = setting "LIMIT" (if slow then 1500 else 60)
 
+type worker = { pid : int; index : int; pipe : Unix.file_descr; report : Buffer.t }
+
+exception Interrupted of int
+
+let interrupt_signals = [Sys.sigint; Sys.sigterm; Sys.sighup; Sys.sigquit; Sys.sigpipe]
+
+let with_interrupts_blocked f =
+  let mask = Unix.sigprocmask Unix.SIG_BLOCK interrupt_signals in
+  Fun.protect ~finally:(fun () -> ignore (Unix.sigprocmask Unix.SIG_SETMASK mask))
+    (fun () -> f mask)
+
+let rec retry_interrupted f =
+  try f () with Unix.Unix_error (Unix.EINTR, _, _) -> retry_interrupted f
+
+let wait pid = snd (retry_interrupted (fun () -> Unix.waitpid [] pid))
+
+let restore_signals = List.iter (fun (signal, handler) -> Sys.set_signal signal handler)
+
+(* Each group gets a fresh process for its alarm and checker heap. *)
+let start_worker workers handlers limit index (name, group) =
+  with_interrupts_blocked (fun mask ->
+    let report = Buffer.create 256 in
+    let input, output = Unix.pipe () in
+    let pid =
+      try Unix.fork () with exn -> Unix.close input; Unix.close output; raise exn
+    in
+    if pid = 0 then begin
+      let status =
+        try
+          Unix.close input;
+          List.iter (fun worker -> Unix.close worker.pipe) !workers;
+          restore_signals handlers;
+          ignore (Unix.sigprocmask Unix.SIG_SETMASK mask);
+          let output = Unix.out_channel_of_descr output in
+          if run_group output limit index name group then 0 else 1
+        with
+        | Invalid_argument reason -> prerr_endline reason; 2
+        | exn -> Printexc.default_uncaught_exception_handler exn (Printexc.get_raw_backtrace ()); 2
+      in
+      Unix._exit status
+    end;
+    workers := {pid; index; pipe = input; report} :: !workers;
+    Unix.close output)
+
+let finish_worker workers worker =
+  (* The writer is closed when its process exits. Keep the PID registered
+     until wait has reaped it, with interrupts blocked across both steps. *)
+  let status = with_interrupts_blocked (fun _ ->
+    let status = wait worker.pid in
+    workers := List.filter (fun other -> other.pid <> worker.pid) !workers;
+    Unix.close worker.pipe;
+    status)
+  in
+  match status with
+  | Unix.WEXITED 0 -> true
+  | Unix.WEXITED 1 -> false
+  | Unix.WEXITED status ->
+      failwith (Printf.sprintf "test group %d worker exited with status %d" worker.index status)
+  | Unix.WSIGNALED _ | Unix.WSTOPPED _ ->
+      failwith (Printf.sprintf "test group %d worker was interrupted" worker.index)
+
+let stop_workers workers =
+  List.iter (fun worker ->
+    try Unix.kill worker.pid Sys.sigkill
+    with Unix.Unix_error (Unix.ESRCH, _, _) -> ()) workers;
+  List.iter (fun worker -> Unix.close worker.pipe; ignore (wait worker.pid)) workers
+
+let run_parallel limit groups =
+  let groups = Array.of_list groups in
+  let count = Array.length groups in
+  let workers = ref [] in
+  let handlers = ref [] in
+  let reports = Array.make count None in
+  let next_group = ref 0 in
+  let bytes = Bytes.create 4096 in
+  (* Drain all ready workers and publish only complete reports in order. *)
+  let rec publish index passed =
+    if index = count then index, passed else
+    match reports.(index) with
+    | None -> index, passed
+    | Some (report, group_passed) ->
+        print_string report;
+        flush stdout;
+        reports.(index) <- None;
+        publish (index + 1) (passed && group_passed)
+  in
+  let rec run index passed =
+    while !next_group < count && List.length !workers < 4 do
+      start_worker workers !handlers limit !next_group groups.(!next_group);
+      incr next_group
+    done;
+    if !workers = [] then passed else begin
+      let pipes = List.map (fun worker -> worker.pipe) !workers in
+      let ready, _, _ = retry_interrupted (fun () -> Unix.select pipes [] [] (-1.)) in
+      List.iter (fun worker ->
+        if List.mem worker.pipe ready then
+          match retry_interrupted (fun () -> Unix.read worker.pipe bytes 0 (Bytes.length bytes)) with
+          | 0 ->
+              let passed = finish_worker workers worker in
+              reports.(worker.index) <- Some (Buffer.contents worker.report, passed)
+          | length -> Buffer.add_subbytes worker.report bytes 0 length) !workers;
+      let index, passed = publish index passed in
+      run index passed
+    end
+  in
+  let cleanup () =
+    with_interrupts_blocked (fun _ -> stop_workers !workers; restore_signals !handlers)
+  in
+  try
+    Fun.protect ~finally:cleanup (fun () ->
+      with_interrupts_blocked (fun _ ->
+        List.iter (fun signal ->
+          let handler = Sys.signal signal (Sys.Signal_handle (fun signal -> raise (Interrupted signal))) in
+          if handler = Sys.Signal_ignore then Sys.set_signal signal handler;
+          handlers := (signal, handler) :: !handlers) interrupt_signals);
+      run 0 true)
+  with Interrupted signal -> Unix.kill (Unix.getpid ()) signal; exit 2
+
 let run_suite slow =
-  List.mapi (fun index (name, group) -> run_group (limit slow) index name group) (suite slow)
-  |> List.for_all Fun.id
+  let limit = limit slow in
+  let groups = suite slow in
+  if slow then
+    List.mapi (fun index (name, group) -> run_group stdout limit index name group) groups
+    |> List.for_all Fun.id
+  else run_parallel limit groups
 
 let main args =
   let slow, args = match args with "slow" :: rest -> true, rest | _ -> false, args in
@@ -70,7 +192,7 @@ let main args =
   | [] -> run_suite slow
   | ["group"; index] ->
       let name, group = select "group" (suite slow) index in
-      run_group (limit slow) (int_of_string index) name group
+      run_group stdout (limit slow) (int_of_string index) name group
   | ["one"; group; index] | ["one"; group; index; _] ->
       (match args with ["one"; _; _; depth] -> pd := nonnegative "depth" depth | _ -> ());
       let _, (expected, tests) = select "group" (suite slow) group in

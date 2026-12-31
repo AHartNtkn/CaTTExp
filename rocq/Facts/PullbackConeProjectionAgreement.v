@@ -1,6 +1,6 @@
 (* A commuting square of projected maps supplies the cone comparison's square premise. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeProjectionFormation PastedSquareCancellation Presupposition ProductProjectionTyping
+From CaTTExp.Facts Require Import ConeProjectionFormation PullbackSquarePastingLaws Presupposition ProductProjectionTyping
   PullbackConeComparison PullbackFormation PullbackSquareNaturality RebasedPullbackLeg ResultTypeFormation
   SelfPullCellCoherences SelfPullSupportingCoherences SphereBridgeTyping UnpasteRebasedPullbackSquare.
 Import ListNotations.

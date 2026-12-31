@@ -730,10 +730,10 @@ Facts/PullbackSquareNaturality.v
 Facts/PullbackSquarePasting.v
 Facts/CanonicalCylinderEvaluation.v
 Facts/DirectedEndpointTransportComposition.v
-Facts/PastedPullbackLeg.v
+Facts/PullbackSquarePastingLaws.v
 Facts/PullbackConeUniqueness.v
 Facts/PullbackConeComparison.v
-Facts/UnaryArrowMoveComparison.v
+Facts/CylinderMoveOrientations.v
 Facts/UnaryWhiskeringInterchange.v
 Facts/PullbackLiftCylinderLegs.v
 Facts/BundledCylinderProjections.v
@@ -742,7 +742,6 @@ Facts/CylinderEquationEvaluation.v
 Facts/PullbackLiftCylinderEndpointProjections.v
 Facts/LiftEndpointNormalization.v
 Facts/PullbackArrowSquareTransport.v
-Facts/PastedSquareCancellation.v
 Facts/PullbackSquareProjectionCompatibility.v
 Facts/PullbackLiftTargetProjectionCompatibility.v
 Facts/PullbackLiftTargetPath.v
@@ -766,7 +765,6 @@ Facts/PullbackLiftTotalNormalization.v
 Facts/CylinderMoveLaws.v
 Facts/CylinderMovePostcomposition.v
 Facts/CylinderEvaluationPostcomposition.v
-Facts/InverseCylinderMove.v
 Facts/UnaryCanonicalCylinder.v
 Facts/CanonicalCylinderPostcomposition.v
 Facts/CanonicalCylinderEndpointMove.v
@@ -861,9 +859,8 @@ Facts/UnfoldingSymbolAction.v
 Facts/SignatureHeadBounds.v
 Facts/NamedHeadBounds.v
 Facts/PrimitiveBuilderHeadBounds.v
-Facts/PrimitiveArrowHeadBounds.v
+Facts/PrimitiveMapHeadBounds.v
 Facts/PrimitiveCoreHeadBounds.v
-Facts/PrimitiveCompositionHeadBounds.v
 Facts/ImagePrimitiveHeadBounds.v
 Facts/FillPrimitiveHeadBounds.v
 Facts/PrimitiveInterfaceHeadBounds.v
@@ -947,6 +944,7 @@ Derived/ChiSourceChange.v
 Derived/InvertibleUnaryLift.v
 Derived/ChiIdentityMaps.v
 Derived/LastMapNaturality.v
+Derived/LastMapNaturalitySubstitution.v
 Derived/ChiPullbackSection.v
 Derived/ChiPullbackObjectEquality.v
 Derived/ChiPullbackMapComparison.v
@@ -1000,6 +998,7 @@ Derived/ChiTriangleCoordinatePasting.v
 Derived/ChiTriangleArrowPasting.v
 Derived/MovedArrowPrecomposition.v
 Derived/ChiRestrictionCoordinates.v
+Derived/ChiForwardCoordinateNaturality.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v
 Derived/GroupoidFibration.v

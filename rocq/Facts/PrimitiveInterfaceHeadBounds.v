@@ -1,7 +1,7 @@
 (* The symbols' templates use only the primitive operation identifiers. *)
 From CaTTExp.Kernel Require Import Operations.
 From CaTTExp.Facts Require Import OperationHeadBounds OperationHeadTraversal UnfoldingSymbolAction
-  NamedHeadBounds PrimitiveBuilderHeadBounds PrimitiveArrowHeadBounds PrimitiveCoreHeadBounds
+  NamedHeadBounds PrimitiveBuilderHeadBounds PrimitiveMapHeadBounds PrimitiveCoreHeadBounds
   ImagePrimitiveHeadBounds FillPrimitiveHeadBounds.
 
 Local Lemma bounded_symbol_of n D result first second :

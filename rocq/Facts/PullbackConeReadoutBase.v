@@ -1,7 +1,7 @@
 (* Computing either projection of the comparison with the cone read from a map. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeProjectionFormation ContractionReflexivity ContractionReflexivityTyping
-  CylinderEvaluationPostcomposition PastedSquareCancellation Presupposition ProductProjectionTyping
+  CylinderEvaluationPostcomposition PullbackSquarePastingLaws Presupposition ProductProjectionTyping
   PullbackConeBaseComparison PullbackConeBaseNaturality PullbackConeReadout PullbackConeComparison PullbackConeUniqueness PullbackConeProjectionBeta
   PullbackEndpointProjectionPasting PullbackFormation PullbackSquareNaturality SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences ResultTypeFormation RunSound
   SourceSubstitution SphereBridgeTyping SubstitutionJudgment TermFormation UnaryMapEquations.

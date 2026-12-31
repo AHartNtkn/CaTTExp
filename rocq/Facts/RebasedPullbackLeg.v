@@ -1,6 +1,6 @@
 (* The leg comparison in the assembled cone has the prescribed projection. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping PastedSquareCancellation
+From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping PullbackSquarePastingLaws
   Presupposition PullbackConeComparison RunSound SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -18,7 +18,7 @@ Definition rebased_pullback_leg_type W U E X k e p c a d beta :=
   let beta_X := term (postc (Cel (Hm W E u a) beta) X p) in
   let h := PullbackConeComparison.projection_to_morphism W E a c u d beta in
   eqq W X U_X a_X (Lc W U E X k e p c a h d)
-    (PastedSquareCancellation.comparison_span W X u_X U_X a_X (assoc3 W U E X k e p) beta_X).
+    (PullbackSquarePastingLaws.comparison_span W X u_X U_X a_X (assoc3 W U E X k e p) beta_X).
 
 Definition rebased_pullback_leg W U E X k e p c a d beta :=
   gencoh parameters

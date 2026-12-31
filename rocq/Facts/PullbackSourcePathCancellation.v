@@ -1,6 +1,6 @@
 (* The left comparison of the pullback comma cancels the projected source beta. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping PastedPullbackLeg Presupposition
+From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping PullbackSquarePastingLaws Presupposition
   RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -20,7 +20,7 @@ Definition pullback_source_path_cancellation_type W U E X k e p c a h d :=
   eqq W X start start (pullback_source_path W U E X k e p c a h d) (reflT (mapT W X) start).
 
 Definition pullback_source_path_cancellation W U E X k e p c a h d :=
-  gencoh PastedPullbackLeg.parameters
+  gencoh PullbackSquarePastingLaws.parameters
     (pullback_source_path_cancellation_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10))
     [W; U; E; X; k; e; p; c; a; h; d].
 
@@ -38,7 +38,7 @@ Theorem pullback_source_path_cancellation_typed Σ Γ W U E X k e p c a h d :
     (pullback_source_path_cancellation_type W U E X k e p c a h d)).
 Proof.
   intros W_type U_type E_type X_type k_type e_type p_type c_type a_type h_type d_type.
-  set (D := tel_ctx PastedPullbackLeg.parameters).
+  set (D := tel_ctx PullbackSquarePastingLaws.parameters).
   set (C := pullback_source_path_cancellation_type (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [d; h; a; c; p; e; k; X; E; U; W]).
   assert (formed : derivable Σ (j_ty D C)).

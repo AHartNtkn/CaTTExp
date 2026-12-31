@@ -1,7 +1,7 @@
 (* Head bounds for image builders, with the displayed arrows treated symbolically. *)
 From CaTTExp.Kernel Require Import Operations.
 From CaTTExp.Facts Require Import OperationHeadBounds OperationHeadTraversal NamedHeadBounds
-  PrimitiveBuilderHeadBounds PrimitiveArrowHeadBounds PrimitiveCoreHeadBounds PrimitiveCompositionHeadBounds.
+  PrimitiveBuilderHeadBounds PrimitiveMapHeadBounds PrimitiveCoreHeadBounds.
 
 Lemma arrow_term_head_bound n c : bounded_arrow n c -> term_head_bound (term c) <= n.
 Proof. intro arrow. exact (Logic.proj2 (bounded_arrow_cell n c arrow)). Qed.

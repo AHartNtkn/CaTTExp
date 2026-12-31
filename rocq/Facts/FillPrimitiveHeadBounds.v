@@ -1,7 +1,7 @@
 (* Compositional operation-head bounds for the diagrams in the fill interface. *)
 From CaTTExp.Kernel Require Import Operations.
 From CaTTExp.Facts Require Import OperationHeadBounds NamedHeadBounds PrimitiveBuilderHeadBounds
-  PrimitiveArrowHeadBounds PrimitiveCoreHeadBounds PrimitiveCompositionHeadBounds.
+  PrimitiveMapHeadBounds PrimitiveCoreHeadBounds.
 
 Local Lemma bounded_N_sg n : signature_head_bound nat_sg <= n.
 Proof. apply Nat.le_0_l. Qed.

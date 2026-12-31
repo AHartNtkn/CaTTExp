@@ -1,7 +1,7 @@
 (* The normalized base arrow and square paths of a chosen pullback lift. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DirectedArrowEquality FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
-  FibrationUnaryWhiskering LiftBaseEquation LiftBasePostcomposition LiftEndpointNormalization PastedSquareCancellation
+  FibrationUnaryWhiskering LiftBaseEquation LiftBasePostcomposition LiftEndpointNormalization PullbackSquarePastingLaws
   ProductProjectionTyping PullbackArrowSquareTransport PullbackFormation PullbackLiftBaseEquation
   PullbackLiftTargetPathComparison PullbackLiftTargetProjectionCompatibility PullbackLiftTotalArrow
   PullbackSquareProjectionCompatibility Presupposition ResultTypeFormation SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences

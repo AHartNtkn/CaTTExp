@@ -1,12 +1,12 @@
 (* Restricting the ordinary pullback projection square along a unary map. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeProjectionFormation ContractionReflexivityTyping
-  LiftArrowTransformEquations PastedSquareCancellation Presupposition ProductProjectionTyping PullbackConeComparison PullbackFormation
+  LiftArrowTransformEquations PullbackSquarePastingLaws Presupposition ProductProjectionTyping PullbackConeComparison PullbackFormation
   PullbackSquareProjectionCompatibility ResultTypeFormation RunSound SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences
   SphereBridgeTyping SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.
-Local Definition chain := PastedSquareCancellation.chain.
+Local Definition chain := PullbackSquarePastingLaws.chain.
 Local Definition rebase W V X g a b A B u l r :=
   three (mH W X) A (thenm W V X g a) (thenm W V X g b) B l (wh W V X g a b u) r.
 Local Definition post W E X a b h p := term (postc (Cel (Hm W E a b) h) X p).

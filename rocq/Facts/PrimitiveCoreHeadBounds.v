@@ -1,7 +1,7 @@
 (* Head bounds for the terminal object, products, and core interfaces. *)
 From CaTTExp.Kernel Require Import Operations.
 From CaTTExp.Facts Require Import DiskProjectionSubstitution OperationHeadBounds OperationHeadTraversal
-  NamedHeadBounds PrimitiveBuilderHeadBounds PrimitiveArrowHeadBounds.
+  NamedHeadBounds PrimitiveBuilderHeadBounds PrimitiveMapHeadBounds.
 
 Lemma bounded_gen n P i :
   signature_head_bound P <= n -> term_head_bound (gen P i) <= n.

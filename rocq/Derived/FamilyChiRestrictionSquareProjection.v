@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluationPostcomposition FamilyPullbackCommaTyping FamilyPullbackLifts
-  FibrationCommaFormation FibrationPremiseTyping LiftArrowTransformEquations PastedSquareCancellation PullbackConeCenterComputation PullbackSquareProjectionCompatibility
+  FibrationCommaFormation FibrationPremiseTyping LiftArrowTransformEquations PullbackSquarePastingLaws PullbackConeCenterComputation PullbackSquareProjectionCompatibility
   ProductProjectionTyping PullbackConeComparison PullbackEndpointProjectionPasting PullbackFormation PullbackSquareProjectionRestriction
   ResidualFormation ResultTypeFormation SphereBridgeTyping.
 From CaTTExp.Derived Require Import ChiConeStructures ChiPostMapPasting ChiPostMapTriple ChiPullbackSection ChiRestrictionCoordinates FamilyChiLeftRestriction
@@ -136,7 +136,7 @@ Local Lemma square_routes_shape :
   pullback_square_projection_compatibility_type H L R right_restriction old_chi W new_chi left_restriction given =
   eqq W R source target left_route right_route.
 Proof.
-  cbv [pullback_square_projection_compatibility_type pasted_square_cancellation_type PastedSquareCancellation.chain
+  cbv [pullback_square_projection_compatibility_type pasted_square_cancellation_type PullbackSquarePastingLaws.chain
     PullbackSquareProjectionCompatibility.left PullbackSquareProjectionCompatibility.right
     PullbackSquareProjectionCompatibility.L PullbackSquareProjectionCompatibility.R PullbackSquareProjectionCompatibility.left_given
     PullbackSquareProjectionCompatibility.right_given PullbackSquareProjectionCompatibility.assoc_E

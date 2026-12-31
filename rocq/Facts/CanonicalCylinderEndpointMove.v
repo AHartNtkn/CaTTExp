@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition ContractionReflexivity CylinderEndpointProjection
   CylinderEvaluationPostcomposition CylinderMoveLaws DirectedArrowEquality DirectedPullbackCylinder
-  InverseCylinderMove LaxCommaProjectionTransport LiftArrowTransformEquations Presupposition ResultTypeFormation UnaryArrowTransport UnaryCanonicalCylinder.
+  CylinderMoveOrientations LaxCommaProjectionTransport LiftArrowTransformEquations Presupposition ResultTypeFormation UnaryArrowTransport UnaryCanonicalCylinder.
 
 Section EndpointMove.
 Context (side : side) (W X a b A B z w l r h : tm).

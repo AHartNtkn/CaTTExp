@@ -1,6 +1,6 @@
 (* The pullback square agrees with the supplied square after projection. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeProjectionFormation PastedPullbackLeg PastedSquareCancellation
+From CaTTExp.Facts Require Import ConeProjectionFormation PullbackSquarePastingLaws
   ProductProjectionTyping PullbackFormation PullbackSquareComponent PullbackSquareNaturality PullbackSquarePasting
   SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences SourceSubstitution SphereBridgeTyping.
 Import ListNotations.
@@ -143,11 +143,11 @@ Proof.
     W_type e_type x_type z_type) as restricted_comparison_type.
   assert (left_eq : derivable Σ (j_tm Γ left_comparison
     (eqq W X L left_given left_paste
-      (PastedSquareCancellation.comparison_span W X left L left_given assoc_E post_E)))).
+      (PullbackSquarePastingLaws.comparison_span W X left L left_given assoc_E post_E)))).
   { unfold post_E. rewrite beta_E_shape. exact left_comparison_type. }
   assert (right_eq : derivable Σ (j_tm Γ right_comparison
     (eqq W X R right_given right_paste
-      (PastedSquareCancellation.comparison_span W X right R right_given assoc_S post_S)))).
+      (PullbackSquarePastingLaws.comparison_span W X right R right_given assoc_S post_S)))).
   { unfold post_S. rewrite beta_S_shape. exact right_comparison_type. }
   assert (pasting : derivable Σ (j_tm Γ (pullback_restricted_square E S X p t W e x z)
     (eqq W X L R restricted (three (mH W X) L left_given right_given R left_paste z right_paste)))).

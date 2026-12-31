@@ -1000,6 +1000,9 @@ Derived/ChiRightReturnFields.v
 Derived/ChiRightPrefixReturn.v
 Derived/ChiRightUnrestrictionCongruence.v
 Derived/ChiRightReturnRebase.v
+Derived/ChiTransportedEquationReflexivity.v
+Derived/ChiTransportedEquationReturn.v
+Derived/ChiRightReturnedEquationCore.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

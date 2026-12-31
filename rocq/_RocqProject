@@ -22,6 +22,7 @@ Kernel/Places.v
 Kernel/Operations.v
 Kernel/ProductProjectionEquations.v
 Kernel/Rules.v
+Kernel/Orientation.v
 Kernel/Unfolding.v
 Kernel/OperationHeads.v
 Kernel/Judgments.v

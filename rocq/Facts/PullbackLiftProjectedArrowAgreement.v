@@ -6,6 +6,9 @@ From CaTTExp.Facts Require Import DirectedArrowEquality FamilyPullbackCommaTypin
   PullbackLiftTargetProjectionCompatibility PullbackLiftTotalArrow PullbackLiftTotalNormalization
   PullbackSquareProjectionCompatibility ResultTypeFormation SingleEndTransports SphereBridgeTyping UnaryArrowTransport UnaryMapEquations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta reverse_map_equality.
+
 Section Agreement.
 Context (variance : sign) (side : side) (E S X p t a o ell old_equation : tm).
 Local Definition P := pull_sg E S X p t.

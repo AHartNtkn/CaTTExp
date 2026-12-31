@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import ConeProjectionFormation PastedSquareCancellati
   SelfPullCellCoherences SelfPullSupportingCoherences SphereBridgeTyping UnpasteRebasedPullbackSquare.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta.
+
 Section ProjectionComparison.
 Context (E S X p t W a b z k left_beta right_beta : tm).
 Local Definition P := pull_sg E S X p t.

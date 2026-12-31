@@ -2,24 +2,10 @@
    by the coherence rule after contraction. Their declaration types
    have variables at every face and at every input and output. *)
 From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Kernel Require Export Orientation.
 From CaTTExp.FreeStructure Require Import GlobeComplex PlanarPieces.
 From CaTTExp.Facts Require Import ContractionIdentity GlobularPastingRules PastingRenaming RenamingSyntax.
 Import ListNotations.
-
-Inductive pasting_symmetry := TotalDual | Mirror.
-
-Definition orient_inputs {A : Type} (sym : pasting_symmetry) (xs : list A) : list A :=
-  match sym with TotalDual => xs | Mirror => rev xs end.
-
-Definition orient_gap sym arity gap :=
-  match sym with TotalDual => gap | Mirror => arity - gap end.
-
-(* The exponent is the degree of the base of the cell type. The new
-   dimension inside its target object is one greater. *)
-Definition exchange_faces sym degree :=
-  match sym with TotalDual => true | Mirror => Nat.odd degree end.
-
-Definition declaration_arity A := length (inputs (view A)).
 
 Fixpoint orient_declaration sym A :=
   match A with

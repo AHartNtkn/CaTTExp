@@ -10,6 +10,7 @@ From CaTTExp.Facts Require Import NamedCoherenceProofs.
 From CaTTExp.Facts Require Import StandaloneJudgmentDecision.
 From CaTTExp.Facts Require Import ArrowEndpointRules ArrowFormation ArrowMoveZero ArrowTelescopeContext.
 From CaTTExp.Facts Require Import BinaryProductEquations BinaryProductFormation FillSymbolFormation ImageSymbolFormation KernelSymbolFormation OpaqueConservativity.
+From CaTTExp.Facts Require Import PastingReflexivityReindexing PastingReindexedTyping.
 From CaTTExp.Facts Require Import DisplayedPresupposition LiteralPresupposition OrdinaryLastLiftFormation ResultTypeFormation TermFormation.
 
 Definition proof_Thm1 : Statements.Thm1 := StructuralStatementAudit.renaming_and_weakening.
@@ -146,6 +147,23 @@ Definition proof_Thm14_current : Statements.Thm14_current :=
     (conj proof_Thm9 (conj proof_Thm10_1_geometric proof_Thm10_2))))))))),
    (proof_Thm11_geometric, (proof_Thm12, (proof_Thm12_standalone, proof_Thm13)))).
 Print Assumptions proof_Thm14_current.
+
+Local Lemma proof_operation_free_orientation sym :
+  Orientation.operation_free_orientation_preservation sym.
+Proof.
+  repeat split.
+  - intros Σ J checked derived. exact (orient_reindexed_derivation Σ sym J checked derived).
+  - apply orient_reindexed_term_substitution.
+  - apply orient_reindexed_type_substitution.
+Qed.
+
+Definition proof_Thm15_operation_free : Statements.Thm15_operation_free :=
+  proof_operation_free_orientation Orientation.TotalDual.
+Print Assumptions proof_Thm15_operation_free.
+
+Definition proof_Thm16_operation_free : Statements.Thm16_operation_free :=
+  proof_operation_free_orientation Orientation.Mirror.
+Print Assumptions proof_Thm16_operation_free.
 
 Definition proof_Thm25_groupoid_after : Statements.Thm25_groupoid_after :=
   existT _ (fun v => groupoid_fibration_projection v After)

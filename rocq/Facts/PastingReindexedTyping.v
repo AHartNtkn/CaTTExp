@@ -7,7 +7,7 @@ Import ListNotations.
 
 Local Abbreviation reindexed_ctx sym := (map (orient_reindexed_ty sym)).
 Local Abbreviation reindexed_args sym := (map (orient_reindexed_tm sym)).
-Local Abbreviation selected := PastingReflexivityReindexing.reflexivity_reindex_plan.
+Local Abbreviation selected := Orientation.reflexivity_reindex_plan.
 
 Local Lemma reindexed_renaming sym rho A :
   operation_free_ty A ->
@@ -35,16 +35,6 @@ Proof.
   now rewrite PastingOrientedContractions.orient_inputs_map, map_map.
 Qed.
 
-Local Lemma reindexed_arity sym B :
-  declaration_arity (orient_reindexed_ty sym B) = declaration_arity B.
-Proof.
-  induction B as [|Xs Z|k g B IH t u]; [reflexivity| |].
-  - rewrite reindexed_maps. unfold declaration_arity. cbn [view inputs base_of].
-    destruct sym; cbn [orient_inputs]; now rewrite ?length_rev, length_map.
-  - rewrite PastingReflexivityReindexing.reindexed_cell_type, !PastingDuality.declaration_arity_cell.
-    exact IH.
-Qed.
-
 Local Lemma reindexed_directed sym B :
   directed (orient_reindexed_ty sym B) <-> directed B.
 Proof.
@@ -66,31 +56,6 @@ Proof.
   - rewrite PastingReflexivityReindexing.reindexed_cell_type, PastingDuality.declaration_arity_cell.
     now rewrite gap_B.
 Qed.
-
-Local Lemma reindexed_coh_without_plan sym C A s :
-  selected sym (map (orient_free_ty sym) C) (orient_free_ty sym A) = None ->
-  orient_reindexed_tm sym (coh C A s) =
-  coh (reindexed_ctx sym C) (orient_reindexed_ty sym A) (reindexed_args sym s).
-Proof.
-  intros no_plan. unfold orient_reindexed_tm at 1.
-  cbn [orient_free_tm reindex_reflexivity_tm]. unfold reindex_reflexivity_template.
-  now rewrite no_plan, !map_map.
-Qed.
-
-Definition reindexed_judgment Σ sym J : Prop :=
-  match J with
-  | j_ctx Γ => Forall operation_free_ty Γ ->
-      derivable Σ (j_ctx (reindexed_ctx sym Γ))
-  | j_ty Γ A => Forall operation_free_ty Γ -> operation_free_ty A ->
-      derivable Σ (j_ty (reindexed_ctx sym Γ) (orient_reindexed_ty sym A))
-  | j_tm Γ t A => Forall operation_free_ty Γ -> operation_free t ->
-      derivable Σ (j_tm (reindexed_ctx sym Γ) (orient_reindexed_tm sym t) (orient_reindexed_ty sym A))
-  | j_args Γ s Δ => Forall operation_free_ty Γ -> Forall operation_free s -> Forall operation_free_ty Δ ->
-      derivable Σ (j_args (reindexed_ctx sym Γ) (reindexed_args sym s) (reindexed_ctx sym Δ))
-  | j_sub Γ s Δ => Forall operation_free_ty Γ -> Forall operation_free s -> Forall operation_free_ty Δ ->
-      derivable Σ (j_sub (reindexed_ctx sym Γ) (reindexed_args sym s) (reindexed_ctx sym Δ))
-  | _ => True
-  end.
 
 Theorem orient_reindexed_derivation Σ sym J :
   definitions_ok Σ -> derivable Σ J -> reindexed_judgment Σ sym J.
@@ -158,7 +123,8 @@ Proof.
       pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail IH)) free_context free_args free_closed) as args.
       destruct (selected sym (map (orient_free_ty sym) C) (orient_free_ty sym B)) as [[H shape]|] eqn:plan.
       * exact (orient_recognized_reflexivity_typing Σ sym Γ C B s H shape checked free_type plan formed args).
-      * rewrite reindexed_coh_without_plan by exact plan.
+      * rewrite PastingReindexedValues.reindexed_coherence_form.
+        unfold reindex_reflexivity_template. rewrite plan.
         rewrite reindexed_instantiation by exact free_type.
         apply term_derivation_iff. eexists. split; [reflexivity|].
         constructor; [exact formed|]. constructor; [|now constructor].

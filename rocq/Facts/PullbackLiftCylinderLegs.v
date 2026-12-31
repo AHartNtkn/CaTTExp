@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import ArrowIntervalFormation ArrowMapCylinder Direct
   Presupposition ProductProjectionTyping PullbackFormation PullbackLiftBaseEquation PullbackLiftTotalArrow.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta.
+
 Local Definition cell_start (variance : sign) (a b : tm) := match variance with Cocart => a | Cart => b end.
 Local Definition cell_finish (variance : sign) (a b : tm) := match variance with Cocart => b | Cart => a end.
 

@@ -1,27 +1,9 @@
 (* Defs 23–24 at equality-removing contractions in the operation-free kernel. *)
 From CaTTExp.Kernel Require Import Coherence.
+From CaTTExp.Kernel Require Export Orientation.
 From CaTTExp.Facts Require Import CoherenceDimensions ContractionValueExistence OperationFreeTyping
   PastingDuality PastingRenaming PastingVariableAnnotations RenamingSyntax SimultaneousWhiskDiskFree Substitution.
 Import ListNotations.
-
-Definition orient_exchanges sym A :=
-  match A with star => false | _ => exchange_faces sym (levels A) end.
-
-Fixpoint orient_free_tm sym t :=
-  match t with
-  | coh D A s => coh (map (orient_free_ty sym) D) (orient_free_ty sym A)
-      (map (orient_free_tm sym) s)
-  | _ => t
-  end
-with orient_free_ty sym A :=
-  match A with
-  | star => star
-  | maps xs y => maps (orient_inputs sym (map (orient_free_tm sym) xs)) (orient_free_tm sym y)
-  | cell k g B x y =>
-      cell k (orient_gap sym (declaration_arity B) g) (orient_free_ty sym B)
-        (if orient_exchanges sym B then orient_free_tm sym y else orient_free_tm sym x)
-        (if orient_exchanges sym B then orient_free_tm sym x else orient_free_tm sym y)
-  end.
 
 Local Lemma sub_ty_arity f A : declaration_arity (sub_ty f A) = declaration_arity A.
 Proof. exact (Logic.proj1 (PastingDuality.traversal_orient_declaration _ _ _ f TotalDual A)). Qed.

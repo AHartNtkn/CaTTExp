@@ -2,29 +2,21 @@
    its inputs in newest-first order. Reflecting the inputs reindexes
    those bound object names and permutes their actual arguments. *)
 From CaTTExp.Kernel Require Import Coherence Equal Rules.
+From CaTTExp.Kernel Require Export Orientation.
 From CaTTExp.Facts Require Import ContractionJoining ContractionReflexivityTyping Equality
   PastingDuality PastingOrientedContractions PastingVariableAnnotations ReflexivityDirected ReflexivityTemplate
   RenamingSyntax.
 Import ListNotations.
 
-(* Read only the input arity and the kinds of successive faces. Kinds
-   are newest first, just like the closed template's arguments. *)
-Local Fixpoint reflexivity_shape_of A : option nat * list kind :=
-  match A with
-  | star => (None, [])
-  | maps xs _ => (Some (length xs), [])
-  | cell k _ B _ _ =>
-      let '(arity, kinds) := reflexivity_shape_of B in (arity, k :: kinds)
-  end.
-
 Local Definition hom_reflexivity_shape H :=
   (option_map (fun p => length (fst p)) (base_of H),
     rev (map (fun p => fst (fst p)) (faces H))).
 
-Local Definition canonical_shape_hom shape g :=
-  let '(arity, kinds) := shape in
-  Hom (option_map (fun n => (repeat (var 0) n, var 0)) arity) g
-    (map (fun k => (k, var 0, var 0)) (rev kinds)).
+(* The recognizer reads the raw named term. These projections give its
+   normal form for reasoning about closed templates of arbitrary shape. *)
+Lemma reflexivity_annotation_normal_form H :
+  reflexivity_annotation H = (reflexivity_context H, reflexivity_result H).
+Proof. unfold reflexivity_annotation. now rewrite reflexivity_template. Qed.
 
 Local Lemma shape_of_view A : reflexivity_shape_of A = hom_reflexivity_shape (view A).
 Proof.
@@ -70,12 +62,6 @@ Proof.
   now rewrite IH.
 Qed.
 
-Local Definition pair_exchange sym (arity : option nat) depth :=
-  match arity, depth with
-  | None, 0 => false
-  | _, _ => exchange_faces sym depth
-  end.
-
 Local Lemma pair_exchange_type sym A :
   pair_exchange sym (fst (reflexivity_shape_of A)) (length (snd (reflexivity_shape_of A))) =
   orient_exchanges sym A.
@@ -84,29 +70,6 @@ Proof.
   cbn [reflexivity_shape_of levels orient_exchanges].
   destruct (reflexivity_shape_of B) as [[n|] kinds]; reflexivity.
 Qed.
-
-Local Fixpoint reindex_shape_args {A} sym (arity : option nat) (kinds : list kind)
-  (args : list A) : list A :=
-  match kinds with
-  | [] =>
-      match sym, arity, args with
-      | Mirror, Some _, output :: ins => output :: rev ins
-      | _, _, _ => args
-      end
-  | _ :: kinds' =>
-      match args with
-      | y :: x :: rest =>
-          let rest' := reindex_shape_args sym arity kinds' rest in
-          if pair_exchange sym arity (length kinds') then x :: y :: rest' else y :: x :: rest'
-      | _ => args
-      end
-  end.
-
-Local Definition reindex_all_reflexivity_args {A} sym shape (args : list A) :=
-  match args with
-  | point :: rest => point :: reindex_shape_args sym (fst shape) (snd shape) rest
-  | [] => []
-  end.
 
 Local Lemma reindex_shape_args_map {A B} sym arity kinds (f : A -> B) args :
   reindex_shape_args sym arity kinds (map f args) = map f (reindex_shape_args sym arity kinds args).
@@ -194,45 +157,6 @@ Proof.
   rewrite shape_of_view. unfold declaration_arity, inputs, hom_reflexivity_shape.
   now destruct (base_of (view A)) as [[xs Z]|].
 Qed.
-
-(* Both recognition and reconstruction use the same canonical template,
-   independently of its number of lower faces. *)
-Local Definition reflexivity_reindex_plan sym D A :=
-  match A with
-  | cell Eq g B _ _ =>
-      let shape := reflexivity_shape_of B in
-      let source := canonical_shape_hom shape (orient_gap sym (declaration_arity B) g) in
-      if leqb eqty D (map (orient_free_ty sym) (reflexivity_context source)) &&
-         eqty A (orient_free_ty sym (reflexivity_result source))
-      then Some (canonical_shape_hom shape g, shape)
-      else None
-  | _ => None
-  end.
-
-Definition reindex_reflexivity_template sym D A D' A' (s : list tm) :=
-  match reflexivity_reindex_plan sym D A with
-  | Some (H, shape) =>
-      coh (reflexivity_context H) (reflexivity_result H) (reindex_all_reflexivity_args sym shape s)
-  | None => coh D' A' s
-  end.
-
-Fixpoint reindex_reflexivity_tm sym t :=
-  match t with
-  | coh D A s => reindex_reflexivity_template sym D A
-      (map (reindex_reflexivity_ty sym) D) (reindex_reflexivity_ty sym A)
-      (map (reindex_reflexivity_tm sym) s)
-  | _ => t
-  end
-with reindex_reflexivity_ty sym A :=
-  match A with
-  | star => star
-  | maps xs Z => maps (map (reindex_reflexivity_tm sym) xs) (reindex_reflexivity_tm sym Z)
-  | cell k g B x y => cell k g (reindex_reflexivity_ty sym B)
-      (reindex_reflexivity_tm sym x) (reindex_reflexivity_tm sym y)
-  end.
-
-Definition orient_reindexed_tm sym t := reindex_reflexivity_tm sym (orient_free_tm sym t).
-Definition orient_reindexed_ty sym A := reindex_reflexivity_ty sym (orient_free_ty sym A).
 
 Local Lemma reindex_template_substitution sym D A D' A' s f :
   reindex_reflexivity_template sym D A D' A' (map (sub f) s) =
@@ -410,7 +334,7 @@ Proof.
   pose proof (canonical_reflexivity_template H) as [context_eq result_eq].
   cbv zeta in *.
   unfold reflexivity_reindex_plan. rewrite annotation, shape.
-  rewrite arity, gap_inverse, context_eq, result_eq.
+  rewrite arity, gap_inverse, reflexivity_annotation_normal_form, context_eq, result_eq.
   rewrite <- annotation.
   rewrite (Logic.proj2 (leqb_eq eqty eqty_eq _ _) eq_refl),
     (Logic.proj2 (eqty_eq _ _) eq_refl).
@@ -516,7 +440,7 @@ Proof.
     now rewrite <- !shape_of_view, reindexed_shape_of. }
   pose proof (canonical_reflexivity_template H') as [context_eq result_eq].
   rewrite image_gap, image_shape in context_eq, result_eq.
-  rewrite context_eq, result_eq.
+  rewrite reflexivity_annotation_normal_form, context_eq, result_eq.
   cbn [map reindex_all_reflexivity_args]. rewrite map_map.
   fold (orient_reindexed_tm sym).
   change (hom_reflexivity_shape H) with (hom_reflexivity_shape (view B)).

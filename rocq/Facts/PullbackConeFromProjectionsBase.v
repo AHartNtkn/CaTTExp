@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import ConeProjectionFormation Presupposition Product
   PullbackEndpointProjectionPasting PullbackFormation PullbackSquareNaturality SourceSubstitution.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta.
+
 Section Projection.
 Context (E S X p t W a b z k total_beta base_beta same : tm).
 Local Definition P := pull_sg E S X p t.

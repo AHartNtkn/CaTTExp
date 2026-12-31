@@ -6,6 +6,9 @@ From CaTTExp.Facts Require Import CanonicalCylinderAgreement FamilyPullbackComma
   PullbackLiftTargetPathComparison PullbackLiftTotalArrow TensorUnit UnaryArrowTransport.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta reverse_map_equality.
+
 Definition lift_cylinder_agreement variance side W E S X a b A B z w p t l r h :=
   match variance with
   | Cocart => canonical_cylinder_agreement side W E S X a b A B z w p t l r h

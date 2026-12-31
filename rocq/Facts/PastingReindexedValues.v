@@ -6,11 +6,11 @@ From CaTTExp.Facts Require Import ContractionChecks ContractionReflexivity Contr
   TypedOperationFreeValues.
 Import ListNotations.
 
-Local Abbreviation shape_of := PastingReflexivityReindexing.reflexivity_shape_of.
+Local Abbreviation shape_of := Orientation.reflexivity_shape_of.
 Local Abbreviation hom_shape := PastingReflexivityReindexing.hom_reflexivity_shape.
-Local Abbreviation canonical := PastingReflexivityReindexing.canonical_shape_hom.
-Local Abbreviation reindex_args := PastingReflexivityReindexing.reindex_all_reflexivity_args.
-Local Abbreviation selected := PastingReflexivityReindexing.reflexivity_reindex_plan.
+Local Abbreviation canonical := Orientation.canonical_shape_hom.
+Local Abbreviation reindex_args := Orientation.reindex_all_reflexivity_args.
+Local Abbreviation selected := Orientation.reflexivity_reindex_plan.
 
 Local Lemma canonical_shape_exact shape g :
   hom_shape (canonical shape g) = shape.
@@ -61,7 +61,8 @@ Local Lemma recognized_reflexivity_context_length sym D A H shape :
   length (reflexivity_context H) = length D.
 Proof.
   destruct A as [|xs y|[|] g B t u]; try discriminate.
-  unfold selected. destruct (_ && _) eqn:accept; [|discriminate].
+  unfold selected. rewrite reflexivity_annotation_normal_form.
+  destruct (_ && _) eqn:accept; [|discriminate].
   intro found. injection found as <- _.
   apply andb_true_iff in accept as [context _].
   apply (Logic.proj1 (leqb_eq eqty eqty_eq _ _)) in context.
@@ -87,6 +88,7 @@ Proof.
       (if orient_exchanges sym B then orient_free_tm sym t else orient_free_tm sym u)).
   { reflexivity. }
   rewrite annotation in recognized. unfold selected in recognized.
+  rewrite reflexivity_annotation_normal_form in recognized.
   destruct (_ && _); [|discriminate].
   injection recognized as <- _.
   apply (reflexivity_shape_coherent _ n).
@@ -95,13 +97,13 @@ Proof.
 Qed.
 
 Local Lemma reindex_shape_args_permutation {A} sym arity kinds (args : list A) :
-  Permutation (PastingReflexivityReindexing.reindex_shape_args sym arity kinds args) args.
+  Permutation (Orientation.reindex_shape_args sym arity kinds args) args.
 Proof.
   revert args. induction kinds as [|k kinds IH]; intros args.
-  - destruct sym, arity, args; cbn [PastingReflexivityReindexing.reindex_shape_args];
+  - destruct sym, arity, args; cbn [Orientation.reindex_shape_args];
       try reflexivity. apply perm_skip. symmetry. apply Permutation_rev.
-  - destruct args as [|y [|x rest]]; cbn [PastingReflexivityReindexing.reindex_shape_args]; try reflexivity.
-    destruct (PastingReflexivityReindexing.pair_exchange sym arity (length kinds)).
+  - destruct args as [|y [|x rest]]; cbn [Orientation.reindex_shape_args]; try reflexivity.
+    destruct (Orientation.pair_exchange sym arity (length kinds)).
     + transitivity (x :: y :: rest); [now apply perm_skip, perm_skip, IH|apply perm_swap].
     + now apply perm_skip, perm_skip, IH.
 Qed.
@@ -133,7 +135,8 @@ Proof.
         (cell Eq (gap_of H) (sub_ty (kappa st) (wk_ty 1 (reflexivity_shape_type H)))
           (kappa st 0) (kappa st 0)) q) in witness.
       now inversion witness. }
-    subst q. rewrite reindexed_coherence_form. unfold reindex_reflexivity_template. rewrite recognized.
+    subst q. rewrite reindexed_coherence_form. unfold reindex_reflexivity_template.
+    rewrite recognized, reflexivity_annotation_normal_form.
     set (s' := reindex_args sym shape (map (orient_reindexed_tm sym) s)).
     assert (permuted : Permutation (map (orient_reindexed_tm sym) s) s') by
       (unfold s'; symmetry; apply reindex_args_permutation).
@@ -235,7 +238,7 @@ Proof.
   assert (mapped : Forall value_args_complete (map (reindex_reflexivity_tm sym) s)).
   { clear width. induction args; cbn [map]; constructor; [now apply IH|exact IHargs]. }
   destruct (selected sym C B) as [[H shape]|] eqn:recognized.
-  - constructor.
+  - rewrite reflexivity_annotation_normal_form. constructor.
     + rewrite (Permutation_length (reindex_args_permutation sym shape _)), length_map.
       now rewrite (recognized_reflexivity_context_length sym C B H shape recognized).
     + eapply Permutation_Forall; [symmetry; apply reindex_args_permutation|exact mapped].
@@ -309,7 +312,8 @@ Proof.
     assert (args' : Forall operation_free (map (reindex_reflexivity_tm sym) s)).
     { induction args; cbn [map]; constructor; [now apply operation_free_reindex_tm|exact IHargs]. }
     destruct (selected sym C B) as [[H shape]|].
-    + destruct (reflexivity_template_operation_free H) as [context' annotation'].
+    + rewrite reflexivity_annotation_normal_form.
+      destruct (reflexivity_template_operation_free H) as [context' annotation'].
       apply free_coh; [exact context'|exact annotation'|].
       eapply Permutation_Forall; [symmetry; apply reindex_args_permutation|exact args'].
     + apply free_coh; [|now apply operation_free_reindex_ty|exact args'].

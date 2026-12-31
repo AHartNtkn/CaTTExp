@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Fi
 Import ListNotations.
 Local Abbreviation v := var.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta.
+
 Local Definition parameters variance side :=
   [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1);
    arrv variance side (v 0) (v 1) (v 2) (v 3);

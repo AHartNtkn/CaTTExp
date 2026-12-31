@@ -8,6 +8,9 @@ From CaTTExp.Facts Require Import CoherenceSound ConeProjectionFormation Contrac
 Import ListNotations.
 Local Abbreviation v := var.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta.
+
 Local Definition refl_parameters :=
   [star; star; mapT (v 0) (v 1); mapT (v 0) (v 1); eqm (v 0) (v 1) (v 2) (v 3)].
 Local Definition expected_at_refl_type W S a b h :=

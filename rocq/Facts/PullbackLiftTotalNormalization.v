@@ -7,6 +7,9 @@ From CaTTExp.Facts Require Import ConeProjectionFormation DirectedArrowEquality 
   SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport UnaryMapEquations
   UnaryWhiskeringEquations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta reverse_map_equality.
+
 Section TotalNormalization.
 Context (variance : sign) (side : side) (E S X p t a o ell old_equation : tm).
 

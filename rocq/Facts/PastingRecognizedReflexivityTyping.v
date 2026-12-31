@@ -6,10 +6,10 @@ From CaTTExp.Facts Require Import CompleteSubstitution ContractionChecks Contrac
   RenamingSyntax Substitution.
 Import ListNotations.
 
-Local Abbreviation selected := PastingReflexivityReindexing.reflexivity_reindex_plan.
-Local Abbreviation canonical := PastingReflexivityReindexing.canonical_shape_hom.
-Local Abbreviation shape_of := PastingReflexivityReindexing.reflexivity_shape_of.
-Local Abbreviation reindex_args := PastingReflexivityReindexing.reindex_all_reflexivity_args.
+Local Abbreviation selected := Orientation.reflexivity_reindex_plan.
+Local Abbreviation canonical := Orientation.canonical_shape_hom.
+Local Abbreviation shape_of := Orientation.reflexivity_shape_of.
+Local Abbreviation reindex_args := Orientation.reindex_all_reflexivity_args.
 
 Local Lemma recognized_source sym D A H shape :
   selected sym D A = Some (H, shape) ->
@@ -19,6 +19,7 @@ Local Lemma recognized_source sym D A H shape :
 Proof.
   destruct A as [|xs y|[|] g B t u]; try discriminate.
   unfold selected. set (K := canonical (shape_of B) (orient_gap sym (declaration_arity B) g)).
+  rewrite reflexivity_annotation_normal_form.
   destruct (_ && _) eqn:accepted; [|discriminate]. intros _.
   exists K. apply andb_true_iff in accepted as [context annotation].
   apply (Logic.proj1 (leqb_eq _ eqty_eq _ _)) in context.
@@ -114,7 +115,8 @@ Proof.
   rewrite <- reflected_open in instantiated.
   rewrite PastingReindexedValues.reindexed_coherence_form in instantiated |- *.
   unfold reindex_reflexivity_template in instantiated |- *.
-  rewrite <- context, <- annotation, recognized in instantiated. rewrite recognized.
+  rewrite <- context, <- annotation, recognized, reflexivity_annotation_normal_form in instantiated.
+  rewrite recognized, reflexivity_annotation_normal_form.
   unfold ids at 1 in instantiated. rewrite orient_variable_list in instantiated.
   change (derivable Σ (j_tm (map (orient_reindexed_ty sym) Γ)
     (coh (reflexivity_context H) (reflexivity_result H)

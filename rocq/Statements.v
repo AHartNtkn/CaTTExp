@@ -1,5 +1,5 @@
 (* Statements in notes/conjectures/outbox/complete-rocq-formalization.md. *)
-From CaTTExp.Kernel Require Import CompactContext ContractionPresentation Displays Judgments LiteralOccurrences Notions OperationHeads PastingRules ProductProjectionEquations Renaming Scope Unfolding.
+From CaTTExp.Kernel Require Import CompactContext ContractionPresentation Displays Judgments LiteralOccurrences Notions OperationHeads Orientation PastingRules ProductProjectionEquations Renaming Scope Unfolding.
 
 From CaTTExp.Facts Require Import FreenessStatements.
 From CaTTExp.Facts Require Import NamedCoherenceStatements.
@@ -434,6 +434,12 @@ Definition Thm14_current : Type :=
   ((Thm1 /\ Thm2 /\ Thm3 /\ Thm4 /\ Thm5 /\ Thm6 /\ Thm7 /\ Thm8 /\ Thm9 /\
      Thm10_1_geometric /\ Thm10_2) *
     (Thm11_geometric * (Thm12 * (Thm12_standalone * Thm13))))%type.
+
+(* Thms 15 and 16 on operation-free contexts, types, terms, argument lists
+   and substitutions. The action preserves derivability and commutes
+   literally with substitution into operation-free terms and types. *)
+Definition Thm15_operation_free : Prop := operation_free_orientation_preservation TotalDual.
+Definition Thm16_operation_free : Prop := operation_free_orientation_preservation Mirror.
 
 (* Thm 25, the groupoid clause at After for both variances. The witness
    functions supply the projection comparison, the comparison over the base,

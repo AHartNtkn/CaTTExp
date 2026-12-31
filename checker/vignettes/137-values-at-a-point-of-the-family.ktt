@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 137 (S162, notes/associativity-from-connection.md §6). The value of a point of
 -- Pi(p, Z) at a point of E over the same point of the base, as a map kE from the pullback
 -- of E and Pi(p, Z) to Z.

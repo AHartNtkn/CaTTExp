@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 198 (S94, S74, sheet §9). (T-lim) at n = 1 for the entries of a diagram of dimension 2
 -- and above. If L and B have the cells c and m of vignette 187, so has the object of points h
 -- of L with one of (F, G : u -> v are arrows between maps L -> B, and s, t : F -> G):

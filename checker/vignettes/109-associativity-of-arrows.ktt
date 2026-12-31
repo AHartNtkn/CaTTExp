@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 109 (S162, notes/associativity-from-connection.md §6). Composition of
 -- arrows between points top -> Z is associative (assoc_109, the last check), with no
 -- hypotheses, and without any equation of the coherence rule that says so.

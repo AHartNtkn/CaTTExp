@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 273 (S200). Equal old points of the joined object kK come from equal points of B, for every
 -- map i : B -> C. No hypotheses.
 --   pT    : on points over the start, the map kK -> C is the value in B followed by i.

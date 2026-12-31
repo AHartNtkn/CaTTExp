@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 131 (S162, notes/associativity-from-connection.md §6, (R)). The family of maps
 -- from J into a family. Let F be a family over X with total object E, and J an object.
 -- Then the maps J -> E form a family over the maps J -> X, with all its data:

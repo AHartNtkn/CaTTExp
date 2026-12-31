@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 225 (S74, sheet §9). (T-lim) at n = 1 for a whole diagram: the lemmas from which the
 -- checker builds the datum of trunc 1 at a limit L from those of its legs. Vignettes 193, 194
 -- and 198 add one entry at a time; here L is any last structure with one carrier W and legs

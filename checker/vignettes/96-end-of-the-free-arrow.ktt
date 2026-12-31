@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 96 (S162, notes/associativity-from-connection.md §6). On the free
 -- arrow J := VI(top) : 0 -> 1 there is an arrow mxx : 1_J -> const 1, and at the
 -- end 1 it is |c| for a cell c of type ==. It is made from (arrow) at j = 0 and

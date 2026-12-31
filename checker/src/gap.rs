@@ -2281,6 +2281,43 @@ impl Checker {
         if self.infer(r)? == want { Ok(r) } else { no() }
     }
 
+    /// A cell of an inner gap moved to ends that are ≡ to its own: one
+    /// coherence over the cell and s₂ ≡ s, u ≡ u₂. The cells of that gap do not
+    /// compose with those of the last gap, so the ends are changed by ≡
+    fn move_gap(&mut self, t: TmId, have: TyId, want: TyId) -> R<TmId> {
+        let (Ty::Gap(n, a, s, u), Ty::Gap(n2, b, s2, u2)) = (self.st.tyd(have).clone(), self.st.tyd(want).clone()) else {
+            return Err("no cell of an inner gap".into());
+        };
+        if (n, a) != (n2, b) || self.op_parts(a).is_none() || !matches!(self.st.tyd(a), Ty::Arr(..)) {
+            return Err("cells of different gaps".into());
+        }
+        let (mut es, tk, mut sig) = self.eqv_sphere(a)?;
+        let mut put = |me: &mut Self, ty: TyId, x: TmId| {
+            es.push(Entry { ty });
+            sig.push(x);
+            me.st.lvl(es.len() as u32 - 1)
+        };
+        let (ls, lu) = (put(self, tk, s), put(self, tk, u));
+        let tc = self.st.ty(Ty::Gap(n, tk, ls, lu));
+        put(self, tc, t);
+        let mut end = |me: &mut Self, x: TmId, lx: TmId, y: TmId| -> R<TmId> {
+            if x == y {
+                return Ok(lx);
+            }
+            let e = me.eqv_gap(a, x, y)?;
+            let ly = put(me, tk, y);
+            let te = me.st.ty(Ty::Eqv(tk, lx, ly));
+            put(me, te, e);
+            Ok(ly)
+        };
+        let (ls2, lu2) = (end(self, s, ls, s2)?, end(self, u, lu, u2)?);
+        let ty = self.st.ty(Ty::Gap(n, tk, ls2, lu2));
+        let h = self.mk_head(es, ty, "ins");
+        let h = self.check_gap_head(h)?;
+        let r = self.st.tm(Tm::Coh(h, sig));
+        if self.infer(r)? == want { Ok(r) } else { Err("the coherence found has another type".into()) }
+    }
+
     /// A cell t moved to a type that is the same up to ≈: one coherence over
     /// t and the gap, or for a cell of type ≡ a coherence at each end
     pub(crate) fn move_cell(&mut self, t: TmId, want: TyId) -> R<TmId> {
@@ -2312,6 +2349,6 @@ impl Checker {
                 }
             }
         }
-        self.gap_at(want, &[t])
+        self.gap_at(want, &[t]).or_else(|e| self.move_gap(t, have, want).map_err(|_| e))
     }
 }

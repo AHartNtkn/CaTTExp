@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 173 (S162, notes/associativity-from-connection.md §6). The walking arrow D = VI(T0) has one arrow from j0
 -- to j1: ONE(u, u') : u == u' for any two arrows u, u' : j0 -> j1, with no hypotheses.
 -- Vignette 171 (THIN) has this for T = I (x) T0. D is a retract of T: ps_173 names the generic arrow of T, ph the one of D,

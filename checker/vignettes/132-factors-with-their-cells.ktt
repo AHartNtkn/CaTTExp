@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 132 (S162, notes/associativity-from-connection.md §6, K-1). Factors through a
 -- lift are unique together with their cells. Let F be a family over X, l_t the lift at a
 -- point t, and b = (m, k, r) with m an arrow out of the start of l_t over l_t p ; k. A

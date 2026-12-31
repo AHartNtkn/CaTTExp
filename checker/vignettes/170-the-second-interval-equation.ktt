@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 170 (S162, notes/associativity-from-connection.md §6). The second interval equation. T = (0 -> 1),
 -- M = MM : const 0 -> id (vignette 163) and N2 : id -> const 1 (vignette 166), where M ; N2 is the constant arrow.
 -- The other composite, in the sense in which it exists, is the identity of id : DE.

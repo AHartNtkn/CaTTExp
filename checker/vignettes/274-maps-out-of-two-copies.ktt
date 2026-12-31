@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 274 (S200). The object O2(M), two copies of M, and cancelling an equivalence.
 --   cs, cs0, cs1     : a map out of O2(M) from its values f, g on the two copies.
 --   cse, cse0, cse1  : a cell between two maps out of O2(M) from cells on the two copies, with its values.

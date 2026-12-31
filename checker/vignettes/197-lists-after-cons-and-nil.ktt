@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 197 (S94, S74, sheet §9). The cells c and m of List(A) (vignette 187), for arrows
 -- that start after cons or at the empty list, from those of A. Vignette 200 puts them together.
 --   QC, QM   : the points of L at which c and m hold for the arrows that start after them;

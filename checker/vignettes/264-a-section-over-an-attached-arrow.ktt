@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 264 (S200). Let r : s ; b -> t ; b be an arrow in X, p : E -> X and q : Z -> X any maps.
 -- The data for a map E -> Z over X near r:
 --   vB : a map to Z from the comma of p and b, with vB ; q == b on it (mB),

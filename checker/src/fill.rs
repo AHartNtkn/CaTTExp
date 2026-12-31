@@ -402,8 +402,17 @@ impl Checker {
     // The filler.
 
     /// A kernel term of type `want`, or a report of why there is none of the
-    /// shapes this producer tries.
+    /// shapes this producer tries. On the strict surface too a hole takes what
+    /// is no identity there, such as an interchange or an inverse law: the user
+    /// asks for it (spec §10.2). The gaps that nobody asks for do not.
     pub fn fill(&mut self, want: TyId) -> R<TmId> {
+        let gate = std::mem::replace(&mut self.surface, false);
+        let r = self.fill_ungated(want);
+        self.surface = gate;
+        r
+    }
+
+    fn fill_ungated(&mut self, want: TyId) -> R<TmId> {
         let (b, u, v) = match self.st.tyv(want) {
             Ty::Arr(b, u, v) if b != self.st.star || u == v => (b, u, v),
             Ty::Eqv(_, u, v) | Ty::Gap(_, _, u, v) => return self.fill_new(want, u, v),

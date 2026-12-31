@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 200 (S94, S74, sheet §9). The recursions that give List(A) the cells c and m, and so
 -- the datum of trunc 1 (dListr). List(A) maps to the objects QC and QM of vignette 197 over
 -- List(A). The steps at the empty list and at cons are entries here (dn, dc for c; en, ec for

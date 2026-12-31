@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 118 (S162, notes/associativity-from-connection.md §6). Maps and
 -- arrows into a pullback, from their parts.
 --   PX   : two maps h, h' into a pullback with the same parts (e, b, f) are

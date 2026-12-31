@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Lemmas for the clause of (eqv) at cells between maps, loaded by `--canon` if a
 -- term uses (eqv). Two cells c, c' : x == y with |c| == |c'| are equal. This is a
 -- part of vignette 218, where the proof is explained. An arrow written ~> stands

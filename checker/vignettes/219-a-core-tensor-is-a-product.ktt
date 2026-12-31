@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 219 (S94, second step to (E′)). TW : V (x) W == V x W along `can` if the
 -- square of the generic arrow of V with I is inverted (HC, HD). hc and hd give the
 -- hypothesis from C : V (x) I == V x I along `can`, which a core has, and hc', hd'

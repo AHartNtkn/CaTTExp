@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 255 (S94, notes/checker-use1-higher-levels.md, (S4″)). The first arrows on E₀.
 -- 1. The arrow `conn` of vignette 184, from the constant map at x to Vm(r), is r at the end 1
 --    and an equality at the end 0, up to equalities (`cn1`, `cn0'`).

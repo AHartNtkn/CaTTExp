@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 52. The contraction rule (con) at (≡), spec/kernel-summary.md
 -- §4 and notes/three-simplifications.md §2.2:
 --   con J (Γ) (y : B) (c : u == y) : C := p        (or c : y == u)

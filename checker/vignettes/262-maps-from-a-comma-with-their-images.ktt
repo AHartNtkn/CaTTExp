@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 262 (S200, notes/inert-maps-and-directed-attachments.md §7). Let p : E -> X and
 -- q : Z -> Y be any maps. Pq(p, q) is the last object whose points over W are
 --   x : W -> X and y : W -> Y,

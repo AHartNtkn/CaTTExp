@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 243 (S94, notes/checker-use1-higher-levels.md, step (S3) for inner gaps).
 -- The ends of I ⊗ U over the free arrow Ar = (a0 -> a1). pA : I ⊗ U -> Ar is the
 -- projection, for any object U. If t : V -> I ⊗ U has an arrow from a1 to pA(t), then

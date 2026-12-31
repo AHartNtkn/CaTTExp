@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 277 (S200). For p : E -> C, x : A -> C and dc : C -> NX that sends both to the point NZ, the
 -- degree of an arrow e;p -> b;x is that of its image in NX (vignette 276).
 --   dln : it respects restriction.        dcm : it does not change along a cell x == h;x'.

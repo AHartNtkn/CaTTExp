@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 162 (S162, notes/associativity-from-connection.md §6). The reading of any arrow out of
 -- a constant is that arrow followed by N. For T = I (x) T0, s0 : T0 -> Y, x : T -> Y and
 -- q : const s0 -> x:  BG(q) == q ; (N ; x)  (star), with only the unit law luE(x) at the middle.

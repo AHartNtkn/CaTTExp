@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- (eqv) for an arrow t between maps in the first gap, and the arrow |eqv| == t (S173).
 -- The conclusion x == y is in the last gap, as for every == between maps here. The export to the Rocq
 -- kernel writes it as the rule of the sheet, x == y in the gap of t, followed by (con).

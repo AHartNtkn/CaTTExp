@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 116 (S162, notes/associativity-from-connection.md §6). A square of
 -- arrows between points of X, with a directed cell S : p ; Q -> P ; q, gives an
 -- arrow SQ between the maps J -> X that name p and q, where J is the free arrow

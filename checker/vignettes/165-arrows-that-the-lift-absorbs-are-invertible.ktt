@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 165 (S162, notes/associativity-from-connection.md §6). Arrows w : k -> k of maps V -> T,
 -- T = I (x) T0, that the lift absorbs are invertible: if (k ; lam) followed by (w ; m) is k ; lam, by any
 -- cell, then w has an inverse on both sides (iL_165, iR_165, il, ir). Here lam is the lift of the free arrow with

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 168 (S162, notes/associativity-from-connection.md §6). When an arrow D : id -> id of maps T -> T is the
 -- identity, T = I (x) T0. N1 : id -> const 1 is vignette 162's arrow.
 --   bgj      : vignette 154's bgi with a weaker condition on the sides: they have to agree as cells (ab3) only.

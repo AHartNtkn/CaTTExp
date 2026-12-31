@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 205 (S94, S74, sheet §§9, 11, (T-hom-pt)). The step of (T-hom-pt) at n = 1 over any
 -- base. Let e : K -> C and q : K -> W, and let L be the object of pairs of points of K over one
 -- point of W (LW_205). Let the homs of C between such pairs be 0-truncated over L (the cells c and

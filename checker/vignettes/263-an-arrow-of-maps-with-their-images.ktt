@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 263 (S200). Arrows of Pq(p, q) of vignette 262, from points over the free arrow.
 -- qA : a point over VI(V) = V times the free arrow, whose ends restrict to two given points, is an
 --      arrow between them. qAx, qAy : its images in X and Y.

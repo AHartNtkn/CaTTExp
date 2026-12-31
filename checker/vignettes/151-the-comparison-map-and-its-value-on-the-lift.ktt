@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 151 (S162, notes/associativity-from-connection.md §6). The comparison map and
 -- its value on the lift.
 -- F is a family over X, a : const z0 -> const z an arrow between maps A -> X, Z the

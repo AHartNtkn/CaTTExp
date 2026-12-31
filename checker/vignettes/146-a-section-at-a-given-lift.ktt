@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 146 (S162, notes/associativity-from-connection.md §6). Transport along a cell can
 -- be left out, and the value of a section at a given lift.
 --   inj1 : a cell == is determined by its arrow. If the arrow of a loop d : f == f is the

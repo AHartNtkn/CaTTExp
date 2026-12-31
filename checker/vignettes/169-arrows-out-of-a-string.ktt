@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 169 (S162, notes/associativity-from-connection.md §6). Two arrows U, W : F -> G of maps out of the string
 -- 0 -> 1 -> 2 are equal if they agree on both parts (GLU).
 --

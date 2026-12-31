@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 107 (S162, notes/associativity-from-connection.md §6). The value of
 -- the map PHI of vignette 104 along any section L of p : E -> D, where D is the
 -- free arrow. For every q : s -> z it is q followed by an arrow psi that does

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 2. Lax naturality: the interchanger is a directed cell.
 -- Spec §2.3 example (a), §2.5 (two layerings), §3.3 example (a).
 import "prelude.ktt"

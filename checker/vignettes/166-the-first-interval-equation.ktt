@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 166 (S162, notes/associativity-from-connection.md §6). The first interval equation. T = I (x) T0,
 -- M = MM : const 0 -> id is vignette 163's arrow, and N2_166 : id -> const 1 is vignette 162's N1 with its target
 -- read as the constant map (K1_166 : dz == const 1).

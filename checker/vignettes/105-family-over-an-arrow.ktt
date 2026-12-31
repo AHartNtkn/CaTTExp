@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 105 (S162, notes/associativity-from-connection.md §6). SH(Z, z) is
 -- the family over one arrow a : z0 -> z1 whose ends are the point and Z, with
 -- transport z. Pulled back to the free arrow D it is EJ(Z, z), and the lift of a

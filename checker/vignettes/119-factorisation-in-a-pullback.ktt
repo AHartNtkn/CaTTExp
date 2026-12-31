@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 119 (S162, notes/associativity-from-connection.md §6). Factorisation
 -- through the lift in a pullback. Let F be a family over X and u : A -> X.
 -- For a point e of the pullback P of F along u and an arrow f of A from the

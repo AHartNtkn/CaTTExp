@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 247 (S200, notes/inert-maps-and-directed-attachments.md §7). Let p : E -> X. A point of
 -- Pi(p, Z) over x : V -> X is a map w from the comma of p and x to Z (vignette 104).
 --   cg : the comma over x goes to the comma over x' along h : W -> W' and an arrow x ->[0] h;x'.

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 276 (S200). NX is an object with a point NZ, an arrow NA : NZ -> NZ and a family whose fibre at
 -- NZ is Two and that moves both points of Two to the second point along NA (vignette 245). An arrow f from
 -- NZ to NZ over V has a degree dgv(V, f) : V -> Two, the point to which f moves the first point.

@@ -120,6 +120,13 @@ impl Checker {
         let ty = self.infer(t)?;
         let mut ls = vec![];
         self.idx_letters(t, &mut ls)?;
+        // a map that is made with cells (a value moved along ≡) is no word
+        for &x in &ls {
+            let tx = self.infer(x)?;
+            if self.op_parts(tx).is_none() {
+                return Ok(t);
+            }
+        }
         // runs of letters that are not entries, each composed first
         let mut parts: Vec<(bool, TmId)> = vec![];
         for x in ls {

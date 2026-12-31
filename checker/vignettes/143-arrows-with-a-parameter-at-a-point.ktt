@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 143 (S162, notes/associativity-from-connection.md §6). For vignette 142 with
 -- arrows given in F: arrows of the family of maps from A, read as arrows of maps from A.
 --   AZ, ahat, AZw : an arrow a : const z0 -> const z of maps A -> Y gives an arrow of maps

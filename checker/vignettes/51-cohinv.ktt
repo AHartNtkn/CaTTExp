@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 51 (experimental, local branch). Invertible cells by one
 -- coherence rule (notes/invertible-cells-by-coherence.md §2): a context
 -- may hold cells c : u == y, contracted by y := u, c := refl before the

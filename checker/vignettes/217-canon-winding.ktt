@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 217: the winding number, as a test for the canonicity evaluator at
 -- structures over ⋆ (notes/canonicity-algorithm.md §8.7). Run it with --canon:
 -- each `check` at the end of the two parts is a closed point of the integers Z.

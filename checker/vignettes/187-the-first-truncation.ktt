@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 187 (S94, S74, sheet §9). The datum of trunc 1: s : P₃(L) → [⟦D¹⟧, L] with
 -- s ; δ₁ ≡ 1, where δ₁ sends an arrow f to the pair (1_f, 1_f). An object has it iff
 -- the two ends of a 2-cell are equal (c) and two parallel 2-cells are equal (m).

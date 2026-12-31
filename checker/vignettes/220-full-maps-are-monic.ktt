@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 220 (S94, third step to (E′)). f : P -> B is full over B: a chosen arrow d
 -- of P over every arrow g of B between images (od), and it is the only one (e). Then
 -- f is monic: mono : u == v for c : u ; f == v ; f, and f takes mono(c) to c.

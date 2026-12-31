@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 129 (S162, notes/associativity-from-connection.md §6). A family from its lifts
 -- and its factors. Given p : E -> X, the lifts al, l, and cells o, c over them, the other
 -- two components of a family, j : FL == FR and k, follow if arrows out of the start of the

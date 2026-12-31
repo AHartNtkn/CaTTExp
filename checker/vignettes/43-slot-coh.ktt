@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 43. (SLOT-coh), the coherence former for planar substitution
 -- (notes/slot-coherence.md §2.1–2.2, bare form; notes/kernel-checker.md K26).
 -- A head over a bare planar pasting context (objects, and nodes

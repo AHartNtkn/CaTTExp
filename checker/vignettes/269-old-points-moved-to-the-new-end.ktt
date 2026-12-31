@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 269 (S200, notes/inert-maps-and-directed-attachments.md §7). For i : B -> C, KG(B, C, i) is the
 -- family over the free arrow whose fibres are B and C and whose transport is i.
 --   tN, tNx : transport along a glued arrow at any point of the first fibre, with its cell over the base

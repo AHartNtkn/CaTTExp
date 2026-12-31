@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 136 (S162, notes/associativity-from-connection.md §6). Two arrows of Pi(p, Z)
 -- with a parameter object A, for a family F over X with p : F.E -> X. The fibre over z0
 -- is a point, Z is the fibre over z1, a : z0 -> z1 is an arrow with parameter A, and k0

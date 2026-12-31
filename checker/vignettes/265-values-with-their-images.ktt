@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 265 (S200). A map k : W -> Pq(p, q) over x gives a map val from the comma of p and x to Z,
 -- and prj, its image under q. They agree with v and m at a point ql (qv, qvc), they do not change
 -- along a cell k == k' (vw, vwP), and they restrict along maps W0 -> W (rsv, rsP).

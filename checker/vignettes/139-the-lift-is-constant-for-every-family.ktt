@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 139 (S162, notes/associativity-from-connection.md §6). Vignette 138 with fewer
 -- conditions. Let F be any family over X, and a : z0 -> z1 any arrow between points of X.
 -- The fibre over z0 is asked to be top, by an equivalence i0. Nothing is asked at z1.

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 266 (S200). The lax form of (DESC-maps) at ->, over the base.
 --   AT(B, P, s, t) : B with an arrow s(p) -> t(p) attached for each point p of P (vignette 245).
 --   p : E -> AT and q : Z -> AT, any two maps. Neither has to be a family.

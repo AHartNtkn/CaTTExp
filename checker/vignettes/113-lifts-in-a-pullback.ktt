@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 113 (S162, notes/associativity-from-connection.md §6). The pullback of
 -- a family F over X along u : A -> X, first half: the lifts. An arrow into a
 -- pullback is given by its two parts and a cell == between their images in the

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 176 (S162, notes/associativity-from-connection.md §6). Vignettes 126 and 175 together. Let f : o -> x be an
 -- arrow of W = W4(Z, z) from the new point to a point x of Z. If the image of f over the walking arrow is the given arrow
 -- (ny), and the arrow z -> x of Z that f comes from (sFm) is m (hm), then f == a;m, with no condition on loops.

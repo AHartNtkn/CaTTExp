@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 188 (S94, S74, sheet §9). (T-lim) at n = 1 for products: if A and E have the
 -- cells c and m of vignette 187, that is the datum of trunc 1, then so has A x E (dP).
 -- Part 2 is about any object A with m: every map h out of the free pair of parallel

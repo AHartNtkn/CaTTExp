@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 153 (S162, notes/associativity-from-connection.md §6). The comparison map of
 -- vignette 151 for the family of vignette 152. The transport k0 : A -> A is the identity
 -- (k1A). So for every object Y, every x : A -> Y and every arrow q : const s0 -> x there is

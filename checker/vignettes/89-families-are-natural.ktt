@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 89 (S156). (nat), (nat-β), (unit) and (unit-β) with families.
 -- A morphism h : σ → τ has four components at El (h.E on total objects, h.p
 -- over the base, and the comparison of the lifts with its inverse, h.i and

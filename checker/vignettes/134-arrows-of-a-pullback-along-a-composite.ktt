@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 134 (S162, notes/associativity-from-connection.md §6). An arrow of a pullback
 -- whose two parts are composites is a composite, up to a loop at each end.
 --   spl  : let w1 : h0 -> hT and w2 : hT -> h1 be the arrows of the pullback with the

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 222 (S94, fifth step to (E′)). rho : (N, Q |> Q) with rho(0, x) = a,
 -- rho(n + 1, a) = m(rho(n, a), 0) and rho(n + 1, m(x, i)) = m(rho(n, x), i). It
 -- lands in dimension n (rhop), and rho(p x, x) = x (dr1_e). So the cubes of dimension

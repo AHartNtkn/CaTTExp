@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 233 (S94, S74, sheet §§8, 9, 11, (T-hom-pt)). The family TQ(C) of vignette 229, with
 -- T_0 = C and T_(n+1) = [I, T_n], has the data of vignette 207, with K = Core(TQ(C)) as its points.
 -- So if the homs of C between points are 0-truncated (c0', m0'), so are the homs of every T_n between

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 258 (S94, notes/checker-use1-higher-levels.md, (S4″)). Maps from commas to a groupoid
 -- that agree on a part.
 -- 1. `mue`, `mub` : the uniqueness cell of a comma lies over the given equalities.

@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 94 (S162, notes/associativity-from-connection.md §6). Vignette 92
 -- at the other side: every arrow between maps stands in the first gap
 -- (->[0]) and the family is Fib(X; before). The text is that of vignette 92

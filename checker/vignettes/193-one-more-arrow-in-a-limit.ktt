@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 193 (S94, S74, sheet §9). (T-lim) at n = 1 for one more arrow in a diagram: if L and
 -- B have the cells c and m of vignette 187, so has the object LI of points h of L with an
 -- arrow h;u -> h;v, for u, v : L -> B. So it has the datum of trunc 1 (dLI, dLim). The lemmas take

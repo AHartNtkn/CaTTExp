@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 112 (S169). (lift) at a list of inputs is derived.
 --
 -- The sheet has (lift) at an object only (§6), and the limits on a list are

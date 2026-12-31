@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 108 (S162, notes/associativity-from-connection.md §6). Cells == from
 -- a point to itself (loops) in the free string S = (p0 -> p1 -> p2 -> p3). For a
 -- loop l of p_i, |l| followed by the arrow t_i : p_i -> p3 is t_i. For i = 3 this

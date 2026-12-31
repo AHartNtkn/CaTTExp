@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 140 (S162, notes/associativity-from-connection.md §6). Let F be a family over X
 -- whose fibre over z0 is top, and [A, F] the family of maps from A into F (vignette 131).
 -- The fibre of [A, F] over the constant map with value z0 is top.

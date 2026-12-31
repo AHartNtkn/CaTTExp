@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Strings of arrows, given the walking arrow (S162). See notes/associativity-from-connection.md, section 6.
 -- W4(Z, z) is Z with a new first point o and an arrow a : o -> z. It is a retract of the family EJ(Z, z) (part 2).
 -- An arrow f from o to a point x of Z, whose image over the walking arrow is jy, is a followed by an arrow of Z, up to loops at o, x and z (last check).

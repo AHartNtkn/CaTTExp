@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 117 (S162, notes/associativity-from-connection.md §6). Cells ==
 -- between maps out of the free arrow, with all their parts, and arrows of a
 -- pullback.

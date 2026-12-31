@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 156 (S162, notes/associativity-from-connection.md §6). The reading of vignette
 -- 154 for maps out of T := Ten(I, T0). An arrow w : s -> t of maps T -> Y is read as an
 -- arrow BG(w) : s -> dz ; t, where dz : T -> T is constant at the point 1.

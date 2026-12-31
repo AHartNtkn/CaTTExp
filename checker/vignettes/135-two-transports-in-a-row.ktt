@@ -1,3 +1,4 @@
+-- kcheck: kernel
 -- Vignette 135 (S162, notes/associativity-from-connection.md §6). Two transports in a row
 -- for any family F over X, with a parameter object A.
 --   tZ  : let Z be the fibre of F over the point z1. A point e of F and an arrow f from

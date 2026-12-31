@@ -665,20 +665,16 @@ Proof.
       apply in_map_iff in listed as (X & <- & _). reflexivity.
     + destruct listed as [<-|[<-|[<-|[<-|[]]]]]; try reflexivity; discriminate.
   - apply ordered_term_row_computed in computed.
+    pose proof (fun basic => basic_term_row_contexts Σ Γ t A ps basic computed) as basic_rows.
     destruct t as [i|Θ C args|h args|M C p args|M C p|b g B x y t s s' l r
       |P i|P args i|Xs Ys X bs p q r i|lf X C Ws t i];
       try solve [now destruct K].
-    + cbn [rule_tm] in computed. destruct (nth_error Γ i); [|discriminate].
-      injection computed as <- _. destruct listed as [<-|[]]. reflexivity.
-    + injection computed as <- _. destruct listed as [<-|[<-|[<-|[]]]]; try reflexivity; discriminate.
-    + cbn [rule_tm] in computed. destruct (symbol Σ h) as [[Δ B]|]; [|discriminate].
-      injection computed as <- _. destruct listed as [<-|[]]. reflexivity.
-    + destruct B; injection computed as <- _;
-        repeat (destruct listed as [<-|listed]; [try reflexivity; discriminate|]); contradiction.
-    + cbn [rule_tm] in computed. destruct (i <? 4); [|discriminate].
-      injection computed as <- _. destruct listed as [<-|[<-|[<-|[<-|[]]]]]; reflexivity.
-    + cbn [rule_tm] in computed. destruct (i <? 2); [|discriminate].
-      injection computed as <- _. destruct listed as [<-|[<-|[]]]; reflexivity.
+    all: try solve [
+      specialize (basic_rows I);
+      apply Forall_forall with (x := K) in basic_rows; [|exact listed];
+      destruct K; cbn [same_ambient] in same; try discriminate; exact basic_rows].
+    apply term_row_premises_eq in computed. subst ps.
+    destruct listed as [<-|[<-|[<-|[]]]]; try reflexivity; discriminate.
   - cbn [ordered_row checker_row] in computed.
     destruct (subst_ok Γ args Δ) as [qs|] eqn:flattened; [|discriminate].
     injection computed as <-. now apply (arguments_same_ambient Γ args Δ qs K).
@@ -921,17 +917,10 @@ Local Lemma contraction_motive_over_ambient Γ M K C :
   contracts_to Γ (motive_tel M) = Some K ->
   over_ambient Γ (motive_condition Γ K M C).
 Proof.
-  destruct M as [E|P args sources d F G].
-  - destruct E as [left g A u|P args|P args|Xs Ys A bs p q r|left A C' Ws t];
-      cbn [motive_tel contracts_to motive_condition].
-    + intros [= <-]. exact I.
-    + destruct (dir_of P), (subst_ok Γ args (sg_ctx (entries P))); try discriminate;
-        intros [= <-]; exact I.
-    + destruct (subst_ok Γ args (sg_ctx (entries P))); [|discriminate].
-      intros [= <-]. cbn [condition over_ambient]. eexists. reflexivity.
-    + intros [= <-]. exact I.
-    + intros [= <-]. exact I.
-  - cbn [motive_condition over_ambient]. exists (telescope K). reflexivity.
+  intro contracted.
+  pose proof (motive_condition_frame Γ M K C contracted) as frame.
+  destruct (motive_condition Γ K M C); cbn [over_ambient];
+    try exact I; now exists (telescope K).
 Qed.
 
 Local Lemma contraction_row_over_ambient Σ Γ M C p args ps A :
@@ -940,7 +929,7 @@ Local Lemma contraction_row_over_ambient Σ Γ M C p args ps A :
 Proof.
   cbn [rule_tm]. destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted;
     [|discriminate].
-  intros [= <- _]. apply Forall_app. split.
+  intros <-%term_row_premises_eq. apply Forall_app. split.
   - exact (contraction_prefix_over_ambient _ _ _ contracted).
   - constructor; [now exists (telescope K)|].
     constructor; [now apply contraction_motive_over_ambient|].
@@ -954,7 +943,7 @@ Local Lemma contraction_beta_row_over_ambient Σ Γ M C p ps A :
 Proof.
   cbn [rule_tm]. destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted;
     [|discriminate].
-  intros [= <- _]. apply Forall_app. split.
+  intros <-%term_row_premises_eq. apply Forall_app. split.
   - exact (contraction_prefix_over_ambient _ _ _ contracted).
   - constructor; [now exists (telescope K)|].
     constructor; [now apply contraction_motive_over_ambient|].

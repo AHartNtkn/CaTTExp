@@ -290,21 +290,42 @@ Proof.
     pose proof (extension checked) as formed. now apply Forall_forall with (x := P) in formed.
 Qed.
 
+Lemma motive_condition_frame Γ M K C :
+  contracts_to Γ (motive_tel M) = Some K ->
+  match motive_condition Γ K M C with
+  | j_side _ => True
+  | J => ordered_context J = telescope K ++ Γ
+  end.
+Proof.
+  destruct M as [E|P s sources d F G]; [|intros; reflexivity].
+  cbn [motive_tel motive_condition].
+  intro contracted.
+  pose (frame := fun R =>
+    match condition R C with
+    | j_side _ => True
+    | J => ordered_context J = telescope R ++ Γ
+    end).
+  change (frame K).
+  apply (f_equal (option_map frame)) in contracted.
+  destruct E as [lf g A t|P s|P s|Xs Ys A bs p q r|lf A C' Ws t]; cbn [contracts_to] in contracted.
+  - injection contracted as <-. exact I.
+  - destruct (dir_of P), (subst_ok Γ s (sg_ctx (entries P))); try discriminate;
+      injection contracted as <-; exact I.
+  - destruct (subst_ok Γ s (sg_ctx (entries P))); [|discriminate].
+    injection contracted as <-. reflexivity.
+  - injection contracted as <-. exact I.
+  - injection contracted as <-. exact I.
+Qed.
+
 Local Lemma motive_condition_context Σ Γ M K C :
   contracts_to Γ (motive_tel M) = Some K ->
   derivable Σ (j_ctx (telescope K ++ Γ)) ->
   derivable Σ (j_ctx (ordered_context (motive_condition Γ K M C))).
 Proof.
-  destruct M as [E|P s sources d F G]; [|now intros].
-  cbn [motive_tel motive_condition].
-  assert (empty : derivable Σ (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
-  destruct E as [lf g A t|P s|P s|Xs Ys A bs p q r|lf A C' Ws t]; cbn [contracts_to].
-  - now intros [= <-] _.
-  - destruct (dir_of P), (subst_ok Γ s (sg_ctx (entries P))); try discriminate;
-      now intros [= <-] _.
-  - destruct (subst_ok Γ s (sg_ctx (entries P))); [|discriminate]. now intros [= <-].
-  - now intros [= <-] _.
-  - now intros [= <-] _.
+  intros contracted frame.
+  pose proof (motive_condition_frame Γ M K C contracted) as same.
+  destruct (motive_condition Γ K M C); try solve [rewrite same; exact frame].
+  eapply derive; [apply r_empty|constructor].
 Qed.
 
 Local Lemma contraction_cache_contexts Σ Γ M K C :
@@ -325,9 +346,12 @@ Local Lemma member_at_split (xs before after : list ordered_state) child :
   xs = before ++ child :: after -> In child xs.
 Proof. intros ->. apply in_or_app. now right; left. Qed.
 
-Local Ltac project_row_premises computed :=
-  apply (f_equal (option_map (@fst _ _))) in computed;
-  cbn [option_map fst] in computed.
+Lemma term_row_premises_eq (ps qs : list judgment) (A B : ty) :
+  Some (ps, A) = Some (qs, B) -> ps = qs.
+Proof.
+  intro row.
+  exact (f_equal (fun result => match result with Some (ps, _) => ps | None => [] end) row).
+Qed.
 
 Definition basic_term t :=
   match t with
@@ -335,23 +359,32 @@ Definition basic_term t :=
   | _ => False
   end.
 
-Lemma basic_term_contexts Σ Γ t A ps :
-  basic_term t -> rule_tm Σ Γ t = Some (ps, A) -> Forall (over_ambient Γ) ps.
+Lemma basic_term_row_contexts Σ Γ t A ps :
+  basic_term t -> rule_tm Σ Γ t = Some (ps, A) ->
+  Forall (fun K => match K with j_side _ => True | _ => ordered_context K = Γ end) ps.
 Proof.
   destruct t as [i|Θ C s|h s|M C p s|M C p|b g B x y t s s' l r
     |P i|P s i|Xs Ys X bs p q r i|lf X C Ws t i];
     intros basic computed; cbn [basic_term] in basic; try contradiction;
     cbn [rule_tm] in computed.
   - destruct (nth_error Γ i); [|discriminate].
-    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+    apply term_row_premises_eq in computed; subst ps. repeat constructor.
   - destruct (symbol Σ h) as [[Δ B']|]; [|discriminate].
-    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
-  - destruct B; cbn in computed; project_row_premises computed; injection computed as <-;
-      repeat constructor; ambient.
+    apply term_row_premises_eq in computed; subst ps. repeat constructor.
+  - destruct B; cbn in computed; apply term_row_premises_eq in computed; subst ps;
+      repeat constructor.
   - destruct (i <? 4); [|discriminate].
-    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+    apply term_row_premises_eq in computed; subst ps. repeat constructor.
   - destruct (i <? 2); [|discriminate].
-    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+    apply term_row_premises_eq in computed; subst ps. repeat constructor.
+Qed.
+
+Lemma basic_term_contexts Σ Γ t A ps :
+  basic_term t -> rule_tm Σ Γ t = Some (ps, A) -> Forall (over_ambient Γ) ps.
+Proof.
+  intros basic computed.
+  eapply Forall_impl; [|exact (basic_term_row_contexts Σ Γ t A ps basic computed)].
+  intros [] same; cbn [over_ambient]; [now exists []..|exact I|now exists []].
 Qed.
 
 Local Lemma ordinary_term_cache Σ Γ t A k ps child :
@@ -369,7 +402,7 @@ Proof.
     eapply inherited_cache_in; [exact cached| |exact member];
     exact (basic_rows I)].
   - eapply reset_head_cache_in; [exact cached| |exact member].
-    project_row_premises computed. injection computed as <-.
+    apply term_row_premises_eq in computed. subst ps.
     repeat constructor; ambient.
   - eapply inherited_cache_in; [exact cached| |exact member].
     exact (generator_row_over_ambient _ _ _ _ _ _ computed).
@@ -421,7 +454,7 @@ Proof.
         end].
     all: cbn [rule_tm] in computed;
       destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted; [|discriminate];
-      injection computed as <- _;
+      apply term_row_premises_eq in computed; subst ps;
       eapply promoted_cache; [exact cached|exact (contraction_prefix_over_ambient Γ _ K contracted)| |exact order|exact passed];
       intros accepted;
       destruct (contraction_cache_contexts Σ Γ M K C definitions contracted accepted) as (frame & motive & context);

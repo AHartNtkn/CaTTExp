@@ -270,15 +270,15 @@ Proof.
       |P i|P s i|Xs Ys X bs p q r i|lf X C Ws u i];
       try solve [eapply basic_term_inherited_rank;
         [exact definitions|exact I|exact within|exact computed|exact order|exact passed]].
-    + injection computed as <- _.
+    + apply term_row_premises_eq in computed. subst ps.
       exact (ordered_coherence_descent Σ Γ Θ B s A k child before after within order passed).
     + cbn [rule_tm] in computed.
       destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted; [|discriminate].
-      injection computed as <- _.
+      apply term_row_premises_eq in computed. subst ps.
       exact (staged_contraction_call Σ Γ M K C p s A k child before after within contracted order passed).
     + cbn [rule_tm] in computed.
       destruct (contracts_to Γ (motive_tel M)) as [K|] eqn:contracted; [|discriminate].
-      injection computed as <- _.
+      apply term_row_premises_eq in computed. subst ps.
       exact (staged_beta_call Σ Γ M K C p A k child before after within contracted order passed).
     + pose proof (generator_row_shape _ _ _ _ _ _ computed) as tail.
       subst ps. eapply staged_signature_member_rank;

@@ -101,9 +101,11 @@ Local Lemma morphism_prefix_bound Σ cost Γ P s K J :
   accepted_before Σ J (premises K) ->
   judgment_rank cost J <= context_rank cost Γ + signature_rank cost P + arguments_rank cost s.
 Proof.
-  cbn [contracts_to].
+  intro computed.
+  apply (f_equal (option_map premises)) in computed.
+  cbn [contracts_to] in computed.
   destruct (subst_ok Γ s (sg_ctx (entries P))) as [args|] eqn:built; [|discriminate].
-  intros [= <-] reached.
+  injection computed as <-. intro reached.
   apply accepted_before_guard in reached as [->|[placed listed]]; [cbn [judgment_rank]; lia|].
   destruct (any_signature_entries P placed) as [bz entries_ok].
   pose proof (placed_entries_context_fits cost _ _ _ _ _ entries_ok) as fits.

@@ -43,24 +43,27 @@ Proof.
     intros [[-> ->] same]. now injection same as -> -> -> -> ->.
 Qed.
 
-Local Definition expected_side_refusal (wanted : judgment) (result : result_) : bool :=
-  match result with
-  | side_fails found => same_failure_judgment wanted found
-  | _ => false
+Local Definition exact_refusal (wanted found : result_) : bool :=
+  match wanted, found with
+  | side_fails J, side_fails J' => same_failure_judgment J J'
+  | other_type t A B, other_type t' A' B' => eqtm t t' && eqty A A' && eqty B B'
+  | _, _ => false
   end.
 
-Lemma expected_side_refusal_sound wanted result :
-  expected_side_refusal wanted result = true -> result = side_fails wanted.
+Local Lemma exact_refusal_sound wanted found :
+  exact_refusal wanted found = true -> wanted = found /\ wanted <> out_of_fuel.
 Proof.
-  destruct result; try discriminate.
-  cbn [expected_side_refusal]. now intros <-%same_failure_judgment_sound.
+  destruct wanted, found; try discriminate; cbn [exact_refusal].
+  - repeat rewrite andb_true_iff. rewrite eqtm_eq, !eqty_eq.
+    intros [[-> ->] ->]. split; congruence.
+  - intros ->%same_failure_judgment_sound. split; congruence.
 Qed.
 
 (* A term whose type was inferred must also have a valid context and type.
    Keep these verdicts separate from a refusal returned by inference. *)
 Inductive test_observation :=
 | Test_verdict (verdict : result_)
-| Side_refusal_verdict (premise : judgment) (verdict : result_)
+| Refusal_verdict (expected verdict : result_)
 | Inferred_checks (context type : result_)
 | Invalid_inference.
 
@@ -68,7 +71,7 @@ Definition observe_test (check : judgment -> result_)
     (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
   match t tt with
   | Check_judgment J => Test_verdict (check J)
-  | Check_side_refusal J premise => Side_refusal_verdict premise (check J)
+  | Check_refusal J wanted => Refusal_verdict wanted (check J)
   | Infer_term Γ term =>
       match infer Γ term with
       | inl A => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ A))
@@ -80,7 +83,7 @@ Definition observe_test (check : judgment -> result_)
 Definition observation_matches (expected : bool) (observed : test_observation) : bool :=
   match observed with
   | Test_verdict verdict => verified_result expected verdict
-  | Side_refusal_verdict premise verdict => negb expected && expected_side_refusal premise verdict
+  | Refusal_verdict wanted verdict => negb expected && exact_refusal wanted verdict
   | Inferred_checks context type =>
       expected && verified_result true context && verified_result true type
   | Invalid_inference => false
@@ -181,7 +184,7 @@ Proof.
     + intro exhausted. rewrite exhausted in passes. discriminate.
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     apply andb_true_iff in passes as [_ refusal].
-    apply expected_side_refusal_sound in refusal. rewrite refusal. discriminate.
+    apply exact_refusal_sound in refusal as [<- definitive]. exact definitive.
 Qed.
 
 Local Lemma verified_tests_from_stage expected tests n :

@@ -4,7 +4,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Structures.
 Import ListNotations.
 
-Local Lemma skipn_fold_cons {A B} (f : list B -> A -> B) ys xs :
+Lemma skipn_fold_cons {A B} (f : list B -> A -> B) ys xs :
   skipn (length ys) (fold_left (fun acc y => f acc y :: acc) ys xs) = xs.
 Proof.
   revert xs. induction ys as [|y ys IH]; intro xs; [reflexivity|].
@@ -12,7 +12,7 @@ Proof.
   reflexivity.
 Qed.
 
-Local Lemma skipn_one_mor_entry d es e σ :
+Lemma skipn_one_mor_entry d es e σ :
   skipn (mor_size e) (one_mor d (e :: es) σ) =
     one_mor d es (skipn (entry_size e) σ).
 Proof.

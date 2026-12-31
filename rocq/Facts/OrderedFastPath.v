@@ -3,7 +3,7 @@ From CaTTExp.Facts Require Import Presupposition ContextIndex.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality FieldMorphismComputation OrderedChecker OrderedDecision OrderedSchedule SharedArgumentSubstitution.
+From CaTTExp.Facts Require Import Equality FieldMorphismComputation MorphismContractionComputation OrderedChecker OrderedDecision OrderedSchedule SharedArgumentSubstitution.
 
 Local Notation "a && b" := (if a then b else false).
 
@@ -720,8 +720,23 @@ Local Definition shared_rule_tm Σ Γ t : option (list judgment * ty) :=
         let u := gens P in
         let '(σ, τ) := match dir_of P with First => (u, args) | Last => (args, u) end in
         Some (j_side (s_signature P) :: j_ctx (Δ ++ Γ) :: ps ++ [j_args Γ args Δ],
-          compute_morphism_component_type (dir_of P) (entries P) i σ τ (lifts P args i))
+          compute_lift_type (dir_of P) (entries P) i σ τ (lifts P args i))
       else None
+  | con M C p e =>
+      match compute_contraction Γ (motive_tel M) with
+      | Some K =>
+          Some (premises K ++ [j_ty (telescope K ++ Γ) C; motive_condition Γ K M C;
+            j_tm Γ p (shared_sub_ty (point_ K) C); j_args Γ e (telescope K)], shared_sub_ty e C)
+      | None => None
+      end
+  | conb M C p =>
+      match compute_contraction Γ (motive_tel M) with
+      | Some K =>
+          let A := shared_sub_ty (point_ K) C in
+          Some (premises K ++ [j_ty (telescope K ++ Γ) C; motive_condition Γ K M C; j_tm Γ p A],
+            eqT A (con M C p (point_ K)) p)
+      | None => None
+      end
   | _ => rule_tm Σ Γ t
   end.
 
@@ -730,9 +745,13 @@ Proof.
   destruct t as [n|Θ A args|h args|M C p e|M C p|b g B x y t s s' l r
     |P i|P args i|Xs Ys X bs p q r i|lf X C Ws t i];
     try reflexivity; cbn [shared_rule_tm rule_tm].
+  - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));
+      [now rewrite !shared_sub_ty_eq|reflexivity].
+  - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));
+      [now rewrite !shared_sub_ty_eq|reflexivity].
   - destruct (i <? sg_size P); [now rewrite signature_context_and_premises_eq, shared_sub_ty_eq|reflexivity].
   - destruct (i <? sg_mor P); [rewrite signature_context_and_premises_eq|reflexivity].
-    destruct (dir_of P); now rewrite compute_morphism_component_type_eq.
+    destruct (dir_of P); now rewrite compute_lift_type_eq.
 Qed.
 
 Local Definition shared_ordered_row Σ first_last_b any_b displayed_b J :=

@@ -36,6 +36,8 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionVariables.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp SubstitutionJudgments.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedH6OverValue.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp H6NestedContractions.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp H6CircleLoop.v
+rocq compile -native-compiler no -w none -Q .. CaTTExp H6CircleCases.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp TestCorpus.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp VerifiedCorpus.v
 rocq compile -native-compiler no -w none -Q .. CaTTExp InterchangerDirections.v

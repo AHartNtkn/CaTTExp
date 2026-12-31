@@ -8,7 +8,8 @@ let names = ["identities, composites, whiskerings and cells at the free arrow"; 
   "result types of (img) and (fill)"; "the image object and applications of operation symbols";
   "accepted targets of family cells"; "refused targets of family cells"; "nested Core lift types and slice formation"; "refused nested Core slice formation";
   "noninvertible family over-value at an arrow"; "noninvertible family over-value at an equality";
-  "pointed-Core signature"; "refused pointed-Core contraction motives"]
+  "pointed-Core signature"; "refused pointed-Core contraction motives";
+  "circle loop and constant over-value"; "refused circle over-value"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
   "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
   "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷";
@@ -16,8 +17,8 @@ let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms
 
 let describe = function
   | Test_verdict verdict -> show verdict
-  | Side_refusal_verdict (premise, verdict) ->
-      Printf.sprintf "got %s\n   expected %s" (show verdict) (show (Side_fails premise))
+  | Refusal_verdict (expected, verdict) ->
+      Printf.sprintf "got %s\n   expected %s" (show verdict) (show expected)
   | Inferred_checks (Fine, Fine) -> "ok"
   | Inferred_checks (Fine, failure) -> show failure
   | Inferred_checks (failure, _) -> show failure

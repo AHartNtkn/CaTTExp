@@ -3,6 +3,8 @@ From CaTTExp.Kernel Require Import Notions Rules.
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import KernelDecidable.
 
+From CaTTExp.Tests Require Import H6CircleLoop VerifiedCorpus.
+
 Example long_carrier_signature_accepted :
   check_kernel_b [] (j_side (s_signature (Sg First (repeat carrier 64)))) = true.
 Proof. lazy. reflexivity. Qed.
@@ -100,3 +102,8 @@ Example arrow_between_equalities_refused :
   check_kernel [] (j_ty parallel_equalities (cell To 1 C (var 1) (var 0))) =
     side_fails (j_side (s_gap To 1 C)).
 Proof. lazy. reflexivity. Qed.
+
+Example pointwise_circle_generator_checks :
+  check_kernel_b [] (j_tm [] pointwise_circle_loop
+    (eqT (maps [circle] circle) (id_ob circle) (id_ob circle))) = true.
+Proof. apply verified_acceptance_from_stage. vm_compute. reflexivity. Qed.

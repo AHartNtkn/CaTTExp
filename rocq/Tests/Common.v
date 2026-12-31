@@ -5,12 +5,14 @@ Abbreviation v := var.
 Inductive test_case :=
 | Check_judgment (subject : judgment)
 | Infer_term (context : list ty) (subject : tm)
-| Check_side_refusal (subject expected_failure : judgment).
+| Check_refusal (subject : judgment) (expected_failure : result_).
 Definition test := unit -> test_case.
 Definition J (subject : judgment) : test := fun _ => Check_judgment subject.
 Definition T (Γ : list ty) (t : tm) : test := fun _ => Infer_term Γ t.
 Definition refuses_at (subject premise : judgment) : test :=
-  fun _ => Check_side_refusal subject premise.
+  fun _ => Check_refusal subject (side_fails premise).
+Definition refuses_type (subject : judgment) (t : tm) (found wanted : ty) : test :=
+  fun _ => Check_refusal subject (other_type t found wanted).
 Definition G (D : list ty) := tel_ctx D.                                                     (* a context written with levels *)
 Definition both {A} (f : sign -> side -> list A) := f Cocart After ++ f Cart Before.
 Definition all_four {A} (f : sign -> side -> list A) := both f ++ f Cocart Before ++ f Cart After.

@@ -762,6 +762,10 @@ Facts/CanonicalCylinderEndpointMove.v
 Facts/CanonicalCylinderAgreement.v
 Facts/PullbackLiftProjectedArrowAgreement.v
 Facts/PullbackLiftCylinderAgreement.v
+Facts/CylinderEndpointSpanComputation.v
+Facts/CanonicalCylinderAgreementEndpoint.v
+Facts/CanonicalCylinderEndpointNormalization.v
+Facts/CylinderContractionEndpoint.v
 Facts/CylinderEndpointPasting.v
 Facts/CylinderEvaluationComparison.v
 Facts/CylinderProjectedArrow.v
@@ -887,6 +891,7 @@ Soundness/ShapeEZ.v
 Soundness/ShapeSections.v
 Soundness/ShapeMatchingPaths.v
 Soundness/ShapeRelativeMatching.v
+Soundness/ShapeMappingHorn.v
 
 # Part E. Fibrations over groupoids.
 Derived/FibrationCommaTyping.v

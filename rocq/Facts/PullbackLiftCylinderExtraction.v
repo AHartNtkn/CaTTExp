@@ -107,6 +107,9 @@ Proof.
   reflexivity.
 Qed.
 
+(* Match the endpoint premises using their named maps and comparisons. *)
+Local Opaque thenm postc unary_cylinder_part cylinder_endpoint_projection pullback_cylinder_end.
+
 Theorem pullback_lift_cylinder_extraction_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma S star) -> derivable Sigma (j_tm Gamma X star) ->
@@ -159,14 +162,29 @@ Proof.
   change (derivable Sigma (j_tm Gamma w (arrv variance side W S
     (thenm W B S g q) (thenm W B S target q)))) in w_type.
   rewrite orient_arrow, !chosen_map_shape in w_type.
+  fold (stop false) (stop true) in w_type.
+  cbv [row PullbackLiftCylinderEndpointProjections.row projected_endpoint chosen_image path_image endpoint]
+    in start_base_type, finish_base_type.
+  cbv [chosen_image] in beta_type.
+  cbv [pullback_lift_endpoint_type endpoint] in start_type, finish_type.
   pose proof (cylinder_projected_arrow_typed side W B S m q (stop false) (stop true) w beta start finish
     start_base finish_base Sigma Gamma registry W_type B_type S_type (stops variance false) (stops variance true)
-    m_type q_type w_type beta_type start_type finish_type start_base_type finish_base_type) as base_agreement.
+    m_type q_type) as project.
+  cbv [CylinderProjectedArrow.a_post CylinderProjectedArrow.b_post CylinderProjectedArrow.m_post
+    CylinderProjectedArrow.n CylinderProjectedArrow.n_l CylinderProjectedArrow.n_r CylinderProjectedArrow.l_prescribed
+    CylinderProjectedArrow.r_prescribed CylinderProjectedArrow.u0 CylinderProjectedArrow.v0 CylinderProjectedArrow.end_of
+    CylinderProjectedArrow.u2 CylinderProjectedArrow.v2 CylinderProjectedArrow.l_image CylinderProjectedArrow.r_image]
+    in project.
+  specialize (project w_type).
+  specialize (project beta_type).
+  specialize (project start_type finish_type).
+  specialize (project start_base_type).
+  specialize (project finish_base_type).
   apply equation_typed; [exact actual|].
   change (derivable Sigma (j_tm Gamma pullback_lift_extracted_base_agreement
     (eqT (arrv variance side W S (thenm W B S g q) (thenm W B S target q))
       (post_lift_cell variance side W B S g target pullback_lift_extracted_arrow q) w))).
   rewrite orient_arrow, !chosen_map_shape, orient_post.
-  exact base_agreement.
+  exact project.
 Qed.
 End Extraction.

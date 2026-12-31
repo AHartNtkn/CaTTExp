@@ -4,6 +4,9 @@ From CaTTExp.Facts Require Import ConeProjectionFormation FamilyPullbackCommaTyp
   LaxCommaCellComponent ProductProjectionTyping PullbackCommaArrowPaths PullbackFormation SelfPullPasteFormation.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm.
+
 Local Lemma comma_first_pasting_typed Σ Γ variance side E X p W e x z :
   let R := comma_sg variance side E X p in let T := gen R 0 in let a := gen R 1 in
   let args := [z; x; e; W] in let h := lft R args 0 in let h1 := lft R args 1 in

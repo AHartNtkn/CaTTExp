@@ -7,6 +7,9 @@ From CaTTExp.Facts Require Import ConeProjectionFormation FamilyPullbackCommaTyp
   SelfPullPasteFormation SourceSubstitution UnaryArrowTransport.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm postc.
+
 Local Lemma lax_comma_first_beta_span variance side E X p W e x z :
   let R := comma_sg variance side E X p in let args := [z; x; e; W] in
   let T := gen R 0 in let h := lft R args 0 in let h1 := lft R args 1 in

@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import ConeProjectionFormation Presupposition Product
   ResultTypeFormation SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences UnpastePullbackSquare.
 Import ListNotations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm.
+
 Section ConeReadout.
 Context (E S X p t W k : tm).
 Local Definition P := pull_sg E S X p t.

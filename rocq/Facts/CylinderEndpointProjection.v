@@ -7,6 +7,9 @@ From CaTTExp.Facts Require Import ArrowEndpointFormation ArrowEndpointRules Arro
 Import ListNotations.
 Local Abbreviation v := var.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta.
+
 Local Definition shape (side : side) (W J : tm) := match side with After => [W; J] | Before => [J; W] end.
 Local Definition evaluate side W J X m j :=
   term (at_end (Slot J j j (var 0) (gap_at side)) false

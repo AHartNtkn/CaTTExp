@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import CylinderEndpointProjection DirectedPullbackCyl
   PullbackFormation PullbackLiftBaseNormalization PullbackLiftCylinderAgreement PullbackLiftCylinderEndpointProjections PullbackLiftCylinderExtraction
   PullbackLiftCylinderLegs Presupposition ResultTypeFormation UnaryMapEquations.
 
+(* Resolve the displayed endpoint names before expanding the raw maps. *)
+Local Opaque thenm.
+
 Local Definition chosen := PullbackLiftCylinderEndpointProjections.chosen.
 
 Section Endpoint.

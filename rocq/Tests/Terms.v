@@ -1,5 +1,6 @@
 (* The terms that the rules name, (con), (eqv), (arrow), the residuals and the operation symbols *)
 From CaTTExp.Tests Require Export Common.
+From CaTTExp.Facts Require Import SharedOperationSymbols.
 (* identities, composites, whiskerings and cells at the free arrow, for cells of the dimensions 0 to 3 between maps with three inputs. The side
    condition of each coherence is decided *)
 Definition side_of (t : tm) : test := match t with coh D A _ => J (j_side (s_coherent D A)) | _ => J (j_tm [] (v 0) star) end.
@@ -72,7 +73,7 @@ Definition inverses (_ : unit) : list test := inverse_examples 0 1.
 Definition wrong_inverse_gaps (_ : unit) : list test := inverse_examples 1 0.
 (* the identity morphism at El, and the objects of (prod), (img) and (fill). The type of the symbol h is formed over its arity *)
 Definition symbols hs : list test :=
-  map (fun h => let '(Γ, A) := kernel_symbol h in J (j_ty Γ A)) hs.
+  map (fun h _ => let '(Γ, A) := shared_kernel_symbol h in Check_judgment (j_ty Γ A)) hs.
 Definition objects (_ : unit) : list test :=
   (let Γ := G [star; star; maps [v 0] (v 1)] in [T Γ (fst (self_pull (v 2) (v 1) (v 0))); T Γ (snd (self_pull (v 2) (v 1) (v 0)))]) ++
   map (T (G [star; star])) [proj1 (v 1) (v 0); proj2 (v 1) (v 0); can (v 1) (v 0)] ++ gens_ok (G [star]) (core_sg (v 0)) ++ gens_ok [] S_sg ++ gens_ok [] Q_sg ++ symbols [0; 1; 2; 3].
@@ -80,9 +81,27 @@ Definition image_and_fill_symbols (_ : unit) : list test := symbols [4; 5; 6; 7]
 
 Definition symbol_applications (_ : unit) : list test :=
   let Γ := G [star; star; maps [v 0] (v 1)] in
-  T Γ (Img (v 2) (v 1) (v 0)) ::
-  map (fun h => let D := fst (kernel_symbol h) in T D (op h (ids (length D))))
+  (fun _ => Infer_term Γ (Img (v 2) (v 1) (v 0))) ::
+  map (fun h _ => let D := fst (shared_kernel_symbol h) in Infer_term D (op h (ids (length D))))
     (seq 0 symbol_count).
+
+Lemma symbols_exact hs :
+  symbols hs = map (fun h => let '(Γ, A) := kernel_symbol h in J (j_ty Γ A)) hs.
+Proof.
+  unfold symbols. apply map_ext. intro h.
+  rewrite shared_kernel_symbol_exact. now destruct (kernel_symbol h).
+Qed.
+
+Lemma symbol_applications_exact :
+  symbol_applications tt =
+  (let Γ := G [star; star; maps [v 0] (v 1)] in
+   T Γ (Img (v 2) (v 1) (v 0)) ::
+   map (fun h => let D := fst (kernel_symbol h) in T D (op h (ids (length D))))
+     (seq 0 symbol_count)).
+Proof.
+  unfold symbol_applications. apply (f_equal (cons _)). apply map_ext. intro h.
+  now rewrite shared_kernel_symbol_exact.
+Qed.
 
 Example operation_symbols_at_registry_boundary :
   let Σ := [Opaque [] star point] in

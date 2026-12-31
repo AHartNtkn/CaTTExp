@@ -316,7 +316,7 @@ Proof.
   assert (I_bound : term_head_bound I <= n) by exact (bounded_gen n (Img_sg G L g) 0 image_bound).
   assert (CG_bound : term_head_bound (core G) <= n) by now apply bounded_core.
   assert (CI_bound : term_head_bound (core I) <= n) by now apply bounded_core.
-  unfold img_type. fold g I. cbn [fst snd]. split.
+  unfold img_type, image_inverse, image_inverse_comparison, image_signature. fold g. cbn [fst snd]. split.
   - exact (bounded_Inv1 n _ _ CG_bound CI_bound).
   - apply bounded_Inv2; [exact CG_bound|exact CI_bound| |exact c_bound].
     apply bounded_core_map; [exact primitive|].

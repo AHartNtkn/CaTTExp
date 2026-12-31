@@ -92,8 +92,8 @@ Lemma image_type_first_substitution f L G g c :
   sub_ty f (fst (img_type L G g c)) =
   fst (img_type (sub f L) (sub f G) (sub f g) (sub f c)).
 Proof.
-  unfold img_type. cbn [fst].
-  now rewrite inv1_substitution, !core_ambient_substitution, image_object_substitution,
+  unfold img_type, image_inverse, image_signature. cbn [fst].
+  now rewrite inv1_substitution, !core_ambient_substitution, image_generator_substitution,
     subst_thenm, core_ambient_substitution, inclusion_substitution.
 Qed.
 
@@ -101,8 +101,8 @@ Lemma image_type_second_substitution f L G g c :
   sub_ty f (snd (img_type L G g c)) =
   snd (img_type (sub f L) (sub f G) (sub f g) (sub f c)).
 Proof.
-  unfold img_type. cbn [snd].
+  unfold img_type, image_inverse_comparison, image_signature. cbn [snd].
   now rewrite inv2_substitution, core_map_substitution, !core_ambient_substitution,
-    !image_object_substitution, image_generator_substitution, !subst_thenm,
+    !image_generator_substitution, !subst_thenm,
     !core_ambient_substitution, !inclusion_substitution.
 Qed.

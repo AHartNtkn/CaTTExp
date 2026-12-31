@@ -3,7 +3,7 @@ From CaTTExp.Facts Require Import Presupposition ContextIndex.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality FieldMorphismComputation MorphismContractionComputation OrderedChecker OrderedDecision OrderedSchedule PreparedDeclarationParts SharedArgumentSubstitution.
+From CaTTExp.Facts Require Import Equality FieldMorphismComputation MorphismContractionComputation OrderedChecker OrderedDecision OrderedSchedule PreparedDeclarationParts SharedArgumentSubstitution SharedOperationSymbols.
 
 Local Notation "a && b" := (if a then b else false).
 
@@ -708,7 +708,7 @@ Local Definition shared_rule_tm Σ Γ t : option (list judgment * ty) :=
   | coh Θ A args =>
       Some ([j_ty Θ A; j_side (s_coherent Θ A); j_sub Γ args Θ], shared_sub_ty args A)
   | op h args =>
-      option_map (fun '(Δ, A) => ([j_sub Γ args Δ], shared_sub_ty args A)) (symbol Σ h)
+      option_map (fun '(Δ, A) => ([j_sub Γ args Δ], shared_sub_ty args A)) (shared_symbol Σ h)
   | gen P i =>
       if i <? sg_size P then
         let '(Δ, ps) := signature_context_and_premises Γ (entries P) in
@@ -745,7 +745,7 @@ Proof.
     |P i|P args i|Xs Ys X bs p q r i|lf X C Ws t i];
     try reflexivity; cbn [shared_rule_tm rule_tm].
   - now rewrite shared_sub_ty_eq.
-  - destruct (symbol Σ h) as [[Δ B]|]; cbn [option_map]; [now rewrite shared_sub_ty_eq|reflexivity].
+  - rewrite shared_symbol_exact. destruct (symbol Σ h) as [[Δ B]|]; cbn [option_map]; [now rewrite shared_sub_ty_eq|reflexivity].
   - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));
       [now rewrite !shared_sub_ty_eq|reflexivity].
   - rewrite compute_contraction_eq. destruct (contracts_to Γ (motive_tel M));

@@ -91,9 +91,16 @@ Definition core_map (X Y f : tm) : tm :=
   let P := core_sg X in let C := gen P 0 in lft (core_sg Y) [gen P 5; gen P 4; gen P 3; gen P 2; thenm C X Y (gen P 1) f; C] 0.
 (* (img): the premise says that g₀ : G → Core(L) is monic, by the diagonal *)
 Definition diagonal (G Y g : tm) : tm := into_pull G G Y g g G (id_ob G) (id_ob G) (reflT (maps [G] Y) (thenm G G Y (id_ob G) g)).
+Definition image_signature (L G g0 : tm) : sg :=
+  Img_sg G L (thenm G (core L) L g0 (incl L)).
+Definition image_inverse (G : tm) (P : sg) : ty :=
+  Inv1 (core G) (core (gen P 0)).
+Definition image_inverse_comparison (G : tm) (P : sg) (c : tm) : ty :=
+  let I := gen P 0 in
+  Inv2 (core G) (core I) (core_map G I (gen P 6)) c.
 Definition img_type (L G g0 c : tm) : ty * ty :=
-  let g := thenm G (core L) L g0 (incl L) in let I := Img G L g in let k := core_map G I (gen (Img_sg G L g) 6) in
-  (Inv1 (core G) (core I), Inv2 (core G) (core I) k c).
+  let P := image_signature L G g0 in
+  (image_inverse G P, image_inverse_comparison G P c).
 
 (* ** (fill) *)
 Definition nat_sg : sg := sig First 0 [carrier; op_ (maps [top] (v 0)); op_ (maps [v 0] (v 0))] [].
@@ -138,14 +145,31 @@ Definition fill_premise (X Y f : tm) : tm * tm * tm :=
   let P := Im_sg (times C N_) Li (gap_map C D g) in (gen P 0, Li, gen P 1).
 
 (* ** The symbols: the arity, written with levels, and the type *)
+Definition symbol_result (n : nat) (T : tm -> ty) (first : nat) : ty :=
+  lower_ty n (T (op first (rev (vs 0 n)))).
 Definition symbol_of (D : list ty) (T : tm -> ty * ty) (first : nat) (second : bool) : list ty * ty :=
-  let n := length D in let A := T (op first (rev (vs 0 n))) in (tel_ctx D, lower_ty n (if second then snd A else fst A)).
+  (tel_ctx D, symbol_result (length D) (fun c => if second then snd (T c) else fst (T c)) first).
+
+Definition image_symbol_arity (_ : unit) : list ty :=
+  let G := v 1 in let Y := core (v 0) in let D := pull G G Y (v 2) (v 2) in
+  [star; star; maps [G] Y; Inv1 G D; Inv2 G D (diagonal G Y (v 2)) (v 3)].
+Definition image_symbol_signature (_ : unit) : sg := image_signature (v 0) (v 1) (v 2).
+Definition image_symbol_inverse (P : sg) (_ : tm) : ty := image_inverse (v 1) P.
+Definition image_symbol_inverse_comparison (P : sg) : tm -> ty := image_inverse_comparison (v 1) P.
+
+Definition filler_symbol_arity (_ : unit) : list ty :=
+  let '(im, Li, m) := fill_premise (v 0) (v 1) (v 2) in
+  [star; star; maps [v 0] (v 1); Inv1 im Li; Inv2 im Li m (v 3)].
+Definition filler_symbol_inverse (_ : tm) : ty := Inv1 (v 0) (v 1).
+Definition filler_symbol_inverse_comparison (c : tm) : ty := Inv2 (v 0) (v 1) (v 2) c.
+
 Definition symbol_count := 8.
 Definition kernel_symbol (h : nat) : list ty * ty :=
   let k := h / 2 in let b := Nat.odd h in match k with
   | 0 => symbol_of [] prod0 0 b
   | 1 => symbol_of [star; star] (prod1 (v 0) (v 1)) 2 b
-  | 2 => let G := v 1 in let Y := core (v 0) in let D := pull G G Y (v 2) (v 2) in
-         symbol_of [star; star; maps [G] Y; Inv1 G D; Inv2 G D (diagonal G Y (v 2)) (v 3)] (img_type (v 0) G (v 2)) 4 b
-  | _ => let '(im, Li, m) := fill_premise (v 0) (v 1) (v 2) in
-         symbol_of [star; star; maps [v 0] (v 1); Inv1 im Li; Inv2 im Li m (v 3)] (fun c => (Inv1 (v 0) (v 1), Inv2 (v 0) (v 1) (v 2) c)) 6 b end.
+  | 2 => let P := image_symbol_signature tt in
+         symbol_of (image_symbol_arity tt)
+           (fun c => (image_symbol_inverse P c, image_symbol_inverse_comparison P c)) 4 b
+  | _ => symbol_of (filler_symbol_arity tt)
+           (fun c => (filler_symbol_inverse c, filler_symbol_inverse_comparison c)) 6 b end.

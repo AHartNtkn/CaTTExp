@@ -436,6 +436,7 @@ Facts/SharedPullbackSignature.v
 Facts/PreparedDeclarationParts.v
 Facts/SelfPullComputation.v
 Facts/MorphismContractionComputation.v
+Facts/SharedOperationSymbols.v
 Facts/OrderedFastPath.v
 Facts/CertifiedLiftRow.v
 Facts/CertifiedContractionPoint.v

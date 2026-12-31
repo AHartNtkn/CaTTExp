@@ -257,6 +257,9 @@ Proof.
   change (R.W variance side E S X p t) with W.
   unfold R.g_E, R.t_E, R.z, R.g_S, R.t_S, R.w.
   rewrite readout_actual_shape, left_post_shape, right_post_shape.
+  unfold compat_word, left_image, right_image, left_eval, right_eval, chosen, chain,
+    left_cast, right_cast, left_eval_beta, right_eval_beta,
+    B.d_c, B.I, B.at_end, G.l_postcast, G.r_postcast.
   reflexivity.
 Qed.
 

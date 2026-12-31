@@ -1,6 +1,6 @@
 (* Whiskering the ordinary pullback's coordinate comparison. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution CylinderEvaluationPostcomposition
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution CylinderEvaluationPostcomposition
   EndpointPathNormalForms PasteSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
   Presupposition RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiLeftInverse ChiPostMapTriple ChiRightKNormalization PullbackCoordinateComparison.
@@ -193,7 +193,7 @@ Proof.
     posted_assoc_right, posted_assoc_left, projected_left, projected_right, e_F, d_F, left_leg, right_leg,
     projected_left_at, projected_right_at, at_right_coordinate, at_left_coordinate, right_coordinate,
     left_coordinate, compare_left_at, compare_right_at, chain_three_maps,
-    CylinderEvaluationPostcomposition.cylinder_endpoint_chain, PullbackEndpointProjectionPasting.post_path, three.
+    CylinderEvaluationPostcomposition.cylinder_endpoint_chain, three.
   cbv beta iota zeta.
   repeat progress (
     try rewrite !subst_glue;

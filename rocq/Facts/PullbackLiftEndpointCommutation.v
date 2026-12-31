@@ -144,6 +144,17 @@ Proof.
   reflexivity.
 Qed.
 
+Local Lemma evaluated_post_shape :
+  CylinderPostcomposition.eval side W I_ U (CylinderPostcomposition.post side W I_ V U generator kV) (Iend which) = kW.
+Proof.
+  pose proof cylinder_shape as cylinder.
+  unfold B.cylinder, B.U in cylinder.
+  fold V generator kV in cylinder.
+  change (pull E S X p t) with U in cylinder.
+  rewrite cylinder, CanonicalCylinderPostcomposition.interval_eval_shape.
+  reflexivity.
+Qed.
+
 Local Lemma cylinder_eval_shape :
   LC.cyl_end W E S X p t m n compat side which = kW.
 Proof.
@@ -225,7 +236,10 @@ Local Lemma bundled_leg_shapes W0 E0 S0 m0 n0 orientation first endpoint :
   EPR.rho W0 E0 S0 m0 n0 orientation first endpoint = PB.leg_beta orientation W0 Z w endpoint.
 Proof.
   destruct first; cbv zeta; (split; [|split]); expose_projection;
-    change CylinderPostcomposition.eval with CylinderEndpointProjection.evaluate; reflexivity.
+    cbv beta iota zeta delta
+      [CylinderPostcomposition.eval CylinderPostcomposition.cyl CylinderPostcomposition.shape
+       CylinderEndpointProjection.evaluate CylinderEndpointProjection.shape];
+    reflexivity.
 Qed.
 
 Local Lemma total_source_shape : (EPR.A W E S X p t m n compat side true which) = e0.
@@ -470,9 +484,7 @@ Proof.
     W_type I_type V_type U_type gen_endpoint_input kV_type (ends which)) as delta_checked.
   assert (delta_type : derivable Sigma (j_tm Gamma delta (eqm W U kW (thenm W V U Wg kV)))).
   { unfold cylinder_post_endpoint_type in delta_checked.
-    change (CylinderPostcomposition.eval side W I_ U (CylinderPostcomposition.post side W I_ V U generator kV) (Iend which))
-      with (LC.cyl_end W E S X p t m n compat side which) in delta_checked.
-    rewrite cylinder_eval_shape in delta_checked.
+    rewrite evaluated_post_shape in delta_checked.
     exact delta_checked. }
   pose proof (PullbackLiftBaseNormalization.square_path_typed variance side E S X p t Sigma Gamma stop registry
     W_type U_type E_type S_type X_type stop_type e_type q_type p_type t_type U_square_type) as chosen_square_type.

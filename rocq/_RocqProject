@@ -443,6 +443,8 @@ Facts/PreparedDeclarationParts.v
 Facts/SelfPullComputation.v
 Facts/MorphismContractionComputation.v
 Facts/OrderedFastPath.v
+Facts/CertifiedLiftRow.v
+Facts/CertifiedContractionPoint.v
 Facts/KernelDecidable.v
 Facts/RegistrySound.v
 Facts/StandaloneJudgmentDecision.v

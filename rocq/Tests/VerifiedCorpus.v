@@ -1,6 +1,6 @@
 (* Execute the verified checker on the common test corpus. *)
 From CaTTExp.Tests Require Import Common.
-From CaTTExp.Facts Require Import KernelDecidable OrderedFastPath OrderedChecker OrderedSchedule.
+From CaTTExp.Facts Require Import CertifiedContractionPoint KernelDecidable OrderedFastPath OrderedChecker OrderedSchedule.
 From CaTTExp.Facts Require Import PlacementDepthComplete NaturalityCheckComplete Equality.
 
 Definition verified_result (expected : bool) (verdict : result_) : bool :=
@@ -69,10 +69,14 @@ Inductive test_observation :=
 
 (* The inference flag records whether both formation checks already passed. *)
 Local Definition observe_test_with_checks (check : judgment -> result_)
+    (check_point : forall Γ E row suffix i,
+      prepared_contraction_rows Γ E row suffix -> result_)
     (infer : list ty -> tm -> (ty * bool) + result_) (t : test) : test_observation :=
   match t tt with
   | Check_judgment J => Test_verdict (check J)
   | Check_refusal J wanted => Refusal_verdict wanted (check J)
+  | Check_contraction_point Γ E row suffix i prepared =>
+      Test_verdict (check_point Γ E row suffix i prepared)
   | Infer_term Γ term =>
       match infer Γ term with
       | inl (_, true) => Inferred_checks fine fine
@@ -84,7 +88,8 @@ Local Definition observe_test_with_checks (check : judgment -> result_)
 
 Definition observe_test (check : judgment -> result_)
     (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
-  observe_test_with_checks check (fun Γ term =>
+  observe_test_with_checks check
+    (fun Γ _ row suffix i _ => check (contraction_point_judgment Γ row suffix i)) (fun Γ term =>
     match infer Γ term with
     | inl A => inl (A, false)
     | inr failure => inr failure
@@ -103,10 +108,20 @@ Definition matches (check : judgment -> result_) (infer : list ty -> tm -> ty + 
     (expected : bool) (t : test) : bool :=
   observation_matches expected (observe_test check infer t).
 
+Local Definition verified_check_point :=
+  check_contraction_point [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
+
+Local Lemma verified_check_point_exact Γ E row suffix i prepared :
+  verified_check_point Γ E row suffix i prepared =
+  check_kernel [] (contraction_point_judgment Γ row suffix i).
+Proof.
+  unfold verified_check_point, check_kernel. apply check_contraction_point_exact.
+Qed.
+
 Definition verified_matches := matches (check_kernel []) (infer_kernel_result []).
 
 Local Definition verified_observation :=
-  observe_test_with_checks (check_kernel [])
+  observe_test_with_checks (check_kernel []) verified_check_point
     (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b).
 
 Local Lemma kernel_check_fine J : derivable [] J -> check_kernel [] J = fine.
@@ -116,25 +131,35 @@ Proof.
 Qed.
 
 Local Lemma verified_observation_eq t :
-  verified_observation t = observe_test (check_kernel []) (infer_kernel_result []) t.
+  verified_observation t =
+  observe_test (check_kernel []) (infer_kernel_result []) t.
 Proof.
   unfold verified_observation, observe_test, observe_test_with_checks.
-  destruct (t tt) as [J|Γ term|J failure]; try reflexivity.
-  pose proof (infer_ordered_with_checks_result [] first_or_last_depth_b any_signature_depth_b
-    displayed_natural_depth_b Γ term) as agrees.
-  fold (infer_kernel_result [] Γ term) in agrees.
-  destruct (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b
-    displayed_natural_depth_b Γ term) as [[A [|]]|failure] eqn:inferred;
-    rewrite <- agrees; try solve [reflexivity | now destruct failure].
-  apply (infer_ordered_with_checks_sound [] first_or_last_depth_b any_signature_depth_b
-    displayed_natural_depth_b first_or_last_depth_b_spec any_signature_depth_b_spec
-    displayed_natural_depth_b_spec no_definitions) in inferred as (_ & context & result).
-  now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
+  destruct (t tt) as [J|Γ term|J failure|Γ E row suffix i prepared]; try reflexivity.
+  - pose proof (infer_ordered_with_checks_result [] first_or_last_depth_b any_signature_depth_b
+      displayed_natural_depth_b Γ term) as agrees.
+    fold (infer_kernel_result [] Γ term) in agrees.
+    destruct (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b
+      displayed_natural_depth_b Γ term) as [[A [|]]|failure] eqn:inferred;
+      rewrite <- agrees; try solve [reflexivity | now destruct failure].
+    apply (infer_ordered_with_checks_sound [] first_or_last_depth_b any_signature_depth_b
+      displayed_natural_depth_b first_or_last_depth_b_spec any_signature_depth_b_spec
+      displayed_natural_depth_b_spec no_definitions) in inferred as (_ & context & result).
+    now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
+  - now rewrite verified_check_point_exact.
 Qed.
 
 Definition verified_test (expected : bool) (t : test) : bool * test_observation :=
   let observed := verified_observation t in
   (observation_matches expected observed, observed).
+
+Lemma verified_test_materialized expected t :
+  verified_test expected t = verified_test expected (Common.materialize_test t).
+Proof.
+  unfold verified_test, verified_observation, observe_test_with_checks, Common.materialize_test.
+  destruct (t tt); try reflexivity.
+  now rewrite verified_check_point_exact.
+Qed.
 
 Lemma verified_test_verdict expected t :
   fst (verified_test expected t) = verified_matches expected t.
@@ -188,8 +213,28 @@ Local Lemma stage_infer_with_checks_result Γ t :
   end) = stage_infer Γ t.
 Proof. apply infer_ordered_stage_with_checks_result. Qed.
 
+Local Definition stage_check_point :=
+  check_contraction_point_stage [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b
+    ordered_fast_depth.
+
+Local Lemma stage_check_point_exact Γ E row suffix i prepared :
+  stage_check_point Γ E row suffix i prepared =
+  stage_check [] (contraction_point_judgment Γ row suffix i).
+Proof.
+  unfold stage_check_point, stage_check. apply check_contraction_point_stage_exact.
+Qed.
+
 Definition stage_matches expected t :=
-  observation_matches expected (observe_test_with_checks (stage_check []) stage_infer_with_checks t).
+  observation_matches expected
+    (observe_test_with_checks (stage_check []) stage_check_point stage_infer_with_checks t).
+
+Lemma stage_matches_materialized expected t :
+  stage_matches expected t = stage_matches expected (Common.materialize_test t).
+Proof.
+  unfold stage_matches, observe_test_with_checks, Common.materialize_test.
+  destruct (t tt); try reflexivity.
+  now rewrite stage_check_point_exact.
+Qed.
 
 Local Lemma stage_check_definitive Σ J :
   stage_check Σ J <> out_of_fuel -> check_kernel Σ J = stage_check Σ J.
@@ -219,7 +264,7 @@ Local Lemma matches_definitive expected t :
 Proof.
   unfold stage_matches, verified_matches, matches, observe_test, observe_test_with_checks,
     observation_matches.
-  destruct (t tt) as [J | Γ term | J premise].
+  destruct (t tt) as [J | Γ term | J premise | Γ E row suffix i prepared].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
   - pose proof (stage_infer_with_checks_result Γ term) as agrees.
@@ -244,6 +289,9 @@ Proof.
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     apply andb_true_iff in passes as [_ refusal].
     apply exact_refusal_sound in refusal as [<- definitive]. exact definitive.
+  - rewrite stage_check_point_exact.
+    intro passes. rewrite stage_check_definitive; [exact passes|].
+    intro exhausted. rewrite exhausted in passes. discriminate.
 Qed.
 
 Local Lemma verified_tests_from_stage expected tests n :

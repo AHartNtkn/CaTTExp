@@ -1,8 +1,9 @@
 (* Changing the cone map from the evaluated cylinder to the restricted ordinary cone. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping CylinderEndpointPostcompositionCoherences
-  CylinderEvaluationPostcomposition Presupposition ProductProjectionTyping ResultTypeFormation RunSound
-  SelfPullSupportingCoherences SubstitutionJudgment TermFormation.
+From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping
+  CylinderEndpointPostcompositionCoherences CylinderEvaluationPostcomposition PasteSubstitution
+  PostcompositionSubstitution Presupposition ProductProjectionTyping ResultTypeFormation RunSound
+  SelfPullDataSubstitution SelfPullSupportingCoherences SubstitutionJudgment TermFormation.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Definition chain := cylinder_endpoint_chain.
@@ -62,6 +63,30 @@ Local Definition leg_change_type W V U E X g k f e p delta :=
     (transport W V U X g k f ep A C A' delta
       (assoc3 W U E X f e p) (assoc3 V U E X k e p) (assoc3 W V E X g e' p)).
 
+Local Lemma post_substitution sigma W E X a b h p :
+  sub sigma (post W E X a b h p) =
+  post (sub sigma W) (sub sigma E) (sub sigma X) (sub sigma a) (sub sigma b) (sub sigma h) (sub sigma p).
+Proof.
+  unfold post, CylinderEndpointPostcompositionCoherences.post_eq.
+  pose proof (f_equal term (postc_substitution sigma (Hm W E a b) h X p ltac:(discriminate))) as image.
+  now rewrite subst_hm in image.
+Qed.
+
+Local Lemma chain_substitution sigma W X a b c h k :
+  sub sigma (chain W X a b c h k) =
+  chain (sub sigma W) (sub sigma X) (sub sigma a) (sub sigma b) (sub sigma c) (sub sigma h) (sub sigma k).
+Proof. unfold chain, cylinder_endpoint_chain. now rewrite subst_glue, subst_mH. Qed.
+
+Local Lemma leg_change_type_substitution sigma W V U E X g k f e p delta :
+  sub_ty sigma (leg_change_type W V U E X g k f e p delta) =
+  leg_change_type (sub sigma W) (sub sigma V) (sub sigma U) (sub sigma E) (sub sigma X)
+    (sub sigma g) (sub sigma k) (sub sigma f) (sub sigma e) (sub sigma p) (sub sigma delta).
+Proof.
+  unfold leg_change_type, projected_cone_map_change, transport, map_change. cbv zeta.
+  rewrite subst_eqq, !post_substitution, subst_three, subst_mH, !chain_substitution.
+  now rewrite !post_substitution, !subst_wh, !subst_assoc3, !subst_thenm.
+Qed.
+
 Local Definition leg_parameters :=
   [star; star; star; star; star; mapT (v 0) (v 1); mapT (v 1) (v 2); mapT (v 0) (v 2);
    mapT (v 2) (v 3); mapT (v 3) (v 4); eqm (v 0) (v 2) (v 7) (thenm (v 0) (v 1) (v 2) (v 5) (v 6))].
@@ -74,10 +99,13 @@ Local Lemma empty_context : derivable [] (j_ctx []).
 Proof. eapply derive; [apply r_empty|constructor]. Qed.
 
 Local Ltac check_rebase Sigma Gamma D C args W_type fuel :=
+  let context := fresh "context" in
+  assert (context : derivable [] (j_ctx D)) by
+    (apply (run_sound [] fuel [] _ empty_context); vm_compute; reflexivity);
   let formed := fresh "formed" in
   assert (formed : derivable Sigma (j_ty D C)) by
     (change Sigma with ([] ++ Sigma); apply derivable_registry_extension;
-      apply (run_sound [] fuel [] _ empty_context); vm_compute; reflexivity);
+      apply (run_sound [] fuel _ _ context); vm_compute; reflexivity);
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args])));
   apply reflexivity_apply_coherence;
     [exact formed|apply (coherent_b_sound fuel); vm_compute; reflexivity|];
@@ -99,7 +127,9 @@ Proof.
   set (D := tel_ctx leg_parameters).
   set (C := leg_change_type (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [delta; p; e; f; k; g; X; E; U; V; W]).
-  check_rebase Sigma Gamma D C args W_type 50.
+  replace (leg_change_type W V U E X g k f e p delta) with (C[^ args]).
+  - check_rebase Sigma Gamma D C args W_type 50.
+  - unfold C. rewrite leg_change_type_substitution. reflexivity.
 Qed.
 
 Local Definition rebase_type W V U X g k f a b A B C D A' B' z f_a f_b k_a k_b g_a g_b left right :=

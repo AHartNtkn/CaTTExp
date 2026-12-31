@@ -60,10 +60,24 @@ Local Definition frame s := T s W X a b z ++ tel_ctx (generic_parms s).
 Local Definition template s which :=
   comparison s (wk 4 W) (wk 4 X) (wk 4 a) (wk 4 b) (wk 4 z) (v 3) (v 2) (v 1) (v 0) which.
 
+(* Both endpoints use the same formed arrow telescope. *)
+Local Lemma frame_formed s : derivable [] (j_ctx (frame s)).
+Proof.
+  unfold frame.
+  refine (Logic.proj1 (arrow_map_telescope_formation [] (tel_ctx (generic_parms s))
+    (L s W) (R s W) X a b z (T s W X a b z) (CylinderUniqueness.cylinder_point (L s W) (R s W) X a b z)
+    ltac:(constructor) _)).
+  apply telescope_contracts_iff. eexists.
+  repeat (split; [reflexivity|]).
+  destruct s; repeat apply Forall_cons; try apply Forall_nil;
+    apply (run_sound [] 25 [] _ empty_context); vm_compute; reflexivity.
+Qed.
+
 Local Lemma generic_typed s which : derivable [] (j_tm (frame s) (template s which)
   (cylinder_contraction_endpoint_type s (wk 4 W) (wk 4 X) (wk 4 a) (wk 4 b) (wk 4 z) (v 3) (v 2) (v 1) (v 0) which)).
 Proof.
-  destruct s, which; apply (run_sound [] 155 [] _ empty_context); vm_compute; reflexivity.
+  pose proof (frame_formed s) as formed.
+  destruct s, which; apply (run_sound [] 155 _ _ formed); vm_compute; reflexivity.
 Qed.
 
 Local Lemma to_center_substitution f s W0 X0 a0 b0 z0 m l r h :

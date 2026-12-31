@@ -42,8 +42,8 @@ Proof.
   assert (formed : derivable Σ (j_ty D C)).
   { change Σ with ([] ++ Σ). apply derivable_registry_extension.
     apply (run_sound [] 30 [] _ empty_context). destruct side; vm_compute; reflexivity. }
-  replace (evaluated_equation_type side W J X m n j) with (C[^ args]) by (now destruct side).
-  replace (evaluated_equation side W J X m n eq j) with (coh D C args) by (now destruct side).
+  replace (evaluated_equation_type side W J X m n j) with (C[^ args]) by (destruct side; lazy; reflexivity).
+  replace (evaluated_equation side W J X m n eq j) with (coh D C args) by (destruct side; lazy; reflexivity).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 22). destruct side; vm_compute; reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
@@ -55,6 +55,30 @@ Local Definition binary_post side W E X m p :=
   match side with After => binary_comp W I_ E X m p | Before => binary_comp I_ W E X m p end.
 
 Local Definition endpoint side W X b m := pullback_cylinder_end side W X m b.
+
+Local Lemma selected_endpoint side W X b m :
+  evaluate side W I_ X m (Iend b) = endpoint side W X b m.
+Proof.
+  unfold evaluate, endpoint, pullback_cylinder_end, at_end.
+  destruct side; cbn [gap_at the_I I_at I_0 I_1].
+  all: replace (if b then Iend true else Iend false) with (Iend b) by (now destruct b).
+  all: reflexivity.
+Qed.
+
+Local Lemma post_endpoint_type side W E X b m p :
+  cylinder_post_endpoint_type side W I_ E X m p (Iend b) =
+    eqm W X (endpoint side W X b (binary_post side W E X m p))
+      (thenm W E X (endpoint side W E b m) p).
+Proof.
+  unfold cylinder_post_endpoint_type.
+  change (eqm W X
+    (evaluate side W I_ X (CylinderPostcomposition.post side W I_ E X m p) (Iend b))
+    (thenm W E X (evaluate side W I_ E m (Iend b)) p) =
+    eqm W X (endpoint side W X b (binary_post side W E X m p))
+      (thenm W E X (endpoint side W E b m) p)).
+  rewrite !selected_endpoint.
+  destruct side; reflexivity.
+Qed.
 
 Local Lemma endpoint_typed Σ Γ side W X m b :
   definitions_ok Σ ->
@@ -106,20 +130,18 @@ Proof.
   pose proof (endpoint_typed Σ Γ side W X _ b registry post_type) as post_end.
   assert (first : derivable Σ (j_tm Γ (cylinder_post_endpoint side W I_ E X m p (Iend b))
     (eqm W X (endpoint side W X b (binary_post side W E X m p)) (thenm W E X (endpoint side W E b m) p)))).
-  { destruct side, b.
-    all: first [
-      exact (cylinder_post_endpoint_typed Σ Γ After W I_ E X m p (Iend true) W_type I_type E_type X_type m_type p_type end_type) |
-      exact (cylinder_post_endpoint_typed Σ Γ After W I_ E X m p (Iend false) W_type I_type E_type X_type m_type p_type end_type) |
-      exact (cylinder_post_endpoint_typed Σ Γ Before W I_ E X m p (Iend true) W_type I_type E_type X_type m_type p_type end_type) |
-      exact (cylinder_post_endpoint_typed Σ Γ Before W I_ E X m p (Iend false) W_type I_type E_type X_type m_type p_type end_type)]. }
+  { rewrite <- post_endpoint_type.
+    assert (m_shape : derivable Σ (j_tm Γ m (maps (CylinderPostcomposition.shape side W I_) E)))
+      by (destruct side; exact m_type).
+    exact (cylinder_post_endpoint_typed Σ Γ side W I_ E X m p (Iend b)
+      W_type I_type E_type X_type m_shape p_type end_type). }
   assert (second : derivable Σ (j_tm Γ (evaluated_equation side W I_ X (binary_post side W E X m p) n eq (Iend b))
     (eqm W X (endpoint side W X b (binary_post side W E X m p)) (endpoint side W X b n)))).
-  { destruct side, b.
-    all: first [
-      exact (evaluated_equation_typed Σ Γ After W I_ X _ n eq (Iend true) W_type I_type X_type post_type n_type eq_type end_type) |
-      exact (evaluated_equation_typed Σ Γ After W I_ X _ n eq (Iend false) W_type I_type X_type post_type n_type eq_type end_type) |
-      exact (evaluated_equation_typed Σ Γ Before W I_ X _ n eq (Iend true) W_type I_type X_type post_type n_type eq_type end_type) |
-      exact (evaluated_equation_typed Σ Γ Before W I_ X _ n eq (Iend false) W_type I_type X_type post_type n_type eq_type end_type)]. }
+  { rewrite <- !selected_endpoint.
+    assert (shape_side : shape side W I_ = cylinder_inputs side W) by (destruct side; reflexivity).
+    rewrite <- shape_side in post_type, n_type, eq_type.
+    exact (evaluated_equation_typed Σ Γ side W I_ X _ n eq (Iend b)
+      W_type I_type X_type post_type n_type eq_type end_type). }
   unfold cylinder_endpoint_projection, cylinder_endpoint_projection_type. cbv zeta.
   apply unary_map_span_typed; try assumption.
   apply reverse_map_equality_typed; try assumption.

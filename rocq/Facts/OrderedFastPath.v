@@ -658,7 +658,7 @@ Local Lemma ordered_row_ambient Σ first_last_b any_b displayed_b :
   ambient_spec (ordered_row Σ first_last_b any_b displayed_b).
 Proof.
   intros [Γ|Γ A|Γ t A|Γ args Δ|Γ args Δ|guard|Γ P C D] ps K computed listed same;
-    try solve [now destruct K].
+    try solve [destruct K; discriminate same].
   - destruct A; injection computed as <-.
     + destruct listed as [<-|[]]. reflexivity.
     + destruct listed as [<-|[<-|listed]]; try reflexivity.
@@ -668,11 +668,11 @@ Proof.
     pose proof (fun basic => basic_term_row_contexts Σ Γ t A ps basic computed) as basic_rows.
     destruct t as [i|Θ C args|h args|M C p args|M C p|b g B x y t s s' l r
       |P i|P args i|Xs Ys X bs p q r i|lf X C Ws t i];
-      try solve [now destruct K].
+      try solve [destruct K; discriminate same].
     all: try solve [
       specialize (basic_rows I);
       apply Forall_forall with (x := K) in basic_rows; [|exact listed];
-      destruct K; cbn [same_ambient] in same; try discriminate; exact basic_rows].
+      destruct K; cbn [same_ambient] in same; try discriminate same; exact basic_rows].
     apply term_row_premises_eq in computed. subst ps.
     destruct listed as [<-|[<-|[<-|[]]]]; try reflexivity; discriminate.
   - cbn [ordered_row checker_row] in computed.

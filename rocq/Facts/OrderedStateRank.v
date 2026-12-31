@@ -203,7 +203,8 @@ Local Lemma relative_contraction_condition_rank Σ Γ M K C :
 Proof.
   intro computed. cbv zeta. rewrite ordered_state_rank_certified.
   unfold raw_typing_rank. destruct M as [E|P s sources d F G]; cbn [motive_condition motive_tel] in *.
-  - destruct E as [lf g A u|P s|P s|Xs Ys A bs a b r|lf A X Ws t];
+  - apply (f_equal (option_map (fun K => condition K C))) in computed.
+    destruct E as [lf g A u|P s|P s|Xs Ys A bs a b r|lf A X Ws t];
       cbn [contracts_to] in computed.
     + injection computed as <-. cbn [condition judgment_rank ordered_context]. lia.
     + destruct (dir_of P), (subst_ok Γ s (sg_ctx (entries P))); try discriminate;

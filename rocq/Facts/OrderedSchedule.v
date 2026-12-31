@@ -167,21 +167,25 @@ Lemma contraction_prefix_over_ambient Γ E K :
   contracts_to Γ E = Some K ->
   Forall (over_ambient Γ) (premises K).
 Proof.
-  destruct E as [lf g A t|P s|P s|Xs Ys A bs p q r|lf A C Ws t]; cbn [contracts_to].
-  - intros [= <-]. repeat constructor; ambient.
+  intro computed.
+  pose proof (f_equal (option_map premises) computed) as row.
+  clear computed.
+  destruct E as [lf g A t|P s|P s|Xs Ys A bs p q r|lf A C Ws t]; cbn [contracts_to] in row.
+  - injection row as <-. repeat constructor; ambient.
   - destruct (subst_ok Γ s (sg_ctx (entries P))) as [ps|] eqn:args;
-      destruct (dir_of P); try discriminate; intros [= <-].
+      destruct (dir_of P); cbn [option_map premises] in row; try discriminate;
+      injection row as <-.
     all: constructor; [ambient|];
       change (Forall (over_ambient Γ) (sg_ok Γ P ++ ps));
       apply Forall_app; split;
       [apply signature_row_over_ambient|now apply (flattened_row_over_ambient Γ s (sg_ctx (entries P)))].
-  - destruct (subst_ok Γ s (sg_ctx (entries P))) as [ps|] eqn:args; try discriminate.
-    intros [= <-]. constructor; [ambient|].
+  - destruct (subst_ok Γ s (sg_ctx (entries P))) as [ps|] eqn:args;
+      cbn [option_map premises] in row; [|discriminate].
+    injection row as <-. constructor; [ambient|].
     change (Forall (over_ambient Γ) (sg_ok Γ P ++ ps)).
-    apply Forall_app. split;
-      [apply signature_row_over_ambient|now apply (flattened_row_over_ambient Γ s (sg_ctx (entries P)))].
-  - intros [= <-]. repeat constructor; ambient.
-  - intros [= <-]. repeat constructor; ambient.
+    apply Forall_app. split; [apply signature_row_over_ambient|now apply (flattened_row_over_ambient Γ s (sg_ctx (entries P)))].
+  - injection row as <-. repeat constructor; ambient.
+  - injection row as <-. repeat constructor; ambient.
 Qed.
 
 Local Lemma inherited_cache Σ J k P :
@@ -321,6 +325,35 @@ Local Lemma member_at_split (xs before after : list ordered_state) child :
   xs = before ++ child :: after -> In child xs.
 Proof. intros ->. apply in_or_app. now right; left. Qed.
 
+Local Ltac project_row_premises computed :=
+  apply (f_equal (option_map (@fst _ _))) in computed;
+  cbn [option_map fst] in computed.
+
+Definition basic_term t :=
+  match t with
+  | var _ | op _ _ | inv _ _ _ _ _ _ _ _ _ _ | arr _ _ _ _ _ _ _ _ | res _ _ _ _ _ _ => True
+  | _ => False
+  end.
+
+Lemma basic_term_contexts Σ Γ t A ps :
+  basic_term t -> rule_tm Σ Γ t = Some (ps, A) -> Forall (over_ambient Γ) ps.
+Proof.
+  destruct t as [i|Θ C s|h s|M C p s|M C p|b g B x y t s s' l r
+    |P i|P s i|Xs Ys X bs p q r i|lf X C Ws t i];
+    intros basic computed; cbn [basic_term] in basic; try contradiction;
+    cbn [rule_tm] in computed.
+  - destruct (nth_error Γ i); [|discriminate].
+    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+  - destruct (symbol Σ h) as [[Δ B']|]; [|discriminate].
+    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+  - destruct B; cbn in computed; project_row_premises computed; injection computed as <-;
+      repeat constructor; ambient.
+  - destruct (i <? 4); [|discriminate].
+    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+  - destruct (i <? 2); [|discriminate].
+    project_row_premises computed; injection computed as <-. repeat constructor; ambient.
+Qed.
+
 Local Lemma ordinary_term_cache Σ Γ t A k ps child :
   (match t with con _ _ _ _ | conb _ _ _ => False | _ => True end) ->
   ordered_cache_valid Σ (j_tm Γ t A, k) ->
@@ -329,28 +362,19 @@ Local Lemma ordinary_term_cache Σ Γ t A k ps child :
   ordered_cache_valid Σ child.
 Proof.
   intros ordinary cached computed member.
+  pose proof (fun basic => basic_term_contexts Σ Γ t A ps basic computed) as basic_rows.
   destruct t as [i|Θ C s|h s|M C p s|M C p|b g B x y t s s' l r
     |P i|P s i|Xs Ys X bs p q r i|lf X C Ws t i]; try contradiction.
-  - eapply inherited_cache_in; [exact cached| |exact member].
-    cbn [rule_tm] in computed. destruct (nth_error Γ i); [|discriminate].
-    injection computed as <- _. repeat constructor; ambient.
+  all: try solve [
+    eapply inherited_cache_in; [exact cached| |exact member];
+    exact (basic_rows I)].
   - eapply reset_head_cache_in; [exact cached| |exact member].
-    injection computed as <- _. repeat constructor; ambient.
-  - eapply inherited_cache_in; [exact cached| |exact member].
-    cbn [rule_tm] in computed. destruct (symbol Σ h) as [[Δ B']|]; [|discriminate].
-    injection computed as <- _. repeat constructor; ambient.
-  - eapply inherited_cache_in; [exact cached| |exact member].
-    destruct B; injection computed as <- _; repeat constructor; ambient.
+    project_row_premises computed. injection computed as <-.
+    repeat constructor; ambient.
   - eapply inherited_cache_in; [exact cached| |exact member].
     exact (generator_row_over_ambient _ _ _ _ _ _ computed).
   - eapply inherited_cache_in; [exact cached| |exact member].
     exact (lift_row_over_ambient _ _ _ _ _ _ _ computed).
-  - eapply inherited_cache_in; [exact cached| |exact member].
-    cbn [rule_tm] in computed. destruct (i <? 4); [|discriminate].
-    injection computed as <- _. repeat constructor; ambient.
-  - eapply inherited_cache_in; [exact cached| |exact member].
-    cbn [rule_tm] in computed. destruct (i <? 2); [|discriminate].
-    injection computed as <- _. repeat constructor; ambient.
 Qed.
 
 Section Validity.

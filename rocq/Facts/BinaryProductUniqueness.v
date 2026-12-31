@@ -89,16 +89,27 @@ Proof.
     Q_typed X_typed p_typed π_typed) as pπ_typed.
   pose proof (binary_postcomposition_typed Σ Γ A B Q X q _ checked A_typed B_typed
     Q_typed X_typed q_typed π_typed) as qπ_typed.
+  pose (hπ := product_leg_map first A B T h).
+  pose (kπ := product_leg_map first A B T k).
+  pose (qπ := binary_product_postprojection first A B q).
+  pose (hβ := tensor_postprojection_beta first A B p).
+  pose (kβ := tensor_postprojection_beta first A B q).
+  pose (nhπ := binary_comp A B T X (tensor_m A B) hπ).
+  pose (pπ := binary_product_postprojection first A B p).
+  pose (aligned_path := binary_chain false A B X nhπ pπ qπ hβ e).
   pose proof (tensor_postprojection_beta_typed Σ Γ first A B p checked A_typed B_typed p_typed) as h_beta.
   pose proof (tensor_postprojection_beta_typed Σ Γ first A B q checked A_typed B_typed q_typed) as k_beta.
-  pose proof (binary_chain_typed Σ Γ false A B X _ _ _ _ _ checked A_typed B_typed X_typed
+  pose proof (binary_chain_typed Σ Γ false A B X nhπ pπ qπ hβ e checked A_typed B_typed X_typed
     nhπ_typed pπ_typed qπ_typed h_beta e_typed) as aligned.
-  pose proof (tensor_lift_unit_typed Σ Γ A B X _ _ _
+  pose proof (tensor_lift_unit_typed Σ Γ A B X qπ hπ aligned_path
     checked A_typed B_typed X_typed qπ_typed hπ_typed aligned) as left.
-  pose proof (tensor_lift_unit_typed Σ Γ A B X _ _ _
+  pose proof (tensor_lift_unit_typed Σ Γ A B X qπ kπ kβ
     checked A_typed B_typed X_typed qπ_typed kπ_typed k_beta) as right.
-  pose proof (tensor_lift_typed Σ Γ A B X _ checked A_typed B_typed X_typed qπ_typed) as center_typed.
-  exact (unary_map_span_typed Σ Γ T X _ _ _ _ _ checked T_typed X_typed center_typed hπ_typed kπ_typed left right).
+  pose proof (tensor_lift_typed Σ Γ A B X qπ checked A_typed B_typed X_typed qπ_typed) as center_typed.
+  unfold tensor_product_leg_comparison.
+  exact (unary_map_span_typed Σ Γ T X (tensor_lift_map A B X qπ) hπ kπ
+    (tensor_unit_witness A B X qπ hπ aligned_path) (tensor_unit_witness A B X qπ kπ kβ)
+    checked T_typed X_typed center_typed hπ_typed kπ_typed left right).
 Qed.
 
 Definition binary_product_comparison A B p q e1 e2 :=
@@ -133,18 +144,27 @@ Proof.
     p_typed q_typed e1_typed) as left.
   pose proof (tensor_product_leg_comparison_typed Σ Γ false A B p q e2 checked A_typed B_typed
     p_typed q_typed e2_typed) as right.
-  pose proof (unary_product_comparison_typed Σ Γ A B T h k _ _ checked A_typed B_typed T_typed
+  pose (left_leg := tensor_product_leg_comparison true A B p q e1).
+  pose (right_leg := tensor_product_leg_comparison false A B p q e2).
+  pose (comparison_map := unary_product_comparison A B T h k left_leg right_leg).
+  pose (nh := binary_comp A B T Q n h).
+  pose (nk := binary_comp A B T Q n k).
+  pose (whisked_path := binary_whisk_equation A B T Q n h k comparison_map).
+  pose (pβ := tensor_beta_witness A B Q p).
+  pose (qβ := tensor_beta_witness A B Q q).
+  pose proof (unary_product_comparison_typed Σ Γ A B T h k left_leg right_leg checked A_typed B_typed T_typed
     h_typed k_typed left right) as comparison.
   pose proof (binary_postcomposition_typed Σ Γ A B T Q n h checked A_typed B_typed
     T_typed Q_typed n_typed h_typed) as nh_typed.
   pose proof (binary_postcomposition_typed Σ Γ A B T Q n k checked A_typed B_typed
     T_typed Q_typed n_typed k_typed) as nk_typed.
-  pose proof (binary_whisk_equation_typed Σ Γ A B T Q n h k _ checked A_typed B_typed
+  pose proof (binary_whisk_equation_typed Σ Γ A B T Q n h k comparison_map checked A_typed B_typed
     T_typed Q_typed n_typed h_typed k_typed comparison) as whisked.
   pose proof (tensor_lift_beta_typed Σ Γ A B Q p checked A_typed B_typed Q_typed p_typed) as h_beta.
   pose proof (tensor_lift_beta_typed Σ Γ A B Q q checked A_typed B_typed Q_typed q_typed) as k_beta.
-  pose proof (binary_chain_typed Σ Γ false A B Q _ _ _ _ _ checked A_typed B_typed Q_typed
+  pose proof (binary_chain_typed Σ Γ false A B Q nh nk q whisked_path qβ checked A_typed B_typed Q_typed
     nh_typed nk_typed q_typed whisked k_beta) as right_beta.
-  exact (binary_chain_typed Σ Γ true A B Q _ _ _ _ _ checked A_typed B_typed Q_typed
-    p_typed nh_typed q_typed h_beta right_beta).
+  unfold binary_product_comparison.
+  exact (binary_chain_typed Σ Γ true A B Q p nh q pβ (binary_chain false A B Q nh nk q whisked_path qβ)
+    checked A_typed B_typed Q_typed p_typed nh_typed q_typed h_beta right_beta).
 Qed.

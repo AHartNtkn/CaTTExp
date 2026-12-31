@@ -162,31 +162,6 @@ Qed.
 Local Ltac same_ambient :=
   cbn [over_ambient ordered_context]; first [exact I | now exists []].
 
-Local Definition basic_term t :=
-  match t with
-  | var _ | op _ _ | inv _ _ _ _ _ _ _ _ _ _ | arr _ _ _ _ _ _ _ _ | res _ _ _ _ _ _ => True
-  | _ => False
-  end.
-
-Local Lemma basic_term_contexts Σ Γ t A ps :
-  basic_term t -> rule_tm Σ Γ t = Some (ps, A) -> Forall (over_ambient Γ) ps.
-Proof.
-  destruct t as [i|Θ C s|h s|M C p s|M C p|b g B x y t s s' l r
-    |P i|P s i|Xs Ys X bs p q r i|lf X C Ws t i];
-    intros basic computed; cbn [basic_term] in basic; try contradiction;
-    cbn [rule_tm] in computed.
-  - destruct (nth_error Γ i); [|discriminate].
-    injection computed as <- _. repeat constructor; same_ambient.
-  - destruct (symbol Σ h) as [[Δ B']|]; [|discriminate].
-    injection computed as <- _. repeat constructor; same_ambient.
-  - destruct B; cbn in computed; injection computed as <- _;
-      repeat constructor; same_ambient.
-  - destruct (i <? 4); [|discriminate].
-    injection computed as <- _. repeat constructor; same_ambient.
-  - destruct (i <? 2); [|discriminate].
-    injection computed as <- _. repeat constructor; same_ambient.
-Qed.
-
 Local Lemma basic_term_inherited_rank Σ Γ t A k ps child before after :
   definitions_ok Σ -> basic_term t -> k <= length Γ ->
   rule_tm Σ Γ t = Some (ps, A) ->

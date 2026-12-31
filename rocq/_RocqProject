@@ -994,6 +994,8 @@ Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v
 Derived/FamilyChiReverseSecondProjection.v
 Derived/FamilyChiReverseRightPaths.v
+Derived/ChiRightEquationTransport.v
+Derived/ChiRightUnrestriction.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

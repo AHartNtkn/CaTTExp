@@ -538,7 +538,8 @@ end S
   `import "file" as p` brings them as `p::name`, so none of them clashes with a name here
   (vignettes 282 to 286, `vignettes/own-prelude/import-as.ktt`). A prefix is known only in the file that
   writes it. A file is read once, with nothing of its importer in scope, so it means the
-  same for everyone, and a `con` or an opaque name of it is one operation along every way.
+  same for everyone. (On the strict surface a `p::name` is not elaborated again at arguments
+  that are not normal, as a plain name is; such a use is refused.) A `con` or an opaque name of a file is one operation along every way.
   `include "file"` reads the items of a file at that place, with the names that are in
   scope there (vignettes 19 and 20). The kernel sees no difference: a name stands for its term.
 - Former arguments are grouped with `;`, e.g. `beta(N; N, m, succ; top; z)`

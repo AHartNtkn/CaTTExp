@@ -1,9 +1,10 @@
 (* The last χ cone entry after reindexing its two directed entries. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution DirectedArrowEquality FibrationUnaryWhiskering
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution DirectedArrowEquality FibrationSubstitution FibrationUnaryWhiskering
+  GenericTemplateInstantiation PasteSubstitution
   LiftArrowTransformEquations Presupposition PullbackLiftTotalArrow RunSound SubstitutionJudgment
   TermFormation UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiRestrictionEquation.
+From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightConeRebase.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Definition move := PullbackLiftTotalArrow.move_lift_leg.
@@ -23,11 +24,7 @@ Local Definition mapped_out := post variance side W E X b c out p.
 Local Definition mapped_prefix' := post variance side W E X A B pre' p.
 Local Definition mapped_out' := post variance side W E X B C moved_out p.
 Local Definition mapped_moved_out := move variance side W X (on b) (on c) (on B) (on C) mr mc mapped_out.
-Local Definition post_restricted_m := post variance side W E X A C moved_pair p.
 Local Definition composition := seq_ variance side W E A B C pre' moved_out.
-Local Definition source := post variance side W E X A C composition p.
-Local Definition target := seq_ variance side W X (on A) (on B) (on C) mapped_prefix' mapped_out'.
-Local Definition composite_with_restricted_k := seq_ variance side W X (on A) (on B) (on C) mapped_prefix' mapped_moved_out.
 Local Definition original := distr variance side W E A B pre' C moved_out X p.
 Local Definition mapped_comparison :=
   move_cone_equation variance side W E X p a b c A B C l r last pre pre' prefix_path
@@ -40,17 +37,11 @@ Local Definition m_comparison :=
 Local Definition k_comparison :=
   directed_arrow_equality_reverse variance side W X (on B) (on C) mapped_out' mapped_moved_out
     (lift_moved_arrow_postcomposition variance side W E X b c B C r last out p).
-Local Definition target_path :=
-  let opposite := match variance with Cocart => Cart | Cart => Cocart end in
-  ChiRestrictionEquation.chi_compose_comparison opposite side W X (on C) (on B) (on A)
-    mapped_moved_out mapped_out' mapped_prefix' k_comparison.
-(* The first edge changes m under postcomposition. The last changes k under composition. *)
 Local Definition rebased :=
-  glue (view (arrv variance side W X (on A) (on C))) [post_restricted_m; source; composite_with_restricted_k; target]
-    [(0, 1, post_lift_arrow_equation variance side W E X p A C moved_pair composition m_comparison);
-     (0, 2, mapped_comparison); (2, 3, target_path)] 1 3.
-Local Definition last_cone_equation_shape :=
-  eqT (eqT (arrv variance side W X (on A) (on C)) source target) rebased original.
+  rebase_right_cone_equation variance side W E X p A B C mapped_prefix'
+    moved_pair composition mapped_moved_out mapped_out' mapped_comparison m_comparison k_comparison.
+Definition last_cone_equation_type :=
+  eqT (right_cone_equation variance side W E X p A B C mapped_prefix' composition mapped_out') rebased original.
 End TransportDistributivity.
 
 Local Definition parameters variance side :=
@@ -63,7 +54,7 @@ Local Definition parameters variance side :=
    eqT (arrv variance side (v 0) (v 1) (v 7) (v 8))
      (move variance side (v 0) (v 1) (v 4) (v 5) (v 7) (v 8) (v 10) (v 11) (v 13)) (v 15)].
 Local Definition goal_type variance side := lower_ty 17
-  (last_cone_equation_shape variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9)
+  (last_cone_equation_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9)
     (v 10) (v 11) (v 12) (v 13) (v 14) (v 15) (v 16)).
 Local Definition branch variance side := tel_ctx (parameters variance side).
 Local Definition comparison variance side := coh (branch variance side) (goal_type variance side) (vs 0 17).
@@ -83,9 +74,26 @@ Qed.
 Definition last_cone_equation_comparison variance side W E X p a b c A B C l r last pre out pre' prefix_path :=
   (comparison variance side)[! [prefix_path; pre'; out; pre; last; r; l; C; B; A; c; b; a; p; X; E; W]].
 
-(* Instantiate the generic cone comparison with the supplied data. *)
-Definition last_cone_equation_type variance side W E X p a b c A B C l r last pre out pre' prefix_path :=
-  (goal_type variance side)[^ [prefix_path; pre'; out; pre; last; r; l; C; B; A; c; b; a; p; X; E; W]].
+Local Lemma last_cone_type_substitution f variance side W E X p a b c A B C l r last pre out pre' prefix_path :
+  sub_ty f (last_cone_equation_type variance side W E X p a b c A B C l r last pre out pre' prefix_path) =
+  last_cone_equation_type variance side (sub f W) (sub f E) (sub f X) (sub f p)
+    (sub f a) (sub f b) (sub f c) (sub f A) (sub f B) (sub f C) (sub f l) (sub f r) (sub f last)
+    (sub f pre) (sub f out) (sub f pre') (sub f prefix_path).
+Proof.
+  unfold last_cone_equation_type, rebased. rewrite !subst_eqT, rebase_right_cone_equation_substitution.
+  unfold m_comparison, k_comparison, mapped_comparison, original, right_cone_equation,
+    ChiRightConeRebase.image, ChiRightConeRebase.composite, ChiRightConeRebase.on. rewrite subst_eqT.
+  rewrite arrow_chain_substitution, arrow_reverse_substitution, move_cone_equation_substitution,
+    FibrationSubstitution.distr_substitution, FibrationUnaryWhiskering.whisker_type_substitution.
+  rewrite composite_transport_substitution, compose_comparison_substitution, moved_arrow_post_substitution.
+  unfold composition, mapped_prefix', mapped_out', mapped_moved_out, moved_prefix, moved_out, moved_pair, mapped_out,
+    post, mr, mc, path, on.
+  rewrite !ChiRightConeRebase.prefix_compose_substitution, !UnaryWhiskeringEquations.post_lift_cell_substitution,
+    !move_arrow_substitution, !ChiRightConeRebase.prefix_compose_substitution,
+    !UnaryWhiskeringEquations.post_lift_cell_substitution, !PullbackConeBaseNaturality.unary_post_path_substitution,
+    !subst_thenm, !FibrationSubstitution.distr_substitution, !move_arrow_substitution.
+  reflexivity.
+Qed.
 
 Theorem last_cone_equation_comparison_typed Sigma Gamma variance side W E X p a b c A B C l r last pre out pre' prefix_path :
   definitions_ok Sigma ->
@@ -113,5 +121,13 @@ Proof.
     unfold args, branch, parameters. destruct variance;
       repeat (apply arguments_ext_iff; split; [|assumption]);
       apply arguments_empty_iff; exact (term_context _ _ _ _ W_type). }
-  exact (substitute_complete_term Sigma registry _ _ _ _ _ input template).
+  pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input template) as result.
+  assert (instance : sub_ty (at_ args) (goal_type variance side) =
+    last_cone_equation_type variance side W E X p a b c A B C l r last pre out pre' prefix_path).
+  { unfold args, goal_type.
+    change 17 with (length [W; E; X; p; a; b; c; A; B; C; l; r; last; pre; out; pre'; prefix_path]).
+    change (at_ [prefix_path; pre'; out; pre; last; r; l; C; B; A; c; b; a; p; X; E; W]) with
+      (at_ (rev [W; E; X; p; a; b; c; A; B; C; l; r; last; pre; out; pre'; prefix_path])).
+    rewrite template_lower_instance, last_cone_type_substitution. reflexivity. }
+  now rewrite instance in result.
 Qed.

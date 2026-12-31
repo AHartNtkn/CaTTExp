@@ -3,9 +3,10 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 Import ListNotations.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
-  FibrationPremiseTyping JudgmentPresentations LiftCarrierFormation ProductProjectionTyping.
+  FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation ProductProjectionTyping.
 From CaTTExp.Derived Require Import ChiConeAction ChiForwardNaturality ChiLeftRestriction ChiPullbackSection
-  ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLastInstance FibrationCommaTyping.
+  ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLastInstance ChiRightConeCarrierComparison
+  ChiRightRestrictionPoint FibrationCommaTyping.
 
 Section Restriction.
 Context (variance : sign) (side : side) (S X t : tm) (G : list tm).
@@ -39,6 +40,27 @@ Definition family_chi_restriction_last :=
 Definition family_chi_left_composite :=
   chi_left_lift_naturality variance side E X p T u a ell W f_old z w_old.
 
+Local Definition old_m := restricted_right_m variance side E X p T u a ell V h W f z w.
+Local Definition old_k := restricted_right_k variance side E X p T u a ell V h W f z w.
+Local Definition old_r := restricted_right_r variance side E X p T u a ell V h W f z w.
+Local Definition new_m := original_right_m variance side E X p T u a ell V h W f z w.
+Local Definition new_k := original_right_k variance side E X p T u a ell V h W f z w.
+Local Definition new_r := original_right_r variance side E X p T u a ell V h W f z w.
+Local Definition R := Rsg variance side E X p T u a ell.
+
+Definition family_chi_restriction_carrier :=
+  right_cone_carrier_comparison variance side E X p T u a ell W f_old z old_m old_k old_r new_m new_k new_r
+    family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last.
+
+Local Lemma original_lift_shape :
+  chi_cone_lift variance side E X p T u a ell W f_old z w_old = lft R [new_r; new_k; new_m; z; f_old; W] 0.
+Proof.
+  unfold new_r, new_k, new_m, original_right_m, original_right_k, original_right_r,
+    ChiRestrictionLastInstance.original_image, ChiRestrictionBoundary.original_image, chi_cone_lift.
+  unfold ChiRestrictionBoundary.moved_outgoing, ChiRestrictionBoundary.composite, w_old, f_old.
+  unfold chi_cone_arguments. reflexivity.
+Qed.
+
 Theorem family_chi_left_restriction_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -57,7 +79,10 @@ Theorem family_chi_left_restriction_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma family_chi_restriction_k
     (right_restriction_k_comparison_type variance side E X p T u a ell V h W f z w)) /\
   derivable Sigma (j_tm Gamma family_chi_restriction_last
-    (right_restriction_last_comparison_type variance side E X p T u a ell V h W f z w)).
+    (right_restriction_last_comparison_type variance side E X p T u a ell V h W f z w)) /\
+  derivable Sigma (j_tm Gamma family_chi_restriction_carrier
+    (eqm W (gen R 0) (lft R [old_r; old_k; old_m; z; f_old; W] 0)
+      (chi_cone_lift variance side E X p T u a ell W f_old z w_old))).
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun k => fibration_part_typed Sigma Gamma X variance side G k family) as part_type.
@@ -72,14 +97,15 @@ Proof.
   pose proof (chi_left_restriction_typed Sigma Gamma variance side E T a V h
     registry E_type T_type a_type V_type h_type) as left_typed.
   split; [exact left_typed|].
-  split.
-  - set (original := Lsg variance side T E a).
+  assert (left_args : derivable Sigma (j_args Gamma [w_old; z; f_old; W] (sg_ctx (entries (Lsg variance side T E a))))).
+  { set (original := Lsg variance side T E a).
     change (derivable Sigma (j_tm Gamma (lft original [w_old; z; f_old; W] 0) (mapT W (gen original 0))))
       in left_typed.
     apply term_derivation_iff in left_typed as (ps & row & premises).
-    destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & args).
-    exact (chi_left_lift_naturality_typed Sigma Gamma variance side E X p T u a ell W f_old z w_old
-      registry E_type X_type p_type T_type u_type a_type ell_type args).
+    destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & args). exact args. }
+  split.
+  - exact (chi_left_lift_naturality_typed Sigma Gamma variance side E X p T u a ell W f_old z w_old
+      registry E_type X_type p_type T_type u_type a_type ell_type left_args).
   - pose proof (thenm_typed Sigma Gamma V T E h a V_type T_type E_type h_type a_type) as restricted_a.
     destruct (lax_comma_generators_typed Sigma Gamma variance side V E (thenm V T E h a)
       registry V_type E_type restricted_a) as (W_type & f_type & z_type & w_type).
@@ -87,7 +113,45 @@ Proof.
       registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type W_type f_type z_type w_type)
       as (m_path & k_path).
     split; [exact m_path|]. split; [exact k_path|].
-    exact (chi_restriction_last_typed variance side E X p T u a ell V h W f z w Sigma Gamma
-      registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type W_type f_type z_type w_type).
+    pose proof (chi_restriction_last_typed variance side E X p T u a ell V h W f z w Sigma Gamma
+      registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type W_type f_type z_type w_type) as final_path.
+    split; [exact final_path|].
+    rewrite right_restriction_last_comparison_shape in final_path.
+    pose proof (thenm_typed Sigma Gamma V T E h u V_type T_type E_type h_type u_type) as restricted_u.
+    pose proof (pre_lift_cell_typed Sigma Gamma variance side V T E h u a ell
+      registry V_type T_type E_type h_type u_type a_type ell_type) as restricted_ell.
+    pose proof (chi_cone_lift_typed Sigma Gamma variance side E X p V (thenm V T E h u) (thenm V T E h a)
+      (pre_lift_cell variance side V T E h u a ell) W f z w registry E_type X_type p_type V_type
+      restricted_u restricted_a restricted_ell W_type f_type z_type w_type) as restricted_image.
+    unfold chi_cone_lift in restricted_image.
+    apply term_derivation_iff in restricted_image as (ps & row & premises).
+    destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & restricted_args).
+    pose proof (chi_right_restriction_point_typed Sigma Gamma variance side E X p T u a ell V h W f z
+      (nth 2 (ChiRestrictionBoundary.restricted_image variance side E X p T u a ell V h W f z w) (var 0))
+      (nth 1 (ChiRestrictionBoundary.restricted_image variance side E X p T u a ell V h W f z w) (var 0))
+      (nth 0 (ChiRestrictionBoundary.restricted_image variance side E X p T u a ell V h W f z w) (var 0))
+      registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type restricted_args) as old_args.
+    cbv zeta in old_args.
+    change (derivable Sigma (j_args Gamma [old_r; old_k; old_m; z; f_old; W] (sg_ctx (entries R)))) in old_args.
+    destruct (read_right_cone Sigma Gamma variance side E X p T u a ell W f_old z old_m old_k old_r old_args)
+      as (old_source & old_k_type & old_r_type).
+    destruct (read_left_cone Sigma Gamma variance side E T a W f_old z w_old left_args)
+      as (_ & f_old_type & _ & w_old_type).
+    pose proof (chi_cone_lift_typed Sigma Gamma variance side E X p T u a ell W f_old z w_old
+      registry E_type X_type p_type T_type u_type a_type ell_type W_type f_old_type z_type w_old_type) as original_image.
+    unfold chi_cone_lift in original_image.
+    apply term_derivation_iff in original_image as (ps' & row' & premises').
+    destruct (lift_rule_inputs _ _ _ _ _ _ _ row' premises') as (_ & _ & _ & original_args).
+    destruct (read_right_cone Sigma Gamma variance side E X p T u a ell W f_old z new_m new_k new_r original_args)
+      as (new_source & new_k_type & _).
+    change (derivable Sigma (j_tm Gamma family_chi_restriction_m
+      (eqT (arrv variance side W E (thenm W T E f_old u) z) old_m new_m))) in m_path.
+    change (derivable Sigma (j_tm Gamma family_chi_restriction_k
+      (eqT (ChiConeStructures.right_cone_base_type variance side E X p T a W f_old z) old_k new_k))) in k_path.
+    rewrite original_lift_shape.
+    exact (right_cone_carrier_comparison_typed variance side E X p T u a ell W f_old z old_m old_k old_r
+      new_m new_k new_r family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last Sigma Gamma
+      registry E_type X_type p_type T_type u_type a_type ell_type old_source old_k_type old_r_type
+      new_source new_k_type m_path k_path final_path).
 Qed.
 End Restriction.

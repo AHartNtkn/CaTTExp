@@ -1,10 +1,11 @@
 (* The two directed fields of χ commute with changing the arrow domain. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution DirectedArrowEquality FibrationSubstitution
-  FibrationUnaryWhiskering LiftArrowTransformEquations PasteSubstitution Presupposition PullbackConeBaseNaturality
+  FibrationUnaryWhiskering LiftArrowTransformEquations NamedTermSubstitution PasteSubstitution Presupposition PullbackConeBaseNaturality
   PullbackLiftTotalArrow RunSound SelfPullDataSubstitution SubstitutionJudgment TermFormation UnaryArrowTransport
   UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiLeftRestriction ChiRestrictionEquation.
+From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiLeftRestriction ChiRestrictionEquation
+  ChiRestrictionLast ChiRestrictionTermSubstitution ChiRightConeRebase.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -34,24 +35,14 @@ Definition right_restriction_k_comparison_type :=
 
 Local Definition double_prefix := pre_lift_cell variance side W V E t (restricted_end u) (restricted_end u') restricted_arrow.
 Local Definition single_prefix := pre_lift_cell variance side W T E composite u u' a.
-Local Definition moved_prefix := PullbackLiftTotalArrow.move_lift_leg variance side W E (before u) (before u')
-  (after u) (after u') (boundary u) (boundary u') double_prefix.
-Local Definition composed := ChiRestrictionEquation.seq_ variance side W E (after u) (after u') z moved_prefix moved_outgoing.
-
 Local Definition right_restriction_m_comparison :=
-  directed_arrow_equality_chain variance side W E (after u) z
-    (restrict_m variance side E T u V h W t z (nth 2 restricted_image (v 0)))
-    composed (nth 2 original_image (v 0))
-    (ChiRestrictionEquation.chi_transport_composite variance side W E (before u) (before u') z
-      (after u) (after u') z (boundary u) (boundary u') (reflT (mapT W E) z) double_prefix w)
-    (ChiRestrictionEquation.chi_compose_comparison variance side W E (after u) (after u') z moved_prefix
-      single_prefix moved_outgoing (ChiRestrictionEquation.chi_precompose_comparison variance side W V T E t h u u' a)).
+  ChiRestrictionLast.m_comparison variance side W E (before u) (before u') z (after u) (after u') z
+    (boundary u) (boundary u') (reflT (mapT W E) z) double_prefix w single_prefix
+    (ChiRestrictionEquation.chi_precompose_comparison variance side W V T E t h u u' a).
 
 Local Definition right_restriction_k_comparison :=
-  directed_arrow_equality_reverse variance side W X (thenm W E X (after u') p) (thenm W E X z p)
-    (nth 1 original_image (v 0)) (restrict_k variance side E X p T u' V h W t z (nth 1 restricted_image (v 0)))
-    (lift_moved_arrow_postcomposition variance side W E X (before u') z (after u') z
-      (boundary u') (reflT (mapT W E) z) w p).
+  ChiRestrictionLast.k_comparison variance side W E X p (before u') z (after u') z
+    (boundary u') (reflT (mapT W E) z) w.
 End Boundary.
 
 Local Lemma restrict_k_substitution f variance side E X p T u V h W t z k :
@@ -128,11 +119,16 @@ Local Definition parameters variance side :=
      arrv variance side (v 9) (v 0)
        (thenm (v 9) (v 7) (v 0) (v 10) (thenm (v 7) (v 3) (v 0) (v 8) (v 5))) (v 11)]).
 
+Definition chi_restriction_m_witness variance side E (_X _p : tm) T u u' a V h W t z w :=
+  right_restriction_m_comparison variance side E T u u' a V h W t z w.
+Definition chi_restriction_k_witness variance side E X p T (_u : tm) u' (_a : tm) V h W t z w :=
+  right_restriction_k_comparison variance side E X p T u' V h W t z w.
+
 Local Definition m_template variance side :=
-  right_restriction_m_comparison variance side (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
+  chi_restriction_m_witness variance side (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
     (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
 Local Definition k_template variance side :=
-  right_restriction_k_comparison variance side (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
+  chi_restriction_k_witness variance side (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
     (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
 
 Local Lemma empty_context : derivable [] (j_ctx []).
@@ -159,10 +155,37 @@ Proof.
   destruct variance, side; apply (run_sound [] 90 _ _ base); vm_compute; reflexivity.
 Qed.
 
-Definition chi_restriction_m_witness variance side E X p T u u' a V h W t z w :=
-  (m_template variance side)[! [w; z; t; W; h; V; a; u'; u; T; p; X; E]].
-Definition chi_restriction_k_witness variance side E X p T u u' a V h W t z w :=
-  (k_template variance side)[! [w; z; t; W; h; V; a; u'; u; T; p; X; E]].
+Local Lemma m_witness_substitution f variance side E X p T u u' a V h W t z w :
+  sub f (chi_restriction_m_witness variance side E X p T u u' a V h W t z w) =
+  chi_restriction_m_witness variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f u') (sub f a)
+    (sub f V) (sub f h) (sub f W) (sub f t) (sub f z) (sub f w).
+Proof.
+  unfold chi_restriction_m_witness, right_restriction_m_comparison, ChiRestrictionLast.m_comparison.
+  rewrite arrow_chain_substitution, composite_transport_substitution, compose_comparison_substitution.
+  unfold ChiRestrictionLast.composition, ChiRestrictionLast.moved_pair, ChiRestrictionLast.moved_out,
+    ChiRestrictionLast.moved_prefix, ChiRestrictionLast.move, ChiRestrictionLast.seq_,
+    double_prefix, single_prefix, restricted_arrow, boundary, before, after, composite, restricted_end,
+    ChiRestrictionEquation.chi_precompose_comparison.
+  rewrite !ChiRightConeRebase.prefix_compose_substitution, !move_arrow_substitution,
+    !ChiRightConeRebase.prefix_compose_substitution, !UnaryWhiskeringEquations.pre_lift_cell_substitution,
+    !subst_thenm, !subst_assoc3, !subst_reflT, subst_gencoh. reflexivity.
+Qed.
+
+Local Lemma k_witness_substitution f variance side E X p T u u' a V h W t z w :
+  sub f (chi_restriction_k_witness variance side E X p T u u' a V h W t z w) =
+  chi_restriction_k_witness variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f u') (sub f a)
+    (sub f V) (sub f h) (sub f W) (sub f t) (sub f z) (sub f w).
+Proof.
+  unfold chi_restriction_k_witness, right_restriction_k_comparison, ChiRestrictionLast.k_comparison.
+  rewrite arrow_reverse_substitution, moved_arrow_post_substitution.
+  unfold ChiRestrictionLast.mapped_out', ChiRestrictionLast.mapped_moved_out, ChiRestrictionLast.moved_out,
+    ChiRestrictionLast.mapped_out, ChiRestrictionLast.move, ChiRestrictionLast.post,
+    ChiRestrictionLast.on, ChiRestrictionLast.mr, ChiRestrictionLast.mc, ChiRestrictionLast.path,
+    before, after, boundary, composite, restricted_end.
+  rewrite !UnaryWhiskeringEquations.post_lift_cell_substitution, !move_arrow_substitution,
+    !UnaryWhiskeringEquations.post_lift_cell_substitution, !PullbackConeBaseNaturality.unary_post_path_substitution,
+    !subst_thenm, subst_assoc3, !subst_reflT. reflexivity.
+Qed.
 
 Theorem chi_restriction_boundaries_typed Sigma Gamma variance side E X p T u u' a V h W t z w :
   definitions_ok Sigma ->
@@ -190,7 +213,8 @@ Proof.
       apply arguments_empty_iff; exact (term_context _ _ _ _ E_type). }
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input m_case) as m_result.
   pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input k_case) as k_result.
-  rewrite right_restriction_m_type_substitution in m_result.
-  rewrite right_restriction_k_type_substitution in k_result.
+  unfold m_template in m_result. unfold k_template in k_result.
+  rewrite right_restriction_m_type_substitution, m_witness_substitution in m_result.
+  rewrite right_restriction_k_type_substitution, k_witness_substitution in k_result.
   exact (conj m_result k_result).
 Qed.

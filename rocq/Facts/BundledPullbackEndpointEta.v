@@ -77,6 +77,26 @@ Proof.
   now destruct side.
 Qed.
 
+Local Lemma bundled_pullback_eta_arguments_typed Sigma Gamma side :
+  derivable Sigma (j_tm Gamma (square side) (eqT (mapT (V side) X) (left side) (right side))) ->
+  derivable Sigma (j_tm Gamma (left side) (mapT (V side) X)) /\
+  derivable Sigma (j_tm Gamma (left_carrier side) (eqT (maps (ss side) X)
+    (carrier_postcompose (ss side) (V side) X (generator side) (left side)) (n_X side))) /\
+  derivable Sigma (j_tm Gamma (right side) (mapT (V side) X)) /\
+  derivable Sigma (j_tm Gamma (right_carrier side) (eqT (maps (ss side) X)
+    (carrier_postcompose (ss side) (V side) X (generator side) (right side)) (n_X side))).
+Proof.
+  intro square_type.
+  rewrite bundled_square_eta_shape in square_type.
+  destruct (binary_span_paths_typed Sigma Gamma [V side] X (bundle_multimap (ss side) X (n_X side))
+    (left side) (right side) (eta_left side) (eta_right side) square_type) as [etaL etaR].
+  destruct (tensor_eta_arguments_typed Sigma Gamma (ss side) X (n_X side) (left side) (left_carrier side) etaL)
+    as [left_type left_path].
+  destruct (tensor_eta_arguments_typed Sigma Gamma (ss side) X (n_X side) (right side) (right_carrier side) etaR)
+    as [right_type right_path].
+  repeat split; assumption.
+Qed.
+
 Definition bundled_left_endpoint_eta side which :=
   tensor_eta_endpoint_computation side W X (n_X side) (left side) (left_carrier side) which.
 Definition bundled_right_endpoint_eta side which :=
@@ -93,13 +113,8 @@ Theorem bundled_pullback_endpoint_eta_typed Sigma Gamma side which :
     (OrderedTensorEtaEndpoint.natural_type side W X (n_X side) (right side) (right_carrier side) which)).
 Proof.
   intros registry W_type X_type n_type square_type.
-  rewrite bundled_square_eta_shape in square_type.
-  destruct (binary_span_paths_typed Sigma Gamma [V side] X (bundle_multimap (ss side) X (n_X side))
-    (left side) (right side) (eta_left side) (eta_right side) square_type) as [etaL etaR].
-  destruct (tensor_eta_arguments_typed Sigma Gamma (ss side) X (n_X side) (left side) (left_carrier side) etaL)
-    as [left_type left_path].
-  destruct (tensor_eta_arguments_typed Sigma Gamma (ss side) X (n_X side) (right side) (right_carrier side) etaR)
-    as [right_type right_path].
+  destruct (bundled_pullback_eta_arguments_typed Sigma Gamma side square_type)
+    as (left_type & left_path & right_type & right_path).
   split.
   - exact (tensor_eta_endpoint_computation_typed Sigma Gamma side W X (n_X side) (left side) (left_carrier side) which
       registry W_type X_type n_type left_type left_path).

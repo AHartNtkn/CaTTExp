@@ -4,7 +4,7 @@ From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Checker Require Import CoherenceChoices.
 From CaTTExp.Facts Require Import CoherenceDecision InterchangerRefusal KernelDecidable NestedGeometricSC.
-From CaTTExp.Derived Require Import GroupoidFibration GroupoidFibrationData.
+From CaTTExp.Derived Require Import ChiPullbackMapComparison ChiPullbackObjectEquality GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import FreenessStatementProofs StructuralStatementAudit UniqueTypes.
 From CaTTExp.Facts Require Import NamedCoherenceProofs.
 From CaTTExp.Facts Require Import StandaloneJudgmentDecision.
@@ -172,6 +172,17 @@ Print Assumptions proof_Thm15_opaque.
 Definition proof_Thm16_opaque : Statements.Thm16_opaque :=
   orient_opaque_preservation Orientation.Mirror.
 Print Assumptions proof_Thm16_opaque.
+
+Definition proof_Thm25_ordinary_chi_pullback : Statements.Thm25_ordinary_chi_pullback :=
+  ltac:(exists chosen_chi_pullback_object_equality, chosen_chi_pullback_map_comparison;
+    intros Σ Γ v s X G S h registry X_type family S_type;
+    cbv zeta; intro h_type;
+    exact (conj
+      (chosen_chi_pullback_object_equality_typed v s X G Σ Γ S h
+        registry X_type family S_type h_type)
+      (chosen_chi_pullback_map_comparison_typed v s X G Σ Γ S h
+        registry X_type family S_type h_type))).
+Print Assumptions proof_Thm25_ordinary_chi_pullback.
 
 Definition proof_Thm25_groupoid_after : Statements.Thm25_groupoid_after :=
   existT _ (fun v => groupoid_fibration_projection v After)

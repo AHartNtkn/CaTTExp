@@ -445,6 +445,31 @@ Definition Thm16_operation_free : Prop := operation_free_orientation_preservatio
 Definition Thm15_opaque : Prop := opaque_orientation_preservation TotalDual.
 Definition Thm16_opaque : Prop := opaque_orientation_preservation Mirror.
 
+(* An intermediate result for Thm 25. Pull back the original chosen χ
+   along any map into its right object. The first projection has both
+   components of Inv, in either variance and on either side. *)
+Definition Thm25_ordinary_chi_pullback : Type :=
+  { object_equality : sign -> side -> tm -> list tm -> tm -> tm -> tm &
+  { map_comparison : sign -> side -> tm -> list tm -> tm -> tm -> tm |
+    forall Σ Γ v s X G S h,
+      definitions_ok Σ ->
+      derivable Σ (j_tm Γ X star) ->
+      Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+      derivable Σ (j_tm Γ S star) ->
+      let E := part_of G 0 in
+      let p := part_of G 1 in
+      let a := part_of G 2 in
+      let l := part_of G 4 in
+      let T := comma v s E X p in
+      let L := gen (Lsg v s (T 0) E a) 0 in
+      let R := gen (Rsg v s E X p (T 0) (T 1) a l) 0 in
+      derivable Σ (j_tm Γ h (mapT S R)) ->
+      let P := pull_sg S L R h (chi v s E X p (T 0) (T 1) a l) in
+      let equality := object_equality v s X G S h in
+      derivable Σ (j_tm Γ equality (Inv1 (gen P 0) S)) /\
+      derivable Σ (j_tm Γ (map_comparison v s X G S h) (Inv2 (gen P 0) S (gen P 1) equality))
+  }}.
+
 (* Thm 25, the groupoid clause at After for both variances. The witness
    functions supply the projection comparison, the comparison over the base,
    and the two parts of invertibility of χ at the identity lift. *)

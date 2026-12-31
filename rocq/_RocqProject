@@ -952,6 +952,9 @@ Derived/ChiPullbackSection.v
 Derived/ChiPullbackObjectEquality.v
 Derived/ChiPullbackMapComparison.v
 Derived/ChiConeStructures.v
+Derived/ChiRestrictionEquation.v
+Derived/ChiRightRestriction.v
+Derived/FamilyChiRestriction.v
 Derived/LastCarrierUnits.v
 Derived/ChiConeAction.v
 Derived/ChiReverseNaturality.v

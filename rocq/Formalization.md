@@ -69,7 +69,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 22 | Open · naturality and determination |
 | 23 | Open · shapes as inputs |
 | 24 | Open · cells into limits |
-| 25 | Partial · `Statements.Thm25_groupoid_after` and `Audit.proof_Thm25_groupoid_after` cover the eight fields for maps into groupoids in both variances at After. Before requires groupoid data in the first gap. The other fibration statements remain open. |
+| 25 | Partial · `Statements.Thm25_groupoid_after` and `Audit.proof_Thm25_groupoid_after` cover the eight fields for maps into groupoids in both variances at After. Before requires groupoid data in the first gap. `Statements.Thm25_ordinary_chi_pullback` and `Audit.proof_Thm25_ordinary_chi_pullback` cover invertibility of the first projection from an ordinary pullback of the original chosen χ in both variances and on both sides. The comparison of this projection with the χ of the pulled-back lift and the other fibration statements remain open. |
 | 26 | Open · sources over a base |
 | 27 | Open · descent |
 | 28 | Open · core |
@@ -731,6 +731,8 @@ For G.2.11, `Facts/FamilyPullbackLiftFields.v` · `family_pullback_lift_fields_a
 `Facts/PullbackEndpointCommutationPasting.v` combines those equations. `Facts/PullbackLiftEndpointCommutation.v` proves the commutation for either endpoint. `Facts/FamilyPullbackDirectedLift.v` applies that proof twice to obtain ℓ and c without any square hypotheses. `family_pullback_directed_lift_comparison_typed` identifies the total-object projection of ℓ with the original ℓ restricted along the comma map and transported along the endpoint comparisons.
 
 `Derived/ChiPullbackSection.v` · `chosen_chi_pullback_section_typed` uses the original χ inverse fields from a checked family to construct a section of the projection of an ordinary pullback of χ along any map into its right object. It proves the triangle on the section's domain by the pullback β law. For that pullback signature P over a base S, `Derived/ChiPullbackObjectEquality.v` · `chosen_chi_pullback_object_equality_typed` proves `Inv1` between `gen P 0` and S. `Derived/ChiPullbackMapComparison.v` · `chosen_chi_pullback_map_comparison_typed` proves `Inv2`, identifying the induced map with the first projection `gen P 1`. Both results cover either variance and side. Identifying this projection with the χ of the pulled-back lift remains open, along with the full fibration map and descent.
+
+`Derived/ChiRestrictionEquation.v` reassociates the directed arrow and outgoing legs when the arrow domain changes, and transports the right-cone equation along those endpoint equalities. `Derived/ChiRightRestriction.v` · `chi_right_restriction_typed` uses this equation to map the right χ cone of an arrow restricted along a unary map to the original right χ cone. `Derived/FamilyChiRestriction.v` · `family_chi_restriction_pullback_typed` specializes this map to the pullback comma map of a checked family and gives `Inv1` and `Inv2` for the resulting projection. Both variances and sides are covered. The left-cone comparison for restriction and the identification with the χ of the pulled-back lift remain open.
 
 ## Fibrations over groupoids
 

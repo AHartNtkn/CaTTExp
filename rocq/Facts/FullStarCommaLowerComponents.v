@@ -1,7 +1,7 @@
 (* The first two comparison cells of the transport comma morphism (Def 19, §8). *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeProjectionFormation ProductProjectionTyping PullbackConeComparison.
-From CaTTExp.Facts Require Import Def19SourceComparison FullStarCommaPoint TransportSourcePullback.
+From CaTTExp.Facts Require Import TransportSourceEndpoint FullStarCommaPoint TransportSourcePullback.
 From CaTTExp.Facts Require Import FullStarSourceChangeTyping PullbackFormation.
 
 Definition full_star_comma_total_component v s E X p W e x arrow U t k beta :=

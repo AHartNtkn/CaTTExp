@@ -18,7 +18,7 @@ Local Definition source_change_parameters :=
 Local Definition source_change_directed_values := tabulate (fun _ =>
   let E := var 8 in let S_ := var 7 in let X := var 6 in let p := var 5 in
   let a := var 4 in let b := var 3 in let r := var 2 in let W := var 1 in let h := var 0 in
-  let body := hd (var 0) (transport_source_comma_morphism E X p S_ a b r W h) in
+  let body := hd (var 0) (transport_source_comma_morphism Cart Before E X p S_ a b r W h) in
   Opaque source_change_parameters (source_change_directed_type E X p S_ a b r W h) body) 0.
 
 Definition source_change_directed_declaration (_ : unit) :=

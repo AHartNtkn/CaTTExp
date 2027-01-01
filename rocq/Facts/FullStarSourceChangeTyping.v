@@ -1,7 +1,7 @@
 (* The source pullback comparison used by transport over ⋆ (Def 19, §8). *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution Def19FamilyBoundaryActions Def19SourceComparison
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution Def19FamilyBoundaryActions TransportSourceEndpoint
   InverseResidualSubstitution PasteSubstitution Presupposition PullConeSubstitution RunSound SourceSubstitution
   SubstitutionJudgment TermFormation TransportSourcePullback.
 

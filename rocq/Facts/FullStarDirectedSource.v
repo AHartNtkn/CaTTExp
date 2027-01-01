@@ -133,12 +133,14 @@ Proof.
       apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
 Qed.
 
-Definition full_star_square_change_type v s W S_ X d z u w square square' r :=
+(* Congruence of the comma arrow in its pullback square. This is the
+   projected contraction used by transport source change. *)
+Definition full_star_comma_square_congruence_type v s W S_ X d z u w square square' r :=
   eqT (arrv v s W X z (thenm W S_ X d w))
     (full_star_comma_point_arrow v s W S_ X d z u w square r)
     (full_star_comma_point_arrow v s W S_ X d z u w square' r).
 
-Definition full_star_square_change v s W S_ X d z u w square square' r comparison :=
+Definition full_star_comma_square_congruence v s W S_ X d z u w square square' r comparison :=
   let A := eqm W X z (thenm W S_ X d u) in
   let B := arrv v s W X z (thenm W S_ X d w) in
   let shift := wk 1 in
@@ -147,7 +149,7 @@ Definition full_star_square_change v s W S_ X d z u w square square' r compariso
       (shift z) (shift u) (shift w) (var 0) (shift r))
     square' comparison.
 
-Theorem full_star_square_change_typed Σ Γ v s W S_ X d z u w square square' r comparison :
+Theorem full_star_comma_square_congruence_typed Σ Γ v s W S_ X d z u w square square' r comparison :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ S_ star) ->
   derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ d (mapT W S_)) ->
@@ -157,8 +159,8 @@ Theorem full_star_square_change_typed Σ Γ v s W S_ X d z u w square square' r 
   derivable Σ (j_tm Γ square' (eqm W X z (thenm W S_ X d u))) ->
   derivable Σ (j_tm Γ r (oriented_map_cell To v s S_ X u w)) ->
   derivable Σ (j_tm Γ comparison (eqT (eqm W X z (thenm W S_ X d u)) square square')) ->
-  derivable Σ (j_tm Γ (full_star_square_change v s W S_ X d z u w square square' r comparison)
-    (full_star_square_change_type v s W S_ X d z u w square square' r)).
+  derivable Σ (j_tm Γ (full_star_comma_square_congruence v s W S_ X d z u w square square' r comparison)
+    (full_star_comma_square_congruence_type v s W S_ X d z u w square square' r)).
 Proof.
   intros checked W_type S_type X_type d_type z_type u_type w_type square_type square'_type r_type comparison_type.
   set (A := eqm W X z (thenm W S_ X d u)).

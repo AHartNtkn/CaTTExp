@@ -1,6 +1,6 @@
 (* The directed compatibility before translating it to a comma morphism. *)
 From CaTTExp.Facts Require Import PullbackPairProjection TransportSourcePullback.
-From CaTTExp.Facts Require Import TransportDirectedCoherences TransportSourceSquare
+From CaTTExp.Facts Require Import TransportDirectedCoherences TransportSourceEndpoint TransportSourceSquare
   FullStarCommaPoint FullStarDirectedSource FullStarDirectedComposition.
 From CaTTExp.Kernel Require Import Notions.
 From CaTTExp.Facts Require Import UnaryArrowTransport PullbackSquareProjectionCompatibility.
@@ -23,7 +23,7 @@ Definition transport_source_arrow_path (v : sign) (s : side) (E X p S_ a b r W h
   let mid_r : tm := thenm N S_ X q a in
   let new_r : tm := thenm N W X d' ah in
   let r0 : tm := base_end N M S_ X k d q db a in let s0 : tm := assoc N W S_ X d' h a in
-  let bX : tm := glue (H1 N X) [old_r; mid_r; new_r] [(0, 1, r0); (2, 1, s0)] 0 2 in
+  let bX : tm := source_change_last_endpoint E X p S_ a b W h in
   let old : tm := full_star_comma_point_arrow v s M S_ X d z b a (P 3) r in
   let restricted : tm := prefix_oriented v s N M X k z (thenm M S_ X d a) old in
   let mid : tm := move_oriented v s N X old_l old_r z' mid_r
@@ -50,7 +50,7 @@ Definition transport_source_arrow_path (v : sign) (s : side) (E X p S_ a b r W h
   let edges : list (nat * nat * tm) :=
     [(0, 1, full_star_endpoint_motion v s N X old_l old_r z' mid_r new_r bZ r0 s0 restricted);
      (1, 2, motion mid from_square (full_star_change_source v s N M S_ X k d b a z (P 3) r q db z' bZ));
-     (2, 3, motion from_square canonical (full_star_square_change v s N S_ X q z' b a square sq' r compare));
+     (2, 3, motion from_square canonical (full_star_comma_square_congruence v s N S_ X q z' b a square sq' r compare));
      (3, 4, full_star_composite_source v s N W S_ X d' h b a z' (Q 3) r)] in
   (bZ, bX, glue (view (arrv v s N X z' new_r))
     [gp; move_out mid; move_out from_square; move_out canonical; answer] edges 0 4).

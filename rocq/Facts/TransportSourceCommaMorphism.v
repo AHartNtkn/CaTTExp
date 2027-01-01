@@ -1,6 +1,6 @@
 (* Convert the rebase equation to the directed component of a comma morphism. *)
 From CaTTExp.Facts Require Import TransportSourcePullback FullStarCommaPoint.
-From CaTTExp.Facts Require Import TransportSourceArrowPath FullStarRestoreDirectedSource.
+From CaTTExp.Facts Require Import TransportSourceArrowPath FullStarRestoreDirectedSource FullStarDirectedSource FullStarCommaLowerComponents.
 From CaTTExp.Kernel Require Import Notions.
 From CaTTExp.Facts Require Import UnaryArrowTransport PullbackConeComparison LaxCommaTransport LaxCommaCellComponent
   DirectedArrowEquality.
@@ -39,38 +39,41 @@ Local Definition coordinate_span_check W X u v' w d p :=
     (eqq (v 0) (v 1) (v 3) (v 4) (span (mH (v 0) (v 1)) (v 2) (v 3) (v 4) q (v 5)) (v 6))
     [W; X; u; v'; w; d; p].
 
-Definition transport_source_comma_morphism (E X p S_ a b r W h : tm) : list tm :=
+Definition transport_source_comma_morphism (variance : sign) (side : side) (E X p S_ a b r W h : tm) : list tm :=
   let P := gen (pull_sg E S_ X p b) in
   let M := P 0 in let e := P 1 in let d := P 2 in
   let ah := thenm W S_ X h a in let bh := thenm W S_ X h b in
   let Q := gen (pull_sg E W X p bh) in
   let N := Q 0 in let e' := Q 1 in let d' := Q 2 in
-  let rho := term (pre W h (Cel (view (unary_arrow 0 S_ X a b)) r)) in
-  let J := comma_sg Cart Before E X p in
-  let σ := full_star_comma_point Cart Before E X p W bh ah rho in
+  let rho := prefix_oriented variance side W S_ X h b a r in
+  let J := comma_sg variance side E X p in
+  let σ := full_star_comma_point variance side E X p W bh ah rho in
   let a0 := thenm M S_ X d a in let a1 := thenm N W X d' ah in
-  let q := thenm N W S_ d' h in
-  let k := pullback_source_map E S_ X p b W h in
+  let components := full_star_transport_lower_components variance side E X p S_ b a r W h in
+  let k := nth 2 components (var 0) in let i := nth 1 components (var 0) in let j := hd (var 0) components in
   let eb := pullback_source_total_comparison E S_ X p b W h in
-  let '(bZ, bX, path) := transport_source_arrow_path Cart Before E X p S_ a b r W h in
+  let '(bZ, bX, path) := transport_source_arrow_path variance side E X p S_ a b r W h in
   let D1 := part_at J σ 1 in let D2 := part_at J σ 2 in
   let c1 := carried_ D1 [k; M] in let d1 := drop_ D1 [k; M] in
-  let i := PullbackConeComparison.projection_to_morphism N E e' c1 (thenm N M E k e) d1 eb in
   let c2 := carried_ D2 [i; k; e; M] in let d2 := drop_ D2 [i; k; e; M] in
-  let j := PullbackConeComparison.projection_to_morphism N X a1 c2 (thenm N M X k a0) d2 bX in
   let L := Lc N M E X k e p c1 e' i d1 in
   let R := span (mH N X) c2 (thenm N M X k a0) a1 j d2 in
   let hz := source_coordinate_check N M E X k e p e' c1 d1 eb in
   let hx := coordinate_span_check N X c2 (thenm N M X k a0) a1 d2 bX in
   let z := thenm M E X e p in let z' := thenm N E X e' p in
-  let phi := hd (var 0) (full_star_comma_point Cart Before E X p S_ b a r) in
+  let phi := hd (var 0) (full_star_comma_point variance side E X p S_ b a r) in
   let phi' := hd (var 0) σ in
-  let old := term (pre N k (Cel (view (unary_arrow 0 M X a0 z)) phi)) in
-  let lower := restore_directed_source 0 N X
-    (thenm N M X k a0) (thenm N M X k z) a1 z' bX bZ R L old phi' path hx hz in
-  let moved := lax_comma_moved_arrow Cart Before E X p N e' a1 phi' M e a0 k i j in
+  let old := prefix_oriented variance side N M X k z a0 phi in
+  let lower :=
+    match variance with
+    | Cocart => restore_directed_source (gap_at side) N X
+        (thenm N M X k z) (thenm N M X k a0) z' a1 bZ bX L R old phi' path hz hx
+    | Cart => restore_directed_source (gap_at side) N X
+        (thenm N M X k a0) (thenm N M X k z) a1 z' bX bZ R L old phi' path hx hz
+    end in
+  let moved := lax_comma_moved_arrow variance side E X p N e' a1 phi' M e a0 k i j in
   let carried := carried_ (part_at J σ 3) [j; i; k; a0; e; M] in
-  let upper := lax_comma_natural_arrow Cart Before E X p N e' a1 phi' M e a0 k i j in
-  let m := directed_arrow_equality_chain Cart Before N X (thenm N M X k z) (thenm N M X k a0)
+  let upper := lax_comma_natural_arrow variance side E X p N e' a1 phi' M e a0 k i j in
+  let m := directed_arrow_equality_chain variance side N X (thenm N M X k z) (thenm N M X k a0)
     carried moved old upper lower in
   [m; j; i; k].

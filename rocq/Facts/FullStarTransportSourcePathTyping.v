@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FullStarCanonicalSourceSquare FullStarCommaPoint FullStarDirectedSource
   FullStarDirectedComposition FullStarDirectedMotionTyping FullStarSourceChangeTyping FullStarSourceSquareTyping
   ProductProjectionTyping PullbackFormation ResultTypeFormation ContractionReflexivity EqualityTelescopeFormation ResidualFormation
-  Def19SourceComparison TransportSourceArrowPath TransportDirectedCoherences
+  TransportSourceArrowPath TransportDirectedCoherences TransportSourceEndpoint
   TransportSourcePullback TransportSourceSquare UnaryArrowTransport.
 Import ListNotations.
 Local Opaque thenm pull_sg glue full_star_comma_point_arrow move_oriented.
@@ -129,7 +129,7 @@ Proof.
     k_type M_base b_type a_type z_type M_square r_type q_type db_type z'_type bZ_type) as rebase.
   pose proof (full_star_motion_congruence_typed Σ Γ v s N X z' mid_r target' s0 mid from_square _
     checked N_type X_type z'_type mid_r_type target'_type s0_type mid_type from_square_type rebase) as e12.
-  pose proof (full_star_square_change_typed Σ Γ v s N S_ X q z' b a square sq' r _
+  pose proof (full_star_comma_square_congruence_typed Σ Γ v s N S_ X q z' b a square sq' r _
     checked N_type S_type X_type q_type z'_type b_type a_type rebased_square_type canonical_square_type
     r_type square_comparison) as square_change.
   pose proof (full_star_motion_congruence_typed Σ Γ v s N X z' mid_r target' s0 from_square canonical _

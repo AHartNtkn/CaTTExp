@@ -1,4 +1,4 @@
-From CaTTExp.Facts Require Import Def19SourceComparison.
+From CaTTExp.Facts Require Import Def19SourceComparison TransportSourceEndpoint.
 
 (* Compare transport after precomposition with restriction of transported data. *)
 From CaTTExp.Facts Require Import PullbackPairProjection DependentPairPaths FamilyPairEqualityReadback FullStarCommaPoint.

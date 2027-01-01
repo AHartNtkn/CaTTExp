@@ -247,6 +247,7 @@ Facts/BinaryProductEquations.v
 Facts/CoreFormation.v
 Facts/PullbackFormation.v
 Facts/RelativeTruncation.v
+Facts/RelativeTruncationSignature.v
 Facts/SelfPullFormation.v
 Facts/PullbackMorphismFormation.v
 Facts/ConeProjectionFormation.v

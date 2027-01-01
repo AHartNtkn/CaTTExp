@@ -1239,6 +1239,9 @@ Facts/FullStarCommaPoint.v
 Facts/FullStarCommaLowerComponents.v
 Facts/FullStarDirectedSource.v
 Facts/FullStarDirectedComposition.v
+Facts/FullStarSourceSquareTyping.v
+Facts/FullStarSourceSquarePasting.v
+Facts/FullStarSourceSquareComparison.v
 Facts/Def19FamilyBoundaryShape.v
 Facts/PreparedArgumentSelection.v
 Facts/ProjectedTransportSources.v

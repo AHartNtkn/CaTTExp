@@ -238,25 +238,55 @@ Qed.
 Definition chi_triangle_lower_source W A L T E f d t q k a endp beta_f beta_k last :=
   witness[! [last; beta_k; beta_f; endp; a; k; q; t; d; f; E; T; L; A; W]].
 
+Local Lemma four_endpoint_paths_substitution sigma W X a b c d e l m n p :
+  sub sigma (four_endpoint_paths W X a b c d e l m n p) =
+  four_endpoint_paths (sub sigma W) (sub sigma X) (sub sigma a) (sub sigma b) (sub sigma c)
+    (sub sigma d) (sub sigma e) (sub sigma l) (sub sigma m) (sub sigma n) (sub sigma p).
+Proof. unfold four_endpoint_paths; now rewrite subst_glue, subst_mH. Qed.
+
+Local Lemma left_forward_coordinate_return_substitution sigma W A L T f d t q k beta_f beta_k :
+  sub sigma (chi_left_forward_coordinate_return W A L T f d t q k beta_f beta_k) =
+  chi_left_forward_coordinate_return (sub sigma W) (sub sigma A) (sub sigma L) (sub sigma T)
+    (sub sigma f) (sub sigma d) (sub sigma t) (sub sigma q) (sub sigma k) (sub sigma beta_f) (sub sigma beta_k).
+Proof.
+  unfold chi_left_forward_coordinate_return, chain_three_maps,
+    ChiForwardCoordinateReturn.prestart, ChiForwardCoordinateReturn.raw_left, PullbackEndpointProjectionPasting.post_path.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  rewrite reverse_map_equality_substitution, subst_assoc3, PullbackConeBaseNaturality.unary_post_path_substitution.
+  now rewrite !subst_thenm.
+Qed.
+
+Local Lemma through_k_substitution sigma W L T E t q k a beta_k :
+  sub sigma (through_k W L T E t q k a beta_k) =
+  through_k (sub sigma W) (sub sigma L) (sub sigma T) (sub sigma E) (sub sigma t)
+    (sub sigma q) (sub sigma k) (sub sigma a) (sub sigma beta_k).
+Proof.
+  unfold through_k, x2, x3, y1, with_k, ta, PullbackEndpointProjectionPasting.post_path.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  rewrite subst_assoc3, PullbackConeBaseNaturality.unary_post_path_substitution.
+  now rewrite !subst_thenm.
+Qed.
+
+Local Lemma lower_source_type_substitution sigma W A L T E f d t q k a endp beta_f beta_k last :
+  sub_ty sigma (chi_triangle_lower_source_type W A L T E f d t q k a endp beta_f beta_k last) =
+  chi_triangle_lower_source_type (sub sigma W) (sub sigma A) (sub sigma L) (sub sigma T) (sub sigma E)
+    (sub sigma f) (sub sigma d) (sub sigma t) (sub sigma q) (sub sigma k) (sub sigma a)
+    (sub sigma endp) (sub sigma beta_f) (sub sigma beta_k) (sub sigma last).
+Proof.
+  unfold chi_triangle_lower_source_type; rewrite subst_eqq.
+  unfold chi_triangle_lower_source_path, chi_triangle_lower_source_rebased_path.
+  rewrite four_endpoint_paths_substitution, through_k_substitution, subst_glue, subst_mH.
+  cbn [sub_args map].
+  unfold start, x1, x2, x3, y2, y3, f_d_t, flat_A, gta, ta, raw, d_t, PullbackEndpointProjectionPasting.post_path.
+  rewrite reverse_map_equality_substitution, subst_wh, !subst_assoc3, !PullbackConeBaseNaturality.unary_post_path_substitution,
+    left_forward_coordinate_return_substitution.
+  now rewrite !subst_thenm.
+Qed.
+
 Local Lemma template_instance W A L T E f d t q k a endp beta_f beta_k last :
   template_type[^ [last; beta_k; beta_f; endp; a; k; q; t; d; f; E; T; L; A; W]] =
   chi_triangle_lower_source_type W A L T E f d t q k a endp beta_f beta_k last.
-Proof.
-  unfold template_type, chi_triangle_lower_source_type, chi_triangle_lower_source_path, chi_triangle_lower_source_rebased_path,
-    four_endpoint_paths, through_k, chi_left_forward_coordinate_return, chain_three_maps,
-    ChiForwardCoordinateReturn.prestart, ChiForwardCoordinateReturn.raw_left.
-  unfold start, x1, x2, x3, y1, y2, y3, with_k, f_d_t, flat_A, gta, ta, raw, d_t, PullbackEndpointProjectionPasting.post_path.
-  cbv zeta.
-  rewrite subst_eqq, !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite !reverse_map_equality_substitution, !subst_wh, !subst_assoc3,
-    !PullbackConeBaseNaturality.unary_post_path_substitution.
-  cbn [sub_args map].
-  rewrite !subst_thenm.
-  reflexivity.
-Qed.
+Proof. unfold template_type. rewrite lower_source_type_substitution. reflexivity. Qed.
 
 Theorem chi_triangle_lower_source_typed Sigma Gamma W A L T E f d t q k a endp beta_f beta_k last :
   definitions_ok Sigma ->

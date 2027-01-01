@@ -1,10 +1,13 @@
 (* The reverse prefix comparison is the inverse transport of the forward one. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import RunSound.
-From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightReturnFields ChiRightUnrestriction
+From CaTTExp.Facts Require Import EqualityTelescopeFormation FibrationUnaryWhiskering ProductProjectionTyping Presupposition PullbackLiftTotalArrow
+  ResultTypeFormation SelfPullSupportingCoherences TermFormation TypedRenaming UnaryMapEquations.
+From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRestrictionLastInstance ChiRightReturnFields ChiRightUnrestriction
   ChiTriangleTransportCancellation.
 Import ListNotations.
 Local Abbreviation v := var.
+(* Keep the shared compositions intact when comparing the two prefix paths. *)
+Local Strategy 1000 [thenm postc glue PullbackLiftTotalArrow.move_lift_leg pre_lift_cell assoc3].
 
 Section Prefix.
 Context (variance : sign) (side : side) (W V T E t h u u' ell : tm).
@@ -27,6 +30,70 @@ Definition inverse_right_prefix :=
 Definition right_prefix_return_type :=
   eqT (moved_prefix_equality variance side W E (source u) (source u') (target u) (target u')
     (back u) (back u') orig rest) actual inverse_right_prefix.
+Local Lemma right_prefix_return_type_formed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma V star) ->
+  derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma t (mapT W V)) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
+  derivable Sigma (j_ty Gamma right_prefix_return_type).
+Proof.
+  intros registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type.
+  pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as s_type.
+  pose proof (fun q H => thenm_typed Sigma Gamma V T E h q V_type T_type E_type h_type H) as nested.
+  pose proof (fun q H => thenm_typed Sigma Gamma W V E t _ W_type V_type E_type t_type (nested q H)) as target_type.
+  pose proof (fun q H => thenm_typed Sigma Gamma W T E s q W_type T_type E_type s_type H) as source_type.
+  pose proof (fun q H => assoc3_typed Sigma Gamma W V T E t h q W_type V_type T_type E_type t_type h_type H)
+    as assoc_type.
+  pose proof (fun q H => ChiRightReturnFields.back_typed Sigma Gamma W T E s q (target q) (assoc q)
+    registry W_type T_type E_type s_type H (target_type q H) (assoc_type q H)) as back_type.
+  pose proof (fun q H => ChiRightReturnFields.source_loop_typed Sigma Gamma W T E s q (target q) (assoc q)
+    W_type T_type E_type s_type H (target_type q H) (assoc_type q H)) as cancel_type.
+  pose proof (pre_lift_cell_typed Sigma Gamma variance side V T E h u u' ell
+    registry V_type T_type E_type h_type u_type u'_type ell_type) as inner_type.
+  pose proof (pre_lift_cell_typed Sigma Gamma variance side W V E t _ _ _
+    registry W_type V_type E_type t_type (nested u u_type) (nested u' u'_type) inner_type) as rest_type.
+  pose proof (ChiRestrictionLastInstance.prefix_comparison_typed Sigma Gamma variance side W V T E t h u u' ell
+    registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type) as forward_type.
+  assert (inverse_type : derivable Sigma (j_tm Gamma inverse_right_prefix
+    (moved_prefix_equality variance side W E (source u) (source u') (target u) (target u')
+      (back u) (back u') orig rest))).
+  {
+    unfold inverse_right_prefix, moved_prefix_equality.
+    apply reverse_transport_readout_typed.
+    - exact registry.
+    - exact W_type.
+    - exact E_type.
+    - exact (source_type u u_type).
+    - exact (source_type u' u'_type).
+    - exact (target_type u u_type).
+    - exact (target_type u' u'_type).
+    - exact (back_type u u_type).
+    - exact (back_type u' u'_type).
+    - exact (assoc_type u u_type).
+    - exact (assoc_type u' u'_type).
+    - exact rest_type.
+    - unfold ChiRestrictionEquation.precompose_type, moved_prefix_equality, ChiRestrictionEquation.move,
+        ChiRestrictionEquation.pre_cell in forward_type.
+      cbv beta zeta in forward_type.
+      unfold ChiTriangleTransportCancellation.preimage, ChiRightUnrestriction.restricted_prefix, ChiRightUnrestriction.restricted_arrow,
+        ChiRightUnrestriction.restricted, ChiRightUnrestriction.original_prefix, target, source, s, assoc.
+      exact forward_type.
+    - pose proof (cancel_type u u_type) as cancelled.
+      unfold ChiTriangleTransportCancellation.source_return, ChiRightReturnFields.source_loop_type in *.
+      exact cancelled.
+    - pose proof (cancel_type u' u'_type) as cancelled.
+      unfold ChiTriangleTransportCancellation.target_return, ChiRightReturnFields.source_loop_type in *.
+      exact cancelled.
+  }
+  pose proof (ChiRightUnrestriction.prefix_readout_typed Sigma Gamma variance side W V T E t h u u' ell
+    s (reflT (mapT W T) s) registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type s_type
+    (unary_map_refl_typed Sigma Gamma W T s W_type T_type s_type)) as actual_type.
+  exact (equality_type_formation_at_last_gap Sigma Gamma _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ registry actual_type)) actual_type inverse_type).
+Qed.
+
 End Prefix.
 
 Local Definition parameters := ChiRestrictionEquation.precompose_parameters.
@@ -39,23 +106,13 @@ Local Definition frame variance side := tel_ctx (parameters variance side).
 Local Definition result_type variance side :=
   right_prefix_return_type variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
 Local Definition result_formation variance side := j_ty (frame variance side) (result_type variance side).
-Local Lemma empty_context : derivable [] (j_ctx []).
-Proof. eapply derive; [apply r_empty|constructor]. Qed.
-
-Local Lemma frame_formed variance side : derivable [] (j_ctx (frame variance side)).
-Proof. destruct variance, side; apply (run_sound [] 108 [] _ empty_context); vm_compute; reflexivity. Qed.
-
-Local Lemma formed_cocart_after : derivable [] (result_formation Cocart After).
-Proof. apply (run_sound [] 108 _ _ (frame_formed Cocart After)). vm_compute. reflexivity. Qed.
-Local Lemma formed_cocart_before : derivable [] (result_formation Cocart Before).
-Proof. apply (run_sound [] 108 _ _ (frame_formed Cocart Before)). vm_compute. reflexivity. Qed.
-Local Lemma formed_cart_after : derivable [] (result_formation Cart After).
-Proof. apply (run_sound [] 108 _ _ (frame_formed Cart After)). vm_compute. reflexivity. Qed.
-Local Lemma formed_cart_before : derivable [] (result_formation Cart Before).
-Proof. apply (run_sound [] 108 _ _ (frame_formed Cart Before)). vm_compute. reflexivity. Qed.
-
 Local Lemma prefix_result_formed variance side : derivable [] (result_formation variance side).
 Proof.
-  destruct variance, side;
-    [exact formed_cocart_after | exact formed_cocart_before | exact formed_cart_after | exact formed_cart_before].
+  pose proof (term_context _ _ _ _ (ChiRestrictionLastInstance.prefix_template variance side)) as context.
+  unfold result_formation, result_type.
+  apply right_prefix_return_type_formed; [constructor|..].
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ context eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.

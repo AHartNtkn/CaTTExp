@@ -1,13 +1,15 @@
 (* Express transport of the top right-cone equation along its total-coordinate path. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution PasteSubstitution PullbackConeBaseNaturality CompleteSubstitution LaxCommaProjectionTransport LiftArrowTransformEquations ContractionReflexivityTyping NamedTermSubstitution
+From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution PasteSubstitution PullbackConeBaseNaturality LaxCommaProjectionTransport LiftArrowTransformEquations ContractionReflexivityTyping NamedTermSubstitution
   DirectedArrowEquality DirectedEndpointTransportLaws FibrationUnaryWhiskering Presupposition
   ProductProjectionTyping PullbackConeCenterComputation PullbackEndpointProjectionPasting
   PullbackLiftTotalArrow ResultTypeFormation RunSound SphereBridgeTyping SubstitutionJudgment TermFormation
-  UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport
+  UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
+From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport
   ChiRightTotalRebase ChiRightTotalRebaseUnit ChiRestrictionTermSubstitution.
 Import ListNotations.
+(* Prefer unfolding the local cone formulas over their shared pasting and transport operations. *)
+Local Strategy 1000 [thenm postc glue PullbackLiftTotalArrow.move_lift_leg post_lift_cell].
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.
@@ -97,34 +99,6 @@ Definition explicit_total_reflexive_comparison_type :=
     reflexive_equation (right_total_equation_explicit variance side W E X p a b z z I prefix m k r).
 End Reflexive.
 
-Local Definition rebase_parameters variance side :=
-  [star;star;star;mapT (v 1) (v 2);mapT (v 0) (v 1);mapT (v 0) (v 1);mapT (v 0) (v 1);
-   arrv variance side (v 0) (v 2) (thenm (v 0) (v 1) (v 2) (v 4) (v 3)) (thenm (v 0) (v 1) (v 2) (v 5) (v 3));
-   arrv variance side (v 0) (v 1) (v 4) (v 6);arrv variance side (v 0) (v 1) (v 4) (v 6);
-   arrv variance side (v 0) (v 2) (thenm (v 0) (v 1) (v 2) (v 5) (v 3)) (thenm (v 0) (v 1) (v 2) (v 6) (v 3));
-   arrv variance side (v 0) (v 2) (thenm (v 0) (v 1) (v 2) (v 5) (v 3)) (thenm (v 0) (v 1) (v 2) (v 6) (v 3));
-   right_cone_equation variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 10);
-   eqT (arrv variance side (v 0) (v 1) (v 4) (v 6)) (v 8) (v 9);
-   eqT (arrv variance side (v 0) (v 2) (thenm (v 0) (v 1) (v 2) (v 5) (v 3)) (thenm (v 0) (v 1) (v 2) (v 6) (v 3)))
-     (v 10) (v 11)].
-Local Definition rebase_template variance side := lower_ty 15
-  (right_cone_equation variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 9) (v 11)).
-Local Definition rebase_term variance side :=
-  rebase_right_cone_equation variance side (v 14) (v 13) (v 12) (v 11) (v 10) (v 9) (v 8)
-    (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
-Local Lemma rebase_context variance side : derivable [] (j_ctx (tel_ctx (rebase_parameters variance side))).
-Proof.
-  apply (run_sound [] 65 []).
-  - eapply derive; [apply r_empty|constructor].
-  - destruct variance, side; vm_compute; reflexivity.
-Qed.
-Local Lemma rebase_formed variance side :
-  derivable [] (j_tm (tel_ctx (rebase_parameters variance side)) (rebase_term variance side) (rebase_template variance side)).
-Proof.
-  apply (run_sound [] 65 _ _ (rebase_context variance side)).
-  destruct variance, side; vm_compute; reflexivity.
-Qed.
-
 Local Lemma rebase_equation_typed Sigma Gamma variance side W E X p a b z prefix m m' k k' r mp kp :
   let on x := thenm W E X x p in
   let M := arrv variance side W E a z in let K := arrv variance side W X (on b) (on z) in
@@ -143,23 +117,19 @@ Local Lemma rebase_equation_typed Sigma Gamma variance side W E X p a b z prefix
 Proof.
   intros on M K registry W_type E_type X_type p_type a_type b_type z_type prefix_type
     m_type m'_type k_type k'_type r_type mp_type kp_type.
-  set (args := [kp;mp;r;k';k;m';m;prefix;z;b;a;p;X;E;W]).
-  assert (input : derivable Sigma (j_sub Gamma args (tel_ctx (rebase_parameters variance side)))).
-  { apply substitution_iff. split; [exact (derivable_registry_extension [] Sigma _ (rebase_context variance side))|].
-    unfold args, rebase_parameters.
-    destruct variance, side;
-      repeat (apply arguments_ext_iff; split; [|assumption]);
-      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type). }
-  pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input
-    (derivable_registry_extension [] Sigma _ (rebase_formed variance side))) as result.
-  assert (shape : (rebase_template variance side)[^args] =
-    right_cone_equation variance side W E X p a b z prefix m' k').
-  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
-  rewrite shape in result.
-  unfold args, rebase_term in result.
-  rewrite rebase_right_cone_equation_substitution in result.
-  exact (result <: derivable Sigma (j_tm Gamma (rebase_right_cone_equation variance side W E X p a b z prefix m m' k k' r mp kp)
-    (right_cone_equation variance side W E X p a b z prefix m' k'))).
+  pose proof (fun x H => thenm_typed Sigma Gamma W E X x p W_type E_type X_type H p_type) as projected.
+  pose proof (post_lift_arrow_equation_typed Sigma Gamma variance side W E X p a z m m' mp
+    W_type E_type X_type p_type a_type z_type m_type m'_type mp_type) as incoming.
+  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
+    prefix k k' kp W_type X_type (projected a a_type) (projected b b_type) (projected z z_type)
+    prefix_type k_type k'_type kp_type) as outgoing.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on a) (on z)
+    _ _ _ registry incoming) as (x_type & x'_type).
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on a) (on z)
+    _ _ _ registry outgoing) as (y_type & y'_type).
+  exact (rebase_directed_equation_typed Sigma Gamma variance side W X (on a) (on z) _ _ _ _ _ _ _
+    registry W_type X_type (projected a a_type) (projected z z_type)
+    x_type x'_type y_type y'_type incoming r_type outgoing).
 Qed.
 
 Theorem right_total_equation_explicit_typed Sigma Gamma variance side W E X p a b z B q prefix m k r :

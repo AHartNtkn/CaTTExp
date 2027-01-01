@@ -16,7 +16,7 @@ build_proofs() {
     NestedTotalTargets OrderedCheckerRank DetachedElCuts OrdinaryLastLift TwoBases
     StandaloneJudgments ContractionValueCounterexample PastingContractionOrientation
     SubstitutionVariables SubstitutionJudgments
-    VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases H6TerminalCommas TestCorpus VerifiedCorpus
+    VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases H6TerminalCommas H6TwoGlobes TestCorpus VerifiedCorpus
     InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases
     VerifiedH6FamilyRefusal VerifiedStarLift OpaqueUnfolding VerifiedOpaqueLifts
   )

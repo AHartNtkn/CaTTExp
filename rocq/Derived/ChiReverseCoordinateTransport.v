@@ -1,14 +1,15 @@
 (* Solve the boundary comparison for the transported inverse coordinate witness. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Presupposition
+From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping CylinderEvaluationPostcomposition Presupposition
   RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiLeftInverse.
 Import ListNotations.
 Local Abbreviation v := var.
 
 Definition chi_reverse_transport_coordinate W T a b c d left comma image :=
-  chain_three_maps W T c b a d
-    (reverse_map_equality W T b c comma) (reverse_map_equality W T a b left) image.
+  cylinder_endpoint_chain W T c a d
+    (cylinder_endpoint_chain W T c b a
+      (reverse_map_equality W T b c comma) (reverse_map_equality W T a b left)) image.
 Definition chi_reverse_coordinate_transport_type W T a b c d left comma image right :=
   eqq W T c d (chi_reverse_transport_coordinate W T a b c d left comma image) right.
 

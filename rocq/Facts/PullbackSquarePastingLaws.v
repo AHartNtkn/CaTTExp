@@ -8,7 +8,7 @@ Local Abbreviation v := var.
 Local Lemma empty_context : derivable [] (j_ctx []).
 Proof. eapply derive; [apply r_empty|constructor]. Qed.
 
-Local Lemma checked_pasting_coherence Σ Γ D A args type_fuel coherence_fuel :
+Lemma checked_pasting_coherence Σ Γ D A args type_fuel coherence_fuel :
   Check.run [] type_fuel [] (j_ty D A) = Check.fine ->
   Decide.coherent_b coherence_fuel D A = true -> derivable Σ (j_args Γ args D) ->
   derivable Σ (j_tm Γ (coh D A args) (A[^ args])).

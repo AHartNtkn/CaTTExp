@@ -1,4 +1,4 @@
-(* Candidate original-base declaration at relative level zero. *)
+(* Original-base first signature at relative level zero. *)
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping DiagonalRetractionPasting
   EqualityTelescopeFormation LastCommaCovariance PasteSubstitution PostUnaryEqComparison

@@ -1,11 +1,10 @@
 (* Factor a common-start base comparison through its two raw square inputs. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivity ContractionReflexivityTyping CylinderEvaluationPostcomposition
-  DiagonalPathComparison PullbackConeComparison RunSound SubstitutionJudgment TermFormation Presupposition.
+  DiagonalPathComparison RunSound SubstitutionJudgment TermFormation Presupposition.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Definition chain := cylinder_endpoint_chain.
-Local Definition compose := PullbackConeComparison.square_chain.
 
 Local Lemma empty_context : derivable [] (j_ctx []).
 Proof. eapply derive; [apply r_empty|constructor]. Qed.
@@ -91,47 +90,5 @@ Proof.
   set (D := tel_ctx prefix_context).
   set (C := prefix_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [r;l;S;b;a;w;u;B;W]).
-  check_template Sigma Gamma D C args W_type.
-Qed.
-
-Definition common_start_factored_square W B u w a b S l0 l1 r0 r1 E F :=
-  let R := chain W B u w b S r1 in let L := chain W B u w a S l1 in
-  let h0 := common_start W B u a b l0 r0 in let h1 := common_start W B w a b l1 r1 in
-  let i := common_start W B u a b l0 R in let j := common_start W B u a b L R in
-  compose W B a b h0 i h1 (common_start_change_right W B u a b l0 r0 R F)
-    (compose W B a b i j h1 (common_start_change_left W B u a b R l0 L E)
-      (common_start_drop_prefix W B u w a b S l1 r1)).
-
-Local Definition square_context :=
-  [star;star;mapT (v 0) (v 1);mapT (v 0) (v 1);mapT (v 0) (v 1);mapT (v 0) (v 1);
-   eqm (v 0) (v 1) (v 2) (v 3);
-   eqm (v 0) (v 1) (v 2) (v 4);eqm (v 0) (v 1) (v 3) (v 4);
-   eqm (v 0) (v 1) (v 2) (v 5);eqm (v 0) (v 1) (v 3) (v 5);
-   eqq (v 0) (v 1) (v 2) (v 4) (v 7) (chain (v 0) (v 1) (v 2) (v 3) (v 4) (v 6) (v 8));
-   eqq (v 0) (v 1) (v 2) (v 5) (v 9) (chain (v 0) (v 1) (v 2) (v 3) (v 5) (v 6) (v 10))].
-Local Definition agreement_type W B u w a b S l0 l1 r0 r1 E F :=
-  eqT (eqq W B a b (common_start W B u a b l0 r0) (common_start W B w a b l1 r1))
-    (common_start_comparison W B u w a b S l0 l1 r0 r1 E F)
-    (common_start_factored_square W B u w a b S l0 l1 r0 r1 E F).
-Definition common_start_square_factorization W B u w a b S l0 l1 r0 r1 E F :=
-  gencoh square_context (agreement_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)
-    (v 7) (v 8) (v 9) (v 10) (v 11) (v 12)) [W;B;u;w;a;b;S;l0;l1;r0;r1;E;F].
-Theorem common_start_square_factorization_typed Sigma Gamma W B u w a b S l0 l1 r0 r1 E F :
-  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma B star) ->
-  derivable Sigma (j_tm Gamma u (mapT W B)) -> derivable Sigma (j_tm Gamma w (mapT W B)) ->
-  derivable Sigma (j_tm Gamma a (mapT W B)) -> derivable Sigma (j_tm Gamma b (mapT W B)) ->
-  derivable Sigma (j_tm Gamma S (eqm W B u w)) ->
-  derivable Sigma (j_tm Gamma l0 (eqm W B u a)) -> derivable Sigma (j_tm Gamma l1 (eqm W B w a)) ->
-  derivable Sigma (j_tm Gamma r0 (eqm W B u b)) -> derivable Sigma (j_tm Gamma r1 (eqm W B w b)) ->
-  derivable Sigma (j_tm Gamma E (eqq W B u a l0 (chain W B u w a S l1))) ->
-  derivable Sigma (j_tm Gamma F (eqq W B u b r0 (chain W B u w b S r1))) ->
-  derivable Sigma (j_tm Gamma (common_start_square_factorization W B u w a b S l0 l1 r0 r1 E F)
-    (agreement_type W B u w a b S l0 l1 r0 r1 E F)).
-Proof.
-  intros W_type B_type u_type w_type a_type b_type S_type l0_type l1_type r0_type r1_type E_type F_type.
-  set (D := tel_ctx square_context).
-  set (C := agreement_type (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
-    (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
-  set (args := [F;E;r1;r0;l1;l0;S;b;a;w;u;B;W]).
   check_template Sigma Gamma D C args W_type.
 Qed.

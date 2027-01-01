@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Preserve the normalized comparison through a change of right-cone endpoints. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FibrationUnaryWhiskering LaxCommaProjectionTransport LiftArrowTransformEquations
@@ -103,7 +104,7 @@ Proof.
   pose proof (post_type C c r C_type c_type r_type) as r'_type.
   pose proof (post_lift_cell_typed Sigma Gamma variance side W E X a b old_pref p registry
     W_type E_type X_type a_type b_type old_pref_type p_type) as old_prefix_type.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X
     (on a) (on b) (on c) (on A) (on B) (on C) l' m' r' old_prefix outgoing
     W_type X_type (on_type a a_type) (on_type b b_type) (on_type c c_type) (on_type A A_type)
     (on_type B B_type) (on_type C C_type) l'_type m'_type r'_type old_prefix_type outgoing_type) as pair_type.
@@ -125,7 +126,7 @@ Proof.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W X (on b) (on c) (on B) (on C)
     m' r' outgoing W_type X_type (on_type b b_type) (on_type c c_type) (on_type B B_type) (on_type C C_type)
     m'_type r'_type outgoing_type) as final_k_type.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X (on A) (on B) (on C)
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X (on A) (on B) (on C)
     _ _ _ prefix_face W_type X_type (on_type A A_type) (on_type B B_type) (on_type C C_type)
     moved_pref_type final_pref_type final_k_type prefix_face_type) as prefix_change_type.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on a) (on c)

@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* The second endpoint of identity transport distributes over a directed pair. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering
@@ -154,7 +155,7 @@ Proof.
       W_type X_type b_type c_type B_type C_type m_type r_type out_type). }
   pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W X a c A C l r x y previous
     registry W_type X_type a_type c_type A_type C_type l_type r_type prev_type) as moved.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X a b c A B C
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X a b c A B C
     l m r prefix outgoing W_type X_type a_type b_type c_type A_type B_type C_type l_type m_type r_type pref_type out_type) as separate.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X A C
     _ _ _ registry moved) as (left_type & mid_type).
@@ -217,7 +218,7 @@ Proof.
     registry W_type X_type a4_type b4_type c4_type a5_type b5_type c5_type
     l5_type m5_type r5_type p4_type k4_type eq4) as (p5_type & k5_type & eq5).
   pose proof (directed_arrow_refl_typed Sigma Gamma variance side W X a b prefix registry pref_type) as pref_refl.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a b c
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a b c
     prefix prefix outgoing _ W_type X_type a_type b_type c_type pref_type pref_type out_type pref_refl) as pair_refl.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X a c
     _ _ _ registry pair_refl) as (pair_type & _).
@@ -237,9 +238,9 @@ Proof.
     _ _ _ registry pref_actor) as (_ & moved_pref).
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X b5 c5
     _ _ _ registry out_actor) as (_ & moved_out).
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a5 b5 c5
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a5 b5 c5
     _ _ _ _ W_type X_type a5_type b5_type c5_type p5_type moved_pref k5_type pref_actor) as prefix_effect.
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X a5 b5 c5
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X a5 b5 c5
     _ _ _ _ W_type X_type a5_type b5_type c5_type moved_pref k5_type moved_out out_actor) as outgoing_effect.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X a5 c5
     _ _ _ registry prefix_effect) as (z_pair_type & mid_type).
@@ -251,7 +252,7 @@ Proof.
     _ _ _ registry eq5) as (initial_type & _).
   pose proof (directed_arrow_equality_chain_typed Sigma Gamma variance side W X a5 c5 _ _ _ _ _
     registry W_type X_type a5_type c5_type initial_type z_pair_type result_type eq5 after) as across_type.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X a b c a5 b5 c5
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X a b c a5 b5 c5
     L M R prefix outgoing W_type X_type a_type b_type c_type a5_type b5_type c5_type L_type M_type R_type pref_type out_type)
     as direct_effect.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X a5 c5

@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Precompose all six fields of a checked right cone. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DirectedArrowEquality FibrationUnaryWhiskering JudgmentPresentations
@@ -169,7 +170,7 @@ Proof.
   destruct (lift_rule_inputs _ _ _ _ _ _ _ row checked) as (_ & _ & _ & left_args).
   assert (nested_r_type : derivable Sigma (j_tm Gamma (pulled_equation_from equation)
     (right_cone_comparison_type variance side E X p U a b prefix W j (pulled z) pulled_m pulled_k))).
-  { rewrite ChiRightUnrestriction.right_comparison_shape. exact pulled_r_type. }
+  { rewrite ChiRightEquationTransport.right_comparison_shape. exact pulled_r_type. }
   pose proof (right_cone_args Sigma Gamma variance side E X p U a b prefix W j (pulled z) pulled_m pulled_k (pulled_equation_from equation)
     left_args pulled_k_type nested_r_type) as nested_args.
   exact (chi_right_restriction_point_typed Sigma Gamma variance side E X p T u u' ell U s W j

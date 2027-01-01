@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Read the top field transported by total-coordinate contraction as an explicit equation. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping ConeSubstitution EqualityTelescopeFormation FibrationUnaryWhiskering RenamingSound
@@ -139,7 +140,7 @@ Proof.
   pose proof (ChiRightTotalRebase.equation_at Sigma F variance side (w E) (w X) (w p) (w T) (w u) (w u') (w ell)
     (w W) (w t) (w z) (w m) (w k) (w r) registry e_w x_w p_w T_w u_w u'_w ell_w W_w t_w z_w m_w k_weakened r_weakened
     (v 1) (v 0) new_z path) as rebased_formed.
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_weakened.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_weakened.
   pose proof (right_total_equation_explicit_typed Sigma F variance side (w W) (w E) (w X) (w p)
     (thenm (w W) (w T) (w E) (w t) (w u)) (thenm (w W) (w T) (w E) (w t) (w u'))
     (w z) (v 1) (v 0) _ (w m) (w k) (w r)
@@ -153,7 +154,7 @@ Proof.
     eapply equality_type_formation_at_last_gap.
     - exact eq_motive.
     - exact rebased_formed.
-    - rewrite ChiRightUnrestriction.right_comparison_shape. exact explicit_formed.
+    - rewrite ChiRightEquationTransport.right_comparison_shape. exact explicit_formed.
   }
   pose proof (ChiRightTotalRebase.beta_typed Sigma Gamma variance side E X p T u u' ell W t z m k r
     registry E_type X_type p_type T_type u_type u'_type ell_type W_type t_type z_type m_typed k_typed r_typed) as beta_type.
@@ -161,18 +162,18 @@ Proof.
   pose proof (thenm_typed Sigma Gamma W T E t u' W_type T_type E_type t_type u'_type) as b_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W T E t u u' ell registry W_type T_type E_type
     t_type u_type u'_type ell_type) as prefix_type.
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_typed.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_typed.
   pose proof (explicit_total_reflexive_comparison_typed variance side W E X p a b z prefix m k r Sigma Gamma
     registry W_type E_type X_type p_type a_type b_type z_type prefix_type m_typed k_typed r_typed) as explicit_beta.
   pose proof (thenm_typed Sigma Gamma W E X a p W_type E_type X_type a_type p_type) as on_a.
   pose proof (thenm_typed Sigma Gamma W E X z p W_type E_type X_type z_type p_type) as on_z.
   unfold ChiRightTotalRebase.top in beta_type.
-  rewrite ChiRightUnrestriction.right_comparison_shape in beta_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in beta_type.
   assert (point : derivable Sigma (j_tm Gamma compare_point (compare_motive[^ [I;z]]))).
   {
     rewrite compare_motive_instance.
     unfold compare_point, right_total_equation_explicit_readout_type, ChiRightTotalRebase.top.
-    rewrite ChiRightUnrestriction.right_comparison_shape.
+    rewrite ChiRightEquationTransport.right_comparison_shape.
     lazymatch goal with
     | |- derivable _ (j_tm _ (ChiTransportedEquationReflexivity.equation_chain ?sgn ?sd
         ?W ?X ?a ?z ?x ?y ?f ?g ?j ?e ?e') _) =>

@@ -17,7 +17,7 @@ From CaTTExp.Facts Require LiftArrowTransformEquations.
 From CaTTExp.Facts Require ProductProjectionTyping.
 From CaTTExp.Facts Require SelfPullSupportingCoherences.
 From CaTTExp.Derived Require ChiRestrictionEquation.
-From CaTTExp.Derived Require ChiRestrictionLastInstance.
+From CaTTExp.Derived Require ChiRightPrefixTransportTyping.
 From Stdlib Require Lia.
 From CaTTExp.Facts Require FamilyPullbackCommaTyping.
 From CaTTExp.Facts Require FamilyPullbackLifts.
@@ -126,7 +126,7 @@ Module ChiTriangleArrowPasting.
 (* Read an arrow after two consecutive maps using the arrow of the second map. *)
 Import Judgments.
 Import FibrationUnaryWhiskering LaxCommaProjectionTransport LiftArrowTransformEquations ProductProjectionTyping PullbackLiftTotalArrow SelfPullSupportingCoherences UnaryWhiskeringEquations.
-Import ChiRestrictionEquation ChiRestrictionLastInstance.
+Import ChiRestrictionEquation.
 
 Section Pasting.
 Context (variance : sign) (side : side) (W U V E f g a b arrow replacement readout : tm).
@@ -194,8 +194,8 @@ Proof.
   pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W E (nested a) (nested b)
     (flat a) (flat b) (along a) (along b) (double_prefix on_g) (double_prefix replacement) whisker_readout
     registry W_type E_type nested_a nested_b flat_a flat_b along_a along_b whiskered) as reassociated.
-  pose proof (ChiRestrictionLastInstance.prefix_comparison_typed Sigma Gamma variance side W U V E f g a b arrow
-    registry W_type U_type V_type E_type f_type g_type a_type b_type arrow_type) as assoc_typed.
+  pose proof (ChiRightPrefixTransportTyping.right_precompose_prefix_typed Sigma Gamma variance side W U V E f g a b arrow
+    W_type U_type V_type E_type f_type g_type a_type b_type arrow_type) as assoc_typed.
   rewrite assoc_comparison_shape in assoc_typed.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E
     (flat a) (flat b) (reassociate on_g) on_composite assoc_comparison registry assoc_typed) as (center & left).

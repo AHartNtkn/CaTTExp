@@ -1,8 +1,9 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* The reverse prefix comparison is the inverse transport of the forward one. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import EqualityTelescopeFormation FibrationUnaryWhiskering ProductProjectionTyping Presupposition PullbackLiftTotalArrow
   ResultTypeFormation SelfPullSupportingCoherences TermFormation TypedRenaming UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRestrictionLastInstance ChiRightReturnFields ChiRightUnrestriction
+From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightReturnFields ChiRightUnrestriction
   ChiTriangleTransportCancellation.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -54,8 +55,8 @@ Proof.
     registry V_type T_type E_type h_type u_type u'_type ell_type) as inner_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W V E t _ _ _
     registry W_type V_type E_type t_type (nested u u_type) (nested u' u'_type) inner_type) as rest_type.
-  pose proof (ChiRestrictionLastInstance.prefix_comparison_typed Sigma Gamma variance side W V T E t h u u' ell
-    registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type) as forward_type.
+  pose proof (ChiRightPrefixTransportTyping.right_precompose_prefix_typed Sigma Gamma variance side W V T E t h u u' ell
+    W_type V_type T_type E_type t_type h_type u_type u'_type ell_type) as forward_type.
   assert (inverse_type : derivable Sigma (j_tm Gamma inverse_right_prefix
     (moved_prefix_equality variance side W E (source u) (source u') (target u) (target u')
       (back u) (back u') orig rest))).
@@ -108,7 +109,7 @@ Local Definition result_type variance side :=
 Local Definition result_formation variance side := j_ty (frame variance side) (result_type variance side).
 Local Lemma prefix_result_formed variance side : derivable [] (result_formation variance side).
 Proof.
-  pose proof (term_context _ _ _ _ (ChiRestrictionLastInstance.prefix_template variance side)) as context.
+  pose proof (right_precompose_context_formed variance side) as context.
   unfold result_formation, result_type.
   apply right_prefix_return_type_formed; [constructor|..].
   all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>

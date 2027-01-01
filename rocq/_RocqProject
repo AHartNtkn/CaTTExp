@@ -1269,6 +1269,11 @@ Facts/FullStarDirectedComposition.v
 Facts/FullStarSourceSquareTyping.v
 Facts/FullStarSourceSquarePasting.v
 Facts/FullStarSourceSquareComparison.v
+Facts/FullStarCanonicalSourceSquare.v
+Facts/FullStarDirectedMotionTyping.v
+Facts/FullStarTransportSourcePathTyping.v
+Facts/FullStarCommaMorphismShape.v
+Facts/FullStarRestoreDirectedSource.v
 Facts/Def19FamilyBoundaryShape.v
 Facts/PreparedArgumentSelection.v
 Facts/ProjectedTransportSources.v

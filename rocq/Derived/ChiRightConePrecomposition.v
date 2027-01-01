@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Precompose all six fields of a checked right cone. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DirectedArrowEquality FibrationUnaryWhiskering JudgmentPresentations
@@ -152,7 +153,7 @@ Proof.
   pose proof (thenm_typed Sigma Gamma U T E s u' U_type T_type E_type s_type u'_type) as b_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side U T E s u u' ell registry
     U_type T_type E_type s_type u_type u'_type ell_type) as prefix_type.
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_type.
   destruct (nested_right_cone_typed Sigma Gamma registry W_type U_type E_type X_type j_type p_type
     a_type b_type z_type prefix_type m_type k_type r_type) as (pulled_m_type & pulled_k_type & pulled_r_type).
   pose proof (thenm_typed Sigma Gamma W U E j z W_type U_type E_type j_type z_type) as pulled_z_type.
@@ -162,7 +163,7 @@ Proof.
   destruct (lift_rule_inputs _ _ _ _ _ _ _ row checked) as (_ & _ & _ & left_args).
   assert (nested_r_type : derivable Sigma (j_tm Gamma pulled_equation
     (right_cone_comparison_type variance side E X p U a b prefix W j (pulled z) pulled_m pulled_k))).
-  { rewrite ChiRightUnrestriction.right_comparison_shape. exact pulled_r_type. }
+  { rewrite ChiRightEquationTransport.right_comparison_shape. exact pulled_r_type. }
   pose proof (right_cone_args Sigma Gamma variance side E X p U a b prefix W j (pulled z) pulled_m pulled_k pulled_equation
     left_args pulled_k_type nested_r_type) as nested_args.
   exact (chi_right_restriction_point_typed Sigma Gamma variance side E X p T u u' ell U s W j

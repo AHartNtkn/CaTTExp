@@ -1,3 +1,5 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Assemble the top equality of the identity precomposition from its outgoing boundary. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DisplaySignatureFields CylinderEvaluationPostcomposition CanonicalCylinderPostcomposition ContractionReflexivityTyping FibrationUnaryWhiskering DirectedArrowEquality
@@ -356,7 +358,7 @@ Proof.
     (flat u) flat_z _ _ _ registry W_type X_type (pre_XT _ (on_type _ (a_type u u_type))) (pre_XT _ (on_type _ z_type))
     (on_type _ (pre_E _ (a_type u u_type))) (on_type _ (pre_E _ z_type))
     (flat_type _ (a_type u u_type)) (flat_type _ z_type) flatten_type) as first_move_type.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X
     (raw_a u) (raw_a u') raw_z (on (a0 u)) (on (a0 u')) (on z0) (flat u) (flat u') flat_z pre_prefix pre_outgoing
     W_type X_type (pre_XT _ (on_type _ (a_type u u_type))) (pre_XT _ (on_type _ (a_type u' u'_type)))
     (pre_XT _ (on_type _ z_type)) (on_type _ (pre_E _ (a_type u u_type))) (on_type _ (pre_E _ (a_type u' u'_type)))
@@ -603,7 +605,7 @@ Proof.
     _ _ _ registry direct_prefix_type) as (_ & base_prefix_type).
   destruct (A.identity_precomposition_return_data_typed variance side E0 X p T u u' ell V h W t z m k r Sigma Gamma
     registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields) as ((top_type & _) & _).
-  rewrite U.right_comparison_shape, <- whole_top_shape in top_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape, <- whole_top_shape in top_type.
   unfold F.whole in top_type.
   destruct (rebase_equation_inputs Sigma Gamma variance side W X (on (f u)) (on z)
     xa xf yb yf outer_lower_m _ outer_lower_k top_type) as (_ & _ & _ & yf_type & _ & total_type & lower_k_type).
@@ -645,7 +647,7 @@ Proof.
     _ _ _ registry action_k_type) as (y_type & yd_type).
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (f u)) (on z)
     _ _ _ registry point_pair_type) as (_ & direct_pair_type).
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
     prefix_point base_prefix k1 direct_prefix_path W_type X_type (on_type _ (f_type u u_type)) (on_type _ (f_type u' u'_type))
     (on_type _ z_type) prefix_point_type base_prefix_type k1_type direct_prefix_type) as direct_suffix_type.
   pose proof (outgoing_finish_typed Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
@@ -711,7 +713,7 @@ Local Lemma point_comparison_type_shape :
     (thenm V T E0 h u) (thenm V T E0 h u') (pre_lift_cell variance side V T E0 h u u' ell)
     W t z m1 k1 = eqT S xf yf.
 Proof.
-  rewrite U.right_comparison_shape.
+  rewrite ChiRightEquationTransport.right_comparison_shape.
   cbv beta delta [ChiRightEquationTransport.old_equation_type ChiRightEquationTransport.old_prefix
     C.right_cone_equation C.on C.image C.composite U.restricted_prefix U.restricted U.restricted_arrow].
   reflexivity.
@@ -751,7 +753,7 @@ Proof.
   pose proof (sphere_post_equation_typed Sigma Gamma W T E0 s s _ u registry
     W_type T_type E_type s_type s_type fixed_coord u_type) as unit_type.
   pose proof (identity_join_typed Sigma Gamma W T E0 s u W_type T_type E_type s_type u_type) as joined_type.
-  rewrite U.right_comparison_shape in r_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_type.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (a u)) (on z)
     orig_m orig_k r registry r_type) as (orig_m_type & orig_k_type).
   pose proof (identity_geometry_action_rules_typed variance side W E0 X (a u) z (a u) (d u) (f u) p

@@ -1,3 +1,5 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* The pointwise and universal identities for right restriction return. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
@@ -115,7 +117,7 @@ Proof.
     registry W_type V_type E_type t_type restricted_u_type restricted_u'_type restricted_map_type) as restricted_type.
   pose proof (post_lift_cell_typed Sigma Gamma variance side W E X (nested u) (nested u') _ p
     registry W_type E_type X_type nested_u_type nested_u'_type restricted_type p_type) as pref_type.
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X a (on (nested u')) c
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X a (on (nested u')) c
     _ k'' k _ W_type X_type a_type b_type c_type pref_type returned_k_type k_type k_return) as back3_type.
   pose proof (post_lift_arrow_equation_typed Sigma Gamma variance side W E X p (nested u) z m'' m _
     W_type E_type X_type p_type nested_u_type z_type returned_m_type m_type m_return) as left_type.
@@ -125,7 +127,7 @@ Proof.
     registry W_type E_type X_type T_type V_type p_type u_type u'_type h_type t_type ell_type z_type k_type) as right_compare.
   pose proof (right_returned_equation_core_typed variance side W E X p T u u' ell V h t z m k r Sigma Gamma
     registry E_type X_type p_type T_type u_type V_type h_type fields) as naturality.
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_type, forward_type, backward_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_type, forward_type, backward_type.
   exact (Last.right_last_from_comparisons variance side W E X p T u u' ell V h t z m k r Sigma Gamma
     registry W_type X_type a_type A_type c_type forward_path_type back_path_type unit_type source_type target_type
     r_type forward_type backward_type left_type back3_type left_compare right_compare naturality).
@@ -223,7 +225,7 @@ Proof.
   assert (C_shape : C =
     eqT (arrv variance side W X (Last.on W E X p (Last.nested W E T V h t u)) (Last.on W E X p z))
       (Last.x variance side W E X p T u V h t z m) (Last.y variance side W E X p T u u' ell V h t z k)).
-  { rewrite ChiRightUnrestriction.right_comparison_shape. reflexivity. }
+  { rewrite ChiRightEquationTransport.right_comparison_shape. reflexivity. }
   unfold right_returned_last_type in top_comparison.
   rewrite <- C_shape in top_comparison.
   change (derivable Sigma (j_tm Gamma

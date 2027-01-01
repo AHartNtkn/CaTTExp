@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Replace the carried equation at the identity morphism by its explicit pre-whiskering. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
@@ -113,7 +114,7 @@ Proof.
   intros registry signature fields E_type X_type p_type T_type u_type u'_type ell_type.
   destruct (read_right_cone Sigma Gamma variance side E X p T u u' ell W s z m k r fields) as (left & _ & r_type).
   destruct (read_left_cone Sigma Gamma variance side E T u W s z m left) as (W_type & s_type & z_type & _).
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_type.
   change (derivable Sigma (j_tm Gamma r (eqT (arrv variance side W X (on a) (on z)) x y))) in r_type.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X
     (on a) (on z) x y r registry r_type) as (x_type & y_type).

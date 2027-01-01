@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Return the supplied equation after transporting it in both directions. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FibrationUnaryWhiskering ProductProjectionTyping PullbackEndpointProjectionPasting
@@ -75,7 +76,7 @@ Proof.
   pose proof (thenm_typed Sigma Gamma W E X (nested u) p W_type E_type X_type nested_type p_type) as through_nested_type.
   pose proof (thenm_typed Sigma Gamma W E X (flat u) p W_type E_type X_type flat_type p_type) as through_flat_type.
   pose proof (thenm_typed Sigma Gamma W E X z p W_type E_type X_type z_type p_type) as target_type.
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_type.
   exact (transported_equation_return_typed variance side W X through_nested target through_flat target outward unit
     inward unit source_cancel target_cancel image Sigma Gamma composite r registry W_type X_type
     through_nested_type target_type through_flat_type target_type outward_type unit_type inward_type unit_type

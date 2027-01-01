@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Normalize the composite endpoint of total transport at reflexivity. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedArrowEquality UnaryMapEquations LiftArrowTransformEquations
@@ -121,16 +122,16 @@ Proof.
   pose proof (directed_endpoint_transport_congruence_typed Sigma Gamma variance side W X b z b z q r _ r k k
     Q _ _ W_type X_type b_type z_type b_type z_type q_type r_type r_b r_type k_type k_type Q_type r_refl k_refl)
     as k_path.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X a b z a b z
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X a b z a b z
     l q r prefix k W_type X_type a_type b_type z_type a_type b_type z_type l_type q_type r_type prefix_type k_type)
     as e1_type.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a b z
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a b z
     _ prefix _ actual_back W_type X_type a_type b_type z_type prefix'_type prefix_type k'_type back_type) as e2_type.
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X a b z
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X a b z
     prefix _ _ _ W_type X_type a_type b_type z_type prefix_type k'_type K_type k_path) as e3_type.
   pose proof (second_path_unit_typed Sigma Gamma variance side W X b z k r R
     W_type X_type b_type z_type k_type r_type R_type) as second_unit.
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X a b z
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X a b z
     prefix k _ _ W_type X_type a_type b_type z_type prefix_type k_type K_type second_unit) as expected.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry e1_type)) as e1_formed.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry e2_type)) as e2_formed.

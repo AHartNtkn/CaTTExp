@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Cancel the total correction to the outgoing field and compare the prefix correction. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality
@@ -88,14 +89,14 @@ Proof.
     W_type X_type b_type c_type kN_type kC_type kN_type k_change_type kN_refl) as reverse_change.
   pose proof (directed_arrow_equality_chain_typed Sigma Gamma variance side W X b c kC kN kF _ k_action
     registry W_type X_type b_type c_type kC_type kN_type kF_type reverse_change k_action_type) as return_type.
-  pose proof (fun p k k' q H J I Q => ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side
+  pose proof (fun p k k' q H J I Q => ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side
     W X a b c p k k' q W_type X_type a_type b_type c_type H J I Q) as out.
   pose proof (out pF kN kC k_change pF_type kN_type kC_type k_change_type) as out1.
   pose proof (out pF kC kF _ pF_type kC_type kF_type return_type) as out2.
   pose proof (out pD kN kF k_action pD_type kN_type kF_type k_action_type) as out3.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a b c pN pD kN pref_action
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a b c pN pD kN pref_action
     W_type X_type a_type b_type c_type pN_type pD_type kN_type pref_action_type) as in1.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a b c pD pF kF pref_point
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a b c pD pF kF pref_point
     W_type X_type a_type b_type c_type pD_type pF_type kF_type pref_point_type) as in2.
   pose proof (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X a c) as ends.
   destruct (ends _ _ _ registry out1) as (raw_pair_type & corrected_type).

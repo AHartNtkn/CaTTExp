@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* The equation component of an ordinary morphism of right cones. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CarrierConeLiftReadout FieldMorphismComputation FibrationUnaryWhiskering ConeSubstitution MorphismPrefixFormation
@@ -52,7 +53,7 @@ Proof.
     eqT equation_type (carried_ (part_at (Sg Last (field r_type [Some 1] :: lower)) args 5) (h ++ tau)) whiskered).
   pose proof (carrier_cone_morphism_comparison [] [] (firstn 4 lower) r_type (wk 5 X) r [k;m;z;t;W] rr tau h
     eq_refl prefix ty_base eq_refl eq_refl) as shape.
-  rewrite image, ChiRightUnrestriction.right_comparison_shape in shape.
+  rewrite image, ChiRightEquationTransport.right_comparison_shape in shape.
   change (comp_at self_pull Last (firstn 4 lower ++ [carrier]) (atom_of r_type [Some 1]) [k;m;z;t;W] tau h (one_mor Last (firstn 4 lower ++ [carrier]) [k;m;z;t;W]) r rr = eqT equation_type (carried_ (part_at (Sg Last (field r_type [Some 1] :: lower)) args 5) (h ++ tau)) whiskered).
   rewrite shape.
   unfold equation_type, right_whiskered_equation_type, pre_whiskered_directed_equation.

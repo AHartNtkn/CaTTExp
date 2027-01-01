@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* The explicitly transported top equation at the reflexive total path. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedArrowEquality
@@ -518,7 +519,7 @@ Proof.
   pose proof (lift_moved_arrow_postcomposition_typed Sigma Gamma variance side W E0 X a z a z (I a)
     (P.reverse_z W E0 z) m p W_type E_type X_type a_type z_type a_type z_type (point_E _ a_type)
     inv_z_type m_type p_type) as l_type.
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
     prefix k K _ W_type X_type (projected _ a_type) (projected _ b_type) (projected _ z_type)
     prefix_type k_type K_type k_unit) as R_type.
   pose proof (lift_transport_arrow_equation_typed Sigma Gamma variance side W X (on a) (on z) (on a) (on z)
@@ -536,7 +537,7 @@ Proof.
     registry W_type E_type X_type p_type a_type b_type z_type pref_type k_type) as right_comparison.
   pose proof (post_arrow_unit_typed Sigma Gamma variance side W E0 X p a z M
     W_type E_type X_type p_type a_type z_type M_type) as reflexive_comparison.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X (on a) (on b) (on z)
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X (on a) (on b) (on z)
     (on a) (on b) (on z) a_loop (P.image W E0 X p b) z_loop prefix k
     W_type X_type (projected _ a_type) (projected _ b_type) (projected _ z_type)
     (projected _ a_type) (projected _ b_type) (projected _ z_type)
@@ -552,7 +553,7 @@ Proof.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W X (on b) (on z) (on b) (on z)
     (P.image W E0 X p b) z_loop k W_type X_type (projected _ b_type) (projected _ z_type)
     (projected _ b_type) (projected _ z_type) (loop_type _ b_type) z_loop_type k_type) as k'_type.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X (on a) (on b) (on z)
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X (on a) (on b) (on z)
     prefix' prefix k' _ W_type X_type (projected _ a_type) (projected _ b_type) (projected _ z_type)
     prefix'_type prefix_type k'_type prefix_move_type) as d2_type.
   (* Align the correction from the moved right arrow to the chosen total-moved arrow. *)
@@ -567,7 +568,7 @@ Proof.
       (LiftArrowTransformEquations.map_path_refl_typed Sigma Gamma W X (on z) (on z) z_loop registry z_loop_type)
       (directed_arrow_refl_typed Sigma Gamma variance side W X (on b) (on z) k registry k_type)).
   }
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
     prefix k' K _ W_type X_type (projected _ a_type) (projected _ b_type) (projected _ z_type)
     prefix_type k'_type K_type k_correction) as d3_type.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on a) (on z)

@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Identity precomposition in the ordinary-morphism proof of right unrestriction. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering LiftArrowTransformEquations LaxCommaProjectionTransport ProductProjectionTyping
@@ -272,7 +273,7 @@ Proof.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry readout_aligned)) as readout_formed.
   assert (ends : derivable Sigma (j_tm Gamma r_con top_rebased) /\
     derivable Sigma (j_tm Gamma r2 top_rebased)).
-  { unfold top_rebased in *; rewrite ChiRightUnrestriction.right_comparison_shape in *.
+  { unfold top_rebased in *; rewrite ChiRightEquationTransport.right_comparison_shape in *.
     destruct variance, side; exact (typed_cell_endpoints _ _ _ _ _ _ _ readout_formed). }
   destruct ends as (r_con_type & r2_type).
   pose proof (right_cone_tail_args Sigma Gamma variance side E X p V eA eB eL W t z m1 k1 left1 k1_type) as tail1.

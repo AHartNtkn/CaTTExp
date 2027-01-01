@@ -3,7 +3,8 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FullStarCommaPoint FamilyCommaTransportTemplate
   TransportDirectedCoherences UnaryArrowTransport.
 From CaTTExp.Facts Require Import ConeSubstitution Def19FamilyBoundaryActions FibrationSubstitution
-  NamedTermSubstitution PasteSubstitution Presupposition PullbackSquarePastingLaws Substitution SubstitutionJudgment.
+  DirectedArrowEquality NamedTermSubstitution PasteSubstitution Presupposition PullbackPairProjection
+  RenamingSound ResultTypeFormation SourceSubstitution SquareResultCongruence TypedRenaming PullbackSquarePastingLaws SubstitutionJudgment.
 Import ListNotations.
 
 Definition move_oriented v s W X a b A B l r z :=
@@ -137,33 +138,17 @@ Definition full_star_square_change_type v s W S_ X d z u w square square' r :=
     (full_star_comma_point_arrow v s W S_ X d z u w square r)
     (full_star_comma_point_arrow v s W S_ X d z u w square' r).
 
-Local Definition square_change_parameters v s :=
-  let i := var in
-  let square_type := eqm (i 0) (i 2) (i 4) (thenm (i 0) (i 1) (i 2) (i 3) (i 5)) in
-  [star; star; star; mapT (i 0) (i 1); mapT (i 0) (i 2);
-    mapT (i 1) (i 2); mapT (i 1) (i 2);
-    square_type; square_type; oriented_map_cell To v s (i 1) (i 2) (i 5) (i 6);
-    eqT square_type (i 7) (i 8)].
-
 Definition full_star_square_change v s W S_ X d z u w square square' r comparison :=
-  let i := var in
-  gencoh (square_change_parameters v s)
-    (full_star_square_change_type v s (i 0) (i 1) (i 2) (i 3) (i 4) (i 5)
-      (i 6) (i 7) (i 8) (i 9)) [W; S_; X; d; z; u; w; square; square'; r; comparison].
-
-Local Definition square_change_template_type v s :=
-  full_star_square_change_type v s (var 10) (var 9) (var 8) (var 7)
-    (var 6) (var 5) (var 4) (var 3) (var 2) (var 1).
-
-Local Lemma square_change_template_formed v s :
-  Check.run [] 40 [] (j_ty (tel_ctx (square_change_parameters v s)) (square_change_template_type v s)) = Check.fine.
-Proof. destruct v, s; vm_compute; reflexivity. Qed.
-
-Local Lemma square_change_template_coherent v s :
-  Decide.coherent_b 30 (tel_ctx (square_change_parameters v s)) (square_change_template_type v s) = true.
-Proof. destruct v, s; vm_compute; reflexivity. Qed.
+  let A := eqm W X z (thenm W S_ X d u) in
+  let B := arrv v s W X z (thenm W S_ X d w) in
+  let shift := wk 1 in
+  projected_congruence A B square
+    (full_star_comma_point_arrow v s (shift W) (shift S_) (shift X) (shift d)
+      (shift z) (shift u) (shift w) (var 0) (shift r))
+    square' comparison.
 
 Theorem full_star_square_change_typed Σ Γ v s W S_ X d z u w square square' r comparison :
+  definitions_ok Σ ->
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ S_ star) ->
   derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ d (mapT W S_)) ->
   derivable Σ (j_tm Γ z (mapT W X)) ->
@@ -175,20 +160,41 @@ Theorem full_star_square_change_typed Σ Γ v s W S_ X d z u w square square' r 
   derivable Σ (j_tm Γ (full_star_square_change v s W S_ X d z u w square square' r comparison)
     (full_star_square_change_type v s W S_ X d z u w square square' r)).
 Proof.
-  intros W_type S_type X_type d_type z_type u_type w_type square_type square'_type r_type comparison_type.
-  set (A := square_change_template_type v s).
-  set (args := [comparison; r; square'; square; w; u; z; d; X; S_; W]).
-  assert (result : A[^args] = full_star_square_change_type v s W S_ X d z u w square square' r).
-  { unfold A, square_change_template_type, full_star_square_change_type.
-    rewrite subst_eqT, !point_arrow_substitution. destruct v; reflexivity. }
-  rewrite <- result.
-  destruct v;
-    first [change (derivable Σ (j_tm Γ (coh (tel_ctx (square_change_parameters Cocart s)) A args) (A[^args])))
-          |change (derivable Σ (j_tm Γ (coh (tel_ctx (square_change_parameters Cart s)) A args) (A[^args])))];
-    apply (checked_pasting_coherence _ _ _ _ _ 40 30).
-  1,4: apply square_change_template_formed.
-  1,3: apply square_change_template_coherent.
-  all: unfold args, square_change_parameters; destruct s;
-    repeat (apply arguments_ext_iff; split; [|assumption]);
-    apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
+  intros checked W_type S_type X_type d_type z_type u_type w_type square_type square'_type r_type comparison_type.
+  set (A := eqm W X z (thenm W S_ X d u)).
+  set (B := arrv v s W X z (thenm W S_ X d w)).
+  set (body := full_star_comma_point_arrow v s (wk 1 W) (wk 1 S_) (wk 1 X) (wk 1 d)
+    (wk 1 z) (wk 1 u) (wk 1 w) (var 0) (wk 1 r)).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked square_type)) as A_type.
+  pose proof (full_star_comma_point_arrow_typed _ _ _ _ _ _ _ _ _ _ _ _ _
+    W_type S_type X_type d_type z_type u_type w_type square_type r_type) as arrow_type.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked arrow_type)) as B_type.
+  assert (ctx : derivable Σ (j_ctx (A :: Γ))) by (eapply derive; [apply r_ext|now constructor]).
+  assert (body_type : derivable Σ (j_tm (A :: Γ) body (wk_ty 1 B))).
+  { pose proof (variable_derivable Σ _ 0 A ctx eq_refl) as input.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx W_type) as W'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx S_type) as S'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx X_type) as X'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx d_type) as d'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx z_type) as z'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx u_type) as u'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx w_type) as w'.
+    pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked ctx r_type) as r'.
+    destruct v.
+    - exact (full_star_comma_point_arrow_typed Σ (A :: Γ) Cocart s _ _ _ _ _ _ _ _ _
+        W' S' X' d' z' u' w' input r').
+    - exact (full_star_comma_point_arrow_typed Σ (A :: Γ) Cart s _ _ _ _ _ _ _ _ _
+        W' S' X' d' z' u' w' input r'). }
+  assert (gap : derivable Σ (j_side (s_gap Eq 1 A)))
+    by (eapply derive; [apply r_side; cbn; auto|constructor]).
+  assert (reflexive : forall t, derivable Σ (j_tm Γ t B) -> derivable Σ (j_tm Γ (reflT B t) (eqT B t t))).
+  { intros t t_type. exact (DirectedArrowEquality.directed_arrow_refl_typed Σ Γ v s W X z
+      (thenm W S_ X d w) t checked t_type). }
+  pose proof (constant_result_congruence_typed Σ Γ 1 A B body square square' comparison checked A_type B_type
+    gap reflexive body_type square_type square'_type comparison_type) as image.
+  unfold body in image. rewrite !point_arrow_substitution in image.
+  pose proof (SourceSubstitution.subst_args_cancel_wk [square]) as at_square.
+  pose proof (SourceSubstitution.subst_args_cancel_wk [square']) as at_square'.
+  cbn [length] in at_square, at_square'. rewrite !at_square, !at_square' in image.
+  exact image.
 Qed.

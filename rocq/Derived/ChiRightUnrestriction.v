@@ -88,30 +88,6 @@ Proof.
   exact result.
 Qed.
 
-Local Lemma right_comparison_shape variance side E X p T u u' ell W t z m k :
-  right_cone_comparison_type variance side E X p T u u' ell W t z m k =
-  ChiRightEquationTransport.old_equation_type variance side W E X p (thenm W T E t u) (thenm W T E t u') z
-    (pre_lift_cell variance side W T E t u u' ell) m k.
-Proof.
-  rewrite ChiRightConeTopChange.right_cone_comparison_shape.
-  unfold ChiRightEquationTransport.old_equation_type, ChiRightEquationTransport.old_prefix,
-    ChiRightConeRebase.right_cone_equation, ChiRightConeRebase.image, ChiRightConeRebase.composite,
-    ChiRightConeRebase.on, ChiRightConeRebase.prefix_compose, ChiRestrictionEquation.seq_.
-  unfold pre_lift_cell, post_lift_cell.
-  assert (prefix_shape : pre W t (celv variance side T E u u' ell) =
-    celv variance side W E (thenm W T E t u) (thenm W T E t u')
-      (term (pre W t (celv variance side T E u u' ell)))).
-  { destruct variance, side; reflexivity. }
-  rewrite prefix_shape at 1.
-  set (prefix := term (pre W t (celv variance side T E u u' ell))).
-  set (C := postc (celv variance side W E (thenm W T E t u) (thenm W T E t u') prefix) X p).
-  assert (post_shape : C = celv variance side W X (thenm W E X (thenm W T E t u) p)
-    (thenm W E X (thenm W T E t u') p) (term C)).
-  { unfold celv at 1. rewrite <- ChiIdentityCancellation.post_arrv_hom with (m := prefix).
-    fold C. now destruct C. }
-  now rewrite post_shape at 1.
-Qed.
-
 Section Point.
 Context (variance : sign) (side : side) (W E X p T u u' ell V h t s coordinate z m k r : tm).
 Local Abbreviation nested := (indexed W V T E t h).

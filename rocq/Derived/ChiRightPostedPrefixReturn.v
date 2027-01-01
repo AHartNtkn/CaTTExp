@@ -1,9 +1,10 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Posting the inverse prefix of the right χ return. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution FibrationUnaryWhiskering GenericTemplateInstantiation Presupposition ProductProjectionTyping PullbackEndpointProjectionPasting
   PullbackConeCenterComputation SelfPullSupportingCoherences SphereBridgeTyping SubstitutionJudgment UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiPostReturnLoops
-  ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRestrictionLastInstance ChiRightReturnFields ChiRightUnrestriction
+  ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightReturnFields ChiRightUnrestriction
   ChiTransportPostPrefixInverse.
 Import ListNotations.
 
@@ -101,8 +102,8 @@ Proof.
     registry W_type V_type E_type t_type inner_u inner_u' inner_ell) as restricted_type.
   change (derivable Sigma (j_tm Gamma original (arrv variance side W E (flat u) (flat u')))) in original_type.
   change (derivable Sigma (j_tm Gamma restricted (arrv variance side W E (nested u) (nested u')))) in restricted_type.
-  pose proof (ChiRestrictionLastInstance.prefix_comparison_typed Sigma Gamma variance side W V T E t h u u' ell
-    registry W_type V_type T_type E_type t_type h_type u_type u'_type ell_type) as forward_prefix_type.
+  pose proof (ChiRightPrefixTransportTyping.right_precompose_prefix_typed Sigma Gamma variance side W V T E t h u u' ell
+    W_type V_type T_type E_type t_type h_type u_type u'_type ell_type) as forward_prefix_type.
   change (derivable Sigma (j_tm Gamma forward_prefix
     (moved_prefix_equality variance side W E (nested u) (nested u') (flat u) (flat u') (associate u) (associate u')
       restricted original))) in forward_prefix_type.

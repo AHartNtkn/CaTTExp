@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Factor the initial outgoing path into the directed-pair action and its prefix correction. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
@@ -51,7 +52,7 @@ Local Lemma precompose_pair_type_formed Sigma Gamma variance side W X a b c x y 
   derivable Sigma (j_ty Gamma (precompose_pair_readout_type variance side W X a b c x y p p' k lead separate back)).
 Proof.
   intros S registry W_type X_type a_type b_type c_type x_type y_type p_type p'_type k_type lead_type separate_type back_type.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a b c p' p k back
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a b c p' p k back
     W_type X_type a_type b_type c_type p'_type p_type k_type back_type) as forward.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X a c
     _ _ _ registry forward) as (target_type & moved_type).
@@ -67,7 +68,7 @@ Proof.
   pose proof (LaxCommaProjectionTransport.chain_typed Sigma Gamma variance side W X a b p' p p' _ _
     W_type X_type a_type b_type p'_type p_type p'_type back_type
     (directed_arrow_refl_typed Sigma Gamma variance side W X a b p' registry p'_type)) as prefix_inverse.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X a b c p p' k _
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X a b c p p' k _
     W_type X_type a_type b_type c_type p_type p'_type k_type prefix_inverse) as grouped_tail.
   pose proof (directed_arrow_equality_chain_typed Sigma Gamma variance side W X a c x _ _ _ _
     registry W_type X_type a_type c_type x_type moved_type target_type grouped_head grouped_tail) as grouped_type.

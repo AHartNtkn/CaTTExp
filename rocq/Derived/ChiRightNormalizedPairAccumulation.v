@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Follow the outgoing equation path while retaining the separate prefix correction. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
@@ -101,14 +102,14 @@ Proof.
   pose proof (advance_prefix_path_typed Sigma Gamma variance side W X a b A B l m
     old_pref prev_pref new_pref old_prefix new_prefix registry W_type X_type a_type b_type A_type B_type
     l_type m_type old_prefix_type new_prefix_type) as prefix_type.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X A B C _ _ _ _
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X A B C _ _ _ _
     W_type X_type A_type B_type C_type moved_old new_pref_type moved_k prefix_type) as ideal_suffix.
-  pose proof (ChiOutgoingTransportReturn.transport_composite_typed Sigma Gamma variance side W X a b c A B C
+  pose proof (ChiRightPrefixTransportTyping.transport_composite_typed Sigma Gamma variance side W X a b c A B C
     l m r prev_pref k W_type X_type a_type b_type c_type A_type B_type C_type l_type m_type r_type prev_pref_type k_type)
     as raw_actor.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W X a b A B l m prev_pref
     W_type X_type a_type b_type A_type B_type l_type m_type prev_pref_type) as moved_prev.
-  pose proof (ChiOutgoingTransportReturn.compose_comparison_typed Sigma Gamma variance side W X A B C _ _ _ _
+  pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X A B C _ _ _ _
     W_type X_type A_type B_type C_type moved_prev new_pref_type moved_k new_prefix_type) as raw_suffix.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X A C
     _ _ _ registry raw_actor) as (moved_prev_pair & moved_separate).

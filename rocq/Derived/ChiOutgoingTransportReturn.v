@@ -7,6 +7,7 @@ From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionRef
   SubstitutionJudgment TermFormation TypedRenaming UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiOutgoingReturnPaths ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightConeRebase ChiRightReturnFields
   ChiTriangleTransportCancellation.
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
@@ -78,85 +79,6 @@ Definition outgoing_return variance side W X AP ap l L H BP bp r R K c U J pref 
   coh (tel_ctx (parameters variance side)) (template variance side)
     [inverse_compare; pref_back; unit_compare; unit_cancel; second_compare; second_cancel; first_compare; first_cancel;
      k; pref_forward; new_pref; pref; J; U; c; K; R; r; bp; BP; H; L; l; ap; AP; X; W].
-
-Local Lemma transport_composite_typed Sigma Gamma variance side W X a b c A B C l r last m k :
-  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma a (mapT W X)) -> derivable Sigma (j_tm Gamma b (mapT W X)) ->
-  derivable Sigma (j_tm Gamma c (mapT W X)) -> derivable Sigma (j_tm Gamma A (mapT W X)) ->
-  derivable Sigma (j_tm Gamma B (mapT W X)) -> derivable Sigma (j_tm Gamma C (mapT W X)) ->
-  derivable Sigma (j_tm Gamma l (eqm W X A a)) -> derivable Sigma (j_tm Gamma r (eqm W X B b)) ->
-  derivable Sigma (j_tm Gamma last (eqm W X C c)) ->
-  derivable Sigma (j_tm Gamma m (arrv variance side W X a b)) ->
-  derivable Sigma (j_tm Gamma k (arrv variance side W X b c)) ->
-  derivable Sigma (j_tm Gamma (ChiRestrictionEquation.chi_transport_composite variance side W X a b c A B C l r last m k)
-    (ChiRestrictionEquation.transport_type variance side W X a b c A B C l r last m k)).
-Proof.
-  intros W_type X_type a_type b_type c_type A_type B_type C_type l_type r_type last_type m_type k_type.
-  set (D := tel_ctx (ChiRestrictionEquation.transport_parameters variance side)).
-  set (T := ChiRestrictionEquation.transport_type variance side
-    (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
-  set (args := [k; m; last; r; l; C; B; A; c; b; a; X; W]).
-  replace (ChiRestrictionEquation.transport_type variance side W X a b c A B C l r last m k)
-    with (T[^ args]) by (destruct variance, side; lazy; reflexivity).
-  replace (ChiRestrictionEquation.chi_transport_composite variance side W X a b c A B C l r last m k)
-    with (coh D T args) by (destruct variance, side; reflexivity).
-  change (derivable Sigma (j_tm Gamma (coh D T args) (T[^ args]))).
-  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D T args 104 104).
-  - destruct variance, side; vm_compute; reflexivity.
-  - destruct variance, side; vm_compute; reflexivity.
-  - repeat (apply arguments_ext_iff; split; [|try assumption]).
-    all: try solve [apply arguments_empty_iff; exact (term_context _ _ _ _ W_type)].
-    all: destruct variance, side; assumption.
-Qed.
-
-Local Lemma compose_comparison_typed Sigma Gamma variance side W X a b c m m' k path :
-  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma a (mapT W X)) -> derivable Sigma (j_tm Gamma b (mapT W X)) ->
-  derivable Sigma (j_tm Gamma c (mapT W X)) ->
-  derivable Sigma (j_tm Gamma m (arrv variance side W X a b)) ->
-  derivable Sigma (j_tm Gamma m' (arrv variance side W X a b)) ->
-  derivable Sigma (j_tm Gamma k (arrv variance side W X b c)) ->
-  derivable Sigma (j_tm Gamma path (eqT (arrv variance side W X a b) m m')) ->
-  derivable Sigma (j_tm Gamma (ChiRestrictionEquation.chi_compose_comparison variance side W X a b c m m' k path)
-    (ChiRestrictionEquation.compose_type variance side W X a b c m m' k)).
-Proof.
-  intros W_type X_type a_type b_type c_type m_type m'_type k_type path_type.
-  set (D := tel_ctx (ChiRestrictionEquation.compose_parameters variance side)).
-  set (T := ChiRestrictionEquation.compose_type variance side
-    (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1)).
-  set (args := [path; k; m'; m; c; b; a; X; W]).
-  replace (ChiRestrictionEquation.compose_type variance side W X a b c m m' k)
-    with (T[^ args]) by (destruct variance, side; lazy; reflexivity).
-  replace (ChiRestrictionEquation.chi_compose_comparison variance side W X a b c m m' k path)
-    with (coh D T args) by (destruct variance, side; reflexivity).
-  change (derivable Sigma (j_tm Gamma (coh D T args) (T[^ args]))).
-  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D T args 104 104).
-  - destruct variance, side; vm_compute; reflexivity.
-  - destruct variance, side; vm_compute; reflexivity.
-  - repeat (apply arguments_ext_iff; split; [|try assumption]).
-    all: try solve [apply arguments_empty_iff; exact (term_context _ _ _ _ W_type)].
-    all: destruct variance, side; assumption.
-Qed.
-
-Local Lemma change_outgoing_typed Sigma Gamma variance side W X a b c j k k' path :
-  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma a (mapT W X)) -> derivable Sigma (j_tm Gamma b (mapT W X)) ->
-  derivable Sigma (j_tm Gamma c (mapT W X)) ->
-  derivable Sigma (j_tm Gamma j (arrv variance side W X a b)) ->
-  derivable Sigma (j_tm Gamma k (arrv variance side W X b c)) ->
-  derivable Sigma (j_tm Gamma k' (arrv variance side W X b c)) ->
-  derivable Sigma (j_tm Gamma path (eqT (arrv variance side W X b c) k k')) ->
-  derivable Sigma (j_tm Gamma (ChiRightConeRebase.change_outgoing variance side W X a b c j k k' path)
-    (eqT (arrv variance side W X a c) (seq_ variance side W X a b c j k) (seq_ variance side W X a b c j k'))).
-Proof.
-  intros W_type X_type a_type b_type c_type j_type k_type k'_type path_type.
-  destruct variance, side.
-  all: match type of k_type with
-    | derivable _ (j_tm _ _ (arrv ?variance ?side _ _ _ _)) =>
-      exact (compose_comparison_typed Sigma Gamma (ChiRightConeRebase.opposite variance) side
-        W X c b a k k' j path W_type X_type c_type b_type a_type k_type k'_type j_type path_type)
-    end.
-Qed.
 
 Local Lemma outgoing_return_type_formed Sigma Gamma variance side W X A a l L B b r R c unit pref new_pref
     pref_forward k first_cancel second_cancel unit_cancel pref_back :

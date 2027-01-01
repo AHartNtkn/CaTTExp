@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Reindex the fields of an arbitrary typed right cone. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution FibrationSubstitution FibrationUnaryWhiskering GenericTemplateInstantiation

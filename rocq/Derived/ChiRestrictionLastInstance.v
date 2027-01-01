@@ -2,51 +2,14 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution FibrationUnaryWhiskering NamedTermSubstitution
   PasteSubstitution Presupposition ProductProjectionTyping PullbackLiftTotalArrow
-  RunSound SelfPullDataSubstitution SelfPullSupportingCoherences SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
+  SelfPullDataSubstitution SelfPullSupportingCoherences SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiIdentityCancellation ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLast
-  ChiRightConeLiftEquality ChiRightConeTopChange.
+  ChiRightConeLiftEquality ChiRightConeTopChange ChiRightPrefixTransportTyping.
 Import ListNotations.
 Local Abbreviation v := var.
 
-Local Definition prefix_context variance side := tel_ctx (ChiRestrictionEquation.precompose_parameters variance side).
 Local Abbreviation prefix_comparison := ChiRestrictionEquation.chi_precompose_comparison.
 Local Abbreviation prefix_type := ChiRestrictionEquation.precompose_type.
-
-Local Lemma prefix_template variance side :
-  derivable [] (j_tm (prefix_context variance side)
-    (prefix_comparison variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))
-    (prefix_type variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))).
-Proof.
-  destruct variance, side; apply (run_sound [] 65 [] _ ChiRestrictionEquation.empty_context); vm_compute; reflexivity.
-Qed.
-
-Local Lemma prefix_comparison_typed Sigma Gamma variance side W V T E t h u u' a :
-  definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma V star) ->
-  derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
-  derivable Sigma (j_tm Gamma t (mapT W V)) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
-  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
-  derivable Sigma (j_tm Gamma a (arrv variance side T E u u')) ->
-  derivable Sigma (j_tm Gamma (prefix_comparison variance side W V T E t h u u' a)
-    (prefix_type variance side W V T E t h u u' a)).
-Proof.
-  intros registry W_type V_type T_type E_type t_type h_type u_type u'_type a_type.
-  pose proof (derivable_registry_extension [] Sigma _ (prefix_template variance side)) as template.
-  assert (input : derivable Sigma (j_sub Gamma [a; u'; u; h; t; E; T; V; W] (prefix_context variance side))).
-  { apply substitution_iff. split; [exact (term_context _ _ _ _ template)|].
-    unfold prefix_context, ChiRestrictionEquation.precompose_parameters.
-    destruct variance; repeat (apply arguments_ext_iff; split; [|assumption]);
-      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type). }
-  pose proof (substitute_complete_term Sigma registry _ _ _ _ _ input template) as result.
-  unfold ChiRestrictionEquation.precompose_type, moved_prefix_equality in result.
-  rewrite subst_eqT, FibrationUnaryWhiskering.whisker_type_substitution in result.
-  unfold ChiRestrictionEquation.chi_precompose_comparison in result.
-  rewrite subst_gencoh in result. cbn [sub_args map] in result.
-  destruct variance;
-    cbn [ChiRestrictionEquation.move PullbackLiftTotalArrow.move_lift_leg] in result;
-    rewrite move_unary_arrow_substitution, !UnaryWhiskeringEquations.pre_lift_cell_substitution,
-      !subst_assoc3, !subst_thenm in result; exact result.
-Qed.
 
 Section Restricted.
 Context (variance : sign) (side : side) (E X p T u u' a V h W t z w : tm).
@@ -213,7 +176,7 @@ Proof.
   - exact (pre_lift_cell_typed Sigma Gamma variance side W T E composite u u' a
       registry W_type T_type E_type composite_type u_type u'_type a_type).
   - rewrite <- prefix_type_shape.
-    exact (prefix_comparison_typed Sigma Gamma variance side W V T E t h u u' a
-      registry W_type V_type T_type E_type t_type h_type u_type u'_type a_type).
+    exact (right_precompose_prefix_typed Sigma Gamma variance side W V T E t h u u' a
+      W_type V_type T_type E_type t_type h_type u_type u'_type a_type).
 Qed.
 End Restricted.

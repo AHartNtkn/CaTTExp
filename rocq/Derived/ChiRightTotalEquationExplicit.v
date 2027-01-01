@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Express transport of the top right-cone equation along its total-coordinate path. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution PasteSubstitution PullbackConeBaseNaturality LaxCommaProjectionTransport LiftArrowTransformEquations ContractionReflexivityTyping NamedTermSubstitution
@@ -120,7 +121,7 @@ Proof.
   pose proof (fun x H => thenm_typed Sigma Gamma W E X x p W_type E_type X_type H p_type) as projected.
   pose proof (post_lift_arrow_equation_typed Sigma Gamma variance side W E X p a z m m' mp
     W_type E_type X_type p_type a_type z_type m_type m'_type mp_type) as incoming.
-  pose proof (ChiOutgoingTransportReturn.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
+  pose proof (ChiRightPrefixTransportTyping.change_outgoing_typed Sigma Gamma variance side W X (on a) (on b) (on z)
     prefix k k' kp W_type X_type (projected a a_type) (projected b b_type) (projected z z_type)
     prefix_type k_type k'_type kp_type) as outgoing.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on a) (on z)

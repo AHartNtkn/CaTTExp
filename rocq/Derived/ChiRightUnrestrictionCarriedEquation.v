@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Replace the pre-whiskered right-cone equation by the equation carried along its prefix. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping FibrationUnaryWhiskering JudgmentPresentations
@@ -77,7 +78,7 @@ Proof.
     now rewrite !SourceSubstitution.subst_args_cancel_wk. }
   change (pre W j (Cel (view ((ChiRightUpperLiftComponents.r_type variance side E X p T u u' ell)[^tau5])) r_R) =
     pre W j (Cel (view (eqT (arrv variance side U X (base a) (base y)) post_m composite)) r_R)).
-  rewrite instantiated, ChiRightUnrestriction.right_comparison_shape.
+  rewrite instantiated, ChiRightEquationTransport.right_comparison_shape.
   reflexivity.
 Qed.
 
@@ -157,7 +158,7 @@ Proof.
     as (target & k_R_type & r_R_type).
   destruct (read_left_cone Sigma Gamma variance side E T u U s y m_R target) as (U_type & s_type & y_type & _).
   pose proof (right_cone_tail_args Sigma Gamma variance side E X p T u u' ell U s y m_R k_R target k_R_type) as target_tail.
-  rewrite ChiRightUnrestriction.right_comparison_shape in r_R_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_R_type.
   change (derivable Sigma (j_tm Gamma r_R (eqT (arrv variance side U X (base a) (base y)) post_m composite))) in r_R_type.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry r_R_type)) as r_R_formed.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side U X

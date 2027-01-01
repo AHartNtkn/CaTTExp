@@ -1,3 +1,4 @@
+From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Normalize the top equation through identity precomposition and unrestriction. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition ContractionReflexivityTyping SelfPullSupportingCoherences FibrationUnaryWhiskering
@@ -140,7 +141,7 @@ Proof.
   }
   pose proof (path_type u u_type) as l_type.
   pose proof (path_type u' u'_type) as l'_type.
-  rewrite U.right_comparison_shape in r_type.
+  rewrite ChiRightEquationTransport.right_comparison_shape in r_type.
   pose proof (precompose_cone_normalization_data_typed variance side W W E X T id p u u' ell s z m k r Sigma Gamma
     registry W_type W_type E_type X_type T_type identity p_type u_type u'_type ell_type s_type z_type m_type k_type r_type) as stage1.
   unfold U.prefix_type in align_type.

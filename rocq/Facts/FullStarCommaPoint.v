@@ -34,7 +34,7 @@ Lemma full_star_comma_point_transport v s G S_ X u w r :
   thenm P (gen Q 0) E (lft Q (full_star_comma_point v s E X p S_ u w r) 0) (part_of G 2).
 Proof. destruct v; reflexivity. Qed.
 
-Local Lemma point_arrow_typed Σ Γ v s P S_ X z ep u w c r :
+Lemma full_star_comma_point_arrow_typed Σ Γ v s P S_ X z ep u w c r :
   derivable Σ (j_tm Γ P star) -> derivable Σ (j_tm Γ S_ star) ->
   derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ z (maps [P] S_)) ->
   derivable Σ (j_tm Γ ep (maps [P] X)) -> derivable Σ (j_tm Γ u (maps [S_] X)) ->
@@ -82,7 +82,7 @@ Proof.
     as [z_type c_type].
   pose proof (thenm_typed _ _ _ _ _ _ _ P_type S_type X_type z_type w_type) as f_type.
   pose proof (thenm_typed _ _ _ _ _ _ _ P_type E_type X_type e_type p_type) as ep_type.
-  pose proof (point_arrow_typed _ _ _ _ _ _ _ _ _ _ _ _ _ P_type S_type X_type z_type ep_type
+  pose proof (full_star_comma_point_arrow_typed _ _ _ _ _ _ _ _ _ _ _ _ _ P_type S_type X_type z_type ep_type
     u_type w_type c_type r_type) as phi_type.
   exact (fibration_comma_lift_typed _ _ _ _ _ _ _ _ _ _ _ checked E_type X_type p_type
     P_type e_type f_type phi_type).

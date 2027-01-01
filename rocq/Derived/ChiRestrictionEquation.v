@@ -174,34 +174,3 @@ Local Definition comparison_judgment variance side :=
       (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))
     (comparison_type variance side (v 14) (v 13) (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
       (v 5) (v 4) (v 3) (v 2) (v 1)).
-Local Lemma comparison_cocart_after : derivable [] (comparison_judgment Cocart After).
-Proof.
-  apply (run_sound [] 100 _ _ (cone_context_typed Cocart After)).
-  vm_compute. reflexivity.
-Qed.
-
-Local Lemma comparison_cocart_before : derivable [] (comparison_judgment Cocart Before).
-Proof.
-  apply (run_sound [] 100 _ _ (cone_context_typed Cocart Before)).
-  vm_compute. reflexivity.
-Qed.
-
-Local Lemma comparison_cart_after : derivable [] (comparison_judgment Cart After).
-Proof.
-  apply (run_sound [] 100 _ _ (cone_context_typed Cart After)).
-  vm_compute. reflexivity.
-Qed.
-
-Local Lemma comparison_cart_before : derivable [] (comparison_judgment Cart Before).
-Proof.
-  apply (run_sound [] 100 _ _ (cone_context_typed Cart Before)).
-  vm_compute. reflexivity.
-Qed.
-
-Lemma cone_comparison_typed variance side :
-  derivable [] (comparison_judgment variance side).
-Proof.
-  destruct variance, side;
-    [exact comparison_cocart_after | exact comparison_cocart_before |
-     exact comparison_cart_after | exact comparison_cart_before].
-Qed.

@@ -1,6 +1,6 @@
 (* Convert the rebase equation to the directed component of a comma morphism. *)
 From CaTTExp.Facts Require Import TransportSourcePullback FullStarCommaPoint.
-From CaTTExp.Facts Require Import TransportSourceArrowPath.
+From CaTTExp.Facts Require Import TransportSourceArrowPath FullStarRestoreDirectedSource.
 From CaTTExp.Kernel Require Import Notions.
 From CaTTExp.Facts Require Import UnaryArrowTransport PullbackConeComparison LaxCommaTransport LaxCommaCellComponent
   DirectedArrowEquality.
@@ -39,23 +39,6 @@ Local Definition coordinate_span_check W X u v' w d p :=
     (eqq (v 0) (v 1) (v 3) (v 4) (span (mH (v 0) (v 1)) (v 2) (v 3) (v 4) q (v 5)) (v 6))
     [W; X; u; v'; w; d; p].
 
-Local Definition restore_arrow_source W X a b a' b' p q p' q' old new h hp hq :=
-  let v := var in
-  let D := [star; star; maps [v 0] (v 1); maps [v 0] (v 1);
-    maps [v 0] (v 1); maps [v 0] (v 1); eqm (v 0) (v 1) (v 2) (v 4);
-    eqm (v 0) (v 1) (v 3) (v 5); eqm (v 0) (v 1) (v 2) (v 4);
-    eqm (v 0) (v 1) (v 3) (v 5);
-    unary_arrow 0 (v 0) (v 1) (v 2) (v 3);
-    unary_arrow 0 (v 0) (v 1) (v 4) (v 5);
-    unary_arrow_eq 0 (v 0) (v 1) (v 4) (v 5)
-      (move_unary_arrow 0 (v 0) (v 1) (v 2) (v 3) (v 4) (v 5)
-        (reverse_map_equality (v 0) (v 1) (v 2) (v 4) (v 6))
-        (reverse_map_equality (v 0) (v 1) (v 3) (v 5) (v 7)) (v 10)) (v 11);
-    eqq (v 0) (v 1) (v 2) (v 4) (v 8) (v 6); eqq (v 0) (v 1) (v 3) (v 5) (v 9) (v 7)] in
-  gencoh D (unary_arrow_eq 0 (v 0) (v 1) (v 2) (v 3)
-    (move_unary_arrow 0 (v 0) (v 1) (v 4) (v 5) (v 2) (v 3) (v 8) (v 9) (v 11)) (v 10))
-    [W; X; a; b; a'; b'; p; q; p'; q'; old; new; h; hp; hq].
-
 Definition transport_source_comma_morphism (E X p S_ a b r W h : tm) : list tm :=
   let P := gen (pull_sg E S_ X p b) in
   let M := P 0 in let e := P 1 in let d := P 2 in
@@ -69,7 +52,7 @@ Definition transport_source_comma_morphism (E X p S_ a b r W h : tm) : list tm :
   let q := thenm N W S_ d' h in
   let k := pullback_source_map E S_ X p b W h in
   let eb := pullback_source_total_comparison E S_ X p b W h in
-  let '(bZ, bX, path) := transport_source_arrow_path E X p S_ a b r W h in
+  let '(bZ, bX, path) := transport_source_arrow_path Cart Before E X p S_ a b r W h in
   let D1 := part_at J σ 1 in let D2 := part_at J σ 2 in
   let c1 := carried_ D1 [k; M] in let d1 := drop_ D1 [k; M] in
   let i := PullbackConeComparison.projection_to_morphism N E e' c1 (thenm N M E k e) d1 eb in
@@ -83,7 +66,7 @@ Definition transport_source_comma_morphism (E X p S_ a b r W h : tm) : list tm :
   let phi := hd (var 0) (full_star_comma_point Cart Before E X p S_ b a r) in
   let phi' := hd (var 0) σ in
   let old := term (pre N k (Cel (view (unary_arrow 0 M X a0 z)) phi)) in
-  let lower := restore_arrow_source N X
+  let lower := restore_directed_source 0 N X
     (thenm N M X k a0) (thenm N M X k z) a1 z' bX bZ R L old phi' path hx hz in
   let moved := lax_comma_moved_arrow Cart Before E X p N e' a1 phi' M e a0 k i j in
   let carried := carried_ (part_at J σ 3) [j; i; k; a0; e; M] in

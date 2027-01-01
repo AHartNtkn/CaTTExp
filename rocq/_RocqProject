@@ -1039,6 +1039,8 @@ Derived/ChiReverseLeftWhiskeredReturn.v
 Derived/FamilyChiReverseLeftWhiskeredReturn.v
 Derived/ChiReverseForwardWhisker.v
 Derived/FamilyChiReverseForwardWhisker.v
+Derived/ChiReverseRightPosted.v
+Derived/FamilyChiReverseRightPosted.v
 Derived/ChiProjectionCancel.v
 Derived/FamilyChiReverseFirstProjection.v
 Derived/ChiRightEquationTransport.v

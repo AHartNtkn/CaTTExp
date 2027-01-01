@@ -1008,6 +1008,8 @@ Derived/FamilyChiFirstTriangle.v
 Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v
 Derived/FamilyChiReverseSecondProjection.v
+Derived/ChiLeftRestrictionCoordinateNaturality.v
+Derived/FamilyChiReverseLeftCoordinate.v
 Derived/FamilyChiReverseRightPaths.v
 Derived/ChiProjectionCancel.v
 Derived/FamilyChiReverseFirstProjection.v

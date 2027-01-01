@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
   LiftArrowTransformEquations PullbackLiftTotalArrow PullbackSquarePastingLaws EqualityTelescopeFormation LaxCommaProjectionTransport Presupposition ResultTypeFormation RunSound
   SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightPrecomposeDirected.
+From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiRestrictionEquation ChiRightPrecomposeDirected.
 Import ListNotations.
 (* Prefer the local comparison definitions when checking the instantiated template. *)
 Local Strategy 1000 [thenm postc glue].

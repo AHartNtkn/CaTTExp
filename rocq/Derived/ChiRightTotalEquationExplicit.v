@@ -6,7 +6,7 @@ From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution PasteSubstitut
   ProductProjectionTyping PullbackConeCenterComputation PullbackEndpointProjectionPasting
   PullbackLiftTotalArrow ResultTypeFormation RunSound SphereBridgeTyping SubstitutionJudgment TermFormation
   UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport
+From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport
   ChiRightTotalRebase ChiRightTotalRebaseUnit ChiRestrictionTermSubstitution.
 Import ListNotations.
 (* Prefer unfolding the local cone formulas over their shared pasting and transport operations. *)

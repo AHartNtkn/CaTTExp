@@ -3,7 +3,7 @@ From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FibrationUnaryWhiskering LaxCommaProjectionTransport LiftArrowTransformEquations
   ProductProjectionTyping PullbackEndpointProjectionPasting PullbackLiftTotalArrow SphereBridgeTyping UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn ChiRestrictionEquation
+From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiRestrictionEquation
   ChiRightConeRebase ChiRightEquationNormalizationStep ChiRightNormalizationReadout.
 (* Prefer unfolding the local transport formulas over the common pasting. *)
 Local Strategy 1000 [thenm postc glue].

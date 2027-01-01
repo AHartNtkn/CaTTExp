@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import CheckedSignaturePrefixes ConeSubstitution JudgmentPresentations
-  MorphismTelescopeFormation OrdinaryLastLiftFormation RuleWidths SignatureScope SubstitutionJudgment.
+  MorphismTelescopeFormation RuleWidths SignatureScope SubstitutionJudgment.
 Import ListNotations.
 
 Theorem last_morphism_upper_argument Sigma Gamma es (source target tail : list tm) top n {m base} :

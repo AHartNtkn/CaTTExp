@@ -1,11 +1,432 @@
-(* The reverse-then-forward χ composite has the original left projection. *)
-From Stdlib Require Import Lia.
+From CaTTExp.Kernel Require Judgments.
+From CaTTExp.Facts Require CompleteSubstitution MorphismTelescopeFormation FibrationSubstitution
+  ConeSubstitution SelfPullSubstitution LiftRenaming SourceSubstitution Substitution JudgmentPresentations
+  SubstitutionJudgment TermFormation ConePartsSubstitution CylinderEvaluationPostcomposition
+  FibrationCommaFormation PasteSubstitution PullConeSubstitution PullbackConeBaseNaturality
+  PullbackEndpointProjectionPasting SignatureOverCellPartsSubstitution SelfPullDataSubstitution.
+From CaTTExp.Derived Require ChiCommaEndomorphism OrdinaryContractionFrameComputation ChiCommaProjectionTerm
+  ChiCommaProjectionMotive.
+From Stdlib Require Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping FamilyPullbackCommaTyping FibrationCommaFormation FibrationPremiseTyping
-  FibrationUnaryWhiskering LiftCarrierFormation ProductProjectionTyping PullbackLiftTotalArrow ResultTypeFormation
-  SelfPullCellCoherences SelfPullSupportingCoherences TermFormation UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiCommaProjectionCompatibility ChiCommaMorphismEndpoints ChiCommaReturn ChiForwardNaturality ChiLeftInverse ChiLeftRestriction ChiLeftRestrictionNaturality ChiRestrictionEquation ChiReverseLeftArrow ChiRightKNormalization FamilyChiTriangleCoordinates FibrationCommaTyping.
-From CaTTExp.Derived Require Import ChiCommaProjectionTerm FamilyChiRestrictionCones FamilyChiTriangleArrows.
+From CaTTExp.Checker Require Import Check.
+From CaTTExp.Facts Require Import RunSound CompleteSubstitution FibrationSubstitution JudgmentPresentations
+  LiftRenaming PlacesAmbientSyntax Presupposition RecordedSignatureSyntax SignatureContractionSubstitution
+  SignatureContextSubstitution SubstitutionInduction SubstitutionJudgment TermFormation
+  ContractionReflexivityTyping CylinderEvaluationPostcomposition DirectedArrowEquality
+  DirectedEndpointTransportLaws LaxCommaProjectionTransport ProductProjectionTyping
+  PullbackEndpointProjectionPasting PullbackLiftTotalArrow PullbackSquarePastingLaws ResultTypeFormation
+  UnaryArrowTransport UnaryMapEquations FamilyPullbackCommaTyping FibrationCommaFormation
+  FibrationPremiseTyping FibrationUnaryWhiskering LiftCarrierFormation SelfPullCellCoherences
+  SelfPullSupportingCoherences.
+From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaProjectionMotive ChiConeStructures
+  ChiCommaProjectionFormalFrame ChiCommaReturn ChiCommaProjectionTerm ChiTriangleTransportCancellation
+  ChiCommaMorphismEndpoints ChiForwardNaturality ChiLeftInverse ChiLeftRestriction
+  ChiLeftRestrictionNaturality ChiRestrictionEquation ChiRightKNormalization FamilyChiTriangleCoordinates
+  FibrationCommaTyping FamilyChiRestrictionCones FamilyChiTriangleArrows.
+From Stdlib Require Import Lia.
+
+Module ChiCommaProjectionShift.
+(* Ambient substitutions commute with the framed comma comparison. *)
+Import Judgments.
+Import CompleteSubstitution MorphismTelescopeFormation FibrationSubstitution ConeSubstitution SelfPullSubstitution LiftRenaming SourceSubstitution Substitution.
+Import ChiCommaEndomorphism OrdinaryContractionFrameComputation.
+Import ChiCommaProjectionTerm.
+Import ChiCommaProjectionPoint.
+Import ListNotations.
+
+Local Lemma shifted_term f t :
+  sub (up_sub 4 f) (sub (shift_variables 4) t) =
+  sub (shift_variables 4) (sub f t).
+Proof.
+  transitivity (sub (fun i => wk 4 (f i)) t).
+  - apply sub_tm_comp. intro i. unfold shift_variables. apply up_sub_shift.
+  - symmetry. apply sub_tm_comp. intro i. symmetry. apply wk_as_sub.
+Qed.
+
+Local Lemma shifted_type f C :
+  sub_ty (up_sub 4 (up_sub 4 f)) (sub_ty (up_sub 4 (shift_variables 4)) C) =
+  sub_ty (up_sub 4 (shift_variables 4)) (sub_ty (up_sub 4 f) C).
+Proof.
+  transitivity (sub_ty (up_sub 4 (fun i => wk 4 (f i))) C).
+  - apply sub_ty_comp, up_sub_comp. intro i. unfold shift_variables. apply up_sub_shift.
+  - symmetry. apply sub_ty_comp, up_sub_comp. intro i. symmetry. apply wk_as_sub.
+Qed.
+
+Lemma comma_comparison_frame_substitution f variance side V E a W u y g :
+  sub (up_sub 4 f) (ChiCommaProjectionPoint.comma_comparison_in_frame variance side V E a W u y g) =
+  ChiCommaProjectionPoint.comma_comparison_in_frame variance side
+    (sub f V) (sub f E) (sub f a) (sub f W) (sub f u) (sub f y) (sub f g).
+Proof.
+  unfold ChiCommaProjectionPoint.comma_comparison_in_frame, ordinary_contraction_in_frame.
+  assert (width : forall V E a W u y g, tel_size (eLift (comma_sg variance side V E a) [g;y;u;W]) = 4).
+  { destruct variance, side; reflexivity. }
+  rewrite !width.
+  cbn [sub tr_tm tr_motive sub_motive].
+  unfold ChiCommaProjectionPoint.C, ChiCommaProjectionPoint.p, ChiCommaEndomorphism.motive.
+  rewrite shifted_type, shifted_term.
+  cbn [sub_tel tr_tel].
+  repeat rewrite comma_sig_substitution.
+  repeat rewrite shifted_term.
+  unfold ChiCommaEndomorphism.U, ChiCommaEndomorphism.center.
+  unfold ChiCommaEndomorphism.J, ChiCommaEndomorphism.args.
+  rewrite subst_eqT, subst_reflT.
+  change (wk_ty 4 (mapT W (gen (comma_sg variance side V E a) 0)))
+    with (mapT (wk 4 W) (wk 4 (gen (comma_sg variance side V E a) 0))).
+  rewrite !SelfPullSubstitution.subst_mapT.
+  repeat rewrite sub_wk_ambient.
+  cbn [sub tr_tm sub_ty tr_ty map].
+  repeat rewrite comma_sig_substitution.
+  repeat rewrite shifted_term.
+  reflexivity.
+Qed.
+End ChiCommaProjectionShift.
+
+Module ChiCommaProjectionMotiveAmbient.
+(* Substitution and contraction for the first-coordinate compatibility motive. *)
+Import Judgments.
+Import Lia.
+Import JudgmentPresentations SubstitutionJudgment TermFormation ConeSubstitution ConePartsSubstitution CylinderEvaluationPostcomposition FibrationSubstitution FibrationCommaFormation MorphismTelescopeFormation PasteSubstitution PullConeSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting SignatureOverCellPartsSubstitution SelfPullDataSubstitution.
+Import ChiCommaEndomorphism ChiCommaProjectionMotive.
+Import ChiCommaProjectionTerm.
+Import ChiCommaProjectionPoint ChiCommaProjectionShift.
+Import ListNotations.
+Lemma comma_projection_motive_substitution f variance side V E a W u y g :
+  sub_ty (up_sub 4 f) (comma_projection_motive variance side V E a W u y g) =
+  comma_projection_motive variance side
+    (sub f V) (sub f E) (sub f a) (sub f W) (sub f u) (sub f y) (sub f g).
+Proof.
+  set (F := up_sub 4 f).
+  assert (shift : forall t, sub F (wk 4 t) = wk 4 (sub f t)).
+  { intro t. unfold F. apply SourceSubstitution.sub_wk_ambient. }
+  pose proof (PullConeSubstitution.part_at_carrier_cone_substitution F
+    (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g;y;u;W]) 1
+    (SignatureOverCellPartsSubstitution.comma_signature_carrier_cone variance side (wk 4 V) (wk 4 E) (wk 4 a))) as part.
+  rewrite comma_sig_substitution, !shift in part.
+  cbn [sub_args map] in part. rewrite !shift in part.
+  specialize (part ltac:(destruct variance, side; cbn; lia) ltac:(destruct variance, side; cbn; lia)).
+  unfold comma_projection_motive. cbv zeta.
+  fold F.
+  rewrite subst_eqq.
+  unfold cylinder_endpoint_chain, span.
+  rewrite !subst_glue, !subst_mH.
+  cbn [sub_args map].
+  rewrite !subst_glue, !subst_mH.
+  cbn [sub_args map].
+  rewrite (carried_substitution _ _ _ part), (drop_substitution _ _ _ part).
+  cbn [sub_args map].
+  unfold PullbackEndpointProjectionPasting.post_path.
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_thenm.
+  pose proof (comma_comparison_frame_substitution f variance side V E a W u y g) as compared.
+  fold F in compared.
+  rewrite compared.
+  rewrite !shift.
+  rewrite !subst_thenm.
+  cbn [sub tr_tm map].
+  rewrite !comma_sig_substitution.
+  rewrite FibrationCommaFormation.first_beta_substitution by reflexivity.
+  reflexivity.
+Qed.
+End ChiCommaProjectionMotiveAmbient.
+
+Section ChiCommaProjectionFrameProofs.
+(* Transport formal frame formation to an arbitrary ambient context. *)
+Import ChiCommaProjectionMotiveAmbient.
+Import ListNotations.
+Local Abbreviation v := var.
+Local Lemma context_instance variance side V E a W u y g :
+  sub_ctx (at_ [g;y;u;W;a;E;V])
+    (comma_morphism_context variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)) =
+  comma_morphism_context variance side V E a W u y g.
+Proof.
+  set (J := comma_sg variance side (v 6) (v 5) (v 4)).
+  set (f := at_ [g;y;u;W;a;E;V]).
+  assert (ops : operation_entries (entries J)) by
+    exact (identity_chi_left_operations variance side (v 5) (v 6) (v 4)).
+  pose proof (Logic.proj2 (Logic.proj2 (Logic.proj2 (RecordedSignatureSyntax.operation_entry_properties [] _ ops)))) as placed.
+  assert (direction : Sg Last (entries J) = J) by (destruct variance, side; reflexivity).
+  assert (width : total entry_size (entries J) = 4) by (destruct variance, side; reflexivity).
+  change (sub_ctx f (mor_ctx (Sg Last (entries J))
+    [v 0;v 1;v 2;v 3] (gens J) (one_mor Last (entries J) [v 0;v 1;v 2;v 3])) = comma_morphism_context variance side V E a W u y g).
+  rewrite (lift_mor_context_placed_substitution f AnySignature Last (entries J) _ _ placed)
+    by (rewrite width; reflexivity).
+  rewrite direction, LiftRenaming.gens_substitution.
+  assert (rows : substitute_entries f (entries J) = entries (sub_sg f J)).
+  { symmetry. apply substitute_entries_direction. }
+  rewrite rows. unfold J. rewrite comma_sig_substitution.
+  reflexivity.
+Qed.
+
+Local Lemma comma_parameters_arguments Sigma Gamma variance side V E a W u y g :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma V star) ->
+  derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT V E)) ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma u (mapT W V)) ->
+  derivable Sigma (j_tm Gamma y (mapT W E)) ->
+  derivable Sigma (j_tm Gamma g (arrv variance side W E (thenm W V E u a) y)) ->
+  derivable Sigma (j_sub Gamma [g;y;u;W;a;E;V] (tel_ctx (ChiCommaProjectionFormalFrame.parameters variance side))).
+Proof.
+  intros registry V_type E_type a_type W_type u_type y_type g_type.
+  set (D := tel_ctx (ChiCommaProjectionFormalFrame.parameters variance side)).
+  set (args := [g;y;u;W;a;E;V]).
+  assert (source : derivable Sigma (j_ctx D)).
+  { change Sigma with ([] ++ Sigma). apply derivable_registry_extension. apply ChiCommaProjectionFormalFrame.parameters_formed. }
+  apply substitution_iff. split; [exact source|].
+    unfold D, args. repeat (apply arguments_ext_iff; split); try assumption.
+    - apply arguments_empty_iff. exact (term_context _ _ _ _ V_type).
+    - destruct variance, side; exact g_type.
+Qed.
+
+Local Lemma transfer_frame_type Sigma D Gamma F F' args C C' :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty (F ++ D) C) ->
+  derivable Sigma (j_sub Gamma args D) ->
+  sub_ctx (at_ args) F = F' ->
+  sub_ty (up_sub (length F) (at_ args)) C = C' ->
+  derivable Sigma (j_ty (F' ++ Gamma) C').
+Proof.
+  intros registry formed input context_image type_image.
+  pose proof (derivable_substitution_aligned Sigma registry _ formed D Gamma F (at_ args)
+    eq_refl (complete_substitution_action Sigma D Gamma args input)) as image.
+  change (derivable Sigma (j_ty (sub_ctx (at_ args) F ++ Gamma)
+    (sub_ty (up_sub (length F) (at_ args)) C))) in image.
+  now rewrite context_image, type_image in image.
+Qed.
+
+Theorem comma_projection_motive_formed Sigma Gamma variance side V E a W u y g :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma V star) ->
+  derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT V E)) ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma u (mapT W V)) ->
+  derivable Sigma (j_tm Gamma y (mapT W E)) ->
+  derivable Sigma (j_tm Gamma g (arrv variance side W E (thenm W V E u a) y)) ->
+  derivable Sigma (j_ty (comma_morphism_context variance side V E a W u y g ++ Gamma)
+    (comma_projection_motive variance side V E a W u y g)).
+Proof.
+  intros registry V_type E_type a_type W_type u_type y_type g_type.
+  set (D := tel_ctx (ChiCommaProjectionFormalFrame.parameters variance side)).
+  set (F := comma_morphism_context variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
+  set (args := [g;y;u;W;a;E;V]).
+  eapply (transfer_frame_type Sigma D Gamma F _ args (ChiCommaProjectionFormalFrame.template variance side)).
+  - exact registry.
+  - change Sigma with ([] ++ Sigma). apply derivable_registry_extension. apply comma_projection_frame_formed.
+  - exact (comma_parameters_arguments Sigma Gamma variance side V E a W u y g registry
+      V_type E_type a_type W_type u_type y_type g_type).
+  - apply context_instance.
+  - assert (width : length F = 4) by (destruct variance, side; reflexivity).
+    rewrite width. unfold ChiCommaProjectionFormalFrame.template.
+    rewrite comma_projection_motive_substitution. reflexivity.
+Qed.
+End ChiCommaProjectionFrameProofs.
+
+Section ChiCommaProjectionCompatibilityProofs.
+(* Project the comparison with a supplied comma morphism to its first component. *)
+Import ChiCommaProjectionPoint ChiCommaProjectionReadout.
+Import ListNotations.
+(* Prefer unfolding local formulas when checking the specialized comparison. *)
+Local Strategy 1000 [thenm].
+
+Section Compatibility.
+Context (variance : sign) (side : side) (V E a W u y g k beta_first beta_second directed : tm).
+Local Abbreviation J := (comma_sg variance side V E a).
+Local Abbreviation U := (gen J 0).
+Local Abbreviation target := (thenm W U V k (gen J 1)).
+Local Abbreviation first := (ChiCommaReturn.first variance side V E a W u y g k beta_first).
+Local Abbreviation second := (ChiCommaReturn.second variance side V E a W u y g k beta_first beta_second).
+Local Abbreviation entry := (ChiCommaReturn.morphism_entry variance side V E a W u y g k beta_first beta_second directed).
+Local Abbreviation fields := [entry;second;first;k].
+Local Definition comparison :=
+  comma_projection_contraction variance side V E a W u y g fields.
+Definition chi_comma_first_projection :=
+  comma_first_projection_readout variance side V E a W u y g k beta_first beta_second directed comparison.
+
+Theorem chi_comma_first_projection_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT V E)) -> derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma u (mapT W V)) -> derivable Sigma (j_tm Gamma y (mapT W E)) ->
+  derivable Sigma (j_tm Gamma g (arrv variance side W E (thenm W V E u a) y)) ->
+  derivable Sigma (j_tm Gamma k (mapT W U)) ->
+  derivable Sigma (j_tm Gamma beta_first (eqm W V target u)) ->
+  derivable Sigma (j_tm Gamma beta_second (eqm W E (thenm W U E k (gen J 2)) y)) ->
+  derivable Sigma (j_tm Gamma directed (ChiCommaReturn.directed_cone_type variance side V E a W u y g k beta_first beta_second)) ->
+  derivable Sigma (j_tm Gamma chi_comma_first_projection
+    (comma_first_projection_type variance side V E a W u y g k beta_first beta_second directed)).
+Proof.
+  intros registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type.
+  destruct (ChiCommaReturn.chi_comma_fields_typed variance side V E a W u y g k beta_first beta_second directed
+    Sigma Gamma registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type)
+    as (first_type & second_type & entry_type).
+  pose proof (chi_comma_morphism_arguments_typed variance side V E a W u y g Sigma Gamma
+    k first second entry registry V_type E_type a_type k_type first_type second_type entry_type) as typed_fields.
+  pose proof (chi_comma_cone_comparison_typed variance side V E a W u y g Sigma Gamma
+    fields registry V_type E_type a_type W_type u_type y_type g_type typed_fields) as compare_type.
+  pose proof (comma_projection_motive_formed Sigma Gamma variance side V E a W u y g
+    registry V_type E_type a_type W_type u_type y_type g_type) as motive_type.
+  pose proof (comma_projection_point_typed variance side V E a W u y g Sigma Gamma
+    fields registry V_type E_type a_type W_type u_type y_type g_type typed_fields) as point_type.
+  pose proof (comma_projection_contraction_typed variance side V E a W u y g Sigma Gamma fields
+    compare_type motive_type point_type) as compat_type.
+  exact (comma_first_projection_readout_typed variance side V E a W u y g k beta_first beta_second directed
+    Sigma Gamma comparison registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type compare_type compat_type).
+Qed.
+End Compatibility.
+End ChiCommaProjectionCompatibilityProofs.
+
+Section ChiReverseLeftArrowProofs.
+(* Transport the reverse input to the original left cone. *)
+Import ListNotations.
+Local Abbreviation v := var.
+Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.
+Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
+
+Section SourcePaths.
+Context (W T E a u t rs ns coord reassoc nest : tm).
+Local Definition left := thenm W T E u a.
+Local Definition right := thenm W T E t a.
+Local Definition reverse_source :=
+  cylinder_endpoint_chain W E rs right ns
+    (unary_map_span W E left rs right reassoc (post W T E a u t coord)) nest.
+Local Definition point_source :=
+  cylinder_endpoint_chain W E left right ns
+    (reverse_map_equality W E right left (post W T E a t u (reverse_map_equality W T u t coord))) nest.
+Local Definition source_type :=
+  eqq W E left ns (cylinder_endpoint_chain W E left rs ns reassoc reverse_source) point_source.
+End SourcePaths.
+
+Local Definition parameters :=
+  [star; star; star; mapT (v 1) (v 2); mapT (v 0) (v 1); mapT (v 0) (v 1);
+   mapT (v 0) (v 2); mapT (v 0) (v 2); eqm (v 0) (v 1) (v 4) (v 5);
+   eqm (v 0) (v 2) (thenm (v 0) (v 1) (v 2) (v 4) (v 3)) (v 6);
+   eqm (v 0) (v 2) (thenm (v 0) (v 1) (v 2) (v 5) (v 3)) (v 7)].
+Local Definition source_comparison W T E a u t rs ns coord reassoc nest :=
+  gencoh parameters (source_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10))
+    [W; T; E; a; u; t; rs; ns; coord; reassoc; nest].
+
+Local Lemma source_comparison_typed Sigma Gamma W T E a u t rs ns coord reassoc nest :
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT T E)) -> derivable Sigma (j_tm Gamma u (mapT W T)) ->
+  derivable Sigma (j_tm Gamma t (mapT W T)) -> derivable Sigma (j_tm Gamma rs (mapT W E)) ->
+  derivable Sigma (j_tm Gamma ns (mapT W E)) -> derivable Sigma (j_tm Gamma coord (eqm W T u t)) ->
+  derivable Sigma (j_tm Gamma reassoc (eqm W E (left W T E a u) rs)) ->
+  derivable Sigma (j_tm Gamma nest (eqm W E (right W T E a t) ns)) ->
+  derivable Sigma (j_tm Gamma (source_comparison W T E a u t rs ns coord reassoc nest)
+    (source_type W T E a u t rs ns coord reassoc nest)).
+Proof.
+  intros W_type T_type E_type a_type u_type t_type rs_type ns_type coord_type reassoc_type nest_type.
+  set (D := tel_ctx parameters).
+  set (C := source_type (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
+  set (args := [nest; reassoc; coord; ns; rs; t; u; a; E; T; W]).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
+  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 64 42).
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - repeat (apply arguments_ext_iff; split; [|assumption]).
+    apply arguments_empty_iff. exact (term_context _ _ _ _ W_type).
+Qed.
+
+Local Definition target_type W E z :=
+  let r := reflT (mapT W E) z in
+  eqq W E z z (cylinder_endpoint_chain W E z z z r r) (reverse_map_equality W E z z r).
+Local Definition target_comparison W E z :=
+  gencoh [star; star; mapT (v 0) (v 1)] (target_type (v 0) (v 1) (v 2)) [W; E; z].
+Local Lemma target_comparison_typed Sigma Gamma W E z :
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma z (mapT W E)) ->
+  derivable Sigma (j_tm Gamma (target_comparison W E z) (target_type W E z)).
+Proof.
+  intros W_type E_type z_type.
+  set (D := tel_ctx [star; star; mapT (v 0) (v 1)]).
+  set (C := target_type (v 2) (v 1) (v 0)).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C [z; E; W]) (C[^ [z; E; W]]))) <: result)
+  end.
+  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C [z; E; W] 38 26).
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - repeat (apply arguments_ext_iff; split; [|assumption]).
+    apply arguments_empty_iff. exact (term_context _ _ _ _ W_type).
+Qed.
+
+Section Arrow.
+Context (variance : sign) (side : side) (W T E a u t rs ns z coord reassoc nest w : tm).
+Local Definition src := left W T E a u.
+Local Definition chireverseleftarrow_first := reverse_source W T E a u t rs ns coord reassoc nest.
+Local Definition point := point_source W T E a u t ns coord nest.
+Local Definition r := reflT (mapT W E) z.
+Local Definition reversed_r := reverse_map_equality W E z z r.
+Local Definition partial := move variance side W E ns z rs z chireverseleftarrow_first r w.
+Local Definition restored := move variance side W E rs z src z reassoc r partial.
+Local Definition combined_source := cylinder_endpoint_chain W E src rs ns reassoc chireverseleftarrow_first.
+Local Definition combined_target := cylinder_endpoint_chain W E z z z r r.
+Local Definition joined := move variance side W E ns z src z combined_source combined_target w.
+Local Definition direct := move variance side W E ns z src z point reversed_r w.
+Local Definition regrouped := ChiTriangleTransportCancellation.pair_transport variance side W E
+  ns z rs z src z chireverseleftarrow_first r reassoc r w.
+Local Definition replaced := directed_endpoint_transport_congruence variance side W E ns z src z
+  combined_source combined_target point reversed_r w w
+  (source_comparison W T E a u t rs ns coord reassoc nest) (target_comparison W E z) (reflT (arrv variance side W E ns z) w).
+Definition chi_reverse_left_arrow :=
+  LaxCommaProjectionTransport.chain variance side W E src z restored direct restored
+    (directed_arrow_equality_chain variance side W E src z restored joined direct regrouped replaced)
+    (reflT (arrv variance side W E src z) restored).
+
+Definition chi_reverse_left_arrow_type := eqT (arrv variance side W E src z) direct restored.
+
+Theorem chi_reverse_left_arrow_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT T E)) -> derivable Sigma (j_tm Gamma u (mapT W T)) ->
+  derivable Sigma (j_tm Gamma t (mapT W T)) -> derivable Sigma (j_tm Gamma rs (mapT W E)) ->
+  derivable Sigma (j_tm Gamma ns (mapT W E)) -> derivable Sigma (j_tm Gamma z (mapT W E)) ->
+  derivable Sigma (j_tm Gamma coord (eqm W T u t)) ->
+  derivable Sigma (j_tm Gamma reassoc (eqm W E src rs)) ->
+  derivable Sigma (j_tm Gamma nest (eqm W E (right W T E a t) ns)) ->
+  derivable Sigma (j_tm Gamma chireverseleftarrow_first (eqm W E rs ns)) ->
+  derivable Sigma (j_tm Gamma w (arrv variance side W E ns z)) ->
+  derivable Sigma (j_tm Gamma chi_reverse_left_arrow chi_reverse_left_arrow_type).
+Proof.
+  intros registry W_type T_type E_type a_type u_type t_type rs_type ns_type z_type
+    coord_type reassoc_type nest_type first_type w_type.
+  pose proof (thenm_typed Sigma Gamma W T E u a W_type T_type E_type u_type a_type) as src_type.
+  pose proof (unary_map_refl_typed Sigma Gamma W E z W_type E_type z_type) as refl_z.
+  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E ns z rs z chireverseleftarrow_first r w
+    W_type E_type ns_type z_type rs_type z_type first_type refl_z w_type) as partial_type.
+  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E rs z src z reassoc r partial
+    W_type E_type rs_type z_type src_type z_type reassoc_type refl_z partial_type) as restored_type.
+  pose proof (ChiTriangleTransportCancellation.pair_transport_typed Sigma Gamma variance side W E ns z rs z src z
+    chireverseleftarrow_first r reassoc r w registry W_type E_type restored_type) as grouped.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E src z
+    _ _ _ registry grouped) as (_ & joined_type).
+  pose proof (source_comparison_typed Sigma Gamma W T E a u t rs ns coord reassoc nest W_type T_type E_type
+    a_type u_type t_type rs_type ns_type coord_type reassoc_type nest_type) as source_eq.
+  pose proof (target_comparison_typed Sigma Gamma W E z W_type E_type z_type) as target_eq.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry source_eq)) as source_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ source_formed) as (_ & source1_type & source2_type & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry target_eq)) as target_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ target_formed) as (_ & target1_type & target2_type & _).
+  pose proof (directed_arrow_refl_typed Sigma Gamma variance side W E ns z w registry w_type) as w_refl.
+  pose proof (directed_endpoint_transport_congruence_typed Sigma Gamma variance side W E ns z src z _ _ _ _ w w _ _ _
+    W_type E_type ns_type z_type src_type z_type source1_type target1_type source2_type target2_type w_type w_type
+    source_eq target_eq w_refl) as normalized.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W E src z
+    _ _ _ registry normalized) as (_ & direct_type).
+  pose proof (directed_arrow_equality_chain_typed Sigma Gamma variance side W E src z _ _ _ _ _ registry W_type E_type
+    src_type z_type restored_type joined_type direct_type grouped normalized) as restore_comparison.
+  pose proof (directed_arrow_refl_typed Sigma Gamma variance side W E src z restored registry restored_type) as restored_refl.
+  exact (LaxCommaProjectionTransport.chain_typed Sigma Gamma variance side W E src z _ _ _ _ _
+    W_type E_type src_type z_type restored_type direct_type restored_type restore_comparison restored_refl).
+Qed.
+End Arrow.
+End ChiReverseLeftArrowProofs.
+
+Section FamilyChiReverseSecondProjectionProofs.
+(* The reverse-then-forward χ composite has the original left projection. *)
 Import ChiCommaProjectionReadout FamilyChiRestrictionCone FamilyChiRestrictionReverse FamilyChiTriangleArrow.
 Import ListNotations.
 
@@ -61,30 +482,30 @@ Local Opaque thenm assoc3 wh postc glue cone_beta.
 
 Local Lemma reverse_source_shape :
   FamilyChiRestrictionReverse.source_path variance side S X t G =
-    ChiReverseLeftArrow.first A T E a point_coordinate loc rs ns coord reassociate_source reassociate_old.
+    chireverseleftarrow_first A T E a point_coordinate loc rs ns coord reassociate_source reassociate_old.
 Proof.
   unfold FamilyChiRestrictionReverse.source_path, FamilyChiRestrictionReverse.start_path, FamilyChiRestrictionReverse.end_path,
-    FamilyChiRestrictionReverse.original_start, FamilyChiRestrictionReverse.through_T, ChiReverseLeftArrow.first,
-    ChiReverseLeftArrow.reverse_source, ChiReverseLeftArrow.right.
+    FamilyChiRestrictionReverse.original_start, FamilyChiRestrictionReverse.through_T, chireverseleftarrow_first,
+    reverse_source, right.
   reflexivity.
 Qed.
 
 Local Lemma reverse_arrow_shape :
-  w = ChiReverseLeftArrow.partial variance side A T E a point_coordinate loc rs ns z
+  w = partial variance side A T E a point_coordinate loc rs ns z
     coord reassociate_source reassociate_old w_d.
 Proof.
   unfold FamilyChiTriangleCoordinates.reverse_w, FamilyChiRestrictionReverse.restricted_arrow,
-    ChiReverseLeftArrow.partial, ChiReverseLeftArrow.r.
+    partial, r.
   now rewrite reverse_source_shape.
 Qed.
 
 Local Lemma restored_arrow_shape :
-  restored_arrow = ChiReverseLeftArrow.restored variance side A T E a point_coordinate loc rs ns z
+  restored_arrow = restored variance side A T E a point_coordinate loc rs ns z
     coord reassociate_source reassociate_old w_d.
 Proof.
   unfold restored_arrow, restrict_m, ChiRestrictionEquation.source, ChiRestrictionEquation.target,
     ChiRestrictionEquation.restrict, ChiRestrictionEquation.tt_, ChiRestrictionEquation.reassociate,
-    ChiReverseLeftArrow.restored, ChiReverseLeftArrow.src, ChiReverseLeftArrow.left, ChiReverseLeftArrow.r.
+    restored, src, left, r.
   now rewrite reverse_arrow_shape.
 Qed.
 
@@ -95,9 +516,9 @@ Proof.
   rewrite restored_arrow_shape.
   unfold chi_reverse_left_arrow_type, ChiCommaReturn.directed_cone_type, ChiCommaReturn.restricted_arrow,
     ChiCommaReturn.start, ChiCommaReturn.finish, ChiCommaReturn.new_source, ChiCommaReturn.source_of_generator,
-    ChiCommaReturn.new_target, ChiCommaReturn.old_source, chi_comma_source_back, ChiReverseLeftArrow.direct,
-    ChiReverseLeftArrow.src, ChiReverseLeftArrow.point, ChiReverseLeftArrow.reversed_r, ChiReverseLeftArrow.r,
-    ChiReverseLeftArrow.point_source, ChiReverseLeftArrow.left, ChiReverseLeftArrow.right.
+    ChiCommaReturn.new_target, ChiCommaReturn.old_source, chi_comma_source_back, direct,
+    src, point, reversed_r, r,
+    point_source, left, right.
   unfold beta_point, beta_total, FamilyChiTriangleCoordinates.reverse_z,
     FamilyChiRestrictionReverse.z, FamilyChiRestrictionReverse.t_T, FamilyChiRestrictionReverse.nested_start,
     FamilyChiRestrictionReverse.original_arrow, FamilyChiRestrictionReverse.L0, FamilyChiRestrictionReverse.d,
@@ -210,3 +631,4 @@ Proof.
   exact (Logic.proj1 (family_chi_reverse_projections_typed Sigma Gamma registry X_type S_type t_type family)).
 Qed.
 End SecondProjection.
+End FamilyChiReverseSecondProjectionProofs.

@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DirectedArrowEquality FibrationUnaryWhiskering JudgmentPresentations
   LaxCommaProjectionTransport LiftArrowTransformEquations LiftCarrierFormation ProductProjectionTyping
   PullbackLiftTotalArrow SelfPullSupportingCoherences TermFormation UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction ChiRestrictionBoundary
+From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction
   ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport ChiRightConeTyping ChiRightPrecomposeDirected ChiRightRestriction
   ChiRightRestrictionPoint ChiRightUnrestriction ChiSourceChange.
 From CaTTExp.Derived Require ChiRightConePrecomposition.

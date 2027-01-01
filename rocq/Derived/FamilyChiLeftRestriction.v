@@ -1,12 +1,534 @@
-(* Restriction of the left χ cone and of the right-cone fields at the pullback comma map. *)
-From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution FibrationUnaryWhiskering
+  NamedTermSubstitution PasteSubstitution Presupposition ProductProjectionTyping PullbackLiftTotalArrow
+  SelfPullDataSubstitution SelfPullSupportingCoherences SubstitutionJudgment TermFormation
+  UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations FibrationSubstitution JudgmentPresentations
+  LiftCarrierFormation RecordedSignatureSyntax RecordedSourceActions RenamingSound ResidualFormation
+  ResultTypeFormation RuleWidths SourceSubstitution TypedRenaming LiftRenaming FamilyPullbackCommaTyping
+  FamilyPullbackLifts FibrationCommaFormation ContractionReflexivityTyping CylinderEvaluationPostcomposition
+  FibrationPremiseTyping PullbackConeComparison PullbackEndpointProjectionPasting.
+From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiIdentityCancellation
+  ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLast ChiRightConeLiftEquality
+  ChiRightConeTopChange ChiRightPrefixTransportTyping ChiForwardNaturality ChiLeftRestriction
+  ChiRestrictionCoordinates ChiRestrictionTermSubstitution ChiRightCoordinate ChiRightConeTyping
+  ChiRightRestriction ChiRightRestrictionNaturality ChiRightRestrictionPoint ChiSourceChange
+  FibrationCommaTyping LastMapNaturality LastRelativeEquationAction LastRelativeMapEquations
+  LastRelativeMapNaturality ChiLeftInverse LastMapNaturalitySubstitution ChiPullbackSection
+  ChiCoordinateEdgePasting ChiCoordinateRouteCongruence ChiLeftCanonicalCoordinate ChiLeftCoordinates
+  ChiRightCoordinatePostcomposition RelativeMapPathEquations ChiRightCarrierProjections.
+From Stdlib Require Import List Lia.
+
+Section ChiRestrictionLastInstanceProofs.
+(* The last χ comparison on the two cones over a map of arrow domains. *)
 Import ListNotations.
-From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
-  ContractionReflexivityTyping CylinderEvaluationPostcomposition FibrationPremiseTyping FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation
-  ProductProjectionTyping PullbackConeComparison PullbackEndpointProjectionPasting ResidualFormation ResultTypeFormation UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiForwardNaturality ChiLeftInverse ChiLeftRestriction ChiPullbackSection ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionLastInstance ChiCoordinateEdgePasting ChiCoordinateRouteCongruence ChiForwardCoordinateNaturality ChiLeftCanonicalCoordinate ChiLeftCoordinates ChiRestrictionCoordinates ChiRightCoordinate ChiRightCoordinatePostcomposition ChiRightRestrictionCoordinateNaturality ChiRightRestriction ChiRightRestrictionNaturality ChiRightRestrictionPoint FibrationCommaTyping LastMapNaturality LastRelativeMapEquations RelativeMapPathEquations.
-From CaTTExp.Derived Require Import ChiRightCarrierProjections.
+Local Abbreviation v := var.
+
+Local Abbreviation prefix_comparison := ChiRestrictionEquation.chi_precompose_comparison.
+Local Abbreviation prefix_type := ChiRestrictionEquation.precompose_type.
+
+Section Restricted.
+Context (variance : sign) (side : side) (E X p T u u' a V h W t z w : tm).
+Local Abbreviation restricted := (fun f => thenm V T E h f).
+Local Abbreviation before := (fun f => thenm W V E t (restricted f)).
+Local Abbreviation composite := (thenm W V T t h).
+Local Abbreviation after := (fun f => thenm W T E composite f).
+Local Abbreviation path := (fun f => assoc3 W V T E t h f).
+Local Abbreviation end_path := (reflT (mapT W E) z).
+Local Abbreviation restricted_arrow := (pre_lift_cell variance side V T E h u u' a).
+Local Abbreviation double_prefix := (pre_lift_cell variance side W V E t (restricted u) (restricted u') restricted_arrow).
+Local Abbreviation single_prefix := (pre_lift_cell variance side W T E composite u u' a).
+Local Abbreviation prefix_path := (prefix_comparison variance side W V T E t h u u' a).
+
+Local Lemma prefix_type_shape :
+  prefix_type variance side W V T E t h u u' a =
+  moved_prefix_equality variance side W E (before u) (before u') (after u) (after u')
+    (path u) (path u') double_prefix single_prefix.
+Proof. unfold ChiRestrictionEquation.precompose_type. reflexivity. Qed.
+
+Definition chi_restriction_last_witness :=
+  last_cone_equation_comparison variance side W E X p (before u) (before u') z (after u) (after u') z
+    (path u) (path u') end_path double_prefix w single_prefix prefix_path.
+Definition right_restriction_last_comparison_type :=
+  last_cone_equation_type variance side W E X p (before u) (before u') z (after u) (after u') z
+    (path u) (path u') end_path double_prefix w single_prefix prefix_path.
+
+Local Definition restriction_last_image := ChiRestrictionBoundary.restricted_image variance side E X p T u u' a V h W t z w.
+Local Definition original_image := ChiRestrictionBoundary.original_image variance side E X p T u u' a V h W t z w.
+Definition restricted_right_m := restrict_m variance side E T u V h W t z (nth 2 restriction_last_image (v 0)).
+Definition restricted_right_k := restrict_k variance side E X p T u' V h W t z (nth 1 restriction_last_image (v 0)).
+Definition restricted_right_r := cone_comparison variance side E X p T u u' a V h W t z
+  (nth 2 restriction_last_image (v 0)) (nth 1 restriction_last_image (v 0)) (nth 0 restriction_last_image (v 0)).
+Definition original_right_m := nth 2 original_image (v 0).
+Definition original_right_k := nth 1 original_image (v 0).
+Definition original_right_r := nth 0 original_image (v 0).
+
+Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
+Local Abbreviation sequence := ChiRestrictionEquation.seq_.
+Local Definition original_pair := ChiRestrictionLast.composition variance side W E (before u') z
+  (after u) (after u') z (path u') end_path w single_prefix.
+Local Definition mapped_moved_out := ChiRestrictionLast.mapped_out' variance side W E X p (before u') z
+  (after u') z (path u') end_path w.
+Local Definition moved_pair := ChiRestrictionLast.moved_pair variance side W E (before u) (before u') z
+  (after u) z (path u) end_path double_prefix w.
+Local Definition moved_k := ChiRestrictionLast.mapped_moved_out variance side W E X p (before u') z
+  (after u') z (path u') end_path w.
+
+Local Lemma image_m_shape sign s0 E0 X0 p0 T0 f f' a0 W0 t0 z0 w0 :
+  nth 2 (chi_cone_arguments sign s0 E0 X0 p0 T0 f f' a0 W0 t0 z0 w0) (v 0) =
+  sequence sign s0 W0 E0 (thenm W0 T0 E0 t0 f) (thenm W0 T0 E0 t0 f') z0
+    (pre_lift_cell sign s0 W0 T0 E0 t0 f f' a0) w0.
+Proof.
+  pose (whisked := pre W0 t0 (celv sign s0 T0 E0 f f' a0)).
+  assert (shape : whisked = celv sign s0 W0 E0 (thenm W0 T0 E0 t0 f) (thenm W0 T0 E0 t0 f') (term whisked)).
+  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold whisked. destruct sign, s0; lazy; reflexivity. }
+  unfold chi_cone_arguments, sequence, ChiRestrictionEquation.seq_, pre_lift_cell. cbn [nth].
+  fold whisked. now rewrite <- shape.
+Qed.
+
+Local Lemma original_m_shape : original_right_m = original_pair.
+Proof.
+  unfold original_right_m, original_image, ChiRestrictionBoundary.original_image, original_pair, ChiRestrictionLast.composition, ChiRestrictionLast.moved_out,
+    ChiRestrictionBoundary.moved_outgoing, restrict_m. now rewrite image_m_shape.
+Qed.
+Local Lemma original_k_shape : original_right_k = mapped_moved_out.
+Proof. unfold original_right_k, original_image, ChiRestrictionBoundary.original_image, mapped_moved_out, ChiRestrictionLast.mapped_out', ChiRestrictionLast.moved_out,
+    ChiRestrictionBoundary.moved_outgoing, restrict_m. reflexivity. Qed.
+Local Lemma restricted_m_shape : restricted_right_m = moved_pair.
+Proof. unfold restricted_right_m, restriction_last_image, ChiRestrictionBoundary.restricted_image, moved_pair, ChiRestrictionLast.moved_pair, restrict_m. now rewrite image_m_shape. Qed.
+Local Lemma restricted_k_shape : restricted_right_k = moved_k.
+Proof. unfold restricted_right_k, restriction_last_image, ChiRestrictionBoundary.restricted_image, moved_k, ChiRestrictionLast.mapped_moved_out,
+    ChiRestrictionLast.mapped_out, ChiRestrictionLast.mr, ChiRestrictionLast.mc,
+    ChiRestrictionLast.path, ChiRestrictionLast.on, restrict_k. reflexivity. Qed.
+
+Local Lemma comparison_with_posted_prefix s0 s1 E0 X0 p0 T0 f f' a0 W0 t0 z0 m0 k0 :
+  let a1 := thenm W0 T0 E0 t0 f in let b1 := thenm W0 T0 E0 t0 f' in
+  let prefix := post_lift_cell s0 s1 W0 E0 X0 a1 b1 (pre_lift_cell s0 s1 W0 T0 E0 t0 f f' a0) p0 in
+  right_cone_comparison_type s0 s1 E0 X0 p0 T0 f f' a0 W0 t0 z0 m0 k0 =
+  ChiRightConeRebase.right_cone_equation s0 s1 W0 E0 X0 p0 a1 b1 z0 prefix m0 k0.
+Proof.
+  cbv zeta. rewrite ChiRightConeTopChange.right_cone_comparison_shape.
+  unfold ChiRightConeRebase.right_cone_equation, ChiRightConeRebase.image, ChiRightConeRebase.composite,
+    ChiRightConeRebase.on, ChiRightConeRebase.prefix_compose, sequence, ChiRestrictionEquation.seq_,
+    pre_lift_cell, post_lift_cell.
+  pose (j := pre W0 t0 (celv s0 s1 T0 E0 f f' a0)).
+  assert (pre_shape : j = celv s0 s1 W0 E0 (thenm W0 T0 E0 t0 f) (thenm W0 T0 E0 t0 f') (term j)).
+  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold j. destruct s0, s1; lazy; reflexivity. }
+  fold j. rewrite <- pre_shape.
+  pose (q := postc j X0 p0).
+  assert (post_shape : q = celv s0 s1 W0 X0 (thenm W0 E0 X0 (thenm W0 T0 E0 t0 f) p0)
+    (thenm W0 E0 X0 (thenm W0 T0 E0 t0 f') p0) (term q)).
+  { unfold celv at 1. apply ChiIdentityCancellation.cel_of_hom. unfold q. rewrite pre_shape at 1.
+    apply ChiIdentityCancellation.post_arrv_hom. }
+  fold q. now rewrite <- post_shape.
+Qed.
+
+Local Lemma restricted_r_shape : restricted_right_r =
+  ChiRestrictionLast.mapped_comparison variance side W E X p (before u) (before u') z (after u) (after u') z
+    (path u) (path u') end_path double_prefix w single_prefix prefix_path.
+Proof.
+  unfold restricted_right_r, restriction_last_image, ChiRestrictionBoundary.restricted_image.
+  rewrite image_m_shape. unfold ChiRestrictionLast.mapped_comparison, ChiRestrictionLast.mapped_out,
+    ChiRestrictionLast.seq_, ChiRestrictionLast.post, cone_comparison.
+  reflexivity.
+Qed.
+
+Lemma right_restriction_last_comparison_shape :
+  right_restriction_last_comparison_type =
+  eqT (right_cone_comparison_type variance side E X p T u u' a W composite z original_right_m original_right_k)
+    (right_cone_rebase variance side E X p T u u' a W composite z
+      restricted_right_m original_right_m restricted_right_k original_right_k restricted_right_r
+      (chi_restriction_m_witness variance side E X p T u u' a V h W t z w)
+      (chi_restriction_k_witness variance side E X p T u u' a V h W t z w)) original_right_r.
+Proof.
+  unfold right_restriction_last_comparison_type, last_cone_equation_type.
+  rewrite original_m_shape, original_k_shape, restricted_m_shape, restricted_k_shape.
+  rewrite comparison_with_posted_prefix.
+  refine (f_equal3 eqT _ _ _).
+  - unfold ChiRestrictionLast.mapped_prefix', original_pair, mapped_moved_out, ChiRestrictionLast.post. reflexivity.
+  - rewrite restricted_r_shape. unfold ChiRestrictionLast.rebased, right_cone_rebase, ChiRestrictionLast.mapped_prefix',
+      ChiRestrictionLast.post, chi_restriction_m_witness, chi_restriction_k_witness,
+      ChiRestrictionBoundary.right_restriction_m_comparison, ChiRestrictionBoundary.right_restriction_k_comparison,
+      ChiRestrictionBoundary.double_prefix, ChiRestrictionBoundary.single_prefix, ChiRestrictionBoundary.before,
+      ChiRestrictionBoundary.after, ChiRestrictionBoundary.boundary, ChiRestrictionBoundary.composite,
+      ChiRestrictionBoundary.restricted_arrow, ChiRestrictionBoundary.restricted_end, ChiRestrictionLast.post,
+      moved_pair, original_pair, moved_k, mapped_moved_out.
+    reflexivity.
+  - unfold original_right_r, original_image, ChiRestrictionBoundary.original_image,
+      ChiRestrictionLast.original, ChiRestrictionLast.moved_out, ChiRestrictionLast.move,
+      ChiRestrictionBoundary.moved_outgoing, restrict_m, ChiRestrictionEquation.source, ChiRestrictionEquation.target,
+      ChiRestrictionEquation.restrict, ChiRestrictionEquation.tt_, ChiRestrictionEquation.reassociate.
+    reflexivity.
+Qed.
+
+Theorem chi_restriction_last_typed Sigma Gamma :
+  definitions_ok Sigma -> derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
+  derivable Sigma (j_tm Gamma a (arrv variance side T E u u')) ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma t (mapT W V)) ->
+  derivable Sigma (j_tm Gamma z (mapT W E)) ->
+  derivable Sigma (j_tm Gamma w (arrv variance side W E (before u') z)) ->
+  derivable Sigma (j_tm Gamma chi_restriction_last_witness right_restriction_last_comparison_type).
+Proof.
+  intros registry E_type X_type p_type T_type u_type u'_type a_type V_type h_type W_type t_type z_type w_type.
+  pose proof (thenm_typed Sigma Gamma V T E h u V_type T_type E_type h_type u_type) as u_restricted.
+  pose proof (thenm_typed Sigma Gamma V T E h u' V_type T_type E_type h_type u'_type) as u'_restricted.
+  pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as composite_type.
+  pose proof (pre_lift_cell_typed Sigma Gamma variance side V T E h u u' a
+    registry V_type T_type E_type h_type u_type u'_type a_type) as restrict_a.
+  unfold chi_restriction_last_witness, right_restriction_last_comparison_type.
+  apply last_cone_equation_comparison_typed; try assumption.
+  - exact (thenm_typed Sigma Gamma W V E t _ W_type V_type E_type t_type u_restricted).
+  - exact (thenm_typed Sigma Gamma W V E t _ W_type V_type E_type t_type u'_restricted).
+  - exact (thenm_typed Sigma Gamma W T E composite u W_type T_type E_type composite_type u_type).
+  - exact (thenm_typed Sigma Gamma W T E composite u' W_type T_type E_type composite_type u'_type).
+  - exact (assoc3_typed Sigma Gamma W V T E t h u W_type V_type T_type E_type t_type h_type u_type).
+  - exact (assoc3_typed Sigma Gamma W V T E t h u' W_type V_type T_type E_type t_type h_type u'_type).
+  - exact (unary_map_refl_typed Sigma Gamma W E z W_type E_type z_type).
+  - exact (pre_lift_cell_typed Sigma Gamma variance side W V E t _ _ restricted_arrow
+      registry W_type V_type E_type t_type u_restricted u'_restricted restrict_a).
+  - exact (pre_lift_cell_typed Sigma Gamma variance side W T E composite u u' a
+      registry W_type T_type E_type composite_type u_type u'_type a_type).
+  - rewrite <- prefix_type_shape.
+    exact (right_precompose_prefix_typed Sigma Gamma variance side W V T E t h u u' a
+      W_type V_type T_type E_type t_type h_type u_type u'_type a_type).
+Qed.
+End Restricted.
+End ChiRestrictionLastInstanceProofs.
+
+Section ChiRightRestrictionCoordinateNaturalityProofs.
+(* Project naturality of right χ restriction to the first cone coordinate. *)
+Import ListNotations.
+Local Abbreviation v := var.
+
+Section Restriction.
+Context (variance : sign) (side : side) (E X p T u a ell V h : tm).
+Local Definition right_coordinate_signature := Rsg variance side E X p T u a ell.
+Local Definition restricted_right_coordinate := restricted_chi_right variance side E X p T u a ell V h.
+Local Definition frame := sg_ctx (entries restricted_right_coordinate).
+Local Definition body := ChiRightRestrictionNaturality.body variance side E X p T u a ell V h.
+Local Definition coordinate := thenm (v 5) (wk 6 V) (wk 6 T) (v 4) (wk 6 h).
+Local Definition point_coordinate W t z m k r :=
+  right_coordinate_beta variance side E X p T u a ell W (thenm W V T t h) z
+    (restrict_m variance side E T u V h W t z m) (restrict_k variance side E X p T a V h W t z k)
+    (cone_comparison variance side E X p T u a ell V h W t z m k r).
+Local Definition body_equation :=
+  let w := wk 6 in
+  right_coordinate_beta variance side (w E) (w X) (w p) (w T) (w u) (w a) (w ell) (v 5) coordinate (v 3)
+    (restrict_m variance side (w E) (w T) (w u) (w V) (w h) (v 5) (v 4) (v 3) (v 2))
+    (restrict_k variance side (w E) (w X) (w p) (w T) (w a) (w V) (w h) (v 5) (v 4) (v 3) (v 1))
+    (cone_comparison variance side (w E) (w X) (w p) (w T) (w u) (w a) (w ell) (w V) (w h)
+      (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
+
+Local Lemma Q_widths : sg_size restricted_right_coordinate = 6 /\ sg_mor restricted_right_coordinate = 6.
+Proof. unfold restricted_right_coordinate, restricted_chi_right. apply ChiRightRestrictionNaturality.right_cone_widths. Qed.
+
+Local Lemma point_equation_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma V star) ->
+  derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_ctx (frame ++ Gamma)) ->
+  derivable Sigma (j_tm (frame ++ Gamma) body (mapT (v 5) (wk 6 (gen right_coordinate_signature 0)))) ->
+  derivable Sigma (j_tm (frame ++ Gamma) coordinate (mapT (v 5) (wk 6 T))) /\
+  derivable Sigma (j_tm (frame ++ Gamma) body_equation
+    (eqm (v 5) (wk 6 T) (thenm (v 5) (wk 6 (gen right_coordinate_signature 0)) (wk 6 T) body (wk 6 (gen right_coordinate_signature 1))) coordinate)).
+Proof.
+  intros registry T_type V_type h_type context lifted.
+  pose proof (fun t A typed => weaken_typed_term_aligned Sigma Gamma frame t A registry context typed) as weaken.
+  assert (width : length frame = 6) by (unfold frame; rewrite sg_ctx_length; exact (Logic.proj1 Q_widths)).
+  rewrite width in weaken.
+  pose proof (weaken _ _ T_type) as T_frame.
+  pose proof (weaken _ _ V_type) as V_frame.
+  pose proof (weaken _ _ h_type) as h_frame.
+  assert (bindings : nth_error frame 5 = Some star /\
+    nth_error frame 4 = Some (mapT (v 0) (wk 1 V))).
+  { unfold frame, restricted_right_coordinate, restricted_chi_right.
+    rewrite right_cone_context_shape, ChiSourceChange.left_chi_shape.
+    split; reflexivity. }
+  destruct bindings as (carrier_binding & first_binding).
+  pose proof (TypedRenaming.variable_derivable Sigma (frame ++ Gamma) 5 star context
+    ltac:(rewrite nth_error_app1 by (rewrite width; repeat constructor); exact carrier_binding)) as carrier.
+  pose proof (TypedRenaming.variable_derivable Sigma (frame ++ Gamma) 4 (mapT (v 0) (wk 1 V)) context
+    ltac:(rewrite nth_error_app1 by (rewrite width; repeat constructor); exact first_binding)) as first.
+  change (derivable Sigma (j_tm (frame ++ Gamma) (v 4) (mapT (v 5) (wk 5 (wk 1 V))))) in first.
+  rewrite wk_add in first.
+  split.
+  - exact (thenm_typed Sigma (frame ++ Gamma) (v 5) (wk 6 V) (wk 6 T) (v 4) (wk 6 h)
+      carrier V_frame T_frame first h_frame).
+  - set (Rw := Rsg variance side (wk 6 E) (wk 6 X) (wk 6 p) (wk 6 T) (wk 6 u) (wk 6 a) (wk 6 ell)).
+    assert (image : wk_sg 6 right_coordinate_signature = Rw).
+    { unfold right_coordinate_signature, Rw. rewrite ConeSubstitution.wk_sg_as_sub, rsg_substitution.
+      now rewrite <- !SourceSubstitution.wk_as_sub. }
+    change (derivable Sigma (j_tm (frame ++ Gamma) body (mapT (v 5) (gen (wk_sg 6 right_coordinate_signature) 0)))) in lifted.
+    rewrite image in lifted.
+    unfold body, ChiRightRestrictionNaturality.body, right_restriction_at_cone in lifted.
+    apply term_derivation_iff in lifted as (ps & row & premises).
+    destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & signature & args).
+    change (wk 6 (gen right_coordinate_signature 0)) with (gen (wk_sg 6 right_coordinate_signature) 0).
+    change (wk 6 (gen right_coordinate_signature 1)) with (gen (wk_sg 6 right_coordinate_signature) 1).
+    rewrite image.
+    unfold body_equation.
+    eapply right_coordinate_beta_typed; eassumption.
+Qed.
+
+Local Lemma coordinate_at W t z m k r :
+  coordinate[! [r; k; m; z; t; W]] = thenm W V T t h.
+Proof. unfold coordinate. rewrite subst_thenm. now rewrite !SourceSubstitution.subst_args_cancel_wk. Qed.
+
+Local Lemma body_equation_at W t z m k r :
+  body_equation[! [r; k; m; z; t; W]] = point_coordinate W t z m k r.
+Proof.
+  unfold body_equation, point_coordinate.
+  rewrite right_coordinate_beta_substitution, coordinate_at, restrict_m_substitution, restrict_k_substitution,
+    cone_comparison_substitution.
+  now rewrite !SourceSubstitution.subst_args_cancel_wk.
+Qed.
+
+Definition right_restriction_coordinate_naturality W t z m k r :=
+  let args := [r; k; m; z; t; W] in
+  natural_last_map_equation restricted_right_coordinate args (gen right_coordinate_signature 0) T (gen right_coordinate_signature 1) body coordinate body_equation (gens restricted_right_coordinate) (lifts restricted_right_coordinate args 6).
+Definition right_restriction_coordinate_naturality_type W t z m k r :=
+  let args := [r; k; m; z; t; W] in
+  relative_map_equation_naturality_type W (gen restricted_right_coordinate 0) (gen right_coordinate_signature 0) T (lft restricted_right_coordinate args 0) (gen right_coordinate_signature 1)
+    (right_restriction_at_cone variance side E X p T u a ell V h W t z m k r)
+    (chi_right_restriction variance side E X p T u a ell V h)
+    (thenm W V T t h) (thenm (gen restricted_right_coordinate 0) V T (gen restricted_right_coordinate 1) h)
+    (point_coordinate W t z m k r) (chi_restriction_first_coordinate variance side E X p T u a ell V h)
+    (right_restriction_lift_naturality variance side E X p T u a ell V h W t z m k r)
+    (natural_last_map restricted_right_coordinate args (gens restricted_right_coordinate) (lifts restricted_right_coordinate args 6) T coordinate).
+
+Theorem right_restriction_coordinate_naturality_typed Sigma Gamma W t z m k r :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma a (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u a)) ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_args Gamma [r; k; m; z; t; W] frame) ->
+  derivable Sigma (j_tm Gamma (right_restriction_coordinate_naturality W t z m k r)
+    (right_restriction_coordinate_naturality_type W t z m k r)).
+Proof.
+  intros registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type fields.
+  pose proof (thenm_typed Sigma Gamma V T E h u V_type T_type E_type h_type u_type) as U_type.
+  pose proof (thenm_typed Sigma Gamma V T E h a V_type T_type E_type h_type a_type) as A_type.
+  pose proof (FibrationUnaryWhiskering.pre_lift_cell_typed Sigma Gamma variance side V T E h u a ell
+    registry V_type T_type E_type h_type u_type a_type ell_type) as arrow_type.
+  destruct (chi_right_structure Sigma Gamma variance side E X p V (thenm V T E h u) (thenm V T E h a)
+    (pre_lift_cell variance side V T E h u a ell) registry E_type X_type p_type V_type U_type A_type arrow_type)
+    as (Q_signed & _).
+  change (signature_over Sigma Gamma Last (entries restricted_right_coordinate)) in Q_signed.
+  pose proof (Logic.proj1 (signature_over_iff Sigma Gamma Last (entries restricted_right_coordinate)) Q_signed) as formed.
+  pose proof (Forall_inv (Forall_inv_tail formed)) as context.
+  destruct (chi_right_structure Sigma Gamma variance side E X p T u a ell registry E_type X_type p_type T_type
+    u_type a_type ell_type) as (R_signed & _).
+  pose proof (right_coordinate_typed variance side E X p T u a ell Sigma Gamma R_signed) as projection.
+  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [gen right_coordinate_signature 0] T)
+    (Logic.proj2 (term_presupposition _ _ _ _ registry projection))) as (_ & _ & sources).
+  pose proof (Forall_inv sources) as R_type.
+  assert (left_fields : derivable Sigma (j_args Gamma [m; z; t; W]
+    (sg_ctx (entries (Lsg variance side V E (thenm V T E h u)))))).
+  { pose proof fields as supplied.
+    unfold frame, restricted_right_coordinate, restricted_chi_right in supplied.
+    rewrite right_cone_context_shape in supplied.
+    apply arguments_ext_iff in supplied as (tail & _).
+    now apply arguments_ext_iff in tail as (result & _). }
+  destruct (read_left_cone Sigma Gamma variance side E V (thenm V T E h u) W t z m left_fields)
+    as (W_type & t_type & _).
+  pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as source_coordinate.
+  pose proof (ChiRightRestrictionNaturality.body_typed variance side E X p T u a ell V h Sigma Gamma
+    registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type context) as lifted.
+  destruct (point_equation_typed Sigma Gamma registry T_type V_type h_type context lifted)
+    as (coordinate_type & equation_type).
+  set (later := firstn 5 (entries restricted_right_coordinate)).
+  destruct (right_cone_carrier_shape variance side E X p V (thenm V T E h u) (thenm V T E h a)
+    (pre_lift_cell variance side V T E h u a ell)) as (shape & _).
+  change (Sg Last (later ++ [carrier]) = restricted_right_coordinate) in shape.
+  pose proof (last_relative_map_equation_naturality_typed later Sigma Gamma [r; k; m; z; t; W]
+    (gen right_coordinate_signature 0) T (gen right_coordinate_signature 1) body coordinate body_equation registry) as naturality.
+  cbv zeta in naturality. rewrite shape in naturality.
+  destruct Q_widths as (width & mor_width). rewrite width, mor_width in naturality.
+  assert (source_F : derivable Sigma (j_tm Gamma (body[! [r; k; m; z; t; W]]) (mapT W (gen right_coordinate_signature 0)))).
+  { pose proof (substitute_relative_term Sigma Gamma frame [r; k; m; z; t; W] body _
+      registry fields lifted) as specialized.
+    change (derivable Sigma (j_tm Gamma (body[! [r; k; m; z; t; W]])
+      (mapT W ((wk (length [r; k; m; z; t; W]) (gen right_coordinate_signature 0))[! [r; k; m; z; t; W]])))) in specialized.
+    now rewrite SourceSubstitution.subst_args_cancel_wk in specialized. }
+  assert (source_G : derivable Sigma (j_tm Gamma (coordinate[! [r; k; m; z; t; W]]) (mapT W T)))
+    by now rewrite coordinate_at.
+  pose proof (naturality (right_cone_operations variance side E X p V (thenm V T E h u) (thenm V T E h a)
+    (pre_lift_cell variance side V T E h u a ell)) Q_signed fields R_type T_type projection source_F source_G
+    lifted coordinate_type equation_type) as comparison.
+  assert (generators : gens restricted_right_coordinate = [gen restricted_right_coordinate 5; gen restricted_right_coordinate 4; gen restricted_right_coordinate 3; gen restricted_right_coordinate 2; gen restricted_right_coordinate 1; gen restricted_right_coordinate 0]) by (unfold gens; now rewrite width).
+  assert (F_source : body[! [r; k; m; z; t; W]] =
+    right_restriction_at_cone variance side E X p T u a ell V h W t z m k r)
+    by apply ChiRightRestrictionNaturality.body_at.
+  assert (F_target : body[! gens restricted_right_coordinate] = chi_right_restriction variance side E X p T u a ell V h).
+  { unfold body. rewrite generators, ChiRightRestrictionNaturality.body_at.
+    symmetry. apply right_restriction_at_generators. }
+  assert (G_target : coordinate[! gens restricted_right_coordinate] = thenm (gen restricted_right_coordinate 0) V T (gen restricted_right_coordinate 1) h) by now rewrite generators, coordinate_at.
+  assert (e_target : body_equation[! gens restricted_right_coordinate] = chi_restriction_first_coordinate variance side E X p T u a ell V h).
+  { rewrite generators, body_equation_at. reflexivity. }
+  fold (right_restriction_coordinate_naturality W t z m k r) in comparison.
+  rewrite F_source, F_target, coordinate_at, G_target, body_equation_at, e_target in comparison.
+  exact comparison.
+Qed.
+End Restriction.
+End ChiRightRestrictionCoordinateNaturalityProofs.
+
+Section ChiForwardCoordinateNaturalityProofs.
+(* Project the naturality of the forward χ carrier map to its comma coordinate. *)
+Import ListNotations.
+Local Abbreviation v := var.
+
+Section Forward.
+Context (variance : sign) (side : side) (E X p T u a ell : tm).
+Local Definition forward_left_signature := Lsg variance side T E a.
+Local Definition R_of_forward_restriction := Rsg variance side E X p T u a ell.
+Local Definition frame_of_forward_restriction := sg_ctx (entries forward_left_signature).
+Local Definition body_of_forward_restriction := ChiForwardNaturality.chi_forward_body variance side E X p T u a ell.
+
+Local Definition point_coordinate_of_forward_restriction W t z m :=
+  let args := chi_cone_arguments variance side E X p T u a ell W t z m in
+  right_coordinate_beta variance side E X p T u a ell W t z (nth 2 args (v 0)) (nth 1 args (v 0)) (nth 0 args (v 0)).
+Local Definition body_equation_of_forward_restriction :=
+  let w := wk 4 in
+  let args := chi_cone_arguments variance side (w E) (w X) (w p) (w T) (w u) (w a) (w ell) (v 3) (v 2) (v 1) (v 0) in
+  right_coordinate_beta variance side (w E) (w X) (w p) (w T) (w u) (w a) (w ell)
+    (v 3) (v 2) (v 1) (nth 2 args (v 0)) (nth 1 args (v 0)) (nth 0 args (v 0)).
+
+Local Lemma coordinate_variable_typed Sigma Gamma :
+  derivable Sigma (j_ctx (frame_of_forward_restriction ++ Gamma)) ->
+  derivable Sigma (j_tm (frame_of_forward_restriction ++ Gamma) (v 2) (mapT (v 3) (wk 4 T))).
+Proof.
+  intro context. replace (wk 4 T) with (wk 3 (wk 1 T)) by now rewrite wk_add.
+  change (derivable Sigma (j_tm (frame_of_forward_restriction ++ Gamma) (v 2) (wk_ty 3 (mapT (v 0) (wk 1 T))))).
+  apply variable_derivable; [exact context|]. unfold frame_of_forward_restriction, forward_left_signature. now rewrite ChiSourceChange.left_chi_shape.
+Qed.
+
+Local Lemma point_equation_typed_of_forward_restriction Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma a (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u a)) ->
+  derivable Sigma (j_ctx (frame_of_forward_restriction ++ Gamma)) ->
+  derivable Sigma (j_tm (frame_of_forward_restriction ++ Gamma) body_equation_of_forward_restriction
+    (eqm (v 3) (wk 4 T) (thenm (v 3) (wk 4 (gen R_of_forward_restriction 0)) (wk 4 T) body_of_forward_restriction (wk 4 (gen R_of_forward_restriction 1))) (v 2))).
+Proof.
+  intros registry E_type X_type p_type T_type u_type a_type ell_type context.
+  pose proof (ChiForwardNaturality.chi_forward_body_typed Sigma Gamma variance side E X p T u a ell registry
+    E_type X_type p_type T_type u_type a_type ell_type context) as lifted.
+  pose proof (weaken_typed_term_aligned Sigma Gamma frame_of_forward_restriction T star registry context T_type) as T_frame.
+  assert (width : length frame_of_forward_restriction = 4) by (unfold frame_of_forward_restriction, forward_left_signature; rewrite ChiSourceChange.left_chi_shape, sg_ctx_length; reflexivity).
+  rewrite width in T_frame.
+  set (Rw := Rsg variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u) (wk 4 a) (wk 4 ell)).
+  assert (image : wk_sg 4 R_of_forward_restriction = Rw).
+  { unfold R_of_forward_restriction, Rw. rewrite ConeSubstitution.wk_sg_as_sub, rsg_substitution.
+    now rewrite <- !SourceSubstitution.wk_as_sub. }
+  change (derivable Sigma (j_tm (frame_of_forward_restriction ++ Gamma) body_of_forward_restriction (mapT (v 3) (gen (wk_sg 4 R_of_forward_restriction) 0)))) in lifted.
+  rewrite image in lifted.
+  set (fields := chi_cone_arguments variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u) (wk 4 a) (wk 4 ell)
+    (v 3) (v 2) (v 1) (v 0)).
+  change (derivable Sigma (j_tm (frame_of_forward_restriction ++ Gamma) (lft Rw fields 0) (mapT (v 3) (gen Rw 0)))) in lifted.
+  apply term_derivation_iff in lifted as (ps & row & premises).
+  destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & signature & args).
+  change (wk 4 (gen R_of_forward_restriction 0)) with (gen (wk_sg 4 R_of_forward_restriction) 0).
+  change (wk 4 (gen R_of_forward_restriction 1)) with (gen (wk_sg 4 R_of_forward_restriction) 1).
+  rewrite image.
+  exact (right_coordinate_beta_typed variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u) (wk 4 a)
+    (wk 4 ell) Sigma (frame_of_forward_restriction ++ Gamma) (v 3) (v 2) (v 1) (nth 2 fields (v 0)) (nth 1 fields (v 0))
+    (nth 0 fields (v 0)) registry T_frame signature args).
+Qed.
+
+Local Lemma body_equation_at_of_forward_restriction W t z m :
+  body_equation_of_forward_restriction[! [m; z; t; W]] = point_coordinate_of_forward_restriction W t z m.
+Proof.
+  set (args := [m; z; t; W]).
+  set (sigma := at_ args).
+  unfold body_equation_of_forward_restriction, point_coordinate_of_forward_restriction. fold sigma.
+  rewrite right_coordinate_beta_substitution. unfold sigma.
+  rewrite !SourceSubstitution.subst_args_cancel_wk.
+  assert (matched : forall j, j < 3 ->
+    sub sigma (nth j
+        (chi_cone_arguments variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u) (wk 4 a) (wk 4 ell)
+          (v 3) (v 2) (v 1) (v 0)) (v 0)) =
+      nth j (chi_cone_arguments variance side E X p T u a ell W t z m) (v 0)).
+    { intros j inside.
+      rewrite sub_nth_inside by (unfold chi_cone_arguments; simpl; lia).
+      rewrite chi_cone_arguments_substitution. unfold sigma.
+      now rewrite !SourceSubstitution.subst_args_cancel_wk. }
+  rewrite !matched by lia. reflexivity.
+Qed.
+
+Definition chi_left_lift_coordinate_naturality W t z m :=
+  natural_last_map_equation forward_left_signature [m; z; t; W] (gen R_of_forward_restriction 0) T (gen R_of_forward_restriction 1) body_of_forward_restriction (v 2) body_equation_of_forward_restriction (gens forward_left_signature) (lifts forward_left_signature [m; z; t; W] 4).
+
+Definition chi_left_lift_coordinate_naturality_type W t z m :=
+  relative_map_equation_naturality_type W (gen forward_left_signature 0) (gen R_of_forward_restriction 0) T (lft forward_left_signature [m; z; t; W] 0) (gen R_of_forward_restriction 1)
+    (chi_cone_lift variance side E X p T u a ell W t z m) (chi variance side E X p T u a ell)
+    t (gen forward_left_signature 1) (point_coordinate_of_forward_restriction W t z m) (chi_first_coordinate variance side E X p T u a ell)
+    (chi_left_lift_naturality variance side E X p T u a ell W t z m)
+    (natural_last_map forward_left_signature [m; z; t; W] (gens forward_left_signature) (lifts forward_left_signature [m; z; t; W] 4) T (v 2)).
+
+Theorem chi_left_lift_coordinate_naturality_typed Sigma Gamma W t z m :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma a (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u a)) ->
+  derivable Sigma (j_args Gamma [m; z; t; W] frame_of_forward_restriction) ->
+  derivable Sigma (j_tm Gamma (chi_left_lift_coordinate_naturality W t z m) (chi_left_lift_coordinate_naturality_type W t z m)).
+Proof.
+  intros registry E_type X_type p_type T_type u_type a_type ell_type fields.
+  destruct (read_left_cone Sigma Gamma variance side E T a W t z m fields) as (W_type & t_type & z_type & m_type).
+  pose proof (lax_comma_signature_formed Sigma Gamma variance side T E a registry T_type E_type a_type) as signed.
+  change (signature_over Sigma Gamma Last (entries forward_left_signature)) in signed.
+  pose proof (Logic.proj1 (signature_over_iff Sigma Gamma Last (entries forward_left_signature)) signed) as formed.
+  pose proof (Forall_inv (Forall_inv_tail formed)) as context.
+  destruct (chi_right_structure Sigma Gamma variance side E X p T u a ell registry
+    E_type X_type p_type T_type u_type a_type ell_type) as (R_signed & _).
+  pose proof (right_coordinate_typed variance side E X p T u a ell Sigma Gamma R_signed) as projection.
+  pose proof (chi_cone_lift_typed Sigma Gamma variance side E X p T u a ell W t z m registry
+    E_type X_type p_type T_type u_type a_type ell_type W_type t_type z_type m_type) as point.
+  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] (gen R_of_forward_restriction 0))
+    (Logic.proj2 (term_presupposition _ _ _ _ registry point))) as (_ & R_type & _).
+  set (later := ChiLeftInverse.left_fields variance side E T a).
+  pose proof (ChiLeftInverse.left_carrier_shape variance side E T a) as L_shape.
+  unfold identity_chi_left in L_shape.
+  fold later forward_left_signature in L_shape.
+  pose proof (last_relative_map_equation_naturality_typed later Sigma Gamma [m; z; t; W]
+    (gen R_of_forward_restriction 0) T (gen R_of_forward_restriction 1) body_of_forward_restriction (v 2) body_equation_of_forward_restriction registry) as naturality.
+  cbv zeta in naturality. rewrite L_shape in naturality.
+  assert (width : sg_size forward_left_signature = 4) by (unfold forward_left_signature; rewrite ChiSourceChange.left_chi_shape; reflexivity).
+  assert (mor_width : sg_mor forward_left_signature = 4) by (unfold forward_left_signature; rewrite ChiSourceChange.left_chi_shape; reflexivity).
+  rewrite width, mor_width in naturality.
+  assert (source_F : derivable Sigma (j_tm Gamma (body_of_forward_restriction[! [m; z; t; W]]) (mapT W (gen R_of_forward_restriction 0)))).
+  { unfold body_of_forward_restriction. now rewrite ChiForwardNaturality.chi_forward_body_at. }
+  pose proof (naturality (identity_chi_left_operations variance side E T a) signed fields R_type T_type projection
+    source_F t_type (ChiForwardNaturality.chi_forward_body_typed Sigma Gamma variance side E X p T u a ell registry
+      E_type X_type p_type T_type u_type a_type ell_type context)
+    (coordinate_variable_typed Sigma Gamma context) (point_equation_typed_of_forward_restriction Sigma Gamma registry
+      E_type X_type p_type T_type u_type a_type ell_type context)) as comparison.
+  assert (generators : gens forward_left_signature = [gen forward_left_signature 3; gen forward_left_signature 2; gen forward_left_signature 1; gen forward_left_signature 0]) by (unfold gens; now rewrite width).
+  fold (chi_left_lift_coordinate_naturality W t z m) in comparison.
+  assert (F_source : body_of_forward_restriction[! [m; z; t; W]] = chi_cone_lift variance side E X p T u a ell W t z m)
+    by apply ChiForwardNaturality.chi_forward_body_at.
+  assert (F_target : body_of_forward_restriction[! gens forward_left_signature] = chi variance side E X p T u a ell).
+  { unfold body_of_forward_restriction. rewrite generators, ChiForwardNaturality.chi_forward_body_at. reflexivity. }
+  assert (G_target : (v 2)[! gens forward_left_signature] = gen forward_left_signature 1) by (rewrite generators; reflexivity).
+  assert (t_source : (v 2)[! [m; z; t; W]] = t) by reflexivity.
+  assert (e_target : body_equation_of_forward_restriction[! gens forward_left_signature] = chi_first_coordinate variance side E X p T u a ell).
+  { rewrite generators, body_equation_at_of_forward_restriction. reflexivity. }
+  rewrite F_source, F_target, t_source, G_target, body_equation_at_of_forward_restriction, e_target in comparison.
+  exact comparison.
+Qed.
+End Forward.
+End ChiForwardCoordinateNaturalityProofs.
+
+Section FamilyChiLeftRestrictionProofs.
+(* Restriction of the left χ cone and of the right-cone fields at the pullback comma map. *)
+Import ListNotations.
 Import ChiRightConeCarrierComparison ChiRightCarrierCoordinateProjection ChiRightTopCoordinateProjection.
 
 Section Restriction.
@@ -64,7 +586,7 @@ Local Lemma original_lift_shape :
   chi_cone_lift variance side E X p T u a ell W f_old z w_old = lft R [new_r; new_k; new_m; z; f_old; W] 0.
 Proof.
   unfold new_r, new_k, new_m, original_right_m, original_right_k, original_right_r,
-    ChiRestrictionLastInstance.original_image, ChiRestrictionBoundary.original_image, chi_cone_lift.
+    original_image, ChiRestrictionBoundary.original_image, chi_cone_lift.
   unfold ChiRestrictionBoundary.moved_outgoing, ChiRestrictionBoundary.composite, w_old, f_old.
   unfold chi_cone_arguments. reflexivity.
 Qed.
@@ -86,7 +608,7 @@ Local Definition new_coordinate :=
   right_coordinate_beta variance side E X p T u a ell W f_old z new_m new_k new_r.
 Local Definition right_relative_coordinate :=
   natural_last_map Q image_fields (gens Q) (lifts Q image_fields 6) T
-    (ChiRightRestrictionCoordinateNaturality.coordinate T V h).
+    (coordinate T V h).
 Local Definition left_relative_coordinate :=
   natural_last_map (Lsg variance side T E a) left_fields (gens (Lsg variance side T E a))
     (lifts (Lsg variance side T E a) left_fields 4) T (var 2).
@@ -106,7 +628,7 @@ Local Definition right_point := right_restriction_at_cone variance side E X p T 
 Local Lemma right_point_shape : right_point = lft R [old_r; old_k; old_m; z; f_old; W] 0.
 Proof.
   unfold right_point, right_restriction_at_cone, old_r, old_k, old_m, restricted_right_r, restricted_right_k,
-    restricted_right_m, ChiRestrictionLastInstance.restricted_image, f_old. reflexivity.
+    restricted_right_m, restricted_image, f_old. reflexivity.
 Qed.
 Local Definition left_point := chi_cone_lift variance side E X p T u a ell W f_old z w_old.
 Local Definition right_naturality := right_restriction_lift_naturality variance side E X p T u a ell V h W f z
@@ -506,3 +1028,4 @@ Proof.
   exact bridge.
 Qed.
 End Restriction.
+End FamilyChiLeftRestrictionProofs.

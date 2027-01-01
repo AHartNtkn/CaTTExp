@@ -4,7 +4,6 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Fi
   CylinderEvaluationPostcomposition DirectedArrowEquality LiftArrowTransformEquations
   PullbackEndpointProjectionPasting PullbackLiftTotalArrow PullbackSquarePastingLaws
   Presupposition ProductProjectionTyping DiagonalIdentitySquare ResultTypeFormation EqualityTelescopeFormation RunSound TypedRenaming CanonicalCylinderPostcomposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiRightIdentityTransportAction.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.

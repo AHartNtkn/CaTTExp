@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflex
   CylinderEvaluationPostcomposition DirectedArrowEquality LiftArrowTransformEquations PullbackLiftTotalArrow
   EqualityTelescopeFormation LaxCommaProjectionTransport ProductProjectionTyping ResultTypeFormation RunSound
   PullbackSquarePastingLaws Presupposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase ChiRightIdentityTransportAction
+From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase ChiRightIdentityTransportAction
   ChiRightPrecomposeDirected.
 Import ListNotations.
 (* Prefer the local comparison definitions when checking the instantiated template. *)

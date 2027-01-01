@@ -3,7 +3,7 @@ From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
   Presupposition EqualityTelescopeFormation ResultTypeFormation TypedRenaming CoherenceSound RunSound TermFormation LaxCommaProjectionTransport SubstitutionJudgment.
-From CaTTExp.Derived Require Import ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase.
+From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase.
 Import ListNotations.
 Local Abbreviation v := var.
 

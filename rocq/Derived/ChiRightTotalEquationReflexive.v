@@ -9,7 +9,7 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Di
   TermFormation TypedRenaming UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn
   ChiRestrictionEquation ChiRightConeRebase ChiRightMoveConePaste ChiRightTotalEquationExplicit
-  ChiRightTotalRebaseUnit ChiTotalRightUnitPaste ChiTotalUnitPrimitive ChiUnitTransportEquation.
+  ChiRightTotalRebaseUnit ChiTotalRightUnitPaste.
 
 (* Postcomposition of the reflexive equation of a directed arrow. *)
 Module PostArrowUnit.

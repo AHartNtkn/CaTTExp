@@ -1,14 +1,186 @@
-(* Read unrestriction along the generic ordinary morphism of the right cone. *)
-From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments Scope.
-From CaTTExp.Facts Require Import CheckedSignaturePrefixes CompleteSubstitution ConePartsSubstitution ConeSubstitution FibrationSubstitution FibrationUnaryWhiskering JudgmentPresentations
-  MorphismContextSubstitution RuleWidths OrdinaryLastLiftFormation SignatureScope
-  RecordedMorphismSources RecordedSignatureSyntax PullConeSubstitution RenamingSound RenamingSyntax ResultTypeFormation ScopePremises Substitution
-  EqualityTelescopeFormation LaxCommaTransport MorphismTelescopeFormation OrdinaryMorphismFormation Presupposition ProductProjectionTyping SourceSubstitution SubstitutionJudgment
-  TermFormation PasteSubstitution TypedRenaming UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRestrictionEquation ChiRightRestrictionPoint ChiRightCanonicalCoordinate ChiRightConeTopChange ChiRightConeTyping ChiRightRestrictionNaturality
-  ChiRightUnrestriction ChiLeftCoordinateIdentity ChiRightUnrestrictionCongruence ChiRightUnrestrictionWhiskeredEquation ChiRightUpperLiftComponents ChiRightUpperMorphismReadout
-  ChiSourceChange ChiTransportedEquationReturn LastCarrierTopCarriedSubstitution LastFrameMorphismVariables LastMorphismUpperArgument UnaryDirectedTransport.
+From CaTTExp.Facts Require Import ConeSubstitution LiftAtomSubstitution RecordedMorphismSources
+  SourceSubstitution StructureSourceSubstitution CheckedSignaturePrefixes OrdinaryLastLiftFormation
+  CompleteSubstitution JudgmentPresentations MorphismContextSubstitution MorphismContractionComputation
+  MorphismPrefixFormation MorphismTelescopeFormation OrdinaryMorphismFormation Presupposition RuleScope
+  RuleWidths ScopePremises SignatureContractionSubstitution SignatureScope SubstitutionJudgment
+  TypedRenaming TypingScope ConePartsSubstitution FibrationSubstitution FibrationUnaryWhiskering
+  RecordedSignatureSyntax PullConeSubstitution RenamingSound RenamingSyntax ResultTypeFormation Substitution
+  EqualityTelescopeFormation LaxCommaTransport ProductProjectionTyping TermFormation PasteSubstitution
+  UnaryArrowTransport UnaryMapEquations.
+From Stdlib Require Import Lia.
+From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRestrictionEquation
+  ChiRightRestrictionPoint ChiRightCanonicalCoordinate ChiRightConeTopChange ChiRightConeTyping
+  ChiRightRestrictionNaturality ChiRightUnrestriction ChiLeftCoordinateIdentity
+  ChiRightUnrestrictionCongruence ChiRightUnrestrictionWhiskeredEquation ChiRightUpperLiftComponents
+  ChiRightUpperMorphismReadout ChiSourceChange ChiTransportedEquationReturn LastMorphismUpperArgument
+  UnaryDirectedTransport.
+
+Section LastCarrierTopCarriedSubstitutionProofs.
+(* Substitution of the carried term at a top field with a single object source. *)
+Import ListNotations.
+
+Lemma last_carrier_top_carried_substitution f later A Z x sigma h :
+  let es := later ++ [carrier] in
+  let a := atom_of A [Some 1] in
+  let P := Sg Last (field A [Some 1] :: es) in
+  carrier_cone es ->
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  Forall (recorded_source_placement es) (sources a) ->
+  length sigma = total entry_size es ->
+  sub f (carried_ (part_at P (x :: sigma) (length es)) h) =
+  carried_ (part_at (sub_sg f P) (sub_args f (x :: sigma)) (length es)) (sub_args f h).
+Proof.
+  intros es a P carrier base placed width.
+  set (es' := entries (sub_sg f (Sg Last es))).
+  assert (len : length es' = length es) by (apply substituted_signature_length).
+  assert (same : substitute_atom f (total entry_size es) a =
+    atom_of (sub_ty (up_sub (total entry_size es) f) A) [Some 1]).
+  {
+    unfold a, substitute_atom, atom_of, inputs.
+    cbn [atom_ty sources]. rewrite base, ConeSubstitution.view_substitution.
+    unfold sub_hom. cbn [base_of]. rewrite base. cbn [map combine].
+    reflexivity.
+  }
+  assert (one : cone_ones es' (sub_args f sigma) = sub_args f (cone_ones es sigma)).
+  { symmetry. exact (cone_ones_substitution f Last es sigma carrier width). }
+  assert (atom_source : sources a = [of_ty (var (total entry_size later)) (Some 1)]).
+  { unfold a, atom_of, inputs. now rewrite base. }
+  change (sub f (carried_ (part_at P (x :: sigma) (length es)) h) =
+    carried_ (part_at (Sg Last (field (sub_ty (up_sub (total entry_size es) f) A) [Some 1] :: es'))
+      (sub f x :: sub_args f sigma) (length es)) (sub_args f h)).
+  unfold P, part_at. cbn [entries length]. rewrite len.
+  replace (S (length es) - length es) with 1 by lia.
+  cbn [Nat.sub nth skipn carried_].
+  change (sub f (con (eMor (Sg Last es) sigma) (gen_C no_self Last es a sigma (cone_ones es sigma))
+    (point_of no_self Last es a sigma (cone_ones es sigma) x) h) =
+    con (eMor (Sg Last es') (sub_args f sigma))
+      (gen_C no_self Last es' (atom_of (sub_ty (up_sub (total entry_size es) f) A) [Some 1])
+        (sub_args f sigma) (cone_ones es' (sub_args f sigma)))
+      (point_of no_self Last es' (atom_of (sub_ty (up_sub (total entry_size es) f) A) [Some 1])
+        (sub_args f sigma) (cone_ones es' (sub_args f sigma)) (sub f x)) (sub_args f h)).
+  rewrite <- same, one.
+  assert (as_object : a = Atom A [of_ty (var (total entry_size later)) (Some 1)]).
+  { unfold a, atom_of, inputs. now rewrite base. }
+  assert (src' : substitute_atom f (total entry_size es) a =
+    Atom (sub_ty (up_sub (total entry_size es) f) A) [of_ty (sub (up_sub (total entry_size es) f) (var (total entry_size later))) (Some 1)]).
+  { rewrite as_object. reflexivity. }
+  assert (arg_width : length (cone_ones es sigma) = total mor_size es)
+    by now apply cone_ones_length.
+  assert (base_exists : base_of (view (atom_ty a)) <> None) by (change (base_of (view A) <> None); rewrite base; discriminate).
+  pose proof (gen_C_placed_substitution f Last es a sigma (cone_ones es sigma) base_exists placed width) as C.
+  pose proof (point_of_placed_substitution f Last es a sigma (cone_ones es sigma) x base_exists placed width arg_width) as pt.
+  rewrite subst_mor_con.
+  change (sg_size (Sg Last es)) with (total entry_size es).
+  change (sg_mor (Sg Last es)) with (total mor_size es).
+  assert (self_type : forall self d es B v j sigma ones,
+    gen_C self d es (Atom B [of_ty v j]) sigma ones =
+    gen_C self_pull d es (Atom B [of_ty v j]) sigma ones).
+  { intros. destruct j; reflexivity. }
+  assert (self_point : forall self d es B v j sigma ones x,
+    point_of self d es (Atom B [of_ty v j]) sigma ones x =
+    point_of self_pull d es (Atom B [of_ty v j]) sigma ones x).
+  { intros. destruct j; reflexivity. }
+  rewrite src', as_object, !self_type, !self_point.
+  rewrite src', as_object in C, pt.
+  now rewrite C, pt.
+Qed.
+End LastCarrierTopCarriedSubstitutionProofs.
+
+Section LastFrameMorphismVariablesProofs.
+(* Read the ordinary morphism variables in a formed frame. *)
+Import ListNotations.
+
+Local Lemma split_relative_arguments Sigma Gamma T H s h :
+  length h = length H ->
+  derivable Sigma (j_args Gamma (h ++ s) (H ++ T)) ->
+  derivable Sigma (j_args Gamma s T) /\ derivable Sigma (j_args Gamma h (sub_ctx (at_ s) H)).
+Proof.
+  revert h. induction H as [|A H IH]; intros [|t h] width typed; try discriminate.
+  - cbn [app sub_ctx] in *. split; [exact typed|].
+    apply arguments_empty_iff. exact (arguments_context _ _ _ _ typed).
+  - apply arguments_ext_iff in typed as [tail head].
+    destruct (IH h ltac:(now inversion width) tail) as [base inner].
+    split; [exact base|]. apply arguments_ext_iff. split; [exact inner|].
+    cbn [app] in head.
+    change (derivable Sigma (j_tm Gamma t ((sub_ty (up_sub (length H) (at_ s)) A)[^h]))).
+    replace (length H) with (length h) by now inversion width.
+    now rewrite OrdinaryMorphismFormation.instantiate_context_head.
+Qed.
+
+Section Frame.
+Context (Sigma : list opaque) (Gamma : list ty) (es : list entry) (source : list tm).
+Local Abbreviation P := (Sg Last es).
+Local Abbreviation n := (sg_size P).
+Local Abbreviation m := (sg_mor P).
+Local Abbreviation width := (n + m).
+Local Abbreviation F := (morphism_frame P source).
+Local Abbreviation Delta := (F ++ Gamma).
+Local Abbreviation s := (wks width source).
+Local Abbreviation t := (vs m n).
+Local Abbreviation h := (vs 0 m).
+Local Abbreviation Q := (wk_sg width P).
+
+Theorem last_frame_morphism_variables :
+  definitions_ok Sigma ->
+  signature_over Sigma Gamma Last es -> derivable Sigma (j_args Gamma source (sg_ctx es)) ->
+  derivable Sigma (j_ctx Delta) ->
+  derivable Sigma (j_args Delta t (sg_ctx (entries Q))) /\ derivable Sigma (j_args Delta h (mor_ctx Q s t (one_mor Last (entries Q) s))).
+Proof.
+  intros registry signature src formed.
+  pose proof (formed_signature_placement_in_any Sigma Gamma Last es signature) as any_P.
+  destruct (any_signature_entries _ any_P) as (base & base_placed).
+  apply signature_over_iff in signature as facts.
+  destruct (CheckedSignaturePrefixes.checked_signature_scopes Sigma Gamma Last es registry any_P (Forall_inv_tail facts))
+    as (scope & ctx_scope).
+  assert (arg_width : length source = n).
+  { now rewrite (arguments_length _ _ _ _ src), sg_ctx_length. }
+  pose proof (variables_of_weakened_telescope Sigma Gamma F [] formed) as vars.
+  change (derivable Sigma (j_args Delta (vs 0 (length F))
+    (sub_ctx (shift_variables (length F)) F))) in vars.
+  rewrite morphism_frame_width in vars.
+  pose proof (morphism_contraction_data_substitution (length Gamma) (shift_variables width) AnySignature Last es source
+    base_placed scope ctx_scope arg_width) as data.
+  change (sub_ctx (shift_variables width) F =
+    morphism_frame (sub_sg (shift_variables width) P) (sub_args (shift_variables width) source) /\ sub_args (shift_variables width) (one_mor Last es source ++ source) =
+      one_mor Last (entries (sub_sg (shift_variables width) P)) (sub_args (shift_variables width) source) ++
+      sub_args (shift_variables width) source) in data.
+  destruct data as [moved_frame _].
+  rewrite moved_frame in vars.
+  unfold shift_variables in vars.
+  rewrite <- ConeSubstitution.wk_sg_as_sub, <- MorphismContractionComputation.wks_as_sub in vars.
+  assert (nQ : sg_size Q = n).
+  { rewrite ConeSubstitution.wk_sg_as_sub. apply substituted_signature_entry_size. }
+  assert (mQ : sg_mor Q = m) by apply RuleWidths.wk_signature_mor_length.
+  change (derivable Sigma (j_args Delta (vs 0 width)
+    (mor_ctx (wk_sg (sg_size Q) Q) (wks (sg_size Q) s) (vs 0 (sg_size Q))
+      (wks (sg_size Q) (one_mor Last (entries Q) s)) ++ sg_ctx (entries Q)))) in vars.
+  rewrite nQ in vars.
+  set (H := mor_ctx (wk_sg n Q) (wks n s) (vs 0 n) (wks n (one_mor Last (entries Q) s))) in *.
+  assert (vars_split : vs 0 width = h ++ t).
+  { unfold vs. rewrite (Nat.add_comm n m), seq_app, map_app. reflexivity. }
+  rewrite vars_split in vars.
+  assert (h_width : length h = length H).
+  { unfold H. rewrite mor_ctx_length, RuleWidths.wk_signature_mor_length, mQ. apply telescope_variables_length. }
+  destruct (split_relative_arguments _ _ _ _ _ _ h_width vars) as (target & morphism).
+  destruct (morphism_signature_weakening (length Gamma) width Last es AnySignature base_placed scope ctx_scope)
+    as (pQ & scopeQ & ctxQ).
+  pose proof (morphism_frame_instantiation_at_placement (width + length Gamma) Last (entries Q) s t
+    pQ scopeQ ctxQ) as read.
+  specialize (read ltac:(unfold s, wks; rewrite length_map; change (length source = sg_size Q); rewrite nQ; exact arg_width)
+    ltac:(change (length t = sg_size Q); rewrite nQ; apply telescope_variables_length)).
+  cbv zeta in read.
+  change (sub_ctx (at_ t) (mor_ctx (wk_sg (sg_size Q) Q) (wks (sg_size Q) s) (vs 0 (sg_size Q))
+    (wks (sg_size Q) (one_mor Last (entries Q) s))) = mor_ctx Q s t (one_mor Last (entries Q) s)) in read.
+  rewrite nQ in read.
+  change (sub_ctx (at_ t) H = mor_ctx Q s t (one_mor Last (entries Q) s)) in read.
+  now rewrite read in morphism.
+Qed.
+End Frame.
+End LastFrameMorphismVariablesProofs.
+
+Section ChiRightUnrestrictionMorphismFrameProofs.
+(* Read unrestriction along the generic ordinary morphism of the right cone. *)
 Import ListNotations.
 
 Local Abbreviation v := var.
@@ -186,3 +358,4 @@ Proof.
     shifted_ell (weak _ _ t_type) outer_typed lower carried_type).
 Qed.
 End Frame.
+End ChiRightUnrestrictionMorphismFrameProofs.

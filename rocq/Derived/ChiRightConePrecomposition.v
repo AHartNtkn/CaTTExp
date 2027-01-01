@@ -6,7 +6,7 @@ From CaTTExp.Facts Require Import DirectedArrowEquality FibrationUnaryWhiskering
   PullbackLiftTotalArrow SelfPullSupportingCoherences TermFormation UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction
   ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport ChiRightConeTyping ChiRightPrecomposeDirected ChiRightRestriction
-  ChiRightRestrictionPoint ChiRightUnrestriction ChiSourceChange.
+  ChiRightRestrictionPoint ChiSourceChange.
 Import ListNotations.
 
 Section Cone.

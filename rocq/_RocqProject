@@ -1126,9 +1126,13 @@ Soundness/ShapeMappingTower.v
 Soundness/ShapeSectionChoices.v
 Soundness/ShapeMappingBoundary.v
 Soundness/ShapeMappingFiberKan.v
+Soundness/ShapeMappingProbeModel.v
+Soundness/ShapeMappingHornVertices.v
+Soundness/ShapeMappingFiberFibrancy.v
 Soundness/ShapeSectionPathEndpoints.v
 Soundness/ShapeSectionPaths.v
 Soundness/ShapeSelectedSectionPaths.v
+Soundness/ShapeSectionContractible.v
 
 # Part E. Fibrations over groupoids.
 Derived/FibrationCommaTyping.v

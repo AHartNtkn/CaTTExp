@@ -1133,10 +1133,15 @@ Soundness/ShapeSectionPathEndpoints.v
 Soundness/ShapeSectionPaths.v
 Soundness/ShapeSelectedSectionPaths.v
 Soundness/ShapeSectionContractible.v
+Soundness/SimplicialSets.v
+Soundness/SimplicialSubsets.v
+Soundness/SimplicialHorns.v
+Soundness/SimplicialMappingFibers.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v
 Facts/PullbackArrowEndpointCancellation.v
+Facts/PullbackArrowCylinder.v
 Facts/DirectedFourEndpointRegrouping.v
 Facts/ChiInverseLeftArrowRegrouping.v
 Facts/ChiInverseSourceEndpointAlgebra.v
@@ -1325,6 +1330,7 @@ Derived/PullbackChiInverseRightNormalization.v
 Derived/PullbackChiInverseSourceAlignment.v
 Derived/PullbackChiInverseTargetAlignment.v
 Derived/PullbackChiInverseArrowAgreement.v
+Derived/PullbackChiInverseCylinder.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v

@@ -840,6 +840,8 @@ Facts/DiagonalPathComparison.v
 Facts/PostUnaryEqComparison.v
 Facts/RelativeZeroBaseComparison.v
 Facts/RelativeZeroSignature.v
+Facts/CommonStartReflexiveComparison.v
+Facts/RelativeZeroReflexiveFields.v
 Facts/PullbackLiftEndpointCommutation.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v

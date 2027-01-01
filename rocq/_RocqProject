@@ -880,6 +880,9 @@ Facts/DiagonalReadbackCoherentChange.v
 Facts/DiagonalPathReadbackChange.v
 Facts/RelativeZeroRawSquare.v
 Facts/RelativeZeroSignatureReverse.v
+Facts/FirstSignatureFieldAppend.v
+Facts/RelativeTruncationSourceCovariance.v
+Facts/RelativeZeroSignatureAppend.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

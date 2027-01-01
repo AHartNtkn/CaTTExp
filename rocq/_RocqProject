@@ -1097,6 +1097,8 @@ Derived/ChiPullbackPrecompositionWitness.v
 Derived/ChiRightUnrestrictionPrecomposition.v
 Derived/ChiRightFirstArrowReadout.v
 Derived/ChiRightCanonicalCoordinate.v
+Derived/ChiRightFirstPrecompositionReadout.v
+Derived/ChiRightFirstUniversalReturn.v
 Derived/ChiRightUpperLiftComponents.v
 Derived/FamilyChiReverseUnrestrictionComparison.v
 Derived/ChiRightReturnRebase.v

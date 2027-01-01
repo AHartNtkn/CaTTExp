@@ -1011,6 +1011,12 @@ Derived/ChiTransportedEquationReturn.v
 Derived/ChiRightReturnedEquationCore.v
 Derived/ChiPostReturnLoops.v
 Derived/ChiRightReturnedPost.v
+Derived/ChiOutgoingReturnPaths.v
+Derived/ChiOutgoingTransportReturn.v
+Derived/ChiPostPrefixInverseFormation.v
+Derived/ChiTransportPostPrefixInverse.v
+Derived/ChiRightPostedPrefixReturn.v
+Derived/ChiRightReturnedComposition.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

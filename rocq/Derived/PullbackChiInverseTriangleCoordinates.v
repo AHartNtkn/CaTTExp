@@ -3,7 +3,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FibrationPremiseTyping FibrationUnaryWhiskering
   InverseReadback Presupposition ProductProjectionTyping PullbackChiFrame ResidualFormation ResultTypeFormation TermFormation UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiIdentityMaps ChiRestrictionCoordinates
+From CaTTExp.Derived Require Import ChiBaseTrianglePostcomposition ChiConeStructures ChiForwardNaturality ChiIdentityMaps ChiRestrictionCoordinates
   ChiRightRestrictionTotalCoordinate FamilyChiLeftRestriction FibrationCommaTyping PullbackChiInverseTotal
   PullbackChiInverseTotalTriangle PullbackChiRightProjection PullbackChiRightReadback.
 Import ListNotations.
@@ -45,12 +45,24 @@ Definition pullback_chi_inverse_triangle_coordinate :=
   chi_base_triangle_pasting W J H C inv chi_E projected piR piL intended
     (pullback_chi_inverse_total_triangle v s S X t G) betaL betaR.
 
-Theorem pullback_chi_inverse_triangle_coordinate_typed Σ Γ :
+Local Lemma inverse_triangle_coordinate_data_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
-  derivable Σ (j_tm Γ pullback_chi_inverse_triangle_coordinate (eqm W C (thenm W J C inv piL) intended)).
+  derivable Σ (j_tm Γ W star) /\
+  derivable Σ (j_tm Γ J star) /\
+  derivable Σ (j_tm Γ H star) /\
+  derivable Σ (j_tm Γ C star) /\
+  derivable Σ (j_tm Γ inv (mapT W J)) /\
+  derivable Σ (j_tm Γ chi_E (mapT J H)) /\
+  derivable Σ (j_tm Γ projected (mapT W H)) /\
+  derivable Σ (j_tm Γ piR (mapT H C)) /\
+  derivable Σ (j_tm Γ piL (mapT J C)) /\
+  derivable Σ (j_tm Γ intended (mapT W C)) /\
+  derivable Σ (j_tm Γ (pullback_chi_inverse_total_triangle v s S X t G) (eqm W H (thenm W J H inv chi_E) projected)) /\
+  derivable Σ (j_tm Γ betaL (eqm J C (thenm J H C chi_E piR) piL)) /\
+  derivable Σ (j_tm Γ betaR (eqm W C (thenm W H C projected piR) intended)).
 Proof.
   intros checked St Xt tt family.
   pose proof (fun i => fibration_part_typed Σ Γ X v s G i family) as field.
@@ -101,7 +113,60 @@ Proof.
     as (_ & first_t & second_t & _).
   assert (Ct : derivable Σ (j_tm Γ C star)) by (unfold C; destruct first; assumption).
   assert (piR_t : derivable Σ (j_tm Γ piR (mapT H C))) by (unfold piR, j, C; destruct first; assumption).
+  repeat first [assumption | split].
+Qed.
+
+Theorem pullback_chi_inverse_triangle_coordinate_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_inverse_triangle_coordinate (eqm W C (thenm W J C inv piL) intended)).
+Proof.
+  intros checked St Xt tt family.
+  destruct (inverse_triangle_coordinate_data_typed Σ Γ checked St Xt tt family)
+    as (Wt & Jt & Ht & Ct & inv_t & chi_t & projected_t & piR_t & piL_t & intended_t & tr & bl & br).
   exact (chi_base_triangle_pasting_typed W J H C inv chi_E projected piR piL intended _ _ _
     Σ Γ checked Wt Jt Ht Ct inv_t chi_t projected_t piR_t piL_t intended_t tr bl br).
 Qed.
 End Coordinates.
+
+Section Posting.
+Context (v : sign) (s : side) (S X t : tm) (G : list tm).
+
+Local Definition posting_W := W v s S X t G.
+Local Definition posting_J := J v s S X t G.
+Local Definition posting_H := H v s S X t G.
+Local Definition posting_E := part_of G 0.
+Local Definition posting_p := part_of G 1.
+Local Definition at_source := piL v s S X t G false.
+Local Definition at_right := piR v s S X t G false.
+Local Definition at_target := intended v s S X t G false.
+
+Definition pullback_chi_inverse_triangle_coordinate_posting :=
+  chi_base_triangle_postcomposition posting_W posting_J posting_H posting_E X
+    (inv v s S X t G) (chi_E v s S X t G) (projected v s S X t G) at_right at_source at_target posting_p
+    (pullback_chi_inverse_total_triangle v s S X t G) (betaL v s S X t G false) (betaR v s S X t G false).
+
+Definition pullback_chi_inverse_triangle_coordinate_posting_type :=
+  chi_base_triangle_postcomposition_type posting_W posting_J posting_H posting_E X
+    (inv v s S X t G) (chi_E v s S X t G) (projected v s S X t G) at_right at_source at_target posting_p
+    (pullback_chi_inverse_total_triangle v s S X t G) (betaL v s S X t G false) (betaR v s S X t G false).
+
+Theorem pullback_chi_inverse_triangle_coordinate_posting_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_inverse_triangle_coordinate_posting pullback_chi_inverse_triangle_coordinate_posting_type) /\
+  derivable Σ (j_tm Γ (piL v s S X t G false) (mapT (J v s S X t G) (part_of G 0))).
+Proof.
+  intros checked St Xt tt family.
+  destruct (inverse_triangle_coordinate_data_typed v s S X t G false Σ Γ checked St Xt tt family)
+    as (Wt & Jt & Ht & Ct & inv_t & chi_t & projected_t & piR_t & piL_t & intended_t & tr & bl & br).
+  pose proof (fibration_part_typed Σ Γ X v s G 1 family ltac:(cbv; lia)) as pt.
+  split; [|exact piL_t].
+  exact (chi_base_triangle_postcomposition_typed Σ Γ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    Wt Jt Ht Ct Xt inv_t chi_t projected_t piR_t piL_t intended_t pt tr bl br).
+Qed.
+End Posting.

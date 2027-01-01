@@ -1135,6 +1135,12 @@ Soundness/ShapeSelectedSectionPaths.v
 Soundness/ShapeSectionContractible.v
 
 # Part E. Fibrations over groupoids.
+Facts/DirectedArrowTransportCancellation.v
+Facts/PullbackArrowEndpointCancellation.v
+Facts/DirectedFourEndpointRegrouping.v
+Facts/ChiInverseLeftArrowRegrouping.v
+Facts/ChiInverseSourceEndpointAlgebra.v
+Facts/ChiInverseTargetEndpointAlgebra.v
 Derived/FibrationCommaTyping.v
 Derived/GroupoidArrowRestriction.v
 Derived/UnaryDirectedTransport.v
@@ -1304,15 +1310,21 @@ Derived/LeftConeArrowAtMap.v
 Derived/ChiRightBaseCoordinate.v
 Derived/ChiRightBaseEndpointNaturality.v
 Derived/ChiBaseTriangleProjection.v
-Derived/PullbackChiInverseTriangleCoordinates.v
-Derived/PullbackChiInverseArrow.v
 Derived/ChiRestrictionCoordinates.v
 Derived/RelativeMapPathEquations.v
 Derived/RelativeMapPathPasting.v
 Derived/ChiCoordinateEdgePasting.v
 Derived/ChiCoordinateRouteCongruence.v
 Derived/ChiRightCoordinatePostcomposition.v
+Derived/ChiBaseTrianglePostcomposition.v
+Derived/PullbackChiInverseTriangleCoordinates.v
+Derived/PullbackChiInverseArrow.v
 Derived/PullbackChiInverseBaseTriangle.v
+Derived/PullbackChiInverseLeftNormalization.v
+Derived/PullbackChiInverseRightNormalization.v
+Derived/PullbackChiInverseSourceAlignment.v
+Derived/PullbackChiInverseTargetAlignment.v
+Derived/PullbackChiInverseArrowAgreement.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v

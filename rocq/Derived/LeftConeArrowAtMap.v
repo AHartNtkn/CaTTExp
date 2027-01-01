@@ -1,6 +1,6 @@
 (* Reading a left-cone arrow after identifying its carrier map with a lift. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CylinderEvaluationPostcomposition DirectedArrowEquality LaxCommaProjectionTransport DirectedLiftTransportComposition
+From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CylinderEvaluationPostcomposition DirectedArrowEquality LaxCommaProjectionTransport DirectedLiftTransportComposition
   DirectedPrecompositionEquality FibrationUnaryWhiskering LiftArrowTransformEquations ProductProjectionTyping
   PullbackLiftTotalArrow RestrictedLiftProjection SphereBridgeTyping.
 From CaTTExp.Derived Require Import ChiLeftArrowReadout ChiLeftCoordinates ChiSourceChange FamilyChiTriangleArrows FibrationCommaTyping.
@@ -50,7 +50,7 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem left_cone_arrow_at_map_typed Σ Γ :
+Theorem left_cone_arrow_at_map_with_paths_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ T star) ->
   derivable Σ (j_tm Γ u (mapT T E)) -> derivable Σ (j_tm Γ W star) ->
@@ -58,7 +58,9 @@ Theorem left_cone_arrow_at_map_typed Σ Γ :
   derivable Σ (j_tm Γ m (arrv variance side W E origin z)) ->
   derivable Σ (j_tm Γ f (mapT W U)) ->
   derivable Σ (j_tm Γ comparison (eqm W U f lift)) ->
-  derivable Σ (j_tm Γ left_cone_arrow_at_map left_cone_arrow_at_map_type).
+  derivable Σ (j_tm Γ left_cone_arrow_at_map left_cone_arrow_at_map_type) /\
+  derivable Σ (j_tm Γ f_left (eqm W E (f_on a) origin)) /\
+  derivable Σ (j_tm Γ f_right (eqm W E (f_on b) z)).
 Proof.
   intros checked Et Tt ut Wt tt zt mt ft compt.
   destruct (lax_comma_generators_typed Σ Γ variance side T E u checked Tt Et ut)
@@ -84,8 +86,11 @@ Proof.
     m l_g r_g l_f r_f Wt Et orig_type zt gat gbt fat fbt mt l_gt r_gt l_ft r_ft) as e3.
   pose proof (RestrictedLiftProjection.chain_typed_from_equations variance side W Σ Γ E (f_on a) (f_on b)
     f_gamma step1 step2 _ _ checked Wt Et fat fbt e1 e2) as prefix.
-  exact (RestrictedLiftProjection.chain_typed_from_equations variance side W Σ Γ E (f_on a) (f_on b)
-    f_gamma step2 result _ _ checked Wt Et fat fbt prefix e3).
+  split.
+  - exact (RestrictedLiftProjection.chain_typed_from_equations variance side W Σ Γ E (f_on a) (f_on b)
+      f_gamma step2 result _ _ checked Wt Et fat fbt prefix e3).
+  - exact (conj (cylinder_endpoint_chain_typed _ _ _ _ _ _ _ _ _ Wt Et fat gat orig_type l_ft l_gt)
+      (cylinder_endpoint_chain_typed _ _ _ _ _ _ _ _ _ Wt Et fbt gbt zt r_ft r_gt)).
 Qed.
 End Readout.
 
@@ -155,8 +160,8 @@ Proof.
   rewrite left_readout_shape in lr.
   pose proof (ChiTriangleArrowPasting.chi_triangle_arrow_pasting_typed variance side W A B X i left c d arrow A_moved A_readout
     Σ Γ checked Wt At Bt Xt it lt ct dt arrow_t lr) as p.
-  pose proof (left_cone_arrow_at_map_typed variance side X V a W W_t W_z W_m f h
-    Σ Γ checked Xt Vt atype Wt Wtt Wzt Wmt ft ht) as q.
+  destruct (left_cone_arrow_at_map_with_paths_typed variance side X V a W W_t W_z W_m f h
+    Σ Γ checked Xt Vt atype Wt Wtt Wzt Wmt ft ht) as (q & _ & _).
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Σ Γ variance side W X (at_f c) (at_f d)
     old prefixed_left_cone_arrow _ checked p) as [ot pt].
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Σ Γ variance side W X (at_f c) (at_f d)

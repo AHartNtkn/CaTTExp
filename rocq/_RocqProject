@@ -895,6 +895,9 @@ Facts/UnaryPostWhiskResultTyping.v
 Facts/UnaryPostWhiskTyping.v
 Facts/UnaryEqualityOverFormation.v
 Facts/RelativeTruncationProjectedFields.v
+Facts/DiagonalComparedFields.v
+Facts/RelativeOneProjectedType.v
+Facts/RelativeOneSignature.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

@@ -66,7 +66,22 @@ Proof.
   - reflexivity.
 Qed.
 
-Theorem relative_zero_fields_from_carrier_path Sigma Gamma b h :
+Local Definition carrier_fields_base :=
+  let start := thenm W X D a d in
+  let refl_start := reflT (mapT W D) start in
+  let reflected := DiagonalRetractionPasting.post W X D a a d (reflT A a) in
+  let beta := post_path_reflexivity W X D a d in
+  relative_zero_transported_fields W X B p a a refl_start reflected
+    (reverse_path_comparison W D start start reflected refl_start beta)
+    (relative_zero_reflexive_comparison W X B p a) (relative_zero_reflexive_over W X B p a).
+
+Definition relative_zero_carrier_fields b h : tm * tm :=
+  let '(e0,r0) := carrier_fields_base in
+  let beta := conb (ordinary_motive (ePt true 1 A a)) C e0 in
+  (sub (at_ [h;b]) (chosen e0),
+    dependent_equality_second true 1 A a C R (chosen e0) 1 e0 beta r0 b h).
+
+Theorem relative_zero_carrier_fields_typed Sigma Gamma b h :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -76,7 +91,7 @@ Theorem relative_zero_fields_from_carrier_path Sigma Gamma b h :
   derivable Sigma (j_tm Gamma b (mapT W X)) ->
   derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
   let z := DiagonalRetractionPasting.post W X D a b d h in
-  exists e r, derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
+  let (e,r) := relative_zero_carrier_fields b h in derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
     derivable Sigma (j_tm Gamma r (relative_zero_over_type W X B p a b z e)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type h_type z.
@@ -93,9 +108,18 @@ Proof.
     W_type D_type start_type start_type post_reflected za_type posted_refl) as reversed.
   destruct (relative_zero_reflexive_fields_typed W X B p a Sigma Gamma
     checked W_type X_type B_type p_type a_type) as [ref_field ref_over].
-  destruct (relative_zero_fields_transport_typed W X B p a a _ Sigma Gamma _ _ _ _
-    checked W_type X_type B_type p_type a_type a_type za_type post_reflected reversed ref_field ref_over)
-    as (e0 & r0 & e0_type & r0_type).
+  assert (base : let (e0,r0) := carrier_fields_base in
+    derivable Sigma (j_tm Gamma e0
+      (relative_zero_field_type W X B p a a
+        (DiagonalRetractionPasting.post W X D a a d (reflT A a)))) /\
+    derivable Sigma (j_tm Gamma r0
+      (relative_zero_over_type W X B p a a
+        (DiagonalRetractionPasting.post W X D a a d (reflT A a)) e0))).
+  { unfold carrier_fields_base.
+    exact (relative_zero_transported_fields_typed W X B p a a _ Sigma Gamma _ _ _ _
+      checked W_type X_type B_type p_type a_type a_type za_type post_reflected reversed ref_field ref_over). }
+  destruct carrier_fields_base as [e0 r0] eqn:fields.
+  destruct base as [e0_type r0_type].
   assert (gap : derivable Sigma (j_side (s_gap Eq 1 A))).
   { eapply derive; [apply r_side|constructor]. split; [discriminate|apply Nat.le_refl]. }
   pose proof (equality_point_argument_action Sigma Gamma true 1 A a b h
@@ -134,7 +158,7 @@ Proof.
     pull_substitution, diagonal_substitution, <- !wk_as_sub in e0'.
   assert (H : sub_ty (fun i => var (2 + i)) (mapT W X) = mapT (wk 2 W) (wk 2 X)).
   { rewrite !wk_as_sub. reflexivity. }
-  rewrite H in e0'.
+  unfold A in e0'. rewrite H in e0'.
   pose proof (relative_zero_first_field_eliminator_typed (wk 2 W) (wk 2 X) (wk 2 B) (wk 2 p)
     (wk 2 a) Sigma (F ++ Gamma) (var 1) (var 0) (wk 2 e0) checked W' X' B' p' a' local_b local_h e0')
     as chosen_type.
@@ -165,11 +189,30 @@ Proof.
   destruct (dependent_equality_fields_typed true 1 A a C R (chosen e0)
     Sigma Gamma b h 1 e0 proof_beta r0 checked A_type a_type gap b_type h_type C_type R_type
     ltac:(discriminate) chosen_type C0_gap e0_at beta_at r0_at) as [first second].
-  exists (sub (at_ [h;b]) (chosen e0)), (dependent_equality_second true 1 A a C R (chosen e0)
-    1 e0 proof_beta r0 b h).
+  unfold relative_zero_carrier_fields. rewrite fields. cbv zeta.
   split.
   - unfold C in first. rewrite RelativeZeroFieldTransport.path_motive_specialize in first. exact first.
   - rewrite over_instance in second. exact second.
+Qed.
+Theorem relative_zero_fields_from_carrier_path Sigma Gamma b h :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
+  let z := DiagonalRetractionPasting.post W X D a b d h in
+  exists e r, derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
+    derivable Sigma (j_tm Gamma r (relative_zero_over_type W X B p a b z e)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type h_type z.
+  destruct (relative_zero_carrier_fields b h) as [e r] eqn:fields.
+  exists e,r.
+  pose proof (relative_zero_carrier_fields_typed Sigma Gamma b h
+    checked W_type X_type B_type p_type a_type b_type h_type) as typed.
+  now rewrite fields in typed.
 Qed.
 End Inner.
 

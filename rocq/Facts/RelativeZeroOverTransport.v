@@ -116,7 +116,12 @@ Proof.
   cbn [Nat.add]. now rewrite !(SourceSubstitution.subst_args_cancel_wk [e0;h;z]).
 Qed.
 
-Theorem relative_zero_fields_transport_typed Sigma Gamma z h e0 r0 :
+Definition relative_zero_transported_fields z h e0 r0 : tm * tm :=
+  let beta := conb (ordinary_motive (ePt true 1 A z')) C e0 in
+  (sub (at_ [h;z]) (chosen e0),
+    dependent_equality_second true 1 A z' C R (chosen e0) 1 e0 beta r0 z h).
+
+Theorem relative_zero_transported_fields_typed Sigma Gamma z h e0 r0 :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -128,7 +133,7 @@ Theorem relative_zero_fields_transport_typed Sigma Gamma z h e0 r0 :
   derivable Sigma (j_tm Gamma h (eqT A z' z)) ->
   derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a b z')) ->
   derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a b z' e0)) ->
-  exists e r, derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
+  let (e,r) := relative_zero_transported_fields z h e0 r0 in derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
     derivable Sigma (j_tm Gamma r (relative_zero_over_type W X B p a b z e)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type r0_type.
@@ -199,10 +204,32 @@ Proof.
   destruct (dependent_equality_fields_typed true 1 A z' C R (chosen e0)
     Sigma Gamma z h 1 e0 proof_beta r0 checked A_type z'_type gap z_type h_type C_type R_type
     ltac:(discriminate) chosen_type C0_gap e0_at beta_at r0_at) as [first second].
-  exists (sub (at_ [h;z]) (chosen e0)), (dependent_equality_second true 1 A z' C R (chosen e0)
-    1 e0 proof_beta r0 z h).
+  unfold relative_zero_transported_fields. cbv zeta.
   split.
   - rewrite <- (RelativeZeroFieldTransport.specialize_field W X B p a b h z). exact first.
   - rewrite <- (over_instance z h (sub (at_ [h;z]) (chosen e0))). exact second.
+Qed.
+Theorem relative_zero_fields_transport_typed Sigma Gamma z h e0 r0 :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
+  derivable Sigma (j_tm Gamma h (eqT A z' z)) ->
+  derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a b z')) ->
+  derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a b z' e0)) ->
+  exists e r, derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
+    derivable Sigma (j_tm Gamma r (relative_zero_over_type W X B p a b z e)).
+Proof.
+  intros. destruct (relative_zero_transported_fields z h e0 r0) as [e r] eqn:fields.
+  exists e,r.
+  pose proof (relative_zero_transported_fields_typed Sigma Gamma z h e0 r0
+    ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)
+    ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)
+    ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)) as typed.
+  now rewrite fields in typed.
 Qed.
 End Both.

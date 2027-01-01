@@ -255,6 +255,18 @@ Proof.
   now rewrite stage_check_target_exact.
 Qed.
 
+(* The prepared value holds a single suspended gate for a frame and its
+   components. OCaml shares the force through a lazy cell. VM verification
+   uses the same transparent gate and its staged checks, without the rank. *)
+Local Definition stage_check_reusing_target Γ E ps width types row suffix target
+    (reuse : prepared_reuse [] Γ E ps width types row suffix) :=
+  if checked_prepared_target [] Γ E ps width types row suffix reuse target then fine
+  else stage_check_target Γ E ps width types row suffix target reuse.
+
+Definition stage_matches_reusing expected t :=
+  observation_matches expected
+    (observe_test_with_checks (stage_check []) stage_check_reusing_target stage_infer_with_checks t).
+
 Local Lemma stage_check_definitive Σ J :
   stage_check Σ J <> out_of_fuel -> check_kernel Σ J = stage_check Σ J.
 Proof.
@@ -279,9 +291,9 @@ Proof.
 Qed.
 
 Local Lemma matches_definitive expected t :
-  stage_matches expected t = true -> verified_matches expected t = true.
+  stage_matches_reusing expected t = true -> verified_matches expected t = true.
 Proof.
-  unfold stage_matches, verified_matches, matches, observe_test, observe_test_with_checks,
+  unfold stage_matches_reusing, verified_matches, matches, observe_test, observe_test_with_checks,
     observation_matches.
   destruct (t tt) as [J | Γ term | J premise | Γ E ps width types row suffix target reuse].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
@@ -308,24 +320,27 @@ Proof.
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     apply andb_true_iff in passes as [_ refusal].
     apply exact_refusal_sound in refusal as [<- definitive]. exact definitive.
-  - rewrite stage_check_target_exact.
-    intro passes. rewrite stage_check_definitive; [exact passes|].
-    intro exhausted. rewrite exhausted in passes. discriminate.
+  - unfold stage_check_reusing_target.
+    destruct checked_prepared_target eqn:warm.
+    + now rewrite (checked_prepared_target_exact [] _ _ _ _ _ _ _ reuse target no_definitions warm).
+    + rewrite stage_check_target_exact.
+      intro passes. rewrite stage_check_definitive; [exact passes|].
+      intro exhausted. rewrite exhausted in passes. discriminate.
 Qed.
 
 Local Lemma verified_tests_from_stage expected tests n :
-  mismatched_tests stage_matches expected tests n = [] ->
+  mismatched_tests stage_matches_reusing expected tests n = [] ->
   mismatched_tests verified_matches expected tests n = [].
 Proof.
   revert n. induction tests as [|t rest IH]; intros n passes.
   - reflexivity.
   - cbn [mismatched_tests] in passes |- *.
-    destruct (stage_matches expected t) eqn:good; [|discriminate].
+    destruct (stage_matches_reusing expected t) eqn:good; [|discriminate].
     rewrite (matches_definitive _ _ good). now apply IH.
 Qed.
 
 Lemma verified_group_from_stage k suite :
-  group_mismatches stage_matches k suite = [] -> mismatched_group k suite = [].
+  group_mismatches stage_matches_reusing k suite = [] -> mismatched_group k suite = [].
 Proof.
   unfold mismatched_group, group_mismatches.
   destruct (nth_error (suite tt) k) as [[expected tests]|]; [|discriminate].
@@ -333,20 +348,20 @@ Proof.
 Qed.
 
 Lemma verified_groups_from_stage suite n :
-  mismatched_groups stage_matches suite n = [] ->
+  mismatched_groups stage_matches_reusing suite n = [] ->
   mismatched_groups verified_matches suite n = [].
 Proof.
   revert n. induction suite as [|[expected tests] rest IH]; intros n passes.
   - reflexivity.
   - cbn [mismatched_groups] in passes |- *.
-    destruct (mismatched_tests stage_matches expected (tests tt) 0) eqn:good; [|discriminate].
+    destruct (mismatched_tests stage_matches_reusing expected (tests tt) 0) eqn:good; [|discriminate].
     now rewrite (verified_tests_from_stage _ _ _ good), (IH _ passes).
 Qed.
 
 Lemma stage_group_cons expected tests rest n :
-  mismatched_tests stage_matches expected (tests tt) 0 = [] ->
-  mismatched_groups stage_matches rest (S n) = [] ->
-  mismatched_groups stage_matches ((expected, tests) :: rest) n = [].
+  mismatched_tests stage_matches_reusing expected (tests tt) 0 = [] ->
+  mismatched_groups stage_matches_reusing rest (S n) = [] ->
+  mismatched_groups stage_matches_reusing ((expected, tests) :: rest) n = [].
 Proof.
   cbn [mismatched_groups]. now intros ->.
 Qed.

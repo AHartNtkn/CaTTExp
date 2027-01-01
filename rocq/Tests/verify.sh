@@ -11,8 +11,8 @@ From CaTTExp.Tests Require Import Common TestCorpus VerifiedCorpus.
 
 Ltac verify_groups :=
   lazymatch goal with
-  | |- mismatched_groups stage_matches [] _ = [] => reflexivity
-  | |- mismatched_groups stage_matches (_ :: _) ?n = [] =>
+  | |- mismatched_groups stage_matches_reusing [] _ = [] => reflexivity
+  | |- mismatched_groups stage_matches_reusing (_ :: _) ?n = [] =>
       idtac "Checking group" n;
       apply stage_group_cons; [vm_compute; reflexivity | verify_groups]
   end.

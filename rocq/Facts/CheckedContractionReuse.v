@@ -2,7 +2,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import CertifiedContractionPoint Equality JudgmentPresentations
   KernelDecidable MorphismContractionComputation NaturalityCheckComplete OrderedFastPath
-  PlacementDepthComplete ResultTypeFormation SharedArgumentSubstitution.
+  PlacementDepthComplete ResultTypeFormation SharedArgumentSubstitution SharedOperationSymbols.
 
 Local Lemma argument_component Σ Γ s Δ :
   derivable Σ (j_args Γ s Δ) ->
@@ -72,11 +72,9 @@ Proof.
   unfold check_kernel_b in valid. now destruct (check_kernel Σ J).
 Qed.
 
-CoInductive checked_premises := checked_premises_delay (success : bool).
-CoFixpoint delay_checked_premises (compute : unit -> bool) : checked_premises :=
-  checked_premises_delay (compute tt).
-Definition force_checked_premises (checked : checked_premises) : bool :=
-  match checked with checked_premises_delay success => success end.
+Local Definition checked_premises := @SharedOperationSymbols.suspended bool.
+Local Definition delay_checked_premises := @SharedOperationSymbols.delay bool.
+Local Definition force_checked_premises := @SharedOperationSymbols.force bool.
 
 Record prepared_reuse Σ Γ E ps width types row suffix := PreparedReuse {
   reuse_delay : checked_premises;

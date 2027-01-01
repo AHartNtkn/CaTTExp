@@ -161,3 +161,29 @@ Proof.
     repeat (apply arguments_ext_iff; split; [|assumption]).
     apply arguments_empty_iff. exact (term_context _ _ _ _ W_type).
 Qed.
+
+Local Definition reverse_parameters := firstn 8 parameters ++ [eqT base (v 6) (v 7)].
+Definition cube_reverse W X a b x y e f h :=
+  gencoh reverse_parameters (eqT base (v 7) (v 6)) [W;X;a;b;x;y;e;f;h].
+Theorem cube_reverse_typed Σ Γ W X a b x y e f h :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ a (mapT W X)) -> derivable Σ (j_tm Γ b (mapT W X)) ->
+  derivable Σ (j_tm Γ x (eqm W X a b)) -> derivable Σ (j_tm Γ y (eqm W X a b)) ->
+  derivable Σ (j_tm Γ e (eqq W X a b x y)) -> derivable Σ (j_tm Γ f (eqq W X a b x y)) ->
+  derivable Σ (j_tm Γ h (eqT (eqq W X a b x y) e f)) ->
+  derivable Σ (j_tm Γ (cube_reverse W X a b x y e f h) (eqT (eqq W X a b x y) f e)).
+Proof.
+  intros W_type X_type a_type b_type x_type y_type e_type f_type h_type.
+  set (D := tel_ctx reverse_parameters).
+  set (C := eqT (eqq (v 8) (v 7) (v 6) (v 5) (v 4) (v 3)) (v 1) (v 2)).
+  set (args := [h;f;e;y;x;b;a;X;W]).
+  assert (formed : derivable Σ (j_ty D C)).
+  { change Σ with ([] ++ Σ). apply derivable_registry_extension.
+    apply (run_sound [] 28 [] _ empty_context). vm_compute. reflexivity. }
+  change (derivable Σ (j_tm Γ (coh D C args) (C[^ args]))).
+  apply reflexivity_apply_coherence; [exact formed| |].
+  - apply (coherent_b_sound 19). vm_compute. reflexivity.
+  - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
+    repeat (apply arguments_ext_iff; split; [|assumption]).
+    apply arguments_empty_iff. exact (term_context _ _ _ _ W_type).
+Qed.

@@ -168,3 +168,30 @@ Proof.
   eexists. exact (cube_chain_typed _ _ _ _ _ _ _ _ _ _ _ _ _
     W_type B_type a_type b_type k_type h_type left_type middle_type beta_type f g).
 Qed.
+
+Local Definition raw_context :=
+  [star;star;mapT (v 0) (v 1);mapT (v 0) (v 1);mapT (v 0) (v 1);
+   eqm (v 0) (v 1) (v 2) (v 3);eqm (v 0) (v 1) (v 2) (v 4);eqm (v 0) (v 1) (v 2) (v 4);
+   eqq (v 0) (v 1) (v 2) (v 4) (v 6) (v 7)].
+Local Definition raw_round_type W B u a b l r s E :=
+  eqT (eqq W B u b r s)
+    (common_start_recover_right W B u a b l r s (change_right W B u a b l r s E)) E.
+Definition common_start_recover_raw_round_trip W B u a b l r s E :=
+  coh (tel_ctx raw_context) (raw_round_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))
+    [E;s;r;l;b;a;u;B;W].
+Theorem common_start_recover_raw_round_trip_typed Sigma Gamma W B u a b l r s E :
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma u (mapT W B)) -> derivable Sigma (j_tm Gamma a (mapT W B)) ->
+  derivable Sigma (j_tm Gamma b (mapT W B)) ->
+  derivable Sigma (j_tm Gamma l (eqm W B u a)) -> derivable Sigma (j_tm Gamma r (eqm W B u b)) ->
+  derivable Sigma (j_tm Gamma s (eqm W B u b)) ->
+  derivable Sigma (j_tm Gamma E (eqq W B u b r s)) ->
+  derivable Sigma (j_tm Gamma (common_start_recover_raw_round_trip W B u a b l r s E)
+    (raw_round_type W B u a b l r s E)).
+Proof.
+  intros W_type B_type u_type a_type b_type l_type r_type s_type E_type.
+  set (D := tel_ctx raw_context).
+  set (C := raw_round_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
+  set (args := [E;s;r;l;b;a;u;B;W]).
+  check_template Sigma Gamma D C args W_type.
+Qed.

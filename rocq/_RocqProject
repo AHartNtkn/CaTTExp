@@ -864,6 +864,8 @@ Facts/CommonStartCancellation.v
 Facts/CubeComposition.v
 Facts/CommonStartCancellationRoundTrip.v
 Facts/CommonStartPostedRecovery.v
+Facts/SquareResultCongruence.v
+Facts/CommonStartSquareInjectivity.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

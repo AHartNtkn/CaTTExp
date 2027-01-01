@@ -472,7 +472,7 @@ Proof.
   assert (Wg_type : derivable Sigma (j_tm Gamma Wg (mapT W V))) by exact Wg_typed.
   destruct (pullback_arrow_cylinder_typed variance side W E S X p t a b z w l r h Sigma Gamma
     registry W_type E_type S_type X_type p_type t_type a_type b_type z_type w_type l_type r_type comparison)
-    as [cylinder_type endpoints].
+    as (cylinder_type & _ & endpoints).
   pose proof (CylinderEndpointProjection.endpoint_typed Sigma Gamma side W U _ which registry cylinder_type) as kW_type.
   assert (gen_endpoint_input : derivable Sigma (j_tm Gamma generator (maps (B.inputs W side) V))) by now rewrite endpoint_inputs_shape.
   pose proof (cylinder_post_endpoint_typed Sigma Gamma side W I_ V U generator kV (Iend which)

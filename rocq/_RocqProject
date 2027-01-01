@@ -824,6 +824,7 @@ Facts/PullbackConeBaseNaturality.v
 Facts/PullbackConeBaseComparison.v
 Facts/PullbackConeReadoutBase.v
 Facts/PullbackConeFromProjectionsBase.v
+Facts/PullbackConeEndpointProjection.v
 Facts/PullbackLiftEndpointBaseProjection.v
 Facts/OrderedTensorEtaEndpoint.v
 Facts/BundledPullbackEndpointEta.v
@@ -1018,6 +1019,7 @@ Facts/PullbackArrowCylinder.v
 Facts/PullbackArrowEndpointCommutation.v
 Facts/PullbackLiftEndpointCommutation.v
 Facts/PullbackArrowFromLegs.v
+Facts/PullbackArrowProjection.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v
 Facts/OrderedTensorOuterGaps.v

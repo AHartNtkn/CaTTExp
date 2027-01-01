@@ -40,6 +40,14 @@ Local Lemma chosen_map_shape endpoint (f : tm -> tm) :
   PullbackLiftCylinderEndpointProjections.chosen variance endpoint (f a) (f b) = f (selected endpoint).
 Proof. unfold selected. destruct variance, endpoint; reflexivity. Qed.
 
+Local Definition Y (first : bool) := if first then E else S.
+Local Definition pr (first : bool) := if first then e else q.
+Local Definition leg (first : bool) := if first then m else n.
+Local Definition leg_beta (first : bool) := if first then E_beta else S_beta.
+Definition pullback_arrow_cylinder_projection_type first :=
+  eqT (maps (cylinder_inputs side W) (Y first))
+    (CylinderEndpointProjection.binary_post side W U (Y first) pullback_arrow_cylinder (pr first)) (leg first).
+
 Theorem pullback_arrow_cylinder_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) ->
@@ -53,6 +61,7 @@ Theorem pullback_arrow_cylinder_typed Σ Γ :
   derivable Σ (j_tm Γ comparison
     (PullbackLiftCylinderAgreement.arrow_agrees variance side W E S X (onE a) (onE b) (onS a) (onS b) z w p t left right)) ->
   derivable Σ (j_tm Γ pullback_arrow_cylinder (maps (cylinder_inputs side W) U)) /\
+  (forall first, derivable Σ (j_tm Γ (leg_beta first) (pullback_arrow_cylinder_projection_type first))) /\
   forall endpoint,
     derivable Σ (j_tm Γ (pullback_arrow_cylinder_total_endpoint endpoint)
       (eqm W E (onE (at_end endpoint)) (onE (selected endpoint)))) /\
@@ -85,11 +94,7 @@ Proof.
   pose proof (bundled_binary_pullback_cylinder_typed Σ Γ A B E S X p t m n compat
     checked At Bt Et St Xt pt tt mt nt compatibility) as cylinder_type.
   rewrite <- inputs in cylinder_type.
-  split; [exact cylinder_type|]. intro endpoint.
-  pose proof (PullbackLiftCylinderEndpointProjections.oriented_endpoint Σ Γ variance side W E
-    (onE a) (onE b) z endpoint m_formed) as m_end.
-  pose proof (PullbackLiftCylinderEndpointProjections.oriented_endpoint Σ Γ variance side W S
-    (onS a) (onS b) w endpoint n_formed) as n_end.
+  split; [exact cylinder_type|].
   pose proof (bundled_cylinder_projection_typed A B E S X p t m n compat Σ Γ true
     checked At Bt Et St Xt pt tt mt nt compatibility) as e_beta.
   pose proof (bundled_cylinder_projection_typed A B E S X p t m n compat Σ Γ false
@@ -100,6 +105,13 @@ Proof.
     as S_shape.
   fold A B in E_shape, S_shape.
   rewrite E_shape in e_beta. rewrite S_shape in q_beta.
+  split.
+  { intros []; assumption. }
+  intro endpoint.
+  pose proof (PullbackLiftCylinderEndpointProjections.oriented_endpoint Σ Γ variance side W E
+    (onE a) (onE b) z endpoint m_formed) as m_end.
+  pose proof (PullbackLiftCylinderEndpointProjections.oriented_endpoint Σ Γ variance side W S
+    (onS a) (onS b) w endpoint n_formed) as n_end.
   rewrite <- inputs in mt, nt.
   rewrite (chosen_map_shape endpoint onE) in m_end.
   rewrite (chosen_map_shape endpoint onS) in n_end.

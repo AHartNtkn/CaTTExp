@@ -1,7 +1,6 @@
 (* The constructed endpoint paths have the chosen projections to the original total object and the new base. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DirectedPullbackCylinder FamilyPullbackLifts PullbackConeFromProjectionsBase PullbackConeReadout
-  PullbackConeReadoutBase PullbackEndpointProjectionPasting PullbackFormation PullbackLiftCylinderEndpointPaths
+From CaTTExp.Facts Require Import DirectedPullbackCylinder FamilyPullbackLifts PullbackConeEndpointProjection PullbackEndpointProjectionPasting PullbackLiftCylinderEndpointPaths
   PullbackLiftCylinderExtraction PullbackLiftFromEndpointSquares.
 
 (* Match the named pullback maps before reducing their syntax. *)
@@ -11,85 +10,30 @@ Section Projection.
 Context (first : bool) (variance : sign) (side : side) (E S X p t a o old_ell old_c : tm) (which : bool) (same : tm).
 Local Definition P := pull_sg E S X p t.
 Local Abbreviation B := (PullbackLiftCylinderEndpointPaths.B E S X p t).
-Local Definition Y := if first then E else S.
-Local Definition j := if first then 1 else 2.
-Local Definition projection := gen P j.
 Local Definition R := comma_sg variance side E X p.
 Local Abbreviation W := (PullbackLiftCylinderEndpointPaths.W variance side E S X p t).
 Local Abbreviation stop := (PullbackLiftCylinderEndpointPaths.stop variance side E S X p t a o which).
 Local Definition endpoint := pullback_lift_endpoint_path variance side E S X p t a o old_ell old_c which same.
 Local Abbreviation actual := (PullbackLiftCylinderEndpointPaths.at_end variance side E S X p t a o old_ell old_c which).
-Local Abbreviation total := (PullbackLiftCylinderEndpointPaths.total variance side E S X p t a o which).
-Local Abbreviation base := (PullbackLiftCylinderEndpointPaths.base variance side E S X p t a o which).
-Local Abbreviation square := (PullbackLiftCylinderEndpointPaths.square variance side E S X p t a o which).
-Local Abbreviation cone := (PullbackLiftCylinderEndpointPaths.cone variance side E S X p t a o which).
 Local Abbreviation total_beta := (PullbackLiftCylinderEndpointPaths.to_total variance side E S X p t a o old_ell old_c which).
 Local Abbreviation base_beta := (PullbackLiftCylinderEndpointPaths.to_base variance side E S X p t a o old_ell old_c which).
-Local Definition leg := thenm W B Y stop projection.
-Local Definition beta := if first then total_beta else base_beta.
-Local Definition center_beta := cone_beta P [square; base; total; W] j.
-Local Abbreviation compare_end := (PullbackLiftCylinderEndpointPaths.compare_endpoint variance side E S X p t a o old_ell old_c which same).
-Local Abbreviation compare_stop := (PullbackLiftCylinderEndpointPaths.compare_stop variance side E S X p t a o which).
-Local Abbreviation square_agreement := (PullbackLiftCylinderEndpointPaths.square_agreement variance side E S X p t a o old_ell old_c which same).
-Local Definition end_projection :=
-  pullback_cone_from_projections_computation first E S X p t W total base square actual total_beta base_beta square_agreement.
-Local Definition stop_projection := pullback_cone_readout_computation first E S X p t W stop.
-
 Definition pullback_lift_endpoint_projection :=
-  endpoint_projection_pasting W B Y projection cone actual stop compare_end compare_stop center_beta beta
-    stop_projection end_projection.
-
-Local Lemma cone_shape : into_pull E S X p t W total base square = cone.
-Proof.
-  cbv [PullbackLiftCylinderEndpointPaths.cone PullbackLiftCylinderEndpointPaths.total PullbackLiftCylinderEndpointPaths.base
-    pullback_cone_readout PullbackConeReadout.map_E PullbackConeReadout.map_S PullbackConeReadout.U PullbackConeReadout.e
-    PullbackConeReadout.q PullbackConeReadout.P PullbackLiftCylinderEndpointPaths.B PullbackLiftCylinderEndpointPaths.e
-    PullbackLiftCylinderEndpointPaths.q PullbackLiftCylinderEndpointPaths.P PullbackLiftCylinderEndpointPaths.square].
-  reflexivity.
-Qed.
-
-Local Lemma stop_projection_type_shape :
-  eqq W Y (PullbackConeReadoutBase.center_image first E S X p t W stop) (PullbackConeReadoutBase.x first E S X p t W stop)
-    (PullbackConeReadoutBase.alpha_image first E S X p t W stop) (PullbackConeReadoutBase.beta first E S X p t W stop) =
-  eqq W Y (thenm W B Y cone projection) leg
-    (PullbackEndpointProjectionPasting.post_path W B Y projection cone stop compare_stop) center_beta.
-Proof.
-  cbv [Y leg projection j center_beta PullbackConeReadoutBase.center_image PullbackConeReadoutBase.x
-    PullbackConeReadoutBase.alpha_image PullbackConeReadoutBase.beta PullbackConeReadoutBase.projection
-    PullbackConeReadoutBase.j PullbackConeReadoutBase.Y PullbackConeReadoutBase.alpha PullbackConeReadoutBase.cone
-    PullbackConeReadoutBase.data PullbackConeReadoutBase.a PullbackConeReadoutBase.b PullbackConeReadoutBase.z
-    PullbackConeReadoutBase.e PullbackConeReadoutBase.q PullbackConeReadoutBase.U PullbackConeReadoutBase.P
-    PullbackEndpointProjectionPasting.post_path P
-    PullbackLiftCylinderEndpointPaths.compare_stop PullbackLiftCylinderEndpointPaths.cone PullbackLiftCylinderEndpointPaths.square
-    PullbackLiftCylinderEndpointPaths.total PullbackLiftCylinderEndpointPaths.base PullbackLiftCylinderEndpointPaths.B
-    PullbackLiftCylinderEndpointPaths.e PullbackLiftCylinderEndpointPaths.q PullbackLiftCylinderEndpointPaths.P].
-  destruct first; reflexivity.
-Qed.
-
-Local Lemma end_projection_type_shape :
-  pullback_cone_from_projections_computation_type first E S X p t W total base square actual total_beta base_beta square_agreement =
-  eqq W Y (thenm W B Y cone projection) (thenm W B Y actual projection)
-    (PullbackEndpointProjectionPasting.post_path W B Y projection cone actual compare_end)
-    (endpoint_projection_expected W Y (thenm W B Y cone projection) (thenm W B Y actual projection) leg center_beta beta).
-Proof.
-  unfold pullback_cone_from_projections_computation_type, PullbackConeFromProjectionsBase.center_image,
-    PullbackConeFromProjectionsBase.cone.
-  rewrite cone_shape.
-  cbv [Y projection j leg center_beta beta PullbackConeFromProjectionsBase.map_image
-    PullbackConeFromProjectionsBase.projection PullbackConeFromProjectionsBase.j PullbackConeFromProjectionsBase.Y
-    PullbackConeFromProjectionsBase.x PullbackConeFromProjectionsBase.beta PullbackConeFromProjectionsBase.center_beta
-    PullbackConeFromProjectionsBase.U PullbackConeFromProjectionsBase.P PullbackConeFromProjectionsBase.alpha
-    PullbackConeFromProjectionsBase.args PullbackEndpointProjectionPasting.post_path P
-    PullbackLiftCylinderEndpointPaths.compare_endpoint PullbackLiftCylinderEndpointPaths.B
-    PullbackLiftCylinderEndpointPaths.P].
-  destruct first; reflexivity.
-Qed.
+  pullback_cone_endpoint_projection first E S X p t W stop actual total_beta base_beta same.
 
 Local Lemma projection_type_shape :
-  endpoint_projection_pasting_type W B Y projection cone actual stop compare_end compare_stop beta =
+  pullback_cone_endpoint_projection_type first E S X p t W stop actual total_beta base_beta same =
   pullback_lift_endpoint_projection_agreement variance side E S X p t a o old_ell old_c first which endpoint.
 Proof.
-  cbv [Y projection j beta endpoint_projection_pasting_type PullbackEndpointProjectionPasting.on
+  cbv [pullback_cone_endpoint_projection_type PullbackConeEndpointProjection.Y
+    PullbackConeEndpointProjection.projection PullbackConeEndpointProjection.j PullbackConeEndpointProjection.leg
+    PullbackConeEndpointProjection.beta PullbackConeEndpointProjection.B PullbackConeEndpointProjection.P
+    pullback_cone_endpoint_path PullbackConeEndpointProjection.cone PullbackConeEndpointProjection.compare_end
+    PullbackConeEndpointProjection.compare_stop PullbackConeEndpointProjection.square_agreement
+    PullbackConeEndpointProjection.total PullbackConeEndpointProjection.base PullbackConeEndpointProjection.square
+    PullbackLiftCylinderEndpointPaths.cone PullbackLiftCylinderEndpointPaths.compare_endpoint
+    PullbackLiftCylinderEndpointPaths.compare_stop PullbackLiftCylinderEndpointPaths.square_agreement
+    PullbackLiftCylinderEndpointPaths.total PullbackLiftCylinderEndpointPaths.base PullbackLiftCylinderEndpointPaths.square
+    PullbackLiftCylinderEndpointPaths.e PullbackConeReadout.pullback_cone_readout_square
     PullbackEndpointProjectionPasting.post_path pullback_lift_endpoint_projection_agreement
     PullbackLiftCylinderExtraction.projected_endpoint PullbackLiftCylinderExtraction.chosen_image
     PullbackLiftCylinderExtraction.path_image PullbackLiftCylinderExtraction.prescribed
@@ -124,36 +68,9 @@ Proof.
   intros registry E_type S_type X_type p_type t_type a_type o_type old_ell_type old_c_type same_type.
   destruct (pullback_lift_endpoint_cone_typed variance side E S X p t a o old_ell old_c which same Sigma Gamma
     registry E_type S_type X_type p_type t_type a_type o_type old_ell_type old_c_type same_type)
-    as [W_type B_type q_type cone_type end_type stop_type total_type base_type square_type
-      total_eq base_eq agrees end_eq stop_eq].
-  pose proof (pullback_cone_from_projections_computation_typed first E S X p t W total base square actual total_beta base_beta
-    square_agreement Sigma Gamma registry E_type S_type X_type p_type t_type W_type total_type base_type square_type
-    end_type total_eq base_eq agrees) as end_projection_type.
-  pose proof (pullback_cone_readout_computation_typed first E S X p t W stop Sigma Gamma
-    registry E_type S_type X_type p_type t_type W_type stop_type) as stop_projection_type.
-  pose proof (pull_projection_beta_typed Sigma Gamma E S X p t W total base square first
-    registry E_type S_type X_type p_type t_type W_type total_type base_type square_type) as center_beta_type.
-  rewrite cone_shape in center_beta_type.
-  assert (center_beta_aligned : derivable Sigma (j_tm Gamma center_beta (eqm W Y (thenm W B Y cone projection) leg))).
-  { cbv [center_beta Y j projection leg] in center_beta_type |- *.
-    destruct first; exact center_beta_type. }
-  change (derivable Sigma (j_tm Gamma stop_projection
-    (eqq W Y (PullbackConeReadoutBase.center_image first E S X p t W stop)
-      (PullbackConeReadoutBase.x first E S X p t W stop)
-      (PullbackConeReadoutBase.alpha_image first E S X p t W stop)
-      (PullbackConeReadoutBase.beta first E S X p t W stop)))) in stop_projection_type.
-  rewrite stop_projection_type_shape in stop_projection_type.
-  rewrite end_projection_type_shape in end_projection_type.
-  assert (Y_type : derivable Sigma (j_tm Gamma Y star)) by (cbv [Y beta projection j leg]; destruct first; assumption).
-  assert (projection_type : derivable Sigma (j_tm Gamma projection (mapT B Y))).
-  { cbv [Y projection j]. destruct first.
-    - exact (pull_first_projection_typed Sigma Gamma E S X p t registry E_type S_type X_type p_type t_type).
-    - exact q_type. }
-  assert (beta_type : derivable Sigma (j_tm Gamma beta (eqm W Y (thenm W B Y actual projection) leg)))
-    by (cbv [Y beta projection j leg]; destruct first; assumption).
-  pose proof (endpoint_projection_pasting_typed Sigma Gamma W B Y projection cone actual stop compare_end compare_stop center_beta beta
-    stop_projection end_projection registry W_type B_type Y_type projection_type cone_type end_type stop_type end_eq stop_eq
-    center_beta_aligned beta_type stop_projection_type end_projection_type) as projected.
+    as [W_type _ _ _ end_type stop_type _ _ _ total_eq base_eq _ _ _].
+  pose proof (pullback_cone_endpoint_projection_typed first E S X p t W stop actual total_beta base_beta same
+    Sigma Gamma registry E_type S_type X_type p_type t_type W_type stop_type end_type total_eq base_eq same_type) as projected.
   rewrite projection_type_shape in projected.
   exact projected.
 Qed.

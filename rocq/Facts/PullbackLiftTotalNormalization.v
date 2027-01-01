@@ -60,13 +60,11 @@ Proof.
     PullbackLiftTargetPathComparison.new_X PullbackLiftTargetPathComparison.old_X
     PullbackLiftTargetPathComparison.f_X PullbackLiftTargetPathComparison.beta
     pullback_comma_map pullback_comma_args pullback_comma_first_beta
-    restricted_lift_projection_type RestrictedLiftProjection.g_X RestrictedLiftProjection.target_X
-    RestrictedLiftProjection.pE RestrictedLiftProjection.projected RestrictedLiftProjection.post
-    RestrictedLiftProjection.result RestrictedLiftProjection.move RestrictedLiftProjection.total_arrow
+    restricted_lift_projection_type projected_lift_equation restricted_lift_arrow
     RestrictedLiftProjection.pre_E RestrictedLiftProjection.pre RestrictedLiftProjection.h
     RestrictedLiftProjection.inverse_beta RestrictedLiftProjection.source_beta RestrictedLiftProjection.args
     RestrictedLiftProjection.u RestrictedLiftProjection.T RestrictedLiftProjection.R
-    RestrictedLiftProjection.target_path RestrictedLiftProjection.b1 RestrictedLiftProjection.r0
+    restricted_lift_target_path RestrictedLiftProjection.b1 RestrictedLiftProjection.r0
     RestrictedLiftProjection.target_square RestrictedLiftProjection.b RestrictedLiftProjection.r3].
   reflexivity.
 Qed.

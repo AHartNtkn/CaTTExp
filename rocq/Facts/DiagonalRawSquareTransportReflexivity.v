@@ -63,6 +63,17 @@ Proof.
   unfold post, DiagonalRetractionPasting.post.
   rewrite ?DiagonalPathSubstitution.post_equation_substitution, !subst_thenm. reflexivity.
 Qed.
+Local Definition left_annotation :=
+  left_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
+
+Local Lemma left_annotation_checked :
+  derivable [] (j_ty (tel_ctx left_parameters) left_annotation).
+Proof. apply (run_sound [] 34 [] _ empty_context). vm_compute. reflexivity. Qed.
+
+Local Lemma left_annotation_coherent :
+  coherent (tel_ctx left_parameters) left_annotation.
+Proof. apply (coherent_b_sound 27). vm_compute. reflexivity. Qed.
+
 Theorem diagonal_raw_square_left_point_typed Sigma Gamma W X B p u b l R h :
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma B star) -> derivable Sigma (j_tm Gamma p (mapT X B)) ->
@@ -74,11 +85,17 @@ Theorem diagonal_raw_square_left_point_typed Sigma Gamma W X B p u b l R h :
 Proof.
   intros W_type X_type B_type p_type u_type b_type l_type R_type h_type.
   set (D := tel_ctx left_parameters).
-  set (C := left_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
+  set (C := left_annotation).
   set (args := [h;R;l;b;u;p;B;X;W]).
   replace (left_type W X B p u b l R h) with (C[^ args]).
-  2: unfold C; rewrite subst_left_type; reflexivity.
-  check_template Sigma Gamma D C args W_type.
+  2: unfold C,left_annotation; rewrite subst_left_type; reflexivity.
+  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  assert (typed : derivable Sigma (j_ty D C)).
+  { change Sigma with ([] ++ Sigma). exact (derivable_registry_extension _ _ _ left_annotation_checked). }
+  apply reflexivity_apply_coherence; [exact typed|exact left_annotation_coherent|].
+  apply substitution_iff; split; [exact (@type_context _ _ _ typed)|].
+  repeat (apply arguments_ext_iff; split; [|assumption]).
+  apply arguments_empty_iff; exact (@term_context _ _ _ _ W_type).
 Qed.
 
 Local Definition post_refl_type W X B p w b r :=

@@ -42,13 +42,26 @@ Local Definition comparison := join start fifth finish
   (join start third fifth (join start first third r01 (join first second third r12 r23))
     (join third fourth fifth r34 r45))
   (join fifth sixth finish r56 r67).
-Local Definition overlap := into_pull E C S p iC D ea v comparison.
+Definition descent_equivalence_overlap := into_pull E C S p iC D ea v comparison.
 Local Definition beta := cone_beta PC [comparison; v; ea; D] 1.
-Local Definition glue := reverse_map_equality D E (thenm D EC E overlap eC) ea beta.
+Local Definition glue := reverse_map_equality D E (thenm D EC E descent_equivalence_overlap eC) ea beta.
 
-Definition descent_equivalence_map := pushout_rec D EB EC u overlap E eB eC glue.
+Local Definition descent_equivalence_overlap_over_C :=
+  cone_beta PC [comparison;v;ea;D] 2.
 
-Theorem descent_equivalence_map_typed Σ Γ :
+Local Definition pC := gen PC 2.
+Local Definition PC_A := pull_sg EC A C pC k.
+Local Definition DC := gen PC_A 0.
+
+Definition descent_equivalence_transport :=
+  into_pull EC A C pC k D descent_equivalence_overlap x descent_equivalence_overlap_over_C.
+
+Definition descent_equivalence_transport_over_A :=
+  cone_beta PC_A [descent_equivalence_overlap_over_C; x; descent_equivalence_overlap; D] 2.
+
+Definition descent_equivalence_map := pushout_rec D EB EC u descent_equivalence_overlap E eB eC glue.
+
+Theorem descent_equivalence_transport_and_map_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ A star) -> derivable Σ (j_tm Γ B star) -> derivable Σ (j_tm Γ C star) ->
   derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ E star) ->
@@ -56,7 +69,10 @@ Theorem descent_equivalence_map_typed Σ Γ :
   derivable Σ (j_tm Γ iB (mapT B S)) -> derivable Σ (j_tm Γ iC (mapT C S)) ->
   derivable Σ (j_tm Γ p (mapT E S)) ->
   derivable Σ (j_tm Γ c (eqm A S (thenm A B S j iB) (thenm A C S k iC))) ->
-  derivable Σ (j_tm Γ descent_equivalence_map (mapT (gen (pushout_sg D EB EC u overlap) 0) E)).
+  derivable Σ (j_tm Γ descent_equivalence_map (mapT (gen (pushout_sg D EB EC u descent_equivalence_overlap) 0) E)) /\
+  derivable Σ (j_tm Γ descent_equivalence_transport (mapT D DC)) /\
+  derivable Σ (j_tm Γ descent_equivalence_transport_over_A
+    (eqm D A (thenm D DC A descent_equivalence_transport (gen PC_A 2)) x)).
 Proof.
   intros checked At Bt Ct St Et jt kt iBt iCt pt ct.
   pose proof (pull_typed Σ Γ E B S p iB checked Et Bt St pt iBt) as EBt.
@@ -101,7 +117,18 @@ Proof.
     as beta_type.
   pose proof (thenm_typed _ _ _ _ _ _ _ Dt ECt Et overlap_type eCt) as through.
   pose proof (reverse_map_equality_typed _ _ _ _ _ _ _ Dt Et through eat beta_type) as glue_type.
-  exact (pushout_rec_typed Σ Γ D EB EC u overlap E eB eC glue checked Dt EBt ECt ut overlap_type Et eBt eCt glue_type).
+  split.
+  { exact (pushout_rec_typed Σ Γ D EB EC u descent_equivalence_overlap E eB eC glue
+      checked Dt EBt ECt ut overlap_type Et eBt eCt glue_type). }
+  destruct (pull_second_projection_and_cell_typed Σ Γ E C S p iC checked Et Ct St pt iCt)
+    as [pCt _].
+  pose proof (pull_projection_beta_typed Σ Γ E C S p iC D ea v comparison false
+    checked Et Ct St pt iCt Dt eat vt comparison_type) as over_C.
+  split.
+  - exact (into_pull_typed Σ Γ EC A C pC k D descent_equivalence_overlap x descent_equivalence_overlap_over_C
+      checked ECt At Ct pCt kt Dt overlap_type xt over_C).
+  - exact (pull_projection_beta_typed Σ Γ EC A C pC k D descent_equivalence_overlap x
+      descent_equivalence_overlap_over_C false checked ECt At Ct pCt kt Dt overlap_type xt over_C).
 Qed.
 End EquivalenceDescent.
 
@@ -115,10 +142,10 @@ Theorem canonical_descent_equivalence_map_typed Σ Γ A B C j k variance side G 
   Forall (derivable Σ) (families_ok Γ [Fibration S variance side G]) ->
   let E := part_of G 0 in let p := part_of G 1 in
   let PB := pull_sg E B S p iB in let PC := pull_sg E C S p iC in
-  let overlap := pull_sg (gen PB 0) A B (gen PB 2) j in
-  let D := gen overlap 0 in
-  let target := gen (pushout_sg D (gen PB 0) (gen PC 0) (gen overlap 1)
-    (DescentEquivalenceMap.overlap A B C S E j k iB iC p c)) 0 in
+  let overlap_signature := pull_sg (gen PB 0) A B (gen PB 2) j in
+  let D := gen overlap_signature 0 in
+  let target := gen (pushout_sg D (gen PB 0) (gen PC 0) (gen overlap_signature 1)
+    (descent_equivalence_overlap A B C S E j k iB iC p c)) 0 in
   derivable Σ (j_tm Γ (descent_equivalence_map A B C S E j k iB iC p c) (mapT target E)).
 Proof.
   intros checked At Bt Ct jt kt Q S iB iC c family E p PB PC D0 D target.
@@ -126,5 +153,6 @@ Proof.
     as (St & iBt & iCt & ct).
   pose proof (fibration_part_typed Σ Γ S variance side G 0 family ltac:(cbv; lia)) as Et.
   pose proof (fibration_part_typed Σ Γ S variance side G 1 family ltac:(cbv; lia)) as pt.
-  exact (descent_equivalence_map_typed A B C S E j k iB iC p c Σ Γ checked At Bt Ct St Et jt kt iBt iCt pt ct).
+  exact (Logic.proj1 (descent_equivalence_transport_and_map_typed A B C S E j k iB iC p c Σ Γ
+    checked At Bt Ct St Et jt kt iBt iCt pt ct)).
 Qed.

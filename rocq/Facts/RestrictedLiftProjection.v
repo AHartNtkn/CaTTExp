@@ -9,6 +9,14 @@ From CaTTExp.Facts Require Import DirectedArrowEquality FamilyPullbackLifts Fibr
 (* Resolve the displayed endpoint names before expanding the raw maps. *)
 Local Opaque thenm assoc3 wh postc glue pull_sg cone_beta reverse_map_equality.
 
+Definition projected_lift_equation variance side W E X p g_E f_X imposed target_E arrow path :=
+  let source := thenm W E X g_E p in
+  let target := thenm W E X target_E p in
+  eqT (arrv variance side W X source target)
+    (post_lift_cell variance side W E X g_E target_E arrow p)
+    (PullbackLiftTotalArrow.move_lift_leg variance side W X source f_X source target
+      (reflT (mapT W X) source) path imposed).
+
 Section RestrictedLift.
 Context (variance : sign) (side : side) (W E X p g_E f_X adjusted target_E a o ell old_equation target_beta : tm).
 Local Definition R := comma_sg variance side E X p.
@@ -40,7 +48,7 @@ Local Definition l2 := lax_comma_cone_source_path variance side E X p W g_E f_X 
 Local Definition r3 := cone_beta R args 2.
 Local Definition target_square := FamilyPullbackLifts.lift_comparison W T E X h a p b f_X o r3.
 Local Definition target_paste := pullback_lift_target_pasted_path W T E X h a p b f_X o r3.
-Local Definition target_path := PrependMapPathComparison.chain W X target_X b1 f_X r0 target_square.
+Definition restricted_lift_target_path := PrependMapPathComparison.chain W X target_X b1 f_X r0 target_square.
 Local Definition target_path_comparison :=
   prepend_map_path_comparison W X target_X b1 f_X r0 target_square target_paste
     (pullback_lift_target_pasted_path_comparison W T E X h a p b f_X o r3).
@@ -48,9 +56,9 @@ Local Definition target_path_comparison :=
 Local Definition pre := pre_lift_cell variance side.
 Local Definition post := post_lift_cell variance side.
 Local Definition move := PullbackLiftTotalArrow.move_lift_leg variance side.
-Local Definition total_arrow :=
+Definition restricted_lift_arrow :=
   move W E (pre_E u) (pre_E a) g_E target_E inverse_beta target_beta (pre W T E h u a ell).
-Local Definition projected := post W E X g_E target_E total_arrow p.
+Local Definition projected := post W E X g_E target_E restricted_lift_arrow p.
 Local Definition old_projected := post T E X u a ell p.
 Local Definition prefixed_projected := pre W T X h (old_p u) (old_p a) old_projected.
 Local Definition prefixed_phi := pre W T X h (old_p u) b old_phi.
@@ -62,10 +70,11 @@ Local Definition projection_move z := move W X a1 b1 g_X target_X l0 r0 z.
 Local Definition step0 := projection_move (post W E X (pre_E u) (pre_E a) (pre W T E h u a ell) p).
 Local Definition step1 := projection_move (assoc_move prefixed_projected).
 Local Definition step2 := projection_move (assoc_move (base_move transported_phi)).
-Local Definition result := move W X g_X f_X g_X target_X (reflT (mapT W X) g_X) target_path adjusted.
+Local Definition result := move W X g_X f_X g_X target_X (reflT (mapT W X) g_X) restricted_lift_target_path adjusted.
 
 Definition restricted_lift_projection_type :=
-  eqT (arrv variance side W X g_X target_X) projected result.
+  projected_lift_equation variance side W E X p g_E f_X adjusted target_E
+    restricted_lift_arrow restricted_lift_target_path.
 
 Local Definition eq_chain W X a b z w u h k := directed_arrow_equality_chain variance side W X a b z w u h k.
 Local Definition eq_move W X a b A B l r z w k :=
@@ -89,7 +98,7 @@ Local Definition eq2 :=
   eq_move W X a1 b1 g_X target_X l0 r0 (assoc_move prefixed_projected) (assoc_move (base_move transported_phi))
     (eq_move W X a2 b2 a1 b1 l1 r1 prefixed_projected (base_move transported_phi) eq_base).
 Local Definition eq3 :=
-  pullback_lift_transport_tower variance side W X g_X target_X a1 b1 a2 b2 b3 f_X l0 r0 l1 r1 r2 l2 r3 target_path
+  pullback_lift_transport_tower variance side W X g_X target_X a1 b1 a2 b2 b3 f_X l0 r0 l1 r1 r2 l2 r3 restricted_lift_target_path
     (lax_comma_cone_source_cancellation variance side E X p W g_E f_X adjusted)
     (target_path_comparison) adjusted.
 Definition restricted_lift_projection :=
@@ -205,7 +214,7 @@ Proof.
   pose proof (lax_comma_cone_source_path_typed variance side E X p W g_E f_X adjusted Σ Γ
     registry E_type X_type p_type W_type g_E_type f_X_type adjusted_type) as l2_type.
   pose proof (pullback_lift_transport_tower_typed Σ Γ variance side W X g_X target_X a1 b1 a2 b2 b3 f_X
-    l0 r0 l1 r1 r2 l2 r3 target_path
+    l0 r0 l1 r1 r2 l2 r3 restricted_lift_target_path
     (lax_comma_cone_source_cancellation variance side E X p W g_E f_X adjusted)
     (target_path_comparison) adjusted
     registry W_type X_type g_X_type target_X_type a1_type b1_type a2_type b2_type b3_type f_X_type

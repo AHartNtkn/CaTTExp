@@ -1,6 +1,6 @@
 (* Two ways through the same projected cone square give equal base paths. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound CompleteSubstitution ContractionReflexivity
+From CaTTExp.Facts Require Import CoherenceSound CompleteSubstitution ConeSubstitution PasteSubstitution PostcompositionSubstitution ContractionReflexivity
   ContractionReflexivityTyping CylinderEvaluationPostcomposition DiagonalRetractionPasting Presupposition ProductProjectionTyping
   PullbackConeComparison RunSound SphereBridgeTyping SubstitutionJudgment TermFormation.
 Import ListNotations.
@@ -36,6 +36,30 @@ Definition posted_common_start W X B p u a b l r :=
   gencoh natural_context (natural_type (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8))
     [W;X;B;p;u;a;b;l;r].
 
+Local Lemma sub_common_start f W X u a b l r :
+  sub f (common_start W X u a b l r) =
+  common_start (sub f W) (sub f X) (sub f u) (sub f a) (sub f b) (sub f l) (sub f r).
+Proof. unfold common_start. now rewrite subst_glue, subst_mH. Qed.
+
+Local Lemma sub_post f W X B a b p h :
+  sub f (post W X B a b p h) =
+  post (sub f W) (sub f X) (sub f B) (sub f a) (sub f b) (sub f p) (sub f h).
+Proof.
+  unfold post, DiagonalRetractionPasting.post.
+  change (term (sub_cel f (postc (Cel (Hm W X a b) h) B p)) =
+    term (postc (Cel (Hm (sub f W) (sub f X) (sub f a) (sub f b)) (sub f h)) (sub f B) (sub f p))).
+  now rewrite postc_substitution, subst_hm by discriminate.
+Qed.
+
+Local Lemma natural_type_substitution f W X B p u a b l r :
+  sub_ty f (natural_type W X B p u a b l r) =
+  natural_type (sub f W) (sub f X) (sub f B) (sub f p)
+    (sub f u) (sub f a) (sub f b) (sub f l) (sub f r).
+Proof.
+  unfold natural_type. cbv zeta.
+  now rewrite subst_eqq, !sub_post, !sub_common_start, !sub_post, !subst_thenm.
+Qed.
+
 Lemma posted_common_start_typed Sigma Gamma W X B p u a b l r :
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma B star) -> derivable Sigma (j_tm Gamma p (mapT X B)) ->
@@ -48,6 +72,8 @@ Proof.
   set (D := tel_ctx natural_context).
   set (C := natural_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [r;l;b;a;u;p;B;X;W]).
+  replace (natural_type W X B p u a b l r) with (C[^ args]).
+  2: unfold C; rewrite natural_type_substitution; reflexivity.
   check_template Sigma Gamma D C args W_type.
 Qed.
 

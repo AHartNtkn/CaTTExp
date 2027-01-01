@@ -373,6 +373,7 @@ Facts/GeneratorRenaming.v
 Facts/SignatureInversePremises.v
 Facts/StructurePairSubstitution.v
 Facts/StructurePairInstantiation.v
+Facts/StructurePairComparisonActions.v
 Facts/SignaturePartsSubstitution.v
 Facts/SignatureOverCellPartsSubstitution.v
 Facts/ProjectionSubstitution.v

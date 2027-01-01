@@ -1,23 +1,17 @@
 (* Extend a context by an equality and its comparison over El. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping FamilyPairEqualityTransportSyntax
-  FullStarChosenArrowVariables FullStarClassifierFormation FullStarHigherTransport Presupposition
+From CaTTExp.Facts Require Import ContractionReflexivityTyping StructurePairComparisonActions
+  FullStarClassifierFormation FullStarHigherTransport Presupposition
   RenamingSound RenamingSyntax ResidualFormation ResultTypeFormation SourceSubstitution StructurePairSubstitution Substitution TermFormation TypedRenaming.
 Import ListNotations.
-
-Local Lemma raised_first_comparison n P Q :
-  wk_ty n (eq_fst P Q) = eq_fst (wk_pair n P) (wk_pair n Q).
-Proof.
-  unfold wk_ty. now rewrite ren_ty_as_sub, eq_fst_substitution, <- !FullStarChosenArrowVariables.weaken_pair_as_sub.
-Qed.
 
 Local Lemma raised_second_comparison n P Q :
   ren_ty (wk_in 1 n) (eq_snd_over P Q) = eq_snd_over (wk_pair n P) (wk_pair n Q).
 Proof.
   unfold wk_in. rewrite ren_ty_as_sub.
   rewrite (sub_ty_ext _ (fun i => var (up_ren 1 (Nat.add n) i)) (up_sub 1 (fun i => var (n+i)))).
-  - now rewrite eq_snd_over_substitution, <- !FullStarChosenArrowVariables.weaken_pair_as_sub.
+  - now rewrite eq_snd_over_substitution, <- !StructurePairComparisonActions.weaken_pair_as_sub.
   - intro i. symmetry. apply up_sub_ren_as_sub.
 Qed.
 
@@ -63,7 +57,7 @@ Proof.
   change (derivable Σ (j_tm Δ (wk 1 f) (wk_ty 1 (eq_fst P Q)))) in f_type'.
   change (derivable Σ (j_tm Δ (wk 1 c) (wk_ty 1 (ty_at (eq_snd_over P Q) f)))) in c_type'.
   rewrite raised_first_comparison in f_type'.
-  rewrite FamilyPairEqualityTransportSyntax.raised_pair_fiber, raised_second_comparison in c_type'.
+  rewrite raised_pair_fiber, raised_second_comparison in c_type'.
   assert (P_action : wk_pair 1 P = P') by (unfold P, P', F, A; now apply FullStarHigherTransport.unary_transport_weaken).
   assert (Q_action : wk_pair 1 Q = Q') by (unfold Q, Q', F, A; now apply FullStarHigherTransport.unary_transport_weaken).
   rewrite P_action, Q_action in f_type', c_type'.

@@ -1,10 +1,8 @@
 (* Form a displayed comparison of two family maps (Def 19, §8). *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping DependentPairPathTyping EqualityTelescopeFormation
-  MorphismTelescopeFormation PasteSubstitution Presupposition PullbackPairProjection RenamingSound ResultTypeFormation RenamingSyntax
-  SourceSubstitution Substitution TermFormation.
-From CaTTExp.Facts Require Import TypedRenaming.
+From CaTTExp.Facts Require Import DependentCellPairContext DependentPairPathTyping MorphismTelescopeFormation
+  PasteSubstitution PullbackPairProjection RenamingSyntax ResultTypeFormation SourceSubstitution Substitution.
 Import ListNotations.
 
 Lemma family_condition_substitution f W E X p z :
@@ -45,35 +43,12 @@ Theorem family_map_comparison_context_formed Σ Γ W E X p z f g c d :
 Proof.
   intros checked W_type E_type X_type p_type z_type f_type g_type c_type d_type A B a b.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked f_type)) as A_type.
-  pose proof (equality_type_formation_at_last_gap _ _ _ _ _ A_type f_type g_type) as first.
-  set (T := eq_fst a b).
-  pose proof (reflexivity_context_extend Σ Γ T first) as context.
-  pose proof (fun t C typed => weaken_typed_term_aligned Σ Γ [T] t C checked context typed) as weaken.
-  pose proof (weaken _ _ W_type) as W'.
-  pose proof (weaken _ _ E_type) as E'.
-  pose proof (weaken _ _ X_type) as X'.
-  pose proof (weaken _ _ p_type) as p'.
-  pose proof (weaken _ _ z_type) as z'.
-  pose proof (weaken _ _ f_type) as f'.
-  pose proof (weaken _ _ g_type) as g'.
-  pose proof (weaken _ _ c_type) as c'.
-  pose proof (weaken _ _ d_type) as d'.
-  set (B' := PullbackPairProjection.family_condition (wk 1 W) (wk 1 E) (wk 1 X) (wk 1 z) (wk 1 p)).
-  pose proof (family_condition_formed Σ (T :: Γ) (wk 1 W) (wk 1 E) (wk 1 X) (wk 1 p) (wk 1 z)
-    checked W' E' X' p' z') as B_type.
-  pose proof (variable_derivable Σ (T :: Γ) 0 T context eq_refl) as path.
-  assert (inst : forall t, B'[^ [t]] = eqm (wk 1 W) (wk 1 X)
-      (thenm (wk 1 W) (wk 1 E) (wk 1 X) t (wk 1 p)) (wk 1 z))
-    by (intro t; apply family_condition_instance).
-  assert (condition : B' <> star) by discriminate.
-  assert (c'_type : derivable Σ (j_tm (T :: Γ) (wk 1 c) (B'[^ [wk 1 f]]))) by now rewrite inst.
-  assert (d'_type : derivable Σ (j_tm (T :: Γ) (wk 1 d) (B'[^ [wk 1 g]]))) by now rewrite inst.
-  pose proof (moved_family_map_typed Σ (T :: Γ) (wk 1 W) (wk 1 E) B' (wk 1 f) (wk 1 g) (wk 1 c)
-    (var 0) checked f' g' path B_type condition c'_type) as movement.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked d'_type)) as type_.
-  pose proof (equality_type_formation_at_last_gap _ _ _ _ _ type_ movement d'_type) as second.
-  apply reflexivity_context_extend.
-  unfold eq_snd_over, eq_snd, wk_pair, a, b. cbn [pT pS fst_ snd_].
-  unfold B. rewrite family_condition_weaken.
-  exact second.
+  pose proof (family_condition_formed Σ Γ W E X p z checked W_type E_type X_type p_type z_type) as B_type.
+  assert (cells : B <> star) by discriminate.
+  assert (c_at : derivable Σ (j_tm Γ c (ty_at B f))).
+  { unfold ty_at, B. now rewrite family_condition_instance. }
+  assert (d_at : derivable Σ (j_tm Γ d (ty_at B g))).
+  { unfold ty_at, B. now rewrite family_condition_instance. }
+  exact (dependent_pair_comparison_context_formed Σ Γ A B f g c d
+    checked A_type B_type cells f_type g_type c_at d_at).
 Qed.

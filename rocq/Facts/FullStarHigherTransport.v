@@ -3,7 +3,7 @@ From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import FullStar Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping DependentCellPairContext DependentPairPathTyping EqualityPointElimination
   EqualityTelescopeFormation FamilyPairContextFormation FamilyPairEqualityTransport FamilyPairEqualityTransportSyntax
-  FibrationPremiseTyping FullStarChosenArrowVariables FullStarClassifierFormation FullStarTransportValueTyping
+  FibrationPremiseTyping StructurePairComparisonActions FullStarClassifierFormation FullStarTransportValueTyping
   ProductProjectionTyping PullbackFormation PullbackPairProjection Presupposition RenamingSound ResultTypeFormation SignatureOverCellPartsSubstitution
   SourceSubstitution StructurePairSubstitution TypedRenaming.
 Import ListNotations.
@@ -30,7 +30,7 @@ Local Lemma unary_transport_weaken n v s G W X l r a :
 Proof.
   intros width A.
   unfold A.
-  rewrite FullStarChosenArrowVariables.weaken_pair_as_sub, unary_transport_substitution by exact width.
+  rewrite StructurePairComparisonActions.weaken_pair_as_sub, unary_transport_substitution by exact width.
   assert (parts : sub_args (fun i => var (n+i)) G = map (wk n) G).
   { apply map_ext. intro t. symmetry. apply wk_as_sub. }
   now rewrite parts, <- !wk_as_sub.

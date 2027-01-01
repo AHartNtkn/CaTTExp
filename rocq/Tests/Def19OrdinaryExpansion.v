@@ -1,4 +1,4 @@
-(* Check the general constructor on a checked First signature in all four orientations. *)
+(* Check the general constructor shape, FirstOnly placement and closure in all four orientations. *)
 From Stdlib Require Import Bool List PeanoNat.
 From CaTTExp.Kernel Require Import FullStar Judgments.
 From CaTTExp.Facts Require Import FullStarDeclarations FullStarFillerPlacement.

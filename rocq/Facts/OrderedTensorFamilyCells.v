@@ -2,10 +2,10 @@
    The row formation types the canonical transport and forms its dependent comparisons. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivity ContractionReflexivityTyping EqualityCongruenceTyping
+From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping DependentCellPairContext
   EqualityTelescopeFormation FamilyCommaTransportTyping OrderedTensorFamilyRows OrderedTensorSources Presupposition RenamingSound
   ProductProjectionTyping PullbackFormation ResidualFormation ResultTypeFormation
-  SimultaneousWhiskDiskTyping SourceSubstitution Substitution SubstitutionJudgment TermFormation TypedRenaming.
+  SourceSubstitution Substitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
 Definition bundled_family_cell_type k s sources i m n :=
@@ -19,111 +19,6 @@ Definition bundled_family_cell_field k s sources records i m n :=
 Definition bundled_family_cell_row k s es sources records i m n w c inverses total_record :=
   over_cell (wk 1 w) (wk 1 c) (map (wk 1) inverses) total_record ::
   bundled_family_cell_field k s sources records i m n :: es.
-
-Local Lemma moved_motive_instance S n e : (under1 S)[^[e;n]] = ty_at S n.
-Proof.
-  assert (raise : under1 S = wk_ty 1 S).
-  { unfold under1, wk_ty. apply ren_ty_ext. intros [|i]; cbn [Nat.add]; lia. }
-  unfold ty_at. rewrite raise.
-  exact (reflexivity_substitute_outer S [e] [n]).
-Qed.
-
-Local Lemma moved_unary_typed Σ Γ X Y S m n p e :
-  definitions_ok Σ ->
-  let B := maps [X] Y in
-  derivable Σ (j_ty Γ B) -> derivable Σ (j_ty (B :: Γ) S) -> S <> star ->
-  derivable Σ (j_tm Γ m B) -> derivable Σ (j_tm Γ n B) ->
-  derivable Σ (j_tm Γ p (ty_at S m)) ->
-  derivable Σ (j_tm Γ e (eqT B m n)) ->
-  derivable Σ (j_tm Γ (moved B S m p n e) (ty_at S n)).
-Proof.
-  intros checked B base dependent_type non_object m_type n_type p_type e_type.
-  set (A := cell Eq 1 (wk_ty 1 B) (wk 1 m) (var 0)).
-  set (D := [A; B]).
-  set (identity := refl_at 1 B m).
-  set (K := Contraction [j_ty Γ B; j_tm Γ m B; j_side (s_gap Eq 1 B)] D [identity; m]
-    (fun C => j_side (s_cells C))).
-  assert (row : contracts_to Γ (path_from B m) = Some K) by reflexivity.
-  assert (prem : Forall (derivable Σ) (premises K)).
-  { constructor; [exact base|]. constructor; [exact m_type|]. constructor; [|constructor].
-    apply (derive Σ _ []); [apply r_side|constructor]. split; [discriminate|apply Nat.le_refl]. }
-  assert (contracted : telescope_contracts Σ Γ (ePt true 1 B m) D [identity; m]).
-  { exact (telescope_contraction Σ Γ (ePt true 1 B m) K row prem). }
-  destruct (equality_telescope_formation Σ Γ true 1 B m D [identity; m] checked contracted) as [frame _].
-  assert (motive : derivable Σ (j_ty (D ++ Γ) (under1 S))).
-  { assert (raised : under1 S = wk_ty 1 S).
-    { unfold under1, wk_ty. apply ren_ty_ext. intros [|i]; cbn [Nat.add]; lia. }
-    rewrite raised. exact (SimultaneousWhiskDiskTyping.weaken_type_checked Σ (B :: Γ) [A] S checked frame dependent_type). }
-  assert (args : derivable Σ (j_args Γ [e;n] D)).
-  { unfold D. apply arguments_ext_iff. split.
-    - apply arguments_ext_iff. split.
-      + apply arguments_empty_iff. exact (type_context Σ Γ B base).
-      + now rewrite EqualityCongruenceTyping.substitute_empty_type.
-    - unfold A. change (derivable Σ (j_tm Γ e
-        (cell Eq 1 ((wk_ty (length [n]) B)[^[n]]) ((wk 1 m)[![n]]) n))).
-      now rewrite EqualityCongruenceTyping.cancel_type_weakening, drop_object_weaken. }
-  unfold moved. rewrite <- (moved_motive_instance S n e).
-  eapply derive; [apply r_tm; cbn [rule_tm motive_tel]; rewrite row; reflexivity|].
-  apply Forall_app. split; [exact prem|].
-  change (Forall (derivable Σ) [j_ty (D ++ Γ) (under1 S); j_side (s_cells (under1 S));
-    j_tm Γ p ((under1 S)[^ [identity;m]]); j_args Γ [e;n] D]).
-  constructor; [exact motive|]. constructor.
-  - apply (derive Σ _ []); [apply r_side|constructor]. change (under1 S <> star). destruct S; [contradiction|discriminate|discriminate].
-  - constructor; [now rewrite moved_motive_instance|now constructor].
-Qed.
-
-Local Lemma weaken_fiber_type S t :
-  wk_ty 1 (ty_at S t) = ty_at (ren_ty (wk_in 1 1) S) (wk 1 t).
-Proof.
-  unfold ty_at, wk_ty. rewrite ren_ty_as_sub, subst_instantiated_type.
-  change ((sub_ty (up_sub 1 (fun i => var (1+i))) S)[^[sub (fun i => var (1+i)) t]] =
-    (ren_ty (wk_in 1 1) S)[^[wk 1 t]]).
-  rewrite <- wk_as_sub. f_equal. rewrite ren_ty_as_sub.
-  apply sub_ty_ext, up_sub_ren_as_sub.
-Qed.
-
-Local Lemma unary_pair_comparison_formed Σ Γ X Y S p q w c :
-  definitions_ok Σ ->
-  let B := maps [X] Y in
-  derivable Σ (j_ty Γ B) -> derivable Σ (j_ty (B :: Γ) S) -> S <> star ->
-  derivable Σ (j_tm Γ p B) -> derivable Σ (j_tm Γ w B) ->
-  derivable Σ (j_tm Γ q (ty_at S p)) -> derivable Σ (j_tm Γ c (ty_at S w)) ->
-  let a := Pair B S p q in let b := Pair B S w c in
-  derivable Σ (j_ctx (eq_snd_over a b :: eq_fst a b :: Γ)).
-Proof.
-  intros checked B base fiber non_object p_type w_type q_type c_type a b.
-  set (A := eq_fst a b).
-  assert (A_formed : derivable Σ (j_ty Γ A)) by now apply equality_type_formation_at_last_gap.
-  assert (Δ_formed : derivable Σ (j_ctx (A :: Γ))) by now apply reflexivity_context_extend.
-  pose proof (SimultaneousWhiskDiskTyping.weaken_type_checked Σ Γ [A] B checked Δ_formed base) as B_formed.
-  set (Δ := A :: Γ) in *.
-  set (B' := wk_ty 1 B) in *.
-  set (S' := ren_ty (wk_in 1 1) S).
-  assert (fiber' : derivable Σ (j_ty (B' :: Δ) S')).
-  { pose proof (typed_renaming_weaken Σ Γ [A] Δ_formed) as raise.
-    pose proof (typed_renaming_extend Σ Γ Δ (Nat.add 1) B raise base B_formed) as rename.
-    pose proof (derivable_renaming_aligned Σ checked _ fiber (B :: Γ) (B' :: Δ) []
-      (wk_in 1 1) eq_refl rename) as shifted.
-    change (derivable Σ (j_ty (B' :: Δ) (ren_ty (up_ren 0 (wk_in 1 1)) S))) in shifted.
-    now rewrite (ren_ty_ext _ _ (shift_lookup 0 (wk_in 1 1))) in shifted. }
-  assert (non_object' : S' <> star) by (unfold S'; destruct S; [contradiction|discriminate|discriminate]).
-  pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked Δ_formed p_type) as p'.
-  pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked Δ_formed w_type) as w'.
-  pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked Δ_formed q_type) as q'.
-  pose proof (weaken_typed_term_aligned Σ Γ [A] _ _ checked Δ_formed c_type) as c'.
-  change (derivable Σ (j_tm Δ (wk 1 q) (wk_ty 1 (ty_at S p)))) in q'.
-  change (derivable Σ (j_tm Δ (wk 1 c) (wk_ty 1 (ty_at S w)))) in c'.
-  rewrite weaken_fiber_type in q', c'. fold S' in q', c'.
-  apply reflexivity_context_extend.
-  change (derivable Σ (j_ty Δ (eqT (ty_at S' (wk 1 w))
-    (moved B' S' (wk 1 p) (wk 1 q) (wk 1 w) (var 0)) (wk 1 c)))).
-  apply equality_type_formation_at_last_gap; [| |exact c'].
-  - apply (substitute_relative_type Σ Δ [B'] [wk 1 w] S' checked); [|exact fiber'].
-    apply arguments_ext_iff. split; [now apply arguments_empty_iff|].
-    rewrite EqualityCongruenceTyping.substitute_empty_type. exact w'.
-  - eapply (moved_unary_typed Σ Δ (wk 1 X) (wk 1 Y)); try eassumption.
-    exact (variable_derivable Σ Δ 0 A Δ_formed eq_refl).
-Qed.
 
 Local Lemma transport_pair_types_formed Σ Γ k S X v s G u w r :
   definitions_ok Σ ->
@@ -358,5 +253,5 @@ Proof.
     destruct (bundled_family_transport_shape k es sources records i v s G m n el) as [shape non_object].
     fold prefix T in shape, non_object.
     destruct T as [B S f q]. cbn [pT pS fst_ snd_] in *.
-    subst B. eapply unary_pair_comparison_formed; eassumption.
+    subst B. eapply dependent_pair_comparison_context_formed; eassumption.
 Qed.

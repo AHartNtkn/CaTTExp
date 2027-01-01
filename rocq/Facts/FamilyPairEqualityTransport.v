@@ -3,22 +3,17 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityTyping DependentEqualityFields DependentPairPathTyping
   EqualityPathTransport EqualityPointElimination EqualityPointPairs EqualityTelescopeFormation
-  FullStarChosenArrowVariables Presupposition RenamingSyntax ResultTypeFormation StructurePairInstantiation StructurePairSubstitution
+  StructurePairComparisonActions Presupposition RenamingSyntax ResultTypeFormation StructurePairInstantiation StructurePairSubstitution
   TypedRenaming.
 Import ListNotations.
 
 Local Lemma substitute_two_weakened_pair x y P :
   sub_pair (at_ [x;y]) (wk_pair 2 P) = P.
 Proof.
-  rewrite <- FullStarChosenArrowVariables.weaken_pair_twice.
+  rewrite <- StructurePairComparisonActions.weaken_pair_twice.
   rewrite !StructurePairInstantiation.substitute_weakened_pair_with_head.
-  apply FullStarChosenArrowVariables.sub_pair_empty.
+  apply StructurePairComparisonActions.sub_pair_empty.
 Qed.
-
-Local Lemma compare_pair_point C V p s :
-  sub_ty (at_ (p :: s)) (eq_snd_over C V) =
-  eq_snd (sub_pair (at_ s) C) (sub_pair (at_ s) V) p.
-Proof. apply StructurePairInstantiation.instantiate_eq_snd_over. Qed.
 
 Section Transport.
 Context (A : ty) (g : nat) (a b h : tm) (P Q Y : pair).
@@ -49,7 +44,7 @@ Proof.
   - unfold C. now rewrite eq_fst_substitution, substitute_two_weakened_pair, actual.
   - intro q. unfold R.
     change (sub_ty (at_ (q :: [h;b])) (eq_snd_over (wk_pair 2 P) Y) = eq_snd P Q q).
-    now rewrite compare_pair_point, substitute_two_weakened_pair, actual.
+    now rewrite StructurePairInstantiation.instantiate_eq_snd_over, substitute_two_weakened_pair, actual.
 Qed.
 
 Definition family_pair_equality_transport :=
@@ -86,7 +81,7 @@ Proof.
     - exact (Logic.proj2 (term_presupposition _ _ _ _ checked f_type)).
     - cbn. split; [discriminate|lia]. }
   assert (β_type : derivable Σ (j_tm Γ β (R[^ p :: D]))).
-  { unfold R. rewrite compare_pair_point, point.
+  { unfold R. rewrite StructurePairInstantiation.instantiate_eq_snd_over, point.
     unfold D, eq_point_data. rewrite substitute_two_weakened_pair.
     assert (gap' : derivable Σ (j_side (s_gap Eq 1 (pT P)))).
     { eapply derive; [apply r_side|constructor]. rewrite map_type. cbn. split; [discriminate|lia]. }

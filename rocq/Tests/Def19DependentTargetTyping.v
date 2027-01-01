@@ -3,7 +3,7 @@ From CaTTExp.Facts Require Import PreparedOverCellTypes SharedTermSubstitution.
 From CaTTExp.Facts Require Import Def19FamilyBoundaryActions.
 From CaTTExp.Tests Require Import OverStar Def19TensorShape Def19FillerClassifier Def19RestrictedFullnessClassifier Def19FillerParameters Def19FillerRegistry Def19RecordedTensor Def19FillerContextStages Def19GenericFillerComparison Def19GenericFirstComparisonExact Def19FillerArguments Def19PlanarTargetTyping.
 From CaTTExp.Facts Require Import TransportFamilyRestriction.
-From CaTTExp.Facts Require Import ConeSubstitution PasteSubstitution StructurePairSubstitution StructurePairInstantiation
+From CaTTExp.Facts Require Import ConeSubstitution PasteSubstitution StructurePairSubstitution StructurePairInstantiation StructurePairComparisonActions
   UnaryArrowTransport DisplaySignatureFields SharedPullbackSignature RenamingSound
   GenericTemplateInstantiation ReflexivityTemplate.
 From CaTTExp.Facts Require Import SourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
@@ -249,18 +249,6 @@ Proof.
   rewrite filler_equation_raise. reflexivity.
 Qed.
 
-Local Lemma empty_sub_pair p : sub_pair (at_ []) p = p.
-Proof.
-  assert (empty : forall i, at_ [] i = var i).
-  { intro i. unfold at_. rewrite nth_overflow by (cbn; lia). now rewrite Nat.sub_0_r. }
-  unfold sub_pair. destruct p as [A B l r]. cbn [pT pS fst_ snd_]. f_equal.
-  - now apply sub_ty_identity.
-  - apply sub_ty_identity. intros [|i]; [reflexivity|].
-    change (up_sub 1 (at_ []) (1+i) = var (S i)). rewrite up_sub_shift, empty. reflexivity.
-  - now apply sub_tm_identity.
-  - now apply sub_tm_identity.
-Qed.
-
 Local Transparent transport.
 Local Lemma transport_two_equation_boundary F_ W X_ a b x y e :
   let A := unary_arrow 0 W X_ a b in
@@ -281,7 +269,7 @@ Proof.
     change (at_ [w]) with (at_ (w :: [])).
     rewrite StructurePairInstantiation.instantiate_eq_snd_over.
     unfold concrete_body.
-    exact (f_equal2 (fun l r => eq_snd l r w) (empty_sub_pair _) (empty_sub_pair _)).
+    exact (f_equal2 (fun l r => eq_snd l r w) (sub_pair_empty _) (sub_pair_empty _)).
   }
   rewrite body.
   unfold concrete_body at 2. unfold eq_snd.

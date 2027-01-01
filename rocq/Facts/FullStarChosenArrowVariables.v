@@ -1,36 +1,9 @@
 (* The three variables introduced by the chosen arrow and its annotation (Def 19, §8). *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar Judgments.
-From CaTTExp.Facts Require Import FullStarValueSubstitution InverseResidualSubstitution MorphismContractionComputation RelativeElAtCut RenamingSyntax SourceSubstitution StructurePairInstantiation StructurePairSubstitution
+From CaTTExp.Facts Require Import FullStarValueSubstitution InverseResidualSubstitution MorphismContractionComputation RelativeElAtCut RenamingSyntax SourceSubstitution StructurePairComparisonActions
   Substitution SignatureOverCellPartsSubstitution TypedRenaming.
 Import ListNotations.
-
-Local Lemma weaken_pair_as_sub n a :
-  wk_pair n a = sub_pair (fun i => var (n+i)) a.
-Proof.
-  destruct a as [T S_ t s]. unfold wk_pair, sub_pair. cbn [pT pS fst_ snd_].
-  unfold wk_ty, wk_in. rewrite !ren_ty_as_sub, !wk_as_sub. f_equal.
-  apply sub_ty_ext. intro i. symmetry. apply up_sub_ren_as_sub.
-Qed.
-
-Local Lemma weaken_pair_twice a :
-  wk_pair 1 (wk_pair 1 a) = wk_pair 2 a.
-Proof.
-  destruct a as [T S_ t s]. unfold wk_pair. cbn [pT pS fst_ snd_].
-  rewrite wk_ty_plus, !wk_add. f_equal. unfold wk_in.
-  apply ren_ty_ren. intros [|i]; cbn [up_ren]; reflexivity.
-Qed.
-
-Local Lemma second_pair_variable_type a b :
-  wk_ty 1 (eq_snd_over a b) = eq_snd (wk_pair 2 a) (wk_pair 2 b) (var 1).
-Proof.
-  unfold wk_ty, eq_snd_over. rewrite ren_ty_as_sub, eq_snd_substitution.
-  rewrite <- !weaken_pair_as_sub, !weaken_pair_twice. reflexivity.
-Qed.
-
-Local Lemma first_pair_variable_type a b :
-  wk_ty 2 (eq_fst a b) = eq_fst (wk_pair 2 a) (wk_pair 2 b).
-Proof. unfold wk_ty. now rewrite ren_ty_as_sub, eq_fst_substitution, <- !weaken_pair_as_sub. Qed.
 
 Local Lemma chosen_arrow_variables Σ Γ d a b :
   let Δ := eq_snd_over a b :: eq_fst a b :: d :: Γ in
@@ -42,27 +15,8 @@ Proof.
   intros Δ frame. split.
   - exact (variable_derivable Σ Δ 2 d frame eq_refl).
   - split.
-    + rewrite <- first_pair_variable_type. exact (variable_derivable Σ Δ 1 (eq_fst a b) frame eq_refl).
+    + rewrite <- raised_first_comparison. exact (variable_derivable Σ Δ 1 (eq_fst a b) frame eq_refl).
     + rewrite <- second_pair_variable_type. exact (variable_derivable Σ Δ 0 (eq_snd_over a b) frame eq_refl).
-Qed.
-
-Local Lemma sub_pair_empty p : sub_pair (at_ []) p = p.
-Proof.
-  assert (empty : forall i, at_ [] i = var i).
-  { intro i. unfold at_. rewrite nth_overflow by (cbn; lia). now rewrite Nat.sub_0_r. }
-  unfold sub_pair. destruct p as [A B l r]. cbn [pT pS fst_ snd_]. f_equal.
-  - now apply sub_ty_identity.
-  - apply sub_ty_identity. intros [|i]; [reflexivity|].
-    change (up_sub 1 (at_ []) (1+i) = var (S i)). rewrite up_sub_shift, empty. reflexivity.
-  - now apply sub_tm_identity.
-  - now apply sub_tm_identity.
-Qed.
-
-Lemma instantiate_eq_snd_at_first z a b : ty_at (eq_snd_over a b) z = eq_snd a b z.
-Proof.
-  unfold ty_at.
-  change (sub_ty (at_ (z :: [])) (eq_snd_over a b) = eq_snd a b z).
-  now rewrite StructurePairInstantiation.instantiate_eq_snd_over, !sub_pair_empty.
 Qed.
 
 Lemma full_star_chosen_arrow_context_shape es i v s G chosen :

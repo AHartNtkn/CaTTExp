@@ -2,31 +2,27 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping DependentPairPathTyping
-  EqualityPointElimination EqualityTelescopeFormation FamilyPairEqualityTransportSyntax Presupposition
-  RenamingSound RenamingSyntax ResultTypeFormation SourceSubstitution SimultaneousWhiskDiskTyping TermFormation TypedRenaming.
+  EqualityPointElimination EqualityTelescopeFormation StructurePairComparisonActions Presupposition
+  RenamingSound RenamingSyntax ResultTypeFormation SourceSubstitution SimultaneousWhiskDiskTyping SimultaneousWhiskTyping TermFormation TypedRenaming.
 Import ListNotations.
 
 Local Lemma equality_kind_at_last_gap Σ Γ A x y :
-  derivable Σ (j_ty Γ A) -> derivable Σ (j_tm Γ x A) -> derivable Σ (j_tm Γ y A) ->
+  derivable Σ (j_ty Γ A) ->
   let g := gap_of (last_gap (view A)) in
   side_holds (s_gap Eq g A) /\ eqT A x y = cell Eq g A x y.
 Proof.
-  intros formed left right.
+  intro formed.
   destruct A as [|Xs Z|k g B a b].
   - split; [cbn; split; [discriminate|now split]|reflexivity].
   - split; [cbn; split; [discriminate|apply Nat.le_refl]|reflexivity].
-  - assert (same_gap : last_gap (view (cell k g B a b)) = set_gap g (view (cell k g B a b))).
+  - assert (same_gap : last_gap (view (cell k g B a b)) = view (cell k g B a b)).
     { unfold last_gap.
       destruct (faces (view (cell k g B a b))) eqn:shape; [|reflexivity].
       cbn [view faces] in shape. apply app_eq_nil in shape as [_ impossible]. discriminate. }
     rewrite same_gap.
-    change (side_holds (s_gap Eq g (cell k g B a b)) /\
-      eqT (cell k g B a b) x y = cell Eq g (cell k g B a b) x y).
-    assert (gap : side_holds (s_gap Eq g (cell k g B a b))) by (split; [discriminate|reflexivity]).
-    split; [exact gap|].
-    pose proof (reflexivity_cell_formation Σ Γ Eq g _ _ _ formed left right gap) as equality.
-    unfold eqT, eq_. rewrite same_gap, (reflexivity_view_at_formed _ _ _ _ _ _ _ equality).
-    reflexivity.
+    split; [cbn; split; [discriminate|reflexivity]|].
+    unfold eqT, eq_. rewrite same_gap.
+    now rewrite (SimultaneousWhiskTyping.formed_type_view _ _ _ formed).
 Qed.
 
 Local Lemma moved_cell_typed Σ Γ T S_ t u s h :
@@ -37,7 +33,7 @@ Local Lemma moved_cell_typed Σ Γ T S_ t u s h :
 Proof.
   intros checked t_type u_type S_type cells s_type h_type.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked t_type)) as T_type.
-  destruct (equality_kind_at_last_gap Σ Γ T t u T_type t_type u_type) as [gap shape].
+  destruct (equality_kind_at_last_gap Σ Γ T t u T_type) as [gap shape].
   rewrite shape in h_type.
   assert (gap_typed : derivable Σ (j_side (s_gap Eq (gap_of (last_gap (view T))) T))).
   { eapply derive; [now apply r_side|constructor]. }
@@ -79,7 +75,7 @@ Proof.
   pose proof (shift _ _ r_type) as r'.
   change (derivable Σ (j_tm Δ (wk 1 s) (wk_ty 1 (ty_at S_ t)))) in s'.
   change (derivable Σ (j_tm Δ (wk 1 r) (wk_ty 1 (ty_at S_ u)))) in r'.
-  rewrite !FamilyPairEqualityTransportSyntax.raised_pair_fiber in s', r'. fold S' in s', r'.
+  rewrite !raised_pair_fiber in s', r'. fold S' in s', r'.
   pose proof (variable_derivable Σ Δ 0 A Δ_type eq_refl) as h.
   change (derivable Σ (j_tm Δ (var 0) (wk_ty 1 (eqT T t u)))) in h.
   unfold wk_ty in h. rewrite ren_ty_as_sub, subst_eqT in h.

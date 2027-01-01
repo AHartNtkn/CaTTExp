@@ -27,7 +27,7 @@ Proof.
   pose proof (full_star_family_weakening Σ Δ D (var i) v s G checked width context family) as shifted_family.
   rewrite <- context_eq, depth in shifted_family.
   destruct (FullStarFillerPlacement.chosen_arrow_detached_prefix es i v s G chosen lookup entries)
-    as (prefix & entry_shape & size & detached).
+    as (prefix & entry_shape & size & _).
   set (X := var i).
   set (F := Fam v s G).
   set (F3 := Fam v s (map (wk 3) G)).
@@ -36,7 +36,6 @@ Proof.
   set (W := Q 0).
   set (l := thenm W (H 0) (wk 3 X) (Q 1) (H 1)).
   set (r := thenm W (H 0) (wk 3 X) (Q 1) (H 2)).
-  set (base := cell To (gap_at s) (mapT W (wk 3 X)) l r).
   set (a := term (pre W (Q 1) (Cel (view (cell To (gap_at s) (maps [H 0] (wk 3 X)) (H 1) (H 2))) (var 2)))).
   assert (width3 : length (map (wk 3) G) = fib_size) by now rewrite length_map.
   pose proof (higher_transport_annotation_context_formed Σ Θ v s (map (wk 3) G) W (wk 3 X)

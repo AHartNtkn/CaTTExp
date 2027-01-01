@@ -1,7 +1,7 @@
 From Stdlib Require Import Bool List.
 From CaTTExp.Checker Require Import Registry.
 From CaTTExp.Tests Require Import OverStar Def19TransportParameters Def19FillerParameters Def19FillerRegistry Def19FillerContextStages Def19FillerTargetTyping Def19FillerArguments Def19PlanarTargetTyping Def19StageVerdicts Def19DependentTargetTyping Def19DependentSourceTyping.
-From CaTTExp.Facts Require Import KernelDecidable EqualityTelescopeFormation StructurePairInstantiation
+From CaTTExp.Facts Require Import KernelDecidable EqualityTelescopeFormation StructurePairComparisonActions StructurePairInstantiation
   ResultTypeFormation DisplaySignatureFields Presupposition TermFormation.
 Import ListNotations.
 
@@ -25,7 +25,7 @@ Proof.
   rewrite StructurePairInstantiation.instantiate_eq_snd_over.
   unfold Def19DependentTargetTyping.concrete_body.
   exact (f_equal2 (fun l r => eq_snd l r Def19DependentTargetTyping.w)
-    (Def19DependentTargetTyping.empty_sub_pair _) (Def19DependentTargetTyping.empty_sub_pair _)).
+    (StructurePairComparisonActions.sub_pair_empty _) (StructurePairComparisonActions.sub_pair_empty _)).
 Qed.
 
 Local Lemma second_e_premises_suffice :

@@ -2,19 +2,9 @@
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution DependentEqualityFields EqualityPointPairs EqualityPointElimination
-  FamilyPairEqualityTransport FullStarChosenArrowVariables RenamingSyntax SourceSubstitution
+  FamilyPairEqualityTransport StructurePairComparisonActions RenamingSyntax SourceSubstitution
   StructurePairSubstitution StructureSourceSubstitution Substitution.
 Import ListNotations.
-
-Local Lemma raised_pair_fiber n S_ t :
-  wk_ty n (ty_at S_ t) = ty_at (ren_ty (wk_in 1 n) S_) (wk n t).
-Proof.
-  unfold ty_at, wk_ty. rewrite ren_ty_as_sub, subst_instantiated_type.
-  change ((sub_ty (up_sub 1 (fun i => var (n+i))) S_)[^ [sub (fun i => var (n+i)) t]] =
-    (ren_ty (wk_in 1 n) S_)[^ [wk n t]]).
-  rewrite <- wk_as_sub. f_equal. rewrite ren_ty_as_sub.
-  apply sub_ty_ext. intro i. apply up_sub_ren_as_sub.
-Qed.
 
 Local Lemma open_first_contraction A g a C p :
   equality_point_open_first true g A a C p =
@@ -27,7 +17,7 @@ Proof.
 Qed.
 
 Section ExactStep.
-Context (A : ty) (g : nat) (a b h : tm) (P Q Y : pair).
+Context (A : ty) (g : nat) (a b h : tm) (P Y : pair).
 Local Definition C := eq_fst (wk_pair 2 P) Y.
 Local Definition R := eq_snd_over (wk_pair 2 P) Y.
 Local Definition p := reflT (pT P) (fst_ P).
@@ -69,7 +59,7 @@ Proof.
   rewrite C0, R0.
   rewrite open_first_contraction. fold E o β f center.
   unfold equality_point_transport.
-  rewrite FullStarChosenArrowVariables.second_pair_variable_type.
+  rewrite StructurePairComparisonActions.second_pair_variable_type.
   rewrite A_inverse.
   unfold center, path_to, eq_snd.
   rewrite raised_pair_fiber. reflexivity.

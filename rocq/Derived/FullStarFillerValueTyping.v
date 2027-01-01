@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import DependentPairPathTyping FullStarClassifierForm
   TransportFamilyRestriction Def19FamilyBoundaryShape.
 From CaTTExp.Facts Require Import FullStarDirectedSource FullStarFillerComparisonTyping PullbackPairProjection TransportSourcePair.
 From CaTTExp.Facts Require Import ElFamilyVariableTyping FullStarDeclarations FullStarFillerAnnotationFormation
-  FullStarFillerPlacement FullStarSignatureExtension SignatureScope.
+  FullStarFillerPlacement FullStarSignatureExtension SignatureScope StructurePairComparisonActions.
 From CaTTExp.Derived Require Import FullStarTransportPair.
 Import ListNotations.
 

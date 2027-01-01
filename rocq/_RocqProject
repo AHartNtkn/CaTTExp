@@ -1043,6 +1043,8 @@ Derived/ChiReverseRightPosted.v
 Derived/FamilyChiReverseRightPosted.v
 Derived/ChiReverseRightBoundary.v
 Derived/FamilyChiReverseRightBoundary.v
+Derived/ChiReverseCompareImageRoutes.v
+Derived/FamilyChiReverseProjectedPathComparison.v
 Derived/ChiProjectionCancel.v
 Derived/FamilyChiReverseFirstProjection.v
 Derived/ChiRightEquationTransport.v

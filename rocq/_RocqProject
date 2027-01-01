@@ -1218,6 +1218,7 @@ Derived/ChiTotalUnitPrimitive.v
 Derived/ChiTotalRightUnitPaste.v
 Derived/ChiRightTotalEquationReflexive.v
 Derived/ChiRightTotalEquationBridge.v
+Derived/ChiRightIdentityActualCone.v
 Derived/ChiRightUnrestrictionIdentityAtCone.v
 Derived/ChiRightIdentityTopRebase.v
 Derived/ChiRightUnrestrictionUniversalContraction.v

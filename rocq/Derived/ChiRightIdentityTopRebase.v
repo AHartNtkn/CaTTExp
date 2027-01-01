@@ -1,4 +1,5 @@
 From CaTTExp.Derived Require Import ChiRightEquationTransport.
+From CaTTExp.Derived Require Import ChiRightIdentityActualCone.
 From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Assemble the top equality of the identity precomposition from its outgoing boundary. *)
 From CaTTExp.Kernel Require Import Judgments.
@@ -12,9 +13,9 @@ From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiOu
   ChiRightIdentityGeometry   ChiRightRestrictionPoint LastMapNaturality
   ChiRightIdentityJoin ChiRightIdentityLeftBoundary ChiRightIdentityOutgoing ChiRightMoveConePaste
   ChiRightNormalizationFinish ChiRightNormalizationReadout   ChiRightTotalEquationExplicit ChiRightTotalRebaseUnit
-  ChiRightUnrestriction ChiRightUnrestrictionIdentityAtCone ChiRestrictionEquation ChiTransportedEquationReflexivity.
+  ChiRightUnrestriction ChiRestrictionEquation ChiTransportedEquationReflexivity.
 Import ListNotations.
-Module A := ChiRightUnrestrictionIdentityAtCone.
+Module Actual := ChiRightIdentityActualCone.
 Module N := ChiRightIdentityConeNormalization.
 Module U := ChiRightUnrestriction.
 Module C := ChiRightConeRebase.
@@ -64,8 +65,8 @@ Local Abbreviation back c := (ChiRightIdentityJoin.back W T E0 s c).
 Local Abbreviation unit c := (ChiRightIdentityJoin.unit W T E0 s c).
 Local Abbreviation source c := (reverse_map_equality W E0 (a c) (f c) (assoc3 W V T E0 t h c)).
 Local Abbreviation joined c := (identity_join W T E0 s c).
-Local Abbreviation actual := (A.actual_fields variance side E0 X p T u u' ell V h W t z m k r).
-Local Abbreviation returned := (A.returned_fields variance side E0 X p T u u' ell V h W t z m k r).
+Local Abbreviation actual := (Actual.actual_fields variance side E0 X p T u u' ell V h W t z m k r).
+Local Abbreviation returned := (Actual.returned_fields variance side E0 X p T u u' ell V h W t z m k r).
 Local Abbreviation m0 := (nth 2 actual (v 0)).
 Local Abbreviation k0 := (nth 1 actual (v 0)).
 Local Abbreviation m1 := (nth 2 returned (v 0)).
@@ -154,7 +155,7 @@ Definition identity_top_from_outgoing checked :=
     middle raw r_point start core_check incoming_normalized solved.
 
 
-Local Abbreviation actual_top := (A.identity_precomposition_top variance side E0 X p T u u' ell V h W t z m k r).
+Local Abbreviation actual_top := (Actual.identity_precomposition_top variance side E0 X p T u u' ell V h W t z m k r).
 Local Abbreviation point_rebased := (F.pointwise variance side W X (on (f u)) (on z) xf xd yf yd point_incoming point_outgoing r_point).
 Definition identity_top_comparison checked :=
   normalization_point_finish variance side W X (on (f u)) (on z) xf yf
@@ -313,35 +314,18 @@ Proof.
   destruct (read_right_cone Sigma Gamma variance side E0 X p T u u' ell W s z m k r fields)
     as (left & k_type & r_type).
   destruct (read_left_cone Sigma Gamma variance side E0 T u W s z m left) as (W_type & s_type & z_type & _).
-  pose proof (object_identity_typed Sigma Gamma W W_type) as id_type.
-  pose proof (fun x H => thenm_typed Sigma Gamma W W T I x W_type W_type T_type id_type H) as pre_T.
+  destruct (P.identity_prefix_geometry_typed W V T E0 t h Sigma Gamma
+    registry W_type V_type T_type E_type t_type h_type)
+    as (id_type & _ & _ & _ & _ & _ & a_type & _ & d_type & f_type & alpha_type & _ & _ & _ & into_type & _ & _).
   pose proof (fun x H => thenm_typed Sigma Gamma W W E0 I x W_type W_type E_type id_type H) as pre_E.
   pose proof (fun x H => thenm_typed Sigma Gamma W W X I x W_type W_type X_type id_type H) as pre_XT.
-  pose proof (fun c H => thenm_typed Sigma Gamma W T E0 s c W_type T_type E_type s_type H) as a_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W T E0 s0 c W_type T_type E_type (pre_T s s_type) H) as d_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W V E0 t (thenm V T E0 h c) W_type V_type E_type t_type
-    (thenm_typed Sigma Gamma V T E0 h c V_type T_type E_type h_type H)) as f_type.
   pose proof (fun c H => thenm_typed Sigma Gamma W E0 X c p W_type E_type X_type H p_type) as on_type.
   pose proof (fun x H => unary_map_refl_typed Sigma Gamma W E0 x W_type E_type H) as refl_type.
   pose proof (fun x y e H K J => sphere_post_equation_typed Sigma Gamma W E0 X x y e p registry
     W_type E_type X_type H K J p_type) as post_type.
-  pose proof (fun c H => assoc3_typed Sigma Gamma W W T E0 I s c W_type W_type T_type E_type id_type s_type H) as alpha_type.
   pose proof (fun c H => assoc3_typed Sigma Gamma W W E0 X I c p W_type W_type E_type X_type id_type H p_type) as flat_type.
-  pose proof (left_unit_typed Sigma Gamma W T s W_type T_type s_type) as first_q.
-  pose proof (reverse_map_equality_typed Sigma Gamma W T s0 s _ W_type T_type (pre_T s s_type) s_type first_q) as outer_q.
   pose proof (left_unit_typed Sigma Gamma W E0 z W_type E_type z_type) as z_q.
   pose proof (reverse_map_equality_typed Sigma Gamma W E0 z0 z beta W_type E_type (pre_E z z_type) z_type z_q) as bz.
-  assert (into_type : forall c, derivable Sigma (j_tm Gamma c (mapT T E0)) ->
-    derivable Sigma (j_tm Gamma (into c) (eqm W E0 (f c) (d c)))).
-  {
-    intros c c_type.
-    pose proof (reverse_map_equality_typed Sigma Gamma W E0 (a c) (f c) _ W_type E_type (a_type c c_type) (f_type c c_type)
-      (assoc3_typed Sigma Gamma W V T E0 t h c W_type V_type T_type E_type t_type h_type c_type)) as preceding.
-    pose proof (sphere_post_equation_typed Sigma Gamma W T E0 s s0 _ c registry
-      W_type T_type E_type s_type (pre_T s s_type) outer_q c_type) as following.
-    exact (cylinder_endpoint_chain_typed Sigma Gamma W E0 (f c) (a c) (d c) _ _
-      W_type E_type (f_type c c_type) (a_type c c_type) (d_type c c_type) preceding following).
-  }
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W T E0 s u u' ell registry W_type T_type E_type
     s_type u_type u'_type ell_type) as orig_prefix_type.
   pose proof (post_lift_cell_typed Sigma Gamma variance side W E0 X (a u) (a u') orig_prefix p registry
@@ -459,37 +443,19 @@ Local Lemma pair_action_at_identity_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma pair_action pair_action_type).
 Proof.
   intros registry W_type E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type z_type k_type.
-  pose proof (object_identity_typed Sigma Gamma W W_type) as id_type.
-  pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as s_type.
-  pose proof (thenm_typed Sigma Gamma W W T I s W_type W_type T_type id_type s_type) as s0_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W T E0 s c W_type T_type E_type s_type H) as a_type.
+  destruct (P.identity_prefix_geometry_typed W V T E0 t h Sigma Gamma
+    registry W_type V_type T_type E_type t_type h_type)
+    as (id_type & s_type & s0_type & back_coord & unit_coord & pulled_type &
+      a_type & a0_type & d_type & f_type & alpha_type & source_type & back_type & unit_type &
+      into_type & point_type & joined_type).
   pose proof (fun x H => thenm_typed Sigma Gamma W W E0 I x W_type W_type E_type id_type H) as pre_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W T E0 s0 c W_type T_type E_type s0_type H) as d_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W V E0 t (thenm V T E0 h c) W_type V_type E_type t_type
-    (thenm_typed Sigma Gamma V T E0 h c V_type T_type E_type h_type H)) as f_type.
   pose proof (fun x H => thenm_typed Sigma Gamma W E0 X x p W_type E_type X_type H p_type) as on_type.
   pose proof (fun x H => unary_map_refl_typed Sigma Gamma W E0 x W_type E_type H) as refl_type.
   pose proof (fun x y e H K J => sphere_post_equation_typed Sigma Gamma W E0 X x y e p registry
     W_type E_type X_type H K J p_type) as post_type.
-  pose proof (fun c H => assoc3_typed Sigma Gamma W W T E0 I s c W_type W_type T_type E_type id_type s_type H) as alpha_type.
-  pose proof (fun c H => reverse_map_equality_typed Sigma Gamma W E0 (a c) (f c) _
-    W_type E_type (a_type c H) (f_type c H)
-    (assoc3_typed Sigma Gamma W V T E0 t h c W_type V_type T_type E_type t_type h_type H)) as source_type.
-  pose proof (left_unit_typed Sigma Gamma W T s W_type T_type s_type) as qp_type.
-  pose proof (reverse_map_equality_typed Sigma Gamma W T s0 s _ W_type T_type s0_type s_type qp_type) as back_coord.
-  pose proof (unary_map_refl_typed Sigma Gamma W T s W_type T_type s_type) as unit_coord.
-  pose proof (fun c H => sphere_post_equation_typed Sigma Gamma W T E0 s s0 _ c registry
-    W_type T_type E_type s_type s0_type back_coord H) as back_type.
-  pose proof (fun c H => sphere_post_equation_typed Sigma Gamma W T E0 s s _ c registry
-    W_type T_type E_type s_type s_type unit_coord H) as unit_type.
-  pose proof (fun c H => cylinder_endpoint_chain_typed Sigma Gamma W E0 (f c) (a c) (d c) (source c) (back c)
-    W_type E_type (f_type c H) (a_type c H) (d_type c H) (source_type c H) (back_type c H)) as into_type.
-  pose proof (fun c H => cylinder_endpoint_chain_typed Sigma Gamma W E0 (f c) (a c) (a c) (source c) (unit c)
-    W_type E_type (f_type c H) (a_type c H) (a_type c H) (source_type c H) (unit_type c H)) as point_type.
   pose proof (pre_type z z_type) as z0_type.
   pose proof (left_unit_typed Sigma Gamma W E0 z W_type E_type z_type) as beta_type.
   pose proof (reverse_map_equality_typed Sigma Gamma W E0 z0 z beta W_type E_type z0_type z_type beta_type) as z_back_type.
-  pose proof (fun c H => identity_join_typed Sigma Gamma W T E0 s c W_type T_type E_type s_type H) as joined_type.
   pose proof (fun c H => incoming_identity_source_typed Sigma Gamma W E0 X (a c) (a c) (d c) (f c) p
     (alpha c) (back c) (source c) (unit c) (joined c) W_type E_type X_type (a_type c H) (a_type c H)
     (d_type c H) (f_type c H) p_type (alpha_type c H) (back_type c H) (source_type c H)
@@ -603,27 +569,33 @@ Proof.
     _ _ _ registry prefix_actor_type) as (prefix_normal_type & prefix_point_type).
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (f u)) (on (f u'))
     _ _ _ registry direct_prefix_type) as (_ & base_prefix_type).
-  destruct (A.identity_precomposition_return_data_typed variance side E0 X p T u u' ell V h W t z m k r Sigma Gamma
-    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields) as ((top_type & _) & _).
-  rewrite ChiRightEquationTransport.right_comparison_shape, <- whole_top_shape in top_type.
-  unfold F.whole in top_type.
-  destruct (rebase_equation_inputs Sigma Gamma variance side W X (on (f u)) (on z)
-    xa xf yb yf outer_lower_m _ outer_lower_k top_type) as (_ & _ & _ & yf_type & _ & total_type & lower_k_type).
-  destruct (rebase_equation_inputs Sigma Gamma variance side W X (on (f u)) (on z)
-    xa xa ya yb outer_total_m raw outer_total_k total_type) as (_ & _ & _ & _ & _ & _ & total_k_type).
-  pose proof (outgoing_change_input Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
-    base_prefix k2_post k2 k_correct total_k_type) as k_correct_type.
-  pose proof (outgoing_change_input Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
-    base_prefix k2 k1 k_lower lower_k_type) as outgoing_lower_type.
+  destruct (P.identity_prefix_geometry_typed W V T E0 t h Sigma Gamma
+    registry W_type V_type T_type E_type t_type h_type)
+    as (id_type & _ & _ & _ & _ & _ & a_type & _ & d_type & _ & alpha_type & source_type & back_type & unit_type &
+      _ & _ & joined_type).
+  destruct (Actual.identity_precomposition_actual_data_typed variance side E0 X p T u u' ell V h W t z m k r Sigma Gamma
+    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields)
+    as (_ & _ & fields0).
+  destruct (read_right_cone Sigma Gamma variance side E0 X p V
+    (thenm V T E0 h u) (thenm V T E0 h u') (pre_lift_cell variance side V T E0 h u u' ell)
+    W t z0 m0 k0 (nth 0 actual (v 0)) fields0) as (_ & k0_type & _).
+  pose proof (thenm_typed Sigma Gamma W W E0 I z W_type W_type E_type id_type z_type) as z0_type.
+  pose proof (left_unit_typed Sigma Gamma W E0 z W_type E_type z_type) as beta_type.
+  pose proof (right_total_outgoing_comparison_typed variance side W E0 X p (f u') z0 z beta k0 Sigma Gamma
+    registry W_type E_type X_type p_type (f_type u' u'_type) z0_type z_type beta_type k0_type) as k_correct_type.
+  pose proof (identity_geometry_action_typed variance side W E0 X (a u') z (a u') (d u') (f u') p
+    (alpha u') (back u') (source u') (unit u') (joined u') k Sigma Gamma registry
+    W_type E_type X_type (a_type u' u'_type) z_type (a_type u' u'_type) (d_type u' u'_type)
+    (f_type u' u'_type) p_type (alpha_type u' u'_type) (back_type u' u'_type)
+    (source_type u' u'_type) (unit_type u' u'_type) (joined_type u' u'_type) k_type) as actor_type.
   assert (outgoing_actor_type : derivable Sigma (j_tm Gamma outgoing_actor
     (eqT (arrv variance side W X (on (f u')) (on z)) k2_post k1))).
   {
-    unfold outgoing_actor.
-    unfold identity_outgoing_comparison, directed_arrow_equality_chain, LaxCommaProjectionTransport.chain in outgoing_lower_type.
-    destruct variance, side;
-      apply SignatureProjectionTyping.typed_coherence_arguments in outgoing_lower_type;
-      apply arguments_ext_iff in outgoing_lower_type as [_ actor];
-      lazymatch goal with |- ?G => exact (actor <: G) end.
+    unfold outgoing_actor; unfold O.raw, O.desired in actor_type.
+    unfold actual, returned, Actual.actual_fields, Actual.returned_fields, Actual.explicit_precomposed_return, Actual.pointwise_return,
+      right_unrestriction_at_cone, right_unrestriction_at_prefix in actor_type |- *.
+    cbn [nth] in actor_type |- *.
+    exact actor_type.
   }
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (f u')) (on z)
     _ _ _ registry k_correct_type) as (k2_post_type & k2_type).
@@ -650,6 +622,8 @@ Proof.
   pose proof (ChiRightPrefixTransportTyping.compose_comparison_typed Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
     prefix_point base_prefix k1 direct_prefix_path W_type X_type (on_type _ (f_type u u_type)) (on_type _ (f_type u' u'_type))
     (on_type _ z_type) prefix_point_type base_prefix_type k1_type direct_prefix_type) as direct_suffix_type.
+  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (f u)) (on z)
+    _ _ _ registry direct_suffix_type) as (_ & yf_type).
   pose proof (outgoing_finish_typed Sigma Gamma variance side W X (on (f u)) (on (f u')) (on z)
     prefix_normal prefix_point base_prefix k2_post k2 k1 y prefix_path prefix_actor direct_prefix_path pure_pair_path last
     k_correct outgoing_actor prefix_check identity_top_accumulation W_type X_type (on_type _ (f_type u u_type))
@@ -728,31 +702,29 @@ Theorem identity_top_comparison_typed Sigma Gamma checked :
   derivable Sigma (j_tm Gamma t (mapT W V)) ->
   derivable Sigma (j_args Gamma [r;k;m;z;s;W] (sg_ctx (entries (Rsg variance side E0 X p T u u' ell)))) ->
   derivable Sigma (j_tm Gamma checked identity_top_outgoing_type) ->
+  derivable Sigma (j_tm Gamma actual_top
+    (Actual.pointwise_top_type variance side E0 X p T u u' ell V h W t z m k r)) ->
+  derivable Sigma (j_tm Gamma r1
+    (Actual.pointwise_top_type variance side E0 X p T u u' ell V h W t z m k r)) ->
   derivable Sigma (j_tm Gamma (identity_top_comparison checked)
-    (A.identity_precomposition_top_type variance side E0 X p T u u' ell V h W t z m k r)).
+    (Actual.identity_precomposition_top_type variance side E0 X p T u u' ell V h W t z m k r)).
 Proof.
-  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields outgoing_type.
+  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields outgoing_type actual_top_type r1_type.
   destruct (read_right_cone Sigma Gamma variance side E0 X p T u u' ell W s z m k r fields)
     as (left & _ & r_type).
   destruct (read_left_cone Sigma Gamma variance side E0 T u W s z m left) as (W_type & s_type & z_type & m_type).
-  pose proof (object_identity_typed Sigma Gamma W W_type) as id_type.
-  pose proof (thenm_typed Sigma Gamma W W T I s W_type W_type T_type id_type s_type) as s0_type.
-  pose proof (thenm_typed Sigma Gamma W T E0 s u W_type T_type E_type s_type u_type) as a_type.
-  pose proof (thenm_typed Sigma Gamma W T E0 s0 u W_type T_type E_type s0_type u_type) as d_type.
-  pose proof (thenm_typed Sigma Gamma W V E0 t (thenm V T E0 h u) W_type V_type E_type t_type
-    (thenm_typed Sigma Gamma V T E0 h u V_type T_type E_type h_type u_type)) as f_type.
+  destruct (P.identity_prefix_geometry_typed W V T E0 t h Sigma Gamma
+    registry W_type V_type T_type E_type t_type h_type)
+    as (_ & _ & _ & _ & _ & _ & a_at & _ & d_at & f_at & alpha_at & source_at & back_at & unit_at & _ & _ & joined_at).
+  pose proof (a_at u u_type) as a_type.
+  pose proof (d_at u u_type) as d_type.
+  pose proof (f_at u u_type) as f_type.
+  pose proof (alpha_at u u_type) as alpha_type.
+  pose proof (source_at u u_type) as source_type.
+  pose proof (back_at u u_type) as back_type.
+  pose proof (unit_at u u_type) as unit_type.
+  pose proof (joined_at u u_type) as joined_type.
   pose proof (fun c H => thenm_typed Sigma Gamma W E0 X c p W_type E_type X_type H p_type) as on_type.
-  pose proof (assoc3_typed Sigma Gamma W W T E0 I s u W_type W_type T_type E_type id_type s_type u_type) as alpha_type.
-  pose proof (reverse_map_equality_typed Sigma Gamma W E0 (a u) (f u) _ W_type E_type a_type f_type
-    (assoc3_typed Sigma Gamma W V T E0 t h u W_type V_type T_type E_type t_type h_type u_type)) as source_type.
-  pose proof (left_unit_typed Sigma Gamma W T s W_type T_type s_type) as q_type.
-  pose proof (reverse_map_equality_typed Sigma Gamma W T s0 s _ W_type T_type s0_type s_type q_type) as back_coord.
-  pose proof (unary_map_refl_typed Sigma Gamma W T s W_type T_type s_type) as fixed_coord.
-  pose proof (sphere_post_equation_typed Sigma Gamma W T E0 s s0 _ u registry
-    W_type T_type E_type s_type s0_type back_coord u_type) as back_type.
-  pose proof (sphere_post_equation_typed Sigma Gamma W T E0 s s _ u registry
-    W_type T_type E_type s_type s_type fixed_coord u_type) as unit_type.
-  pose proof (identity_join_typed Sigma Gamma W T E0 s u W_type T_type E_type s_type u_type) as joined_type.
   rewrite ChiRightEquationTransport.right_comparison_shape in r_type.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (a u)) (on z)
     orig_m orig_k r registry r_type) as (orig_m_type & orig_k_type).
@@ -767,9 +739,7 @@ Proof.
     m_type) as incoming_type.
   pose proof (identity_cone_normalization_typed variance side E0 X p T u u' ell V h W t z m k r Sigma Gamma
     registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields) as start_type.
-  destruct (A.identity_precomposition_return_data_typed variance side E0 X p T u u' ell V h W t z m k r Sigma Gamma
-    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields)
-    as ((actual_top_type & r1_type) & _).
+  unfold Actual.pointwise_top_type in actual_top_type, r1_type.
   rewrite point_comparison_type_shape in actual_top_type, r1_type.
   pose proof (right_move_cone_paste_from_typing Sigma Gamma variance side W X (on (f u)) (on z)
     xf xd yd separated yf point_incoming r_point point_pair point_prefix) as group_rule.
@@ -825,7 +795,7 @@ Proof.
       exact incoming_type.
     - exact outgoing_type.
   }
-  unfold identity_top_comparison, A.identity_precomposition_top_type.
+  unfold identity_top_comparison, Actual.identity_precomposition_top_type.
   rewrite point_comparison_type_shape.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (f u)) (on z)
     xf yf r1 registry r1_type) as (xf_type & yf_type).

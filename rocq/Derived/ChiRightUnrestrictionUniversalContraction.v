@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FibrationUnaryWhiskering UnaryMapEquations CylinderEvaluationPostcomposition CanonicalCylinderPostcomposition ContractionReflexivityTyping
   Presupposition ProductProjectionTyping ResultTypeFormation UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiRightConeTyping ChiConeStructures ChiForwardNaturality ChiRestrictionCoordinates
+From CaTTExp.Derived Require Import ChiRightIdentityActualCone ChiRightConeTyping ChiConeStructures ChiForwardNaturality ChiRestrictionCoordinates
   ChiRestrictionEquation ChiRightCanonicalCoordinate
   ChiRightFirstArrowReadout ChiRightRestriction ChiRightRestrictionPoint ChiRightUnrestriction
   ChiRightUnrestrictionCarriedEquation ChiRightUnrestrictionMorphismContraction
@@ -87,7 +87,7 @@ Theorem right_unrestriction_universal_contraction_typed Sigma Gamma q :
   derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
   derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
   derivable Sigma (j_tm Gamma q (eqm W W
-    (ChiRightUnrestrictionIdentityAtCone.explicit_precomposed_return variance side E X p T u u' ell V h W t z m k r) returned)) ->
+    (ChiRightIdentityActualCone.explicit_precomposed_return variance side E X p T u u' ell V h W t z m k r) returned)) ->
   derivable Sigma (j_tm Gamma (right_unrestriction_universal_contraction q)
     (right_unrestriction_universal_comparison_type variance side E X p T u u' ell V h)).
 Proof.
@@ -141,7 +141,7 @@ Proof.
     apply point_rule.
     unfold right_unrestriction_from_whiskered_equation.
     rewrite explicit_shape.
-    unfold ChiRightUnrestrictionMorphismPointAssembly.returned, ChiRightUnrestrictionIdentityAtCone.explicit_precomposed_return, right_restriction_return in *.
+    unfold ChiRightUnrestrictionMorphismPointAssembly.returned, ChiRightIdentityActualCone.explicit_precomposed_return, right_restriction_return in *.
     exact q_type.
   }
   rewrite <- ChiRightUnrestrictionMorphismContraction.right_morphism_point_instance in point_checked.
@@ -195,10 +195,13 @@ Proof.
     ell_type V_type h_type) as (W_type & t_type & cone).
   pose proof (identity_top_outgoing_comparison_typed variance side E X p T u u' ell V h W t z m k r Sigma Gamma
     registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type cone) as outgoing.
+  destruct (identity_precomposition_return_data_typed variance side E X p T u u' ell V h W t z m k r Sigma Gamma
+    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type cone)
+    as ((actual_top_type & r1_type) & return_typed).
   pose proof (identity_top_comparison_typed variance side E X p T u u' ell V h W t z m k r Sigma Gamma _
-    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type cone outgoing) as upper.
-  pose proof (identity_precomposition_return_typed variance side E X p T u u' ell V h W t z m k r Sigma Gamma _
-    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type cone upper) as pointwise.
+    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type cone outgoing
+    actual_top_type r1_type) as upper.
+  pose proof (return_typed _ upper) as pointwise.
   exact (right_unrestriction_universal_contraction_typed Sigma Gamma _
     registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type pointwise).
 Qed.

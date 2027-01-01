@@ -5,15 +5,16 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Fi
   SelfPullSupportingCoherences SphereBridgeTyping UnaryMapEquations PullbackConeCenterComputation CylinderEvaluationPostcomposition
   JudgmentPresentations Presupposition ResidualFormation ResultTypeFormation TermFormation LiftCarrierFormation CanonicalCylinderPostcomposition
   PullbackEndpointProjectionPasting PullbackLiftTotalArrow RunSound UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality LastMapNaturality ChiRightRestrictionPoint ChiRestrictionEquation ChiRightConeLiftEquality ChiRightConeRebase
+From CaTTExp.Derived Require Import ChiRightIdentityActualCone ChiConeStructures ChiForwardNaturality LastMapNaturality ChiRightRestrictionPoint ChiRestrictionEquation ChiRightConeLiftEquality ChiRightConeRebase
   ChiRightConePrecomposition ChiRightEquationTransport ChiRightIdentityGeometry ChiRightIdentityJoin ChiRightIdentityOutgoing
  ChiRightTotalEquationExplicit
   ChiRightTotalRebaseUnit ChiRightTotalRebase ChiRightTotalEquationBridge ChiRightConeTyping ChiRightConeTopChange ChiRightUnrestriction LastLiftTopChange.
 Import ListNotations.
+(* Prefer the local cone formulas to expanding shared arrow operations. *)
+Local Strategy 1000 [thenm postc glue PullbackLiftTotalArrow.move_lift_leg post_lift_cell].
 Local Abbreviation v := var.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.
 Local Abbreviation chain := cylinder_endpoint_chain.
-Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 Local Abbreviation inv := reverse_map_equality.
 
 Section Center.
@@ -29,42 +30,32 @@ Local Abbreviation qp := (unit_l W T s).
 Local Abbreviation beta := (unit_l W E z).
 Local Abbreviation outer := (inv W T s0 s qp).
 Local Abbreviation fixed := (reflT (mapT W T) s).
-Local Abbreviation m_pre := (precomposed_right_first variance side W W E T (id_ob W) u s z m).
-Local Abbreviation k_pre := (precomposed_right_second variance side W W E X T (id_ob W) p u' s z k).
-Local Abbreviation r_pre := (precomposed_right_equation variance side W W E X T (id_ob W) p u u' ell s z m k r).
-Local Definition explicit_precomposed_return :=
-  right_unrestriction_at_cone variance side W E X p T u u' ell V h t s0 outer z0 m_pre k_pre r_pre.
-Local Definition pointwise_return :=
-  right_unrestriction_at_cone variance side W E X p T u u' ell V h t s fixed z m k r.
-Local Definition actual_fields := match explicit_precomposed_return with lft _ fields _ => fields | _ => [] end.
-Local Definition returned_fields := match pointwise_return with lft _ fields _ => fields | _ => [] end.
+Local Abbreviation explicit_precomposed_return := (ChiRightIdentityActualCone.explicit_precomposed_return variance side E X p T u u' ell V h W t z m k r).
+Local Abbreviation pointwise_return := (ChiRightIdentityActualCone.pointwise_return variance side E X p T u u' ell V h W t z m k r).
+Local Abbreviation actual_fields := (ChiRightIdentityActualCone.actual_fields variance side E X p T u u' ell V h W t z m k r).
+Local Abbreviation returned_fields := (ChiRightIdentityActualCone.returned_fields variance side E X p T u u' ell V h W t z m k r).
 Local Abbreviation m0 := (nth 2 actual_fields (v 0)).
 Local Abbreviation k0 := (nth 1 actual_fields (v 0)).
 Local Abbreviation r0 := (nth 0 actual_fields (v 0)).
 Local Abbreviation m1 := (nth 2 returned_fields (v 0)).
 Local Abbreviation k1 := (nth 1 returned_fields (v 0)).
 Local Abbreviation r1 := (nth 0 returned_fields (v 0)).
+Local Abbreviation first_comparison := (ChiRightIdentityActualCone.first_comparison variance side E T u V h W t z m).
+Local Abbreviation second_comparison := (ChiRightIdentityActualCone.second_comparison variance side E X p T u' V h W t z k).
+Local Abbreviation identity_precomposition_top := (ChiRightIdentityActualCone.identity_precomposition_top variance side E X p T u u' ell V h W t z m k r).
+Local Abbreviation identity_precomposition_top_type := (ChiRightIdentityActualCone.identity_precomposition_top_type variance side E X p T u u' ell V h W t z m k r).
+Local Abbreviation pointwise_top_type := (ChiRightIdentityActualCone.pointwise_top_type variance side E X p T u u' ell V h W t z m k r).
 Local Definition a c := thenm W T E s c.
 Local Definition d c := thenm W T E s0 c.
 Local Definition f c := thenm W V E t (thenm V T E h c).
 Local Definition source c := inv W E (a c) (f c) (assoc3 W V T E t h c).
 Local Definition back c := post W T E c s s0 outer.
 Local Definition unit c := post W T E c s s fixed.
-Local Definition first_comparison :=
-  incoming_identity_field variance side W E (a u) z (a u) (d u) (f u)
-    (ChiRightIdentityJoin.alpha W T E s u) (back u) (source u) (unit u) (identity_join W T E s u) m.
-Local Definition second_comparison :=
-  identity_outgoing_comparison variance side W E X (a u') z (a u') (d u') (f u') p
-    (ChiRightIdentityJoin.alpha W T E s u') (back u') (source u') (unit u') (identity_join W T E s u') k.
 Local Abbreviation m2 := (right_total_first_moved variance side W E (f u) z0 z beta m0).
 Local Abbreviation k2 := (right_total_second_moved variance side W E X p (f u') z0 z beta k0).
 Local Abbreviation right_prefix := (pre_lift_cell variance side W V E t eA eB eL).
 Local Abbreviation r2 := (right_total_equation_explicit variance side W E X p (f u) (f u') z0 z beta right_prefix m0 k0 r0).
 
-Definition identity_precomposition_top :=
-  right_cone_rebase variance side E X p V eA eB eL W t z m2 m1 k2 k1 r2 first_comparison second_comparison.
-Definition identity_precomposition_top_type :=
-  eqT (right_cone_comparison_type variance side E X p V eA eB eL W t z m1 k1) identity_precomposition_top r1.
 Theorem identity_precomposition_lower_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
@@ -108,7 +99,7 @@ Proof.
     (incoming_identity_field_type W E (a u) z (a u) (d u) (f u) (ChiRightIdentityJoin.alpha W T E s u)
       (back u) (source u) (unit u) variance side m))).
   {
-    unfold first_comparison.
+    unfold ChiRightIdentityActualCone.first_comparison.
     apply incoming_identity_field_typed.
     - exact W_type.
     - exact E_type.
@@ -131,7 +122,7 @@ Proof.
     (identity_outgoing_comparison_type variance side W E X (a u') z (a u') (d u') (f u') p
       (ChiRightIdentityJoin.alpha W T E s u') (back u') (source u') (unit u') k))).
   {
-    unfold second_comparison.
+    unfold ChiRightIdentityActualCone.second_comparison.
     apply identity_outgoing_comparison_typed.
     - exact registry.
     - exact W_type.
@@ -152,7 +143,7 @@ Proof.
     - lazymatch goal with |- ?goal => exact (incoming_type <: goal) end.
   }
   split.
-  - unfold first_comparison, actual_fields, returned_fields, explicit_precomposed_return, pointwise_return,
+  - unfold ChiRightIdentityActualCone.first_comparison, ChiRightIdentityActualCone.actual_fields, ChiRightIdentityActualCone.returned_fields, ChiRightIdentityActualCone.explicit_precomposed_return, ChiRightIdentityActualCone.pointwise_return,
       right_unrestriction_at_cone, right_unrestriction_at_prefix.
     cbn [nth]. unfold incoming_identity_field_type, ChiRightIdentityGeometry.m2, ChiRightIdentityGeometry.m1,
       ChiRightIdentityGeometry.m0, ChiRightIdentityGeometry.result in first.
@@ -160,11 +151,11 @@ Proof.
   - assert (incoming_shape :
       incoming_outgoing variance side W E X (a u') z (a u') (d u') (f u') p
         (ChiRightIdentityJoin.alpha W T E s u') (back u') (source u') k = k0).
-    { unfold actual_fields, explicit_precomposed_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
+    { unfold ChiRightIdentityActualCone.actual_fields, ChiRightIdentityActualCone.explicit_precomposed_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
       cbn [nth]. lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
     assert (returned_shape :
       ChiRightIdentityOutgoing.desired variance side W E X (a u') z (a u') (f u') p (source u') (unit u') k = k1).
-    { unfold returned_fields, pointwise_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
+    { unfold ChiRightIdentityActualCone.returned_fields, ChiRightIdentityActualCone.pointwise_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
       cbn [nth]. lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
     unfold identity_outgoing_comparison_type, ChiRightIdentityOutgoing.chosen in second.
     rewrite incoming_shape, returned_shape in second.
@@ -191,8 +182,6 @@ Definition identity_precomposition_return top :=
     (chain W (gen H 0) identity_precomposition_moved identity_precomposition_moved_explicit pointwise_return explicit
       (chain W (gen H 0) identity_precomposition_moved_explicit identity_precomposition_common pointwise_return lower upper)).
 
-Local Abbreviation pointwise_top_type :=
-  (right_cone_comparison_type variance side E X p V eA eB eL W t z m1 k1).
 Theorem identity_precomposition_return_data_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
@@ -212,36 +201,25 @@ Proof.
   destruct (read_right_cone Sigma Gamma variance side E X p T u u' ell W s z m k r fields) as (left & _).
   destruct (read_left_cone Sigma Gamma variance side E T u W s z m left) as (W_type & s_type & z_type & _).
   pose proof (object_identity_typed Sigma Gamma W W_type) as Id_type.
-  pose proof (thenm_typed Sigma Gamma W W T (id_ob W) s W_type W_type T_type Id_type s_type) as s0_type.
   pose proof (thenm_typed Sigma Gamma W W E (id_ob W) z W_type W_type E_type Id_type z_type) as z0_type.
-  pose proof (left_unit_typed Sigma Gamma W T s W_type T_type s_type) as qp_type.
   pose proof (left_unit_typed Sigma Gamma W E z W_type E_type z_type) as beta_type.
-  pose proof (reverse_map_equality_typed Sigma Gamma W T s0 s qp W_type T_type s0_type s_type qp_type) as outer_type.
   pose proof (unary_map_refl_typed Sigma Gamma W T s W_type T_type s_type) as fixed_type.
   pose proof (thenm_typed Sigma Gamma V T E h u V_type T_type E_type h_type u_type) as A_type.
   pose proof (thenm_typed Sigma Gamma V T E h u' V_type T_type E_type h_type u'_type) as B_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side V T E h u u' ell registry V_type T_type E_type h_type
     u_type u'_type ell_type) as arrow_type.
-  pose proof (precomposed_right_fields_typed variance side W W E X T (id_ob W) p u u' ell s z m k r Sigma Gamma
-    registry W_type W_type E_type X_type T_type Id_type p_type u_type u'_type ell_type fields) as precomposed.
-  pose proof (right_unrestriction_at_cone_typed variance side W E X p T u u' ell V h t s0 outer z0 m_pre k_pre r_pre
-    Sigma Gamma registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type outer_type precomposed)
-    as actual_type.
+  destruct (identity_precomposition_actual_data_typed variance side E X p T u u' ell V h W t z m k r Sigma Gamma
+    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields)
+    as (actual_type & signature & fields0).
   pose proof (right_unrestriction_at_cone_typed variance side W E X p T u u' ell V h t s fixed z m k r
     Sigma Gamma registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fixed_type fields)
     as return_type.
-  fold explicit_precomposed_return in actual_type. fold pointwise_return in return_type.
-  assert (actual_shape : explicit_precomposed_return = lft H [r0;k0;m0;z0;t;W] 0).
-  { unfold actual_fields, explicit_precomposed_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
-    cbn [nth]. reflexivity. }
+  change (derivable Sigma (j_tm Gamma pointwise_return (mapT W (gen H 0)))) in return_type.
   assert (return_shape : pointwise_return = lft H [r1;k1;m1;z;t;W] 0).
-  { unfold returned_fields, pointwise_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
+  { unfold ChiRightIdentityActualCone.returned_fields, ChiRightIdentityActualCone.pointwise_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
     cbn [nth]. reflexivity. }
-  pose proof actual_type as actual_rule. rewrite actual_shape in actual_rule.
   pose proof return_type as return_rule. rewrite return_shape in return_rule.
-  apply term_derivation_iff in actual_rule as (ps0 & row0 & typed0).
   apply term_derivation_iff in return_rule as (ps1 & row1 & typed1).
-  destruct (lift_rule_inputs _ _ _ _ _ _ _ row0 typed0) as (_ & _ & signature & fields0).
   destruct (lift_rule_inputs _ _ _ _ _ _ _ row1 typed1) as (_ & _ & _ & fields1).
   destruct (read_right_cone Sigma Gamma variance side E X p V eA eB eL W t z0 m0 k0 r0 fields0)
     as (left0 & k0_type & r0_type).
@@ -277,14 +255,15 @@ Proof.
     destruct variance, side; exact (typed_cell_endpoints _ _ _ _ _ _ _ readout_formed). }
   destruct ends as (r_con_type & r2_type).
   pose proof (right_cone_tail_args Sigma Gamma variance side E X p V eA eB eL W t z m1 k1 left1 k1_type) as tail1.
+  lazymatch type of base with derivable _ (j_tm _ ?term _) =>
+    change (derivable Sigma (j_tm Gamma term (eqm W (gen H 0) explicit_precomposed_return identity_precomposition_moved))) in base end.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry base)) as base_formed.
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _ base_formed) as (_ & moved_type).
   assert (tail2 : derivable Sigma (j_args Gamma [k2;m2;z;t;W] (skipn 1 (sg_ctx (entries H))))).
   {
-    lazymatch type of base with derivable _ (j_tm _ ?term _) =>
-    change (derivable Sigma (j_tm Gamma term (eqm W (gen H 0) explicit_precomposed_return identity_precomposition_moved))) in base end.
-    pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry base)) as base_formed.
-    destruct (typed_cell_endpoints _ _ _ _ _ _ _ base_formed) as (_ & moved_type).
-    unfold identity_precomposition_moved in moved_type.
-    apply term_derivation_iff in moved_type as (ps2 & row2 & typed2).
+    pose proof moved_type as moved_rule.
+    unfold identity_precomposition_moved in moved_rule.
+    apply term_derivation_iff in moved_rule as (ps2 & row2 & typed2).
     destruct (lift_rule_inputs _ _ _ _ _ _ _ row2 typed2) as (_ & _ & _ & fields2).
     destruct (read_right_cone Sigma Gamma variance side E X p V eA eB eL W t z m2 k2 r_con fields2) as (left2 & _).
     exact (right_cone_tail_args Sigma Gamma variance side E X p V eA eB eL W t z m2 k2 left2 k2_type).
@@ -313,10 +292,6 @@ Proof.
     change (derivable Sigma (j_tm Gamma term (eqm W (gen H 0) identity_precomposition_common pointwise_return))) in upper end.
   lazymatch type of explicit with derivable _ (j_tm _ ?term _) =>
     change (derivable Sigma (j_tm Gamma term (eqm W (gen H 0) identity_precomposition_moved identity_precomposition_moved_explicit))) in explicit end.
-  lazymatch type of base with derivable _ (j_tm _ ?term _) =>
-    change (derivable Sigma (j_tm Gamma term (eqm W (gen H 0) explicit_precomposed_return identity_precomposition_moved))) in base end.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry base)) as base_formed.
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ base_formed) as (_ & moved_type).
   destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] (gen H 0))
     (Logic.proj2 (term_presupposition _ _ _ _ registry return_type))) as (_ & H_type & _).
   unfold identity_precomposition_return.
@@ -329,22 +304,5 @@ Proof.
       (cylinder_endpoint_chain_typed Sigma Gamma W (gen H 0)
         identity_precomposition_moved_explicit identity_precomposition_common pointwise_return _ _
         W_type H_type explicit_type common_type return_type lower upper))).
-Qed.
-Theorem identity_precomposition_return_typed Sigma Gamma top :
-  definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
-  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
-  derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
-  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
-  derivable Sigma (j_tm Gamma t (mapT W V)) ->
-  derivable Sigma (j_args Gamma [r;k;m;z;s;W] (sg_ctx (entries (Rsg variance side E X p T u u' ell)))) ->
-  derivable Sigma (j_tm Gamma top identity_precomposition_top_type) ->
-  derivable Sigma (j_tm Gamma (identity_precomposition_return top)
-    (eqm W (gen H 0) explicit_precomposed_return pointwise_return)).
-Proof.
-  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type t_type fields top_type.
-  exact (Logic.proj2 (identity_precomposition_return_data_typed Sigma Gamma registry E_type X_type p_type T_type
-    u_type u'_type ell_type V_type h_type t_type fields) top top_type).
 Qed.
 End Center.

@@ -71,34 +71,15 @@ Theorem identity_prefix_faces_typed :
     (eqT (arr (f u) (f u')) direct result)).
 Proof.
   intros registry W_type V_type T_type E_type X_type t_type h_type u_type u'_type ell_type p_type.
-  pose proof (object_identity_typed Sigma Gamma W W_type) as id_type.
-  pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as s_type.
-  pose proof (thenm_typed Sigma Gamma W W T I s W_type W_type T_type id_type s_type) as s0_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W T E s c W_type T_type E_type s_type H) as a_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W W E I (a c) W_type W_type E_type id_type (a_type c H)) as a0_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W T E s0 c W_type T_type E_type s0_type H) as d_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma V T E h c V_type T_type E_type h_type H) as pulled_type.
-  pose proof (fun c H => thenm_typed Sigma Gamma W V E t (thenm V T E h c) W_type V_type E_type t_type
-    (pulled_type c H)) as f_type.
+  destruct (Prefix.identity_prefix_geometry_typed W V T E t h Sigma Gamma
+    registry W_type V_type T_type E_type t_type h_type)
+    as (id_type & s_type & s0_type & back_coord & fixed_coord & pulled_type &
+      a_type & a0_type & d_type & f_type & alpha_type & source_type & back_type & unit_type &
+      past_type & target_type & joined_type).
   pose proof (fun x H => thenm_typed Sigma Gamma W E X x p W_type E_type X_type H p_type) as on_type.
   pose proof (fun x H => unary_map_refl_typed Sigma Gamma W E x W_type E_type H) as refl_type.
   pose proof (fun x y e H K J => sphere_post_equation_typed Sigma Gamma W E X x y e p registry
     W_type E_type X_type H K J p_type) as post_type.
-  pose proof (fun c H => assoc3_typed Sigma Gamma W W T E I s c W_type W_type T_type E_type id_type s_type H) as alpha_type.
-  pose proof (fun c H => reverse_map_equality_typed Sigma Gamma W E (a c) (f c)
-    (assoc3 W V T E t h c) W_type E_type (a_type c H) (f_type c H)
-    (assoc3_typed Sigma Gamma W V T E t h c W_type V_type T_type E_type t_type h_type H)) as source_type.
-  pose proof (left_unit_typed Sigma Gamma W T s W_type T_type s_type) as q_type.
-  pose proof (reverse_map_equality_typed Sigma Gamma W T s0 s (unit_l W T s) W_type T_type s0_type s_type q_type) as back_coord.
-  pose proof (unary_map_refl_typed Sigma Gamma W T s W_type T_type s_type) as fixed_coord.
-  pose proof (fun c H => sphere_post_equation_typed Sigma Gamma W T E s s0 _ c
-    registry W_type T_type E_type s_type s0_type back_coord H) as back_type.
-  pose proof (fun c H => sphere_post_equation_typed Sigma Gamma W T E s s _ c
-    registry W_type T_type E_type s_type s_type fixed_coord H) as unit_type.
-  pose proof (fun c H => cylinder_endpoint_chain_typed Sigma Gamma W E (f c) (a c) (d c) (source c) (back c)
-    W_type E_type (f_type c H) (a_type c H) (d_type c H) (source_type c H) (back_type c H)) as past_type.
-  pose proof (fun c H => cylinder_endpoint_chain_typed Sigma Gamma W E (f c) (a c) (a c) (source c) (unit c)
-    W_type E_type (f_type c H) (a_type c H) (a_type c H) (source_type c H) (unit_type c H)) as target_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W T E s u u' ell registry
     W_type T_type E_type s_type u_type u'_type ell_type) as prefix_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W W E I (a u) (a u') _ registry

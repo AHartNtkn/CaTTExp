@@ -4,7 +4,7 @@ From CaTTExp.Tests Require Import OverStar.
 Local Definition terminal_context v s :=
   sub_ctx (at_ [id_ob top; top; top]) (firstn (fib_size - 2) (FC v s)) ++ FC v s.
 
-Local Definition terminal_comma flip v s :=
+Definition terminal_comma flip v s :=
   let X := var (2 * fib_size - 2) in
   let F := Fam v s (vs 0 (fib_size - 2) ++ [id_ob top; top]) in
   let G := fam v s (fib_size - 2) in

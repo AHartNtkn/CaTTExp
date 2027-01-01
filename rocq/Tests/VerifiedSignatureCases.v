@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Notions Rules.
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import KernelDecidable.
 
-From CaTTExp.Tests Require Import H6CircleLoop VerifiedCorpus.
+From CaTTExp.Tests Require Import H6CircleLoop H6TerminalCommas VerifiedCorpus.
 
 Example long_carrier_signature_accepted :
   check_kernel_b [] (j_side (s_signature (Sg First (repeat carrier 64)))) = true.
@@ -62,18 +62,12 @@ Proof. lazy. reflexivity. Qed.
 (* The external terms in the comma are the components of the identity
    family over ⊤ and the El family of X. The side judgments check the
    variance and the placement of the corresponding comma signatures. *)
-Local Definition star_comma flip v s :=
-  let X := var (2 * fib_size - 2) in
-  let F := Fam v s (vs 0 (fib_size - 2) ++ [id_ob top; top]) in
-  let G := Fam v s (vs (fib_size - 2) fib_size) in
-  star_comma_sg flip top X F None X G (Some 3).
-
 Example terminal_before_cocartesian_family_accepted :
-  check_kernel_b [] (j_side (s_signature (star_comma false Cocart After))) = true.
+  check_kernel_b [] (j_side (s_signature (terminal_comma false Cocart After))) = true.
 Proof. lazy. reflexivity. Qed.
 
 Example cartesian_family_before_terminal_accepted :
-  check_kernel_b [] (j_side (s_signature (star_comma true Cart Before))) = true.
+  check_kernel_b [] (j_side (s_signature (terminal_comma true Cart Before))) = true.
 Proof. lazy. reflexivity. Qed.
 
 Example last_source_tensor_repeats_the_carrier :

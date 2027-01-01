@@ -3,8 +3,9 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluationPostcomposition EndpointPathNormalForms
   FibrationCommaFormation FibrationPremiseTyping JudgmentPresentations ProductProjectionTyping ResultTypeFormation
+  PullbackConeComparison PullbackEndpointProjectionPasting EqualityTelescopeFormation ContractionReflexivity SphereBridgeTyping
   SubstitutionJudgment TermFormation ResidualFormation.
-From CaTTExp.Derived Require Import ChiCoordinateRouteCongruence ChiRightCoordinatePostcomposition ChiLeftCoordinates ChiLeftRestrictionNaturality ChiLeftRestrictionCoordinateNaturality
+From CaTTExp.Derived Require Import ChiCoordinatePrefixPaste ChiPostMapPasting ChiLeftInverse FamilyChiRestrictionCone ChiCoordinateRouteCongruence ChiRightCoordinatePostcomposition ChiLeftCoordinates ChiLeftRestrictionNaturality ChiLeftRestrictionCoordinateNaturality
   ChiPostMapTriple ChiPostedCoordinatePaste ChiRightKNormalization FamilyChiReverseLeftCoordinate
   FamilyChiReverseSecondProjection FamilyChiTriangleCoordinates FibrationCommaTyping LastMapNaturality.
 Import ListNotations.
@@ -122,5 +123,91 @@ Proof.
   exact (chi_posted_coordinate_paste_typed A U T j left point d endpoint n p r beta (route canonical_eta) _ _
     Sigma Gamma registry (Forall_inv carriers) U_type T_type j_type left_type point_type d_type endpoint_type
     n_type p_type r_type beta_type route_type last normalized_type).
+Qed.
+Local Definition before := thenm A A U (R.family_chi_reverse_then_forward variance side S X t G) d.
+Local Definition corner := thenm A W U b (thenm W A U f d).
+Local Definition first_edge := assoc3 A W A U b f d.
+Local Definition second_edge :=
+  wh A W U b (thenm W A U f d) left_restriction
+    (family_chi_restriction_second_projection variance side S X t G).
+Local Definition last_edge := cylinder_endpoint_chain A U left point d n p.
+Local Definition left_projection := R.family_chi_reverse_second_projection variance side S X t G.
+Local Definition projected x := thenm A U T x j.
+Local Definition post x y e := PullbackEndpointProjectionPasting.post_path A U T j x y e.
+Local Definition original_route := cylinder_endpoint_chain A T (projected before) (projected d) endpoint
+  (post before d left_projection) r.
+Local Definition distributed :=
+  chi_post_map_triple_path false A U T j before corner left d first_edge second_edge last_edge.
+Local Definition grouped := cylinder_endpoint_chain A T (projected before) (projected d) endpoint distributed r.
+Local Definition complete_route :=
+  chain_three_maps A T (projected before) (projected corner) (projected left) endpoint
+    (post before corner first_edge) (post corner left second_edge) (route canonical_eta).
+Definition family_chi_reverse_full_left_coordinate_type :=
+  eqq A T (projected before) endpoint original_route complete_route.
+Definition family_chi_reverse_full_left_coordinate :=
+  PullbackConeComparison.square_chain A T (projected before) endpoint original_route grouped complete_route
+    (chi_map_paste_congruence A T (projected before) (projected d) endpoint
+      (post before d left_projection) distributed r r
+      (chi_post_map_triple true false A U T j before corner left d first_edge second_edge last_edge)
+      (reflT (eqm A T (projected d) endpoint) r))
+    (chi_coordinate_prefix_paste A T (projected before) (projected corner) (projected left) (projected d) endpoint
+      (post before corner first_edge) (post corner left second_edge) (post left d last_edge) r (route canonical_eta)
+      family_chi_reverse_posted_left_coordinate).
+
+Theorem family_chi_reverse_full_left_coordinate_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_reverse_full_left_coordinate family_chi_reverse_full_left_coordinate_type).
+Proof.
+  intros registry X_type S_type t_type family.
+  pose proof (family_chi_reverse_posted_left_coordinate_typed Sigma Gamma registry X_type S_type t_type family) as returned.
+  pose proof (R.family_chi_reverse_second_projection_typed variance side S X t G Sigma Gamma
+    registry X_type S_type t_type family) as projected_typed.
+  destruct (ChiPostMapTriple.triple_inputs Sigma Gamma false A U before corner left d first_edge second_edge last_edge projected_typed)
+    as (before_type & corner_type & left_type & d_type & first_type & second_type & last_type).
+  pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as parts.
+  pose proof (parts 0 ltac:(cbv; lia)) as E_type.
+  pose proof (parts 1 ltac:(cbv; lia)) as base_type.
+  pose proof (parts 2 ltac:(cbv; lia)) as a_type.
+  destruct (fibration_comma_typed Sigma Gamma variance side E X (part_of G 1) registry E_type X_type base_type)
+    as (T_type & _).
+  destruct (lax_comma_generators_typed Sigma Gamma variance side T E a registry T_type E_type a_type)
+    as (U_type & j_type & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry left_type)) as left_formed.
+  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [A] U) left_formed) as (_ & _ & carriers).
+  pose proof (Forall_inv carriers) as A_type.
+  pose proof (fun x typed => thenm_typed Sigma Gamma A U T x j A_type U_type T_type typed j_type) as image.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry returned)) as return_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ return_formed) as (_ & return_path & route_type & _).
+  destruct (pair_edges Sigma Gamma A T _ _ _ _ _ return_path) as (_ & _ & endpoint_type & last_post & r_type).
+  pose proof (sphere_post_equation_typed Sigma Gamma A U T before corner first_edge j
+    registry A_type U_type T_type before_type corner_type first_type j_type) as first_post.
+  pose proof (sphere_post_equation_typed Sigma Gamma A U T corner left second_edge j
+    registry A_type U_type T_type corner_type left_type second_type j_type) as second_post.
+  pose proof (chi_coordinate_prefix_paste_typed Sigma Gamma A T (projected before) (projected corner)
+    (projected left) (projected d) endpoint (post before corner first_edge) (post corner left second_edge)
+    (post left d last_edge) r (route canonical_eta) family_chi_reverse_posted_left_coordinate A_type T_type
+    (image _ before_type) (image _ corner_type) (image _ left_type) (image _ d_type) endpoint_type
+    first_post second_post last_post r_type route_type returned) as prefixed.
+  pose proof (chi_post_map_triple_typed Sigma Gamma true false A U T j before corner left d first_edge second_edge last_edge
+    A_type U_type T_type j_type projected_typed) as distribute.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry distribute)) as distribute_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ distribute_formed) as (_ & post_type & distributed_type & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry r_type)) as r_formed.
+  pose proof (refl_at_typed Sigma Gamma 1 (eqm A T (projected d) endpoint) r r
+    (equality_type_formation_at_last_gap Sigma Gamma _ _ _ r_formed r_type r_type)) as unchanged.
+  pose proof (chi_map_paste_congruence_typed Sigma Gamma A T (projected before) (projected d) endpoint
+    (post before d left_projection) distributed r r _ _
+    A_type T_type (image _ before_type) (image _ d_type) endpoint_type post_type distributed_type r_type r_type
+    distribute unchanged) as align.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry align)) as align_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ align_formed) as (_ & original_type & grouped_type & _).
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry prefixed)) as prefixed_formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ prefixed_formed) as (_ & _ & complete_type & _).
+  exact (PullbackConeComparison.square_chain_typed Sigma Gamma A T (projected before) endpoint
+    original_route grouped complete_route _ _ A_type T_type (image _ before_type) endpoint_type
+    original_type grouped_type complete_type align prefixed).
 Qed.
 End Reverse.

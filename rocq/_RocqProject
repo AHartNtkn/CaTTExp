@@ -920,6 +920,7 @@ Facts/TypedIteratedEqualityCoherence.v
 Facts/EqualityPointPairComputation.v
 Facts/UnaryPostReflexivity.v
 Facts/UnaryPostCongruence.v
+Facts/FixedEndpointPathChange.v
 Facts/PrescribedOverTransport.v
 Facts/PrescribedComparisonCenter.v
 Facts/UnaryComparedFieldsCenter.v
@@ -1355,6 +1356,11 @@ Facts/FullStarClassifierPlacement.v
 Facts/FullStarClassifierFormation.v
 Facts/FullStarCoreProduct.v
 Facts/FullStarCoreProductTyping.v
+Facts/FullStarCoreBoundaries.v
+Facts/FullStarCoreChosenArrowPlacement.v
+Facts/FullStarCoreChosenArrowTyping.v
+Facts/FullStarCoreChosenArrow.v
+Facts/FullStarCoreFillerPlacement.v
 Facts/FullStarSourceChangeTyping.v
 Facts/FullStarCommaPoint.v
 Facts/FullStarCommaLowerComponents.v
@@ -1378,3 +1384,11 @@ Facts/LastMapNaturalitySyntax.v
 Facts/OrdinaryContractionFrameSyntax.v
 Facts/LastRelativeMapEquationSyntax.v
 Facts/LastRelativeEquationSyntax.v
+Facts/DiagonalProjectedRetraction.v
+Facts/ConstantResultRetractionPaths.v
+Facts/ConstantResultActionComparison.v
+Facts/ConstantResultCompositeActionComparison.v
+Facts/DiagonalCubeProjectedComparison.v
+Facts/EqualityPathDifferenceReflection.v
+Facts/DiagonalComparedPairFirstAction.v
+Facts/DiagonalComparedCubeFirstRecovery.v

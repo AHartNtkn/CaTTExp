@@ -69,7 +69,7 @@ Proof.
   assert (rft' : derivable Sigma (j_tm Gamma rf (PrescribedOverTransport.fibre 1 B0 L R F prescribed f))).
   { unfold PrescribedOverTransport.fibre, PrescribedOverTransport.image, F.
     rewrite UnaryPostCongruence.body_at. exact rft. }
-  pose proof (prescribed_over_transport_agrees_typed 1 A0 B0 l r L R F f prescribed rf Sigma Gamma
+  pose proof (prescribed_over_transport_agrees_typed false 1 A0 B0 l r L R F f prescribed rf Sigma Gamma
     checked A_type Q_type ft prescribed_t body_type rft' e beta et bt) as agree.
   unfold prescribed_over_transport_type, PrescribedOverTransport.fibre, PrescribedOverTransport.moved,
     PrescribedOverTransport.target, PrescribedOverTransport.posted, PrescribedOverTransport.family,

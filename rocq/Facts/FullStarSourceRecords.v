@@ -56,10 +56,10 @@ Proof.
   - rewrite input. constructor; [apply shortest_records_source|constructor].
 Qed.
 
-Lemma full_star_based_field_placed m es A S_ i :
-  m <> LastOnly -> closed es -> carrier_at es i -> cov es [] None S_ ->
+Lemma full_star_based_field_placed m es A S_ i {hid bz} :
+  m <> LastOnly -> closed es -> carrier_at es i -> cov es hid bz S_ ->
   of_maps A -> base_type A = ([S_], var i) -> inputs (view A) = [S_] -> star_type A ->
-  entry_ok m [] [] None es (record es (field A [])).
+  entry_ok m [] hid bz es (record es (field A [])).
 Proof.
   intros mode closed_es carrier source maps base input form.
   cbn [record]. rewrite input.

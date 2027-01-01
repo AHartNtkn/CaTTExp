@@ -31,10 +31,37 @@ Proof.
   apply map_nth.
 Qed.
 
-Local Lemma cancel_weakened_argument n args t :
-  length args = n -> (wk n t)[! args] = t.
+Local Lemma pulled_arrow_map_instance X G W a b args :
+  length G = fib_size ->
+  let n := length args in
+  let E' := part_of (map (wk n) G) 0 in let p' := part_of (map (wk n) G) 1 in
+  let E := part_of G 0 in let p := part_of G 1 in let f := sub (at_ args) in
+  (maps [pull E' W (wk n X) p' a] (pull E' W (wk n X) p' b))[^args] =
+  maps [pull E (f W) X p (f a)] (pull E (f W) X p (f b)).
 Proof.
-  intros <-. apply SourceSubstitution.subst_args_cancel_wk.
+  intro width. cbv zeta.
+  rewrite !(weakened_family_projection _ G 0 width ltac:(lia)),
+    !(weakened_family_projection _ G 1 width ltac:(lia)), InverseResidualSubstitution.subst_maps.
+  cbn [sub_args map]. unfold pull. rewrite !subst_pull_part.
+  now rewrite !SourceSubstitution.subst_args_cancel_wk.
+Qed.
+
+Local Lemma pulled_arrow_square_instance X G W a b g args :
+  length G = fib_size ->
+  let n := length args in
+  let E' := part_of (map (wk n) G) 0 in let p' := part_of (map (wk n) G) 1 in
+  let P := gen (pull_sg E' W (wk n X) p' a) in let Q := gen (pull_sg E' W (wk n X) p' b) in
+  let E := part_of G 0 in let p := part_of G 1 in let f := sub (at_ args) in
+  let P' := gen (pull_sg E (f W) X p (f a)) in let Q' := gen (pull_sg E (f W) X p (f b)) in
+  (eqm (P 0) W (thenm (P 0) (Q 0) W g (Q 2)) (P 2))[^args] =
+  eqm (P' 0) (f W) (thenm (P' 0) (Q' 0) (f W) (f g) (Q' 2)) (P' 2).
+Proof.
+  intro width. cbv zeta.
+  rewrite !(weakened_family_projection _ G 0 width ltac:(lia)),
+    !(weakened_family_projection _ G 1 width ltac:(lia)).
+  unfold eqm, mapT. rewrite subst_eqT, InverseResidualSubstitution.subst_maps.
+  cbn [sub_args map]. rewrite subst_thenm, !subst_pull_part.
+  now rewrite !SourceSubstitution.subst_args_cancel_wk.
 Qed.
 
 Theorem full_star_classifier_cell_typed Σ Γ X v s G :
@@ -66,14 +93,7 @@ Proof.
             |idtac]
     end.
   all: cbn beta zeta.
-  all: try solve [
-    rewrite !(weakened_family_projection 3 G 0 width ltac:(lia)),
-      !(weakened_family_projection 3 G 1 width ltac:(lia)),
-      InverseResidualSubstitution.subst_maps;
-    cbn [sub_args map]; unfold pull; rewrite !subst_pull_part;
-    let args := constr:([gen H 2; gen H 1; gen H 0]) in
-    rewrite !(cancel_weakened_argument 3 args) by reflexivity;
-    reflexivity].
+  all: try solve [clearbody H; apply pulled_arrow_map_instance; exact width].
   all: let source := constr:(fun i => pull_sg
     (part_of (map (wk 1) (map (wk 3) G)) 0) (var 3) (wk 1 (wk 3 X))
     (part_of (map (wk 1) (map (wk 3) G)) 1) (var i)) in
@@ -88,11 +108,7 @@ Proof.
   all: cbn beta zeta.
   all: assert (composed : map (wk 1) (map (wk 3) G) = map (wk 4) G)
     by (rewrite map_map; apply map_ext; apply wk_add).
-  all: rewrite composed, !(weakened_family_projection 4 G 0 width ltac:(lia)),
-    !(weakened_family_projection 4 G 1 width ltac:(lia)), wk_add.
-  all: unfold eqm, mapT; rewrite subst_eqT, InverseResidualSubstitution.subst_maps.
-  all: cbn [sub_args map]; rewrite subst_thenm, !subst_pull_part.
-  all: let args := constr:([gen H 3; gen H 2; gen H 1; gen H 0]) in
-    rewrite !(cancel_weakened_argument 4 args) by reflexivity.
-  all: reflexivity.
+  all: rewrite composed, wk_add.
+  all: clearbody H.
+  all: apply pulled_arrow_square_instance; exact width.
 Qed.

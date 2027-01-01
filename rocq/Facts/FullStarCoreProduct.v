@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar.
 From CaTTExp.Facts Require Import CarrierProjectionStep LastCommaCovariance PlacesAmbientSyntax RelativePlaceLookup
-  RelativeElAtCut SourceMap SourceSubstitution StructuredRowTargets.
+  RelativeElAtCut PasteSubstitution SourceMap SourceSubstitution StructuredRowTargets.
 Import ListNotations.
 
 Definition full_star_core_carrier C :=
@@ -315,4 +315,28 @@ Proof.
         (carrier_at_prefix (firstn 5 (full_star_core_product C X p)) [])).
     + rewrite wk_add.
       apply cov_fixed, fixed_over. now exists X.
+Qed.
+
+Lemma full_star_core_classifier_substitution f C X p F :
+  sub_sg f (full_star_core_arrows C X p F) =
+  full_star_core_arrows (sub f C) (sub f X) (sub f p) (sub_fam f F).
+Proof.
+  cbn [full_star_core_arrows full_star_core_product full_star_core_leg full_star_core_carrier
+    sub_sg tr_sg total entry_size tr_entry tr_value tr_ty map].
+  fold sub sub_ty sub_fam.
+  rewrite !subst_eqm, !subst_thenm, !wk_add, !sub_wk_family, !sub_wk_ambient.
+  unfold full_star_core_arrows, full_star_core_product, full_star_core_leg, full_star_core_carrier.
+  cbv zeta. now rewrite !wk_add.
+Qed.
+
+Lemma full_star_core_classifier_weaken n C X p F :
+  wk_sg n (full_star_core_arrows C X p F) =
+  full_star_core_arrows (wk n C) (wk n X) (wk n p) (wk_fam n F).
+Proof.
+  pose proof (full_star_core_classifier_substitution (fun i => var (n+i)) C X p F)
+    as action.
+  rewrite <- (ConeSubstitution.wk_sg_as_sub n (full_star_core_arrows C X p F)),
+    <- (wk_as_sub n C), <- (wk_as_sub n X), <- (wk_as_sub n p),
+    <- (LastCommaCovariance.wk_fam_as_sub n F) in action.
+  exact action.
 Qed.

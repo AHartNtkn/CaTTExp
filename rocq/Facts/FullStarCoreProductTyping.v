@@ -2,8 +2,8 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CarrierProjectionStep ConeSubstitution ElFamilyVariableTyping EqualityTelescopeFormation
-  FibrationPremiseTyping FullStarClassifierFormation
-  FullStarCoreProduct InverseResidualSubstitution JudgmentPresentations PasteSubstitution Presupposition ProductProjectionTyping RenamingSound ResidualFormation SourceMap SourceSubstitution TermFormation TypedRenaming TypedSliceProjectionSources.
+  FibrationPremiseTyping FullStarClassifierFormation FullStarClassifierTyping
+  FullStarCoreProduct InverseResidualSubstitution JudgmentPresentations PasteSubstitution Presupposition ProductProjectionTyping PullConeSubstitution RenamingSound ResidualFormation SourceMap SourceSubstitution TermFormation TypedRenaming TypedSliceProjectionSources.
 Import ListNotations.
 
 Local Lemma full_star_core_leg_context_formed Σ Γ C X p n es :
@@ -208,4 +208,53 @@ Proof.
       by (exists j,A; now repeat split).
     unfold H. rewrite p_eq, C_eq. replace (i-1) with j by lia.
     apply full_star_core_arrows_lies_over; assumption.
+Qed.
+
+Theorem full_star_core_arrows_family_generators Σ Γ C X p0 v s G :
+  let F := Fam v s G in
+  let H := full_star_core_arrows C X p0 F in
+  let E := fam_total F in let p := fam_map F in
+  let '(a, b) := match v with
+    | Cart => (gen H 2, gen H 4) | Cocart => (gen H 4, gen H 2) end in
+  let P := pull_sg E (gen H 0) X p b in let Q := pull_sg E (gen H 0) X p a in
+  length G = fib_size ->
+  derivable Σ (j_tm Γ (gen H 0) star) ->
+  derivable Σ (j_tm Γ (gen H 6) (maps [gen P 0] (gen Q 0))) /\
+  derivable Σ (j_tm Γ (gen H 7)
+    (eqm (gen P 0) (gen H 0) (thenm (gen P 0) (gen Q 0) (gen H 0) (gen H 6) (gen Q 2)) (gen P 2))).
+Proof.
+  intros F H E p.
+  destruct v; cbn beta iota; intros P Q width object.
+  all: split; apply TypedSliceProjectionSources.typed_generator_from_typed_object; try exact object.
+  all: try (change (6 < 8); lia); try (change (7 < 8); lia).
+  all: unfold Q, P.
+  all: let source := constr:(fun i => pull
+    (part_of (map (wk 6) G) 0) (var 5) (wk 6 X)
+    (part_of (map (wk 6) G) 1) (var i)) in
+    let displayed := constr:(fun i j => maps [source i] (source j)) in
+    match goal with
+    | |- _ = ?A =>
+      first [change ((displayed 3 1)[^ [gen H 5; gen H 4; gen H 3; gen H 2; gen H 1; gen H 0]] = A)
+            |change ((displayed 1 3)[^ [gen H 5; gen H 4; gen H 3; gen H 2; gen H 1; gen H 0]] = A)
+            |idtac]
+    end.
+  all: cbn beta zeta.
+  all: try solve [clearbody H; apply FullStarClassifierTyping.pulled_arrow_map_instance; exact width].
+  all: let source := constr:(fun i => pull_sg
+    (part_of (map (wk 1) (map (wk 6) G)) 0) (var 6) (wk 1 (wk 6 X))
+    (part_of (map (wk 1) (map (wk 6) G)) 1) (var i)) in
+    let displayed := constr:(fun i j =>
+      let A := source i in let B := source j in
+      eqm (gen A 0) (var 6) (thenm (gen A 0) (gen B 0) (var 6) (var 0) (gen B 2)) (gen A 2)) in
+    match goal with
+    | |- _ = ?T =>
+      first [change ((displayed 4 2)[^ [gen H 6; gen H 5; gen H 4; gen H 3; gen H 2; gen H 1; gen H 0]] = T)
+            |change ((displayed 2 4)[^ [gen H 6; gen H 5; gen H 4; gen H 3; gen H 2; gen H 1; gen H 0]] = T)]
+    end.
+  all: cbn beta zeta.
+  all: assert (composed : map (wk 1) (map (wk 6) G) = map (wk 7) G)
+    by (rewrite map_map; apply map_ext; apply wk_add).
+  all: rewrite composed, wk_add.
+  all: clearbody H.
+  all: apply FullStarClassifierTyping.pulled_arrow_square_instance; exact width.
 Qed.

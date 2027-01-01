@@ -20,6 +20,7 @@ Kernel/Structures.v
 Kernel/Core.v
 Kernel/Places.v
 Kernel/Operations.v
+Kernel/FullStar.v
 Kernel/ProductProjectionEquations.v
 Kernel/Rules.v
 Kernel/Orientation.v
@@ -1228,6 +1229,7 @@ Facts/RestrictedFamilyPairPath.v
 Facts/SharedTermSubstitution.v
 Facts/PreparedOverCellTypes.v
 Facts/Def19FamilyBoundaryActions.v
+Facts/FullStarArrowValue.v
 Facts/Def19FamilyBoundaryShape.v
 Facts/PreparedArgumentSelection.v
 Facts/ProjectedTransportSources.v

@@ -183,7 +183,9 @@ The bounded component checks in `Checker/Check.v` take a fuel argument. The extr
 
 The universe morphism at `fun` is case 8 of slow group 3. An extracted run with presupposition-based formation accepted `slow one 3 8` in 7.285 s wall time with a peak RSS of 624,092 KiB. The case remains in the slow suite, and the corresponding in-Rocq run remains open.
 
-The full in-Rocq run remains unverified. Slow group 0 timed out on the image and filler symbols. The comma placements still need the corresponding lift and contraction terms. The shared corpus also needs comparison with the remaining exact signatures and negative examples in Part H.6. The full Rocq run of the over-value, nested contraction, and circle groups also remains open. The time limits in H.7 remain open.
+Ordinary group 31 checks the carrier lift for both terminal comma orientations over ⋆. It also checks a contraction at each lift, using a motive that compares the generic carrier map to the lift. All four fixtures passed the extracted checker.
+
+The full in-Rocq run remains unverified. Slow group 0 timed out on the image and filler symbols. The terminal comma group still needs a full in-Rocq run. The shared corpus also needs comparison with the remaining exact signatures and negative examples in Part H.6. The full Rocq run of the over-value, nested contraction, and circle groups also remains open. The time limits in H.7 remain open.
 
 ## Contraction, pasting and coherence checks
 

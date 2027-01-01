@@ -9,7 +9,8 @@ let names = ["identities, composites, whiskerings and cells at the free arrow"; 
   "accepted targets of family cells"; "refused targets of family cells"; "nested Core lift types and slice formation"; "refused nested Core slice formation";
   "noninvertible family over-value at an arrow"; "noninvertible family over-value at an equality";
   "pointed-Core signature"; "refused pointed-Core contraction motives";
-  "circle loop and constant over-value"; "refused circle over-value"]
+  "circle loop and constant over-value"; "refused circle over-value";
+  "terminal comma lifts and contractions over the sort"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
   "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
   "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷";

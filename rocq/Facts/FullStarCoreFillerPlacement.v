@@ -271,3 +271,31 @@ Proof.
   - now apply full_star_core_fillers_placed.
   - now apply full_star_core_fillers_sliced.
 Qed.
+
+Local Strategy 1 [full_star_core_fillers full_star_core_filler_prefix].
+Local Lemma full_star_core_fillers_covariant hid Z vis i p v s G :
+  carrier_at vis i -> el_of vis i = Some (Fam v s G) ->
+  cov vis hid (Some Z) (gen (full_star_core_fillers (core_at vis Z) (var i) p v s G) 0).
+Proof.
+  intros bound lookup.
+  set (Q := full_star_core_fillers (core_at vis Z) (var i) p v s G).
+  apply cov_form with (b := Some Z) (m := LastOnly) (i := 0).
+  - assert (shape : exists K, entries Q = K :: full_star_core_filler_prefix (core_at vis Z) (var i) p v s G /\
+      entry_size K = 2).
+    { unfold Q, full_star_core_fillers. destruct v; eexists; split; reflexivity. }
+    destruct shape as (K & layout & width).
+    assert (size : sg_size Q = 8).
+    { change (total entry_size (entries Q) = 8). rewrite layout.
+      cbn [total]. now rewrite width. }
+    rewrite layout, size.
+    set (P := full_star_core_filler_prefix (core_at vis Z) (var i) p v s G).
+    assert (carrier_shape : P = firstn 5 P ++ [carrier]) by reflexivity.
+    rewrite carrier_shape at 1.
+    change (carrier_at ((K :: firstn 5 P) ++ [carrier]) 7).
+    replace 7 with (total entry_size (K :: firstn 5 P)) by (cbn [total]; now rewrite width).
+    exact (carrier_at_prefix (K :: firstn 5 P) []).
+  - destruct v; change (0 < 8); lia.
+  - reflexivity.
+  - now left.
+  - now apply full_star_core_fillers_placed.
+Qed.

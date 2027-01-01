@@ -1143,6 +1143,8 @@ Derived/FullStarCommaCoordinateNaturality.v
 Derived/FullStarTransportCoordinate.v
 Derived/FullStarTransportPair.v
 Derived/FullStarFillerValueTyping.v
+Derived/FullStarCoreFillerValueTyping.v
+Derived/FullStarCoreDeclarationsTyping.v
 Derived/ChiForwardNaturality.v
 Derived/ChiLeftRestriction.v
 Derived/ChiRestrictionLast.v
@@ -1366,6 +1368,13 @@ Facts/FullStarCoreFillerBaseTyping.v
 Facts/FullStarCoreFillerTyping.v
 Facts/FullStarCoreFillerGenerators.v
 Facts/FullStarCoreFillerBoundaryTyping.v
+Facts/FullStarCoreChosenArrowVariables.v
+Facts/FullStarCoreFillerComparison.v
+Facts/FullStarCoreEquationPost.v
+Facts/FullStarCoreFillerAnnotation.v
+Facts/FullStarCoreFillerContext.v
+Facts/FullStarCoreDeclarations.v
+Facts/FullStarCoreFillerDeclarationPlacement.v
 Facts/FullStarSourceChangeTyping.v
 Facts/FullStarCommaPoint.v
 Facts/FullStarCommaLowerComponents.v

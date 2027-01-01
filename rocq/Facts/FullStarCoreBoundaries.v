@@ -118,6 +118,12 @@ Local Definition unary_based_parameters s :=
 Definition core_unary_based s W C a b w q o :=
   based (view (arrv Cocart s W C a b)) w q o.
 
+Definition core_unary_based_comparison s W C a b w q o :=
+  let T := arrv Cocart s (var 0) (var 1) (var 2) (var 3) in
+  gencoh (unary_based_parameters s)
+    (eqT T (var 4) (core_unary_based s (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)))
+    [W;C;a;b;w;q;o].
+
 Theorem core_unary_based_typed Σ Γ s W C a b w q o :
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ C star) ->
   derivable Σ (j_tm Γ a (mapT W C)) -> derivable Σ (j_tm Γ b (mapT W C)) ->
@@ -156,6 +162,33 @@ Definition full_star_core_chosen_arrow es i : option (list entry) :=
       Some (over_cell (wk 2 w) (wk 2 c) [] source :: prefix)
   | _, _ => None
   end.
+
+Theorem core_unary_based_comparison_typed Σ Γ s W C a b w q o :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ C star) ->
+  derivable Σ (j_tm Γ a (mapT W C)) -> derivable Σ (j_tm Γ b (mapT W C)) ->
+  derivable Σ (j_tm Γ w (arrv Cocart s W C a b)) ->
+  derivable Σ (j_tm Γ q (mapT W C)) -> derivable Σ (j_tm Γ o (eqm W C a q)) ->
+  derivable Σ (j_tm Γ (core_unary_based_comparison s W C a b w q o)
+    (eqT (arrv Cocart s W C a b) w (core_unary_based s W C a b w q o))).
+Proof.
+  intros W_type C_type a_type b_type w_type q_type o_type.
+  let D := constr:(tel_ctx (unary_based_parameters s)) in
+  let T := constr:(arrv Cocart s (var 6) (var 5) (var 4) (var 3)) in
+  let E := constr:(eqT T (var 2) (core_unary_based s (var 6) (var 5) (var 4) (var 3) (var 2) (var 1) (var 0))) in
+  let args := constr:([o;q;w;b;a;C;W]) in
+  change (derivable Σ (j_tm Γ (coh D E args) (E[^args]))).
+  apply reflexivity_apply_coherence.
+  - change Σ with ([] ++ Σ). apply derivable_registry_extension.
+    assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
+    apply (run_sound [] 35 [] _ empty). destruct s; vm_compute; reflexivity.
+  - apply (coherent_b_sound 35). destruct s; vm_compute; reflexivity.
+  - apply substitution_iff. split.
+    + change Σ with ([] ++ Σ). apply derivable_registry_extension.
+      assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
+      apply (run_sound [] 25 [] _ empty). destruct s; vm_compute; reflexivity.
+    + repeat (apply arguments_ext_iff; split; [|assumption]).
+      apply arguments_empty_iff. exact (term_context _ _ _ _ W_type).
+Qed.
 
 Local Lemma unary_followed_hom s W X C p a b :
   hom_of (followed (arrv Cocart s W X a b) C p) =

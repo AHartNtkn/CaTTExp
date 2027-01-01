@@ -31,4 +31,4 @@ Definition notions (_ : unit) : list test :=
       let A0 := nth 0 (fst (f 0 (v 0))) star in let A1 := nth 1 (fst (f 1 (v 0))) star in let A2 := nth 2 (fst (f 2 (v 1))) star in
       let A3 := snd (f 3 (v 2)) (v 0) in [Y Γ A0; Y (A0 :: Γ) A1; Y (A1 :: A0 :: Γ) A2; Y (A2 :: A1 :: A0 :: Γ) A3])
   ++ (let A := fst (trunc_over 0 (v 2) (v 1) (v 0)) in
-      [Y (A :: arrow) (eqT (maps [v 2] (v 2)) (thenm (v 2) (v 3) (v 2) (v 0) (v 1)) (id_ob (v 2)))]).
+      map (Y (A :: arrow)) (skipn 1 (snd (trunc_over 0 (v 3) (v 2) (v 1)) (v 0)))).

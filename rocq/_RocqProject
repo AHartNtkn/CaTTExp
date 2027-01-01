@@ -788,6 +788,7 @@ Facts/MovedArrowPrecomposition.v
 Facts/PullbackArrowProjectionAgreement.v
 Facts/PullbackRebasedArrowProjection.v
 Facts/DirectedArrowPrecomposition.v
+Facts/InverseObjectArrow.v
 Facts/PullbackChiFrame.v
 Facts/PullbackChiPrefixProjection.v
 Facts/PushoutRecursor.v
@@ -846,6 +847,7 @@ Facts/BundledProjectionEndpointPostcomposition.v
 Facts/PullbackEndpointCommutationPasting.v
 Facts/PullbackProjectionComparison.v
 Facts/DiagonalIdentitySquare.v
+Facts/InverseReadback.v
 Facts/PostedSpanCancellation.v
 Facts/SolveLeftSquare.v
 Facts/DiagonalSquarePasting.v
@@ -872,6 +874,7 @@ Facts/EqualityTransportDifference.v
 Facts/EqualityTransportDifferenceSubstitution.v
 Facts/PostPathReflexivity.v
 Facts/DiagonalPathSubstitution.v
+Facts/DirectedPrecompositionEquality.v
 Facts/CommonStartPostedChange.v
 Facts/RelativeZeroFieldTransport.v
 Facts/RelativeZeroReflexiveFields.v
@@ -1289,6 +1292,14 @@ Derived/FamilyChiTriangleArrows.v
 Derived/PullbackChiLeftProjection.v
 Derived/PullbackChiRightFields.v
 Derived/PullbackChiRightProjection.v
+Derived/PullbackChiRightReadback.v
+Derived/PullbackChiInverseTotal.v
+Derived/PullbackChiInverseTotalTriangle.v
+Derived/LeftConeArrowAtMap.v
+Derived/ChiRightBaseCoordinate.v
+Derived/PullbackChiInverseBaseTriangle.v
+Derived/PullbackChiInverseTriangleCoordinates.v
+Derived/PullbackChiInverseArrow.v
 Derived/ChiRestrictionCoordinates.v
 Derived/RelativeMapPathEquations.v
 Derived/RelativeMapPathPasting.v
@@ -1491,3 +1502,5 @@ Facts/RelativeProjectedPostedSubstitution.v
 Facts/RelativeProjectedTowerLiteral.v
 Facts/RelativeProjectedHigherSubstitution.v
 Facts/RelativeProjectedHigherAppend.v
+Facts/AbsoluteTruncationContractible.v
+Facts/AbsoluteTruncationContractibleAppend.v

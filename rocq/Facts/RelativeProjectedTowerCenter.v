@@ -7,6 +7,7 @@ From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivity Contra
   RelativeProjectedTowerStep RelativeProjectedTowerSubstitution RelativeProjectedTowerSyntax RelativeTruncationComparisonStep
   RenamingInduction RenamingSyntax ResultTypeFormation SourceSubstitution UnaryComparedFieldsCenter UnaryPostWhiskSyntax UnaryPostWhiskTemplate.
 Import ListNotations.
+Local Opaque postc.
 
 Lemma relative_projected_successor_over_at W X B p D d x y level q e :
   base_of (relative_raw_hom level) <> None ->

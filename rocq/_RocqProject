@@ -1447,9 +1447,6 @@ Facts/DiagonalComparedCubeReflection.v
 Facts/RelativeTwoReverse.v
 Facts/ProjectedSuccessorFields.v
 Facts/ProjectedSuccessorOpen.v
-Facts/DiagonalComparedCubeSuccessor.v
-Facts/RelativeThreeProjectedBoundary.v
-Facts/RelativeThreeProjectedType.v
 Facts/ProjectedNativePairCenter.v
 Facts/ProjectedPairReflexiveCenter.v
 Facts/RelativeProjectedTowerSyntax.v
@@ -1485,3 +1482,12 @@ Facts/RelativeProjectedHigherSyntax.v
 Facts/RelativeProjectedPointwiseBridge.v
 Facts/RelativeProjectedRawBridge.v
 Facts/RelativeProjectedHigherCorrectness.v
+Facts/DependentPointPairBetaSubstitution.v
+Facts/UnaryNativeReflexivitySubstitution.v
+Facts/UnaryPostComparisonSubstitution.v
+Facts/ProjectedCenterSubstitution.v
+Facts/ProjectedComparisonPairSubstitution.v
+Facts/RelativeProjectedPostedSubstitution.v
+Facts/RelativeProjectedTowerLiteral.v
+Facts/RelativeProjectedHigherSubstitution.v
+Facts/RelativeProjectedHigherAppend.v

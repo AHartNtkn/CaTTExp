@@ -12,12 +12,6 @@ Context (W X B p : tm) (fs : list (kind * tm * tm)) (l r base : tm).
 Local Definition H := with_face (Hom (Some ([W],X)) 1 fs) Eq l r.
 Local Definition shift i := var (1+i).
 
-Lemma projected_unary_over_hom_shape :
-  ty_of H = UnaryComparedFieldsCenter.A W X fs l r.
-Proof. unfold H,UnaryComparedFieldsCenter.A,UnaryComparedFieldsCenter.A0,UnaryComparedFieldsCenter.S.
-  apply reflexivity_type_add_face.
-Qed.
-
 Lemma projected_unary_over_result_shape :
   ty_of (unary_post_result_hom B p H) = UnaryComparedFieldsCenter.Q W X B p fs l r.
 Proof. unfold H,UnaryComparedFieldsCenter.Q,UnaryComparedFieldsCenter.B0,UnaryComparedFieldsCenter.L,

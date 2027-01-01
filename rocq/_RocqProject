@@ -1504,3 +1504,7 @@ Facts/RelativeProjectedHigherSubstitution.v
 Facts/RelativeProjectedHigherAppend.v
 Facts/AbsoluteTruncationContractible.v
 Facts/AbsoluteTruncationContractibleAppend.v
+Facts/AbsoluteParallelSyntax.v
+Facts/AbsoluteParallelPlacement.v
+Facts/AbsoluteParallelTyping.v
+Facts/AbsoluteParallelAppend.v

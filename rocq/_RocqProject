@@ -1237,6 +1237,9 @@ Facts/PreparedOverCellTypes.v
 Facts/Def19FamilyBoundaryActions.v
 Facts/FullStarArrowValue.v
 Facts/FullStarClassifierTyping.v
+Facts/FullStarClassifierPlacement.v
+Facts/FullStarClassifierFormation.v
+Facts/FullStarSourceChangeTyping.v
 Facts/Def19FamilyBoundaryShape.v
 Facts/PreparedArgumentSelection.v
 Facts/ProjectedTransportSources.v

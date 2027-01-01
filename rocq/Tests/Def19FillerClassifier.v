@@ -12,9 +12,6 @@ Local Definition fullness_e_values := tabulate (fun _ =>
 
 Local Definition fullness_e := Streams.hd fullness_e_values.
 
-Local Lemma filler_classifier_exact :
-  full_star_fillers Cart Before (var fib_size) (vs 0 fib_size) = fullness_fillers.
-Proof. reflexivity. Qed.
 
 Definition full_tensor_fixture w c :=
   tensor_fixture_at (valued_by w c [] fullness_e).

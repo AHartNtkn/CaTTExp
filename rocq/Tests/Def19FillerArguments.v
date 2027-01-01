@@ -1,7 +1,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Facts Require Import Def19FamilyBoundaryActions Def19FamilyBoundaryShape.
 From CaTTExp.Tests Require Import OverStar Def19TensorShape Def19RestrictedFullnessClassifier Def19FillerClassifier Def19FillerParameters Def19FillerRegistry Def19FullnessValueWeakening.
-From CaTTExp.Facts Require Import TransportFamilyRestriction.
+From CaTTExp.Facts Require Import TransportFamilyRestriction FullStarFillers.
 From CaTTExp.Facts Require Import SourceSubstitution ConeSubstitution Substitution
   StructurePairSubstitution GeneratorRenaming UnaryArrowTransport PasteSubstitution.
 Import ListNotations.
@@ -102,12 +102,15 @@ Local Definition base_entry :=
     (filler_left F (var 2) (H 0) X (var 1) (H 1) (H 2) (fst d) (snd d))
     (filler_right F (var 2) (H 0) X (var 1) (H 1) (H 2) (var 0)).
 
+Local Transparent d_value_at.
 Local Lemma base_entry_exact :
   fullness_fillers = Sg Last (base_entry :: filler_initial).
 Proof.
-  unfold fullness_fillers, filler_family_values, base_entry.
-  destruct (d_value_at 3) as [g c]. reflexivity.
+  unfold filler_initial, fullness_fillers, full_star_fillers, base_entry, d_value_at.
+  reflexivity.
 Qed.
+
+Local Opaque d_value_at.
 
 Local Lemma base_entry_types f es :
   (part_ty es (sub_entry f base_entry) 0, part_ty es (sub_entry f base_entry) 1) =

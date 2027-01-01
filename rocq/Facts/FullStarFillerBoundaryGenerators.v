@@ -6,6 +6,37 @@ From CaTTExp.Facts Require Import ConeSubstitution Def19FamilyBoundaryShape Full
   TransportFamilyRestriction TypedSliceProjectionSources.
 Import ListNotations.
 
+Lemma two_part_comparison_generators_typed Σ Γ es entry L R :
+  entry_size entry = 2 ->
+  part_ty es entry 0 = eq_fst L R ->
+  part_ty es entry 1 = eq_snd_over L R ->
+  let n := length (sg_ctx es) in
+  let J := Sg Last (entry :: es) in
+  let q := gen J in let args := map q (rev (seq 0 n)) in let f := at_ args in
+  let l := sub_pair f L in let r := sub_pair f R in
+  derivable Σ (j_tm Γ (q 0) star) ->
+  derivable Σ (j_tm Γ (q n) (eq_fst l r)) /\
+  derivable Σ (j_tm Γ (q (S n)) (eq_snd l r (q n))).
+Proof.
+  intros entry_width first second n J q args f l r carrier_type.
+  assert (shape : sg_ctx (entries J) = part_ty es entry 1 :: part_ty es entry 0 :: sg_ctx es).
+  { change (map (part_ty es entry) (rev (seq 0 (entry_size entry))) ++ sg_ctx es =
+      part_ty es entry 1 :: part_ty es entry 0 :: sg_ctx es).
+    now rewrite entry_width. }
+  assert (size : sg_size J = 2+n).
+  { unfold J. change (entry_size entry + total entry_size es = 2+n).
+    now rewrite <- sg_ctx_length, entry_width. }
+  split; apply TypedSliceProjectionSources.typed_generator_from_typed_object; try exact carrier_type;
+    rewrite size; try lia.
+  - replace (2+n - 1 - n) with 1 by lia. rewrite shape.
+    change ((part_ty es entry 0)[^ args] = eq_fst l r).
+    unfold l, r, f. now rewrite first, eq_fst_substitution.
+  - replace (2+n - 1 - S n) with 0 by lia. rewrite shape, seq_S, rev_app_distr.
+    cbn [rev app map Nat.add].
+    change ((part_ty es entry 1)[^ (q n :: args)] = eq_snd l r (q n)).
+    unfold l, r, f. now rewrite second, instantiate_eq_snd_over.
+Qed.
+
 Lemma filler_boundary_generators_typed Σ Γ es v s G W X a b left right :
   length G = fib_size ->
   length (sg_ctx es) = 3 ->
@@ -21,26 +52,13 @@ Proof.
   intros width prefix F J q f l r carrier_type.
   set (entry := filler_boundary_entry v s G W X a b left right).
   assert (entry_width : entry_size entry = 2) by (unfold entry, filler_boundary_entry; destruct v; reflexivity).
-  assert (shape : sg_ctx (entries J) = part_ty es entry 1 :: part_ty es entry 0 :: sg_ctx es).
-  { change (map (part_ty es entry) (rev (seq 0 (entry_size entry))) ++ sg_ctx es =
-      part_ty es entry 1 :: part_ty es entry 0 :: sg_ctx es).
-    now rewrite entry_width. }
-  assert (size : sg_size J = 5).
-  { unfold J. change (entry_size entry + total entry_size es = 5).
-    now rewrite <- sg_ctx_length, prefix, entry_width. }
   pose proof (filler_boundary_parts es v s G W X a b left right width) as parts.
   cbv zeta in parts. fold F entry in parts.
   pose proof (f_equal fst parts) as first.
   pose proof (f_equal snd parts) as second.
   cbn [fst snd] in first, second.
-  split; apply TypedSliceProjectionSources.typed_generator_from_typed_object; try exact carrier_type;
-    rewrite size; try lia.
-  - replace (5 - 1 - 3) with 1 by reflexivity. rewrite shape.
-    change ((part_ty es entry 0)[^ [q 2;q 1;q 0]] = eq_fst l r).
-    unfold l, r, f. now rewrite first, eq_fst_substitution.
-  - replace (5 - 1 - 4) with 0 by reflexivity. rewrite shape.
-    change ((part_ty es entry 1)[^ [q 3;q 2;q 1;q 0]] = eq_snd l r (q 3)).
-    unfold l, r, f. now rewrite second, instantiate_eq_snd_over.
+  pose proof (two_part_comparison_generators_typed Σ Γ es entry _ _ entry_width first second carrier_type)
+    as typed. cbv zeta in typed. rewrite prefix in typed. exact typed.
 Qed.
 
 Theorem full_star_filler_boundary_generators_typed Σ Γ v s X G :

@@ -1364,6 +1364,8 @@ Facts/FullStarCoreChosenArrow.v
 Facts/FullStarCoreFillerPlacement.v
 Facts/FullStarCoreFillerBaseTyping.v
 Facts/FullStarCoreFillerTyping.v
+Facts/FullStarCoreFillerGenerators.v
+Facts/FullStarCoreFillerBoundaryTyping.v
 Facts/FullStarSourceChangeTyping.v
 Facts/FullStarCommaPoint.v
 Facts/FullStarCommaLowerComponents.v
@@ -1401,3 +1403,17 @@ Facts/RelativeZeroNormalizedFieldAction.v
 Facts/RelativeZeroNormalizedFieldActionElimination.v
 Facts/RelativeZeroNormalizedFieldRightRecovery.v
 Facts/DiagonalComparedCubeFirstRecovery.v
+Facts/DependentPairApplication.v
+Facts/DependentPairEvaluation.v
+Facts/DependentPairPathApplication.v
+Facts/DependentPointPair.v
+Facts/PointMotiveNaturality.v
+Facts/DependentPointPairNaturality.v
+Facts/RelativeComparisonOverReadback.v
+Facts/DiagonalComparedPairReflection.v
+Facts/DiagonalComparedPairOpen.v
+Facts/DiagonalComparedPairNaturality.v
+Facts/DiagonalComparedCubeOverReadback.v
+Facts/DiagonalComparedCubeEtaComparison.v
+Facts/DiagonalComparedCubeReflection.v
+Facts/RelativeTwoReverse.v

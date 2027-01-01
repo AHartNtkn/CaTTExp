@@ -1085,6 +1085,10 @@ Derived/ChiRightUnrestrictionBoundary.v
 Derived/ChiRightUnrestrictionPullback.v
 Derived/ChiRightUnrestrictionPullbackUnit.v
 Derived/ChiRightRestrictionTotalCoordinate.v
+Derived/ChiPullbackPrecompositionSquare.v
+Derived/ChiPullbackPrecompositionWitness.v
+Derived/ChiRightUnrestrictionPrecomposition.v
+Derived/ChiRightFirstArrowReadout.v
 Derived/FamilyChiReverseUnrestrictionComparison.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v

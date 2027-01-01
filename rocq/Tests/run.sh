@@ -4,11 +4,13 @@ set -e
 cd "$(dirname "$0")"
 [ ! -f ../env.sh ] || . ../env.sh
 build_proofs() {
-  # Start the longest proof chains first. Rocq supplies the import order.
+  # Start with the shared OverStar prerequisite and the proofs that feed
+  # extraction. Rocq supplies the rest of the import order.
   local proofs=(
+    OverStar Def19TensorRegression TestCorpus VerifiedCorpus
     Def19TensorFixtureCheck Def19OrdinaryExpansion Def19SlicedExpansion
     CoreSliceLiftCounterexample PlacesAmbientTypedProjection StandaloneDecisions CutScopeProbe
-    NestedCoreChecks NaturalityScope VerifiedH6Contractions Common Terms Structures OverStar
+    NestedCoreChecks NaturalityScope VerifiedH6Contractions Common Terms Structures
     NotionCases Refused ContractionDomain Naturality Pasting CoherenceChecks ContractionChoices
     LiftSubstitution CoreSliceMorphisms FamilyCellTargets NaturalityRenaming
     DisplayedPresupposition IntrinsicRenaming RecordedSourcePresupposition
@@ -17,13 +19,13 @@ build_proofs() {
     NestedTotalTargets OrderedCheckerRank DetachedElCuts OrdinaryLastLift TwoBases
     StandaloneJudgments ContractionValueCounterexample PastingContractionOrientation
     SubstitutionVariables SubstitutionJudgments
-    VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases H6TerminalCommas H6TwoGlobes TestCorpus VerifiedCorpus
+    VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases H6TerminalCommas H6TwoGlobes
     InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases
     Def19TensorShape Def19RestrictedFullnessClassifier Def19GenericFillerComparison Def19FillerParameters Def19GenericFirstComparison
     Def19FillerClassifier Def19FillerRegistry Def19RecordedTensor Def19FillerContextStages Def19FillerTargetTyping
     Def19StageVerdicts Def19TransportParameters Def19FullnessValueWeakening Def19FillerArguments Def19PlanarTargetTyping
     Def19GenericFirstComparisonExact Def19DependentTargetTyping Def19DependentSourceTyping Def19SecondComparison Def19TensorClosure
-    Def19FirstComparison Def19TensorPlacement Def19TensorRegression
+    Def19FirstComparison Def19TensorPlacement
     VerifiedH6FamilyRefusal VerifiedStarLift OpaqueUnfolding VerifiedOpaqueLifts
   )
   local objects=("${proofs[@]/%/.vo}") dependencies

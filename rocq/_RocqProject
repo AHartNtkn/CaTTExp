@@ -838,6 +838,7 @@ Facts/RelativeTruncationNegativeOne.v
 Facts/RelativeTruncationIterated.v
 Facts/DiagonalRestrictedLegs.v
 Facts/DiagonalPathComparison.v
+Facts/CommonStartSquareFactorization.v
 Facts/PostUnaryEqComparison.v
 Facts/RelativeZeroBaseComparison.v
 Facts/RelativeZeroSignature.v

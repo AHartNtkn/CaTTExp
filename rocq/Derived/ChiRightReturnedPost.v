@@ -76,15 +76,16 @@ Proof.
   rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_glue, !subst_mH.
   cbn [sub_args map].
   rewrite !reverse_map_equality_substitution, !SelfPullSubstitution.subst_mapT, !subst_thenm.
-  repeat first [progress rewrite move_arrow_substitution
-    | progress rewrite UnaryWhiskeringEquations.post_lift_cell_substitution
-    | progress rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | progress rewrite subst_reflT
-    | progress rewrite SelfPullSubstitution.subst_mapT
-    | progress rewrite subst_thenm
-    | progress rewrite subst_glue
-    | progress rewrite subst_mH
-    | progress cbn [sub_args map]].
+  repeat progress (
+    try rewrite !move_arrow_substitution;
+    try rewrite !UnaryWhiskeringEquations.post_lift_cell_substitution;
+    try rewrite !PullbackConeBaseNaturality.unary_post_path_substitution;
+    try rewrite !subst_reflT;
+    try rewrite !SelfPullSubstitution.subst_mapT;
+    try rewrite !subst_thenm;
+    try rewrite !subst_glue;
+    try rewrite !subst_mH;
+    cbn [sub_args map]).
   reflexivity.
 Qed.
 

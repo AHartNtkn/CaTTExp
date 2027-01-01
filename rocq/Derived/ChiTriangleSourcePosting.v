@@ -128,7 +128,7 @@ Definition chi_triangle_source_posting W V T E roundtrip t h a comma normalized 
 Local Lemma template_instance W V T E roundtrip t h a comma normalized normalized_comparison :
   template_type[^ [normalized_comparison; normalized; comma; a; h; t; roundtrip; E; T; V; W]] =
   chi_triangle_source_posting_type W V T E roundtrip t h a comma normalized.
-Proof. reflexivity. Qed.
+Proof. lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end. Qed.
 
 Theorem chi_triangle_source_posting_typed Sigma Gamma W V T E roundtrip t h a comma normalized normalized_comparison :
   definitions_ok Sigma ->

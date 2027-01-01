@@ -49,7 +49,7 @@ Proof.
   set (D := tel_ctx (precompose_directed_pair_parameters variance side)).
   set (C := precompose_directed_pair_template variance side).
   assert (instance : C[^ args] = precompose_directed_pair_type variance side W U X j a b c m k).
-  { unfold C, args. destruct variance, side; reflexivity. }
+  { unfold C, args. destruct variance, side; lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end. }
   rewrite <- instance.
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   pose proof (derivable_registry_extension [] Sigma _ (precompose_directed_pair_formed variance side)) as typed_template.
@@ -119,7 +119,7 @@ Proof.
   set (D := tel_ctx (precompose_directed_transport_parameters variance side)).
   set (template := precompose_directed_transport_template variance side).
   assert (instance : template[^ args] = precompose_directed_transport_type variance side W X a b c A B C left middle right old_m old_p old_k m p).
-  { unfold template, args. destruct variance, side; reflexivity. }
+  { unfold template, args. destruct variance, side; lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end. }
   rewrite <- instance.
   change (derivable Sigma (j_tm Gamma (coh D template args) (template[^ args]))).
   pose proof (derivable_registry_extension [] Sigma _ (precompose_directed_transport_formed variance side)) as typed_template.

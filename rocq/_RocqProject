@@ -1045,7 +1045,9 @@ Soundness/ShapeSelectedPaths.v
 Soundness/ShapeMappingTower.v
 Soundness/ShapeSectionChoices.v
 Soundness/ShapeMappingBoundary.v
+Soundness/ShapeSectionPathEndpoints.v
 Soundness/ShapeSectionPaths.v
+Soundness/ShapeSelectedSectionPaths.v
 
 # Part E. Fibrations over groupoids.
 Derived/FibrationCommaTyping.v

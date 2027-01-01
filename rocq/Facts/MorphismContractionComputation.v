@@ -1099,6 +1099,12 @@ Local Fixpoint compute_lift_component d es i source tau h {struct es} :
             | _ => lift_component_from_views d rest (field A r) j source tau h
                 (preceding_view d rest (field A r) j sigma placed)
             end
+        (* Construct the carrier and its point together. Rebuilding the
+           source through separate views loses sharing that the VM needs
+           when comparing the resulting type. *)
+        | over w => fun _ =>
+            comp_ty d rest (over w) j sigma tau (raw_list h)
+              (preceding_identities d rest (over w) j sigma)
         | other => fun placed => lift_component_from_views d rest other j source tau h
             (preceding_view d rest other j sigma placed)
         end placed
@@ -1125,6 +1131,7 @@ Proof.
     | |- lift_component_from_views _ _ _ _ _ _ _ _ = _ => apply fallback
     | |- comp_ty _ _ _ _ _ _ _ _ = _ => reflexivity
     end.
+    all: try now rewrite preceding_identities_eq.
     destruct (i - total mor_size rest); [|apply fallback].
     rewrite field_component_eq by (apply shared_gen_C_unfiltered_eq; now apply skip_arguments_correct).
     cbn [comp_ty cut part_ty part_sources entry_size mor_size skip_arguments argument_terms].

@@ -840,6 +840,7 @@ Facts/DiagonalRestrictedLegs.v
 Facts/DiagonalPathComparison.v
 Facts/CommonStartSquareFactorization.v
 Facts/PostUnaryEqComparison.v
+Facts/PostUnaryCube.v
 Facts/RelativeZeroBaseComparison.v
 Facts/RelativeZeroSignature.v
 Facts/CommonStartReflexiveComparison.v
@@ -862,6 +863,7 @@ Facts/RelativeZeroReverseSquare.v
 Facts/CommonStartCancellation.v
 Facts/CubeComposition.v
 Facts/CommonStartCancellationRoundTrip.v
+Facts/CommonStartPostedRecovery.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

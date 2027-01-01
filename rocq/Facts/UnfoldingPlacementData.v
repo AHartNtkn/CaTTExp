@@ -1,7 +1,7 @@
 (* Readouts of declarations used by the placement grammar. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Rules Unfolding.
-From CaTTExp.Facts Require Import PartSourceArity PlacesAmbientSyntax UnfoldingBuilders UnfoldingHom
+From CaTTExp.Facts Require Import NamedScope PlacesAmbientSyntax UnfoldingBuilders UnfoldingHom
   UnfoldingPlaceLookups UnfoldingSubstitution UnfoldingTraversal
   UnfoldingValues.
 Import ListNotations.

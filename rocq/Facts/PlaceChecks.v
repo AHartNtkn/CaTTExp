@@ -1,7 +1,25 @@
 (* Soundness of the nonrecursive place checks and the interface for one fuel step. *)
 From CaTTExp.Checker Require Export Check.
-From CaTTExp.Facts Require Import Equality SourceMap SourceSubstitution Substitution.
+From CaTTExp.Facts Require Import Equality NamedScope SourceMap SourceSubstitution Substitution.
 Import ListNotations.
+
+Theorem transport_inputs_exact n F H r :
+  transport_inputs n F H = inputs (view (pT (transport n F H r))).
+Proof.
+  revert H r. induction n as [|n IH]; intros H r; [reflexivity|].
+  cbn [transport_inputs transport].
+  destruct (rev (faces H)) as [|[[k a] b] [|next rest]]; [reflexivity| |].
+  - destruct F as [[|] side G|x]; reflexivity.
+  - cbn [pT]. unfold eq_fst, inputs. rewrite eqT_base. apply IH.
+Qed.
+
+Lemma cell_transport_inputs_exact es :
+  cell_transport_inputs es = inputs (view (pT (cell_transport es))).
+Proof.
+  unfold cell_transport_inputs, cell_transport.
+  destruct (declared es) as [[A l] i].
+  apply transport_inputs_exact.
+Qed.
 
 Record signature_checks_sound (checks : signature_checks) : Prop := {
   check_cov_sound : forall vis hid bz t,

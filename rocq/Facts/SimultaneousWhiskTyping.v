@@ -1,6 +1,6 @@
 (* Arbitrary simultaneous input whisking on a well-formed multimap type. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ArrowMoveScope CompleteSubstitution ContractionReflexivityTyping
+From CaTTExp.Facts Require Import NamedScope CompleteSubstitution ContractionReflexivityTyping
   GenericTemplateInstantiation PartSourceArity ReflexivityDirected ReflexivityTemplate
   ResidualFormation SimultaneousWhiskArguments SimultaneousWhiskDisk
   SimultaneousWhiskDiskDirectedCell SimultaneousWhiskDiskInstance SimultaneousWhiskDiskResultShape

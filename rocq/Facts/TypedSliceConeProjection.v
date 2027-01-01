@@ -1,7 +1,7 @@
 (* Projection typing for cells between families in a last slice. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import CarrierProjectionStep MorphismAtomScope PartSourceArity Presupposition RenamingSyntax SignaturePartsSubstitution
+From CaTTExp.Facts Require Import NamedScope CarrierProjectionStep MorphismAtomScope Presupposition RenamingSyntax SignaturePartsSubstitution
   SignatureProjectionTyping SourceMap SourceSubstitution TermFormation TypedRenaming TypedSliceProjectionSources
   WeakeningReflection.
 Import ListNotations.

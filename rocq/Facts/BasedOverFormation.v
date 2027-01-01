@@ -1,7 +1,7 @@
 (* The computed type and sources of an ordinary over-cell. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ArrowMoveScope BasedOrdinaryFormation BasedProjectionFormation CheckedSignaturePrefixes BasedSourceActions ConeSubstitution
+From CaTTExp.Facts Require Import NamedScope BasedOrdinaryFormation BasedProjectionFormation CheckedSignaturePrefixes BasedSourceActions ConeSubstitution
   MorphismAtomScope OrdinaryMorphismFormation PartSourceArity PartSourceScope PlacesAmbientSyntax RecordedMotivePlacement RecordedSignatureSyntax
   RelativePlacementTransport SignaturePlacedContextSubstitution SignatureScope SourceMap
   SourceSubstitution.
@@ -59,7 +59,7 @@ Proof.
   assert (base : base_of (view T) = Some (map (wk 1) (fst (base_type A)), B)).
   {
     unfold T, prefix. cbn [part_ty declared]. fold prefix. rewrite found.
-    rewrite eqT_base, ArrowMoveScope.view_ty_of_base, PartSourceArity.postc_same_inputs, sources.
+    rewrite eqT_base, NamedScope.view_ty_of_base, PartSourceArity.postc_same_inputs, sources.
     reflexivity.
   }
   assert (mapped : of_maps T).

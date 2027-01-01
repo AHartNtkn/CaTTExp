@@ -1,7 +1,7 @@
 (* Substitution through the construction of the arrow term and its contraction data. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import ArrowFuel ArrowMoveScope CompositeScope CompositionSubstitution
+From CaTTExp.Facts Require Import NamedScope ArrowFuel ArrowMoveScope CompositeScope CompositionSubstitution
   ConeSubstitution NamedTermSubstitution SourceSubstitution StructureSourceSubstitution
   WhiskScope WhiskSubstitution.
 Import ListNotations.

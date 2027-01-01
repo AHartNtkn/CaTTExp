@@ -1,7 +1,7 @@
 (* Typed boundaries of recorded structured values at the initial component. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import BasedOrdinaryFormation LastCommaCovariance StructureSourceSubstitution StructuredValueProjectionTyping
+From CaTTExp.Facts Require Import NamedScope BasedOrdinaryFormation LastCommaCovariance StructureSourceSubstitution StructuredValueProjectionTyping
   RecordedSourceActions CheckedSignaturePrefixes MorphismPrefixFormation PartSourceArity
   PlacesAmbientSyntax Presupposition RecordedSignatureSyntax RuleWidths SignaturePrefixes
   SignatureProjectionTyping SignatureScope Substitution SourceSubstitution StructureSourceWeakening TypedRenaming WeakeningReflection.

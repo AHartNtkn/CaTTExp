@@ -1,7 +1,7 @@
 (* The first component of a value-bearing row has a covariant target. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import BasedOrdinaryFormation BasedSourceActions PartSourceArity PlacesAmbientFamilies PlacesAmbientSyntax SignaturePrefixes
+From CaTTExp.Facts Require Import NamedScope BasedOrdinaryFormation BasedSourceActions PartSourceArity PlacesAmbientFamilies PlacesAmbientSyntax SignaturePrefixes
   SourceMap SourceSubstitution StructuredValueInputs.
 Import ListNotations.
 

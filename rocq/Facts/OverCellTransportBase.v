@@ -1,7 +1,7 @@
 (* The two component bases of transport depend on the lowest face. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import PartSourceArity.
+From CaTTExp.Facts Require Import NamedScope PartSourceArity.
 Import ListNotations.
 
 Definition transport_low_source F H :=

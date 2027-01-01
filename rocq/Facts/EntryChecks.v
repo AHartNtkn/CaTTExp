@@ -78,7 +78,7 @@ Local Lemma cell_fits_sound es ir r :
     (forall i, ir = Some i -> length i = match k, A with Eq, maps _ _ => 2 | _, _ => 0 end) /\
     Forall (fun S_ => recorded es S_ r) (inputs (view (pT (cell_transport es)))).
 Proof.
-  unfold cell_fits. rewrite andb_true_iff. intros [H records].
+  unfold cell_fits. rewrite cell_transport_inputs_exact, andb_true_iff. intros [H records].
   destruct (fst (fst (declared es))) as [| |k g A t u] eqn:declaration; try discriminate.
   apply andb_true_iff in H as [arity H].
   change (target_of (cell k g A t u)) with (target_of A) in H.

@@ -3,6 +3,27 @@ From CaTTExp.Kernel Require Import Limits Scope.
 From CaTTExp.Facts Require Import ScopeReflection ScopeTraversal Substitution.
 Import ListNotations.
 
+Local Lemma view_fold_base g (fs : list (kind * tm * tm)) A :
+  base_of (view (fold_left (fun B '(k,t,u) => cell k g B t u) fs A)) = base_of (view A).
+Proof.
+  revert A. induction fs as [|[[k t] u] fs IH]; intro A; [reflexivity|].
+  cbn [fold_left]. now rewrite IH.
+Qed.
+
+Lemma view_ty_of_base H :
+  base_of (view (ty_of H)) = base_of H.
+Proof.
+  unfold ty_of. rewrite view_fold_base. now destruct (base_of H) as [[Xs Z]|].
+Qed.
+
+Lemma eqT_base A t u :
+  base_of (view (eqT A t u)) = base_of (view A).
+Proof.
+  unfold eqT, eq_. cbn [view base_of].
+  rewrite view_ty_of_base.
+  unfold last_gap. now destruct (faces (view A)).
+Qed.
+
 Lemma scoped_all_app {A} (P : A -> Prop) xs ys :
   scoped_all P (xs ++ ys) <-> scoped_all P xs /\ scoped_all P ys.
 Proof. induction xs; cbn [app scoped_all]; [tauto|rewrite IHxs; tauto]. Qed.

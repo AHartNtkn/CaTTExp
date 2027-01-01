@@ -1,7 +1,7 @@
 (* The ordinary signatures and cone of the exact comparison at the identity lift. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ArrowMoveScope ConeSubstitution FibrationSubstitution JudgmentPresentations
+From CaTTExp.Facts Require Import NamedScope ConeSubstitution FibrationSubstitution JudgmentPresentations
   LiftCarrierFormation NamedTermSubstitution PasteSubstitution Presupposition RecordedSignatureSyntax
   SourceSubstitution Substitution SubstitutionJudgment.
 From CaTTExp.Derived Require Import ChiIdentityCancellation ChiIdentityMaps ChiSourceChange

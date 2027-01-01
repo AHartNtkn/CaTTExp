@@ -1,7 +1,7 @@
 (* Recorded input objects of a comparison over El. Only the base inputs of
    [pT (transport ...)] are needed by the placement grammar. *)
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import ConeSubstitution PartSourceArity PlacesAmbientFamilies
+From CaTTExp.Facts Require Import NamedScope ConeSubstitution PlacesAmbientFamilies
   PlacesAmbientSyntax SourceSubstitution CompositionSubstitution NamedTermSubstitution WhiskSubstitution.
 
 Local Lemma sub_hom_output f H :

@@ -1,7 +1,7 @@
 (* Actual typing of a Last star entry supplies its target covariance. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import LastCommaCovariance PartSourceArity Presupposition SignaturePrefixes
+From CaTTExp.Facts Require Import NamedScope LastCommaCovariance PartSourceArity Presupposition SignaturePrefixes
   SignatureProjectionTyping TypedRenaming.
 Import ListNotations.
 

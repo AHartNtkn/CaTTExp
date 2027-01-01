@@ -1,8 +1,8 @@
 (* Read back literal signature fields from formed declaration types. *)
 From CaTTExp.Kernel Require Import Syntax Judgments Displays.
-From CaTTExp.Facts Require Import DisplayBoundaries DisplayValueFields DisplayWeakening SignatureProjectionTyping SignatureScope
+From CaTTExp.Facts Require Import NamedScope DisplayBoundaries DisplayValueFields DisplayWeakening SignatureProjectionTyping SignatureScope
   ConeSubstitution Presupposition TypedRenaming WeakeningReflection SourceSubstitution Substitution
-  ReflexivityEquality SignaturePrefixes ArrowMoveScope RuleWidths StructureSourceSubstitution
+  ReflexivityEquality SignaturePrefixes RuleWidths StructureSourceSubstitution
   ContractionNameSupport ContractionTypedSupport PlacesAmbientSyntax TypingScope RenamingSound SupportedSubstitution
   SupportedSignatureContractions SupportedSubstitutionRows SignatureContextSubstitution.
 

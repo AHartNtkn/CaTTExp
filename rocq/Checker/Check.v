@@ -5,6 +5,27 @@
 From CaTTExp.Checker Require Export RecursiveSliceWitnesses.
 From CaTTExp.Checker Require Import CoherenceChoices FreeVariableTests.
 
+(* Placement only needs the inputs of the first transport type. *)
+Fixpoint transport_inputs n F H :=
+  match n with
+  | 0 => []
+  | S k =>
+      match rev (faces H) with
+      | [] => []
+      | [(_, a, b)] =>
+          let W := nth 0 (inputs H) (var 0) in
+          let Y := output H in
+          let endpoint := match F with Fam Cart _ _ => b | _ => a end in
+          [pull (fam_total F) W Y (fam_map F) endpoint]
+      | _ :: _ :: _ => transport_inputs k F (upto k H)
+      end
+  end.
+
+Definition cell_transport_inputs es :=
+  let '(A, _, _) := declared es in
+  let H := view A in
+  transport_inputs (dim H) (target_fam es A) H.
+
 Section CheckStep.
 Context (previous : signature_checks) (projection_fuel : nat).
 
@@ -40,7 +61,7 @@ Definition cell_fits (es : list entry) (i : option (list tm)) (r : option nat) :
   let A := fst (fst (declared es)) in match A with cell k g A' _ _ =>
     (match i with Some inverse => length inverse =? match k, A' with Eq, maps _ _ => 2 | _, _ => 0 end | None => true end) &&
     match el_of es (target_of A) with Some (Fam _ s _) => g =? gap_at s | _ => false end | _ => false end
-  && forallb (fun t => recorded_b es t r) (inputs (view (pT (cell_transport es)))).
+  && forallb (fun t => recorded_b es t r) (cell_transport_inputs es).
 
 Definition star_fits_step (vis hid : list entry) (bz : option tm) (es : list entry) (F G : value) : bool :=
   closed_b es && check_term previous (es ++ vis) hid bz F && check_term previous (es ++ vis) hid bz G && eqtm (val_source F) (val_source G) &&

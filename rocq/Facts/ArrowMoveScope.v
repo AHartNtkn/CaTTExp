@@ -11,19 +11,6 @@ Proof.
   exact (conj signature (conj signature signature)).
 Qed.
 
-Local Lemma view_fold_base g (fs : list (kind * tm * tm)) A :
-  base_of (view (fold_left (fun B '(k,t,u) => cell k g B t u) fs A)) = base_of (view A).
-Proof.
-  revert A. induction fs as [|[[k t] u] fs IH]; intro A; [reflexivity|].
-  cbn [fold_left]. now rewrite IH.
-Qed.
-
-Lemma view_ty_of_base H :
-  base_of (view (ty_of H)) = base_of H.
-Proof.
-  unfold ty_of. rewrite view_fold_base. now destruct (base_of H) as [[Xs Z]|].
-Qed.
-
 Lemma view_ren_base f A :
   base_of (view (ren_ty f A)) =
   option_map (fun '(Xs,Z) => (map (ren f) Xs, ren f Z)) (base_of (view A)).

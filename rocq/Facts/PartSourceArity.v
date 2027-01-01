@@ -1,20 +1,12 @@
 (* Map bases and source arities of the ordinary morphism components. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Places.
-From CaTTExp.Facts Require Import ArrowMoveScope MorphismAtomScope RenamingSyntax
+From CaTTExp.Facts Require Import NamedScope MorphismAtomScope RenamingSyntax
   SignatureScope SourceSubstitution.
 Import ListNotations.
 
 Definition map_base_arity (A : ty) (count : nat) :=
   exists Xs Z, base_of (view A) = Some (Xs, Z) /\ length Xs = count.
-
-Lemma eqT_base A t u :
-  base_of (view (eqT A t u)) = base_of (view A).
-Proof.
-  unfold eqT, eq_. cbn [view base_of].
-  rewrite ArrowMoveScope.view_ty_of_base.
-  unfold last_gap. now destruct (faces (view A)).
-Qed.
 
 Lemma eq_snd_over_keeps_weakened_base a b W Y :
   base_of (view (pS b)) = Some ([wk 1 W], wk 1 Y) ->
@@ -210,7 +202,7 @@ Proof.
     eapply arity_with_record_sources; [exact extended|].
     apply eqT_arity.
     exists (map (wk 1) Xs), B. split; [|reflexivity].
-    rewrite ArrowMoveScope.view_ty_of_base, postc_same_inputs.
+    rewrite NamedScope.view_ty_of_base, postc_same_inputs.
     now unfold inputs; rewrite extended.
   - apply unary_source_arity; [|reflexivity].
     destruct j as [|[|j]]; cbn [mor_size] in within; try lia.

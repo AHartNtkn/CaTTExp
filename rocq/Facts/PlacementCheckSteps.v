@@ -85,7 +85,7 @@ Local Lemma cell_fits_complete es ir r k g A t u v s data :
   Forall (fun S_ => recorded es S_ r) (inputs (view (pT (cell_transport es)))) ->
   cell_fits es ir r = true.
 Proof.
-  intros declaration family gap arity records. unfold cell_fits.
+  intros declaration family gap arity records. unfold cell_fits. rewrite cell_transport_inputs_exact.
   rewrite declaration. change (target_of (cell k g A t u)) with (target_of A).
   rewrite family, gap, Nat.eqb_refl.
   destruct ir as [i|]; [rewrite (arity i eq_refl), Nat.eqb_refl|].

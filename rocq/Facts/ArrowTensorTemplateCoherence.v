@@ -1,6 +1,6 @@
 (* Coherence for the arrow tensor at a placed slot, in every dimension. *)
 From CaTTExp.Kernel Require Import Coherence Rules.
-From CaTTExp.Facts Require Import ArrowFuel ArrowMoveScope ArrowTensorAmbient
+From CaTTExp.Facts Require Import NamedScope ArrowFuel ArrowTensorAmbient
   ArrowTensorArgumentsValue ArrowTensorBoundarySyntax ArrowTensorMapShape ArrowTensorRecursiveValue
   ArrowTensorTemplate ArrowTensorTemplateFree ArrowTensorTemplatePasting ArrowTensorTemplateTyping
   ArrowTensorTopCells CompositeScope CompositeTemplate CompositeTemplateChains ReflexivityTemplate

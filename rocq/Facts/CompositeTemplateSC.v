@@ -1,6 +1,6 @@
 (* Recursive side conditions of the generic [cmp_] coherence. *)
 From CaTTExp.Kernel Require Import Rules.
-From CaTTExp.Facts Require Import ArrowMoveScope CompositeBoundarySyntax CompositeScope CompositeTemplate
+From CaTTExp.Facts Require Import NamedScope ArrowMoveScope CompositeBoundarySyntax CompositeScope CompositeTemplate
   CompositeTemplateChains CompositeTemplateValues FiniteSubstitution ReflexivityTemplate RenamingSyntax.
 
 Definition composite_symbolic_hom fuel after m H :=

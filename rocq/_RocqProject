@@ -1124,6 +1124,10 @@ Derived/ChiRightUpperLiftComponents.v
 Derived/ChiRightSecondArrowReadoutFrame.v
 Derived/ChiRightSecondArrowReadout.v
 Derived/ChiRightSecondCanonicalReadout.v
+Derived/ChiRightSecondPrecompositionReadout.v
+Derived/ChiRightSecondPrecompositionPaths.v
+Derived/ChiRightSecondPrecompositionAtCone.v
+Derived/ChiRightSecondUniversalReturn.v
 Derived/FamilyChiReverseUnrestrictionComparison.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v

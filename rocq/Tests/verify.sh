@@ -233,14 +233,15 @@ if [ "$#" = 0 ]; then
   for suite in "${suites[@]}"; do
     echo "Checking $suite"
     verify_group=verify_ordinary_group
+    expose_groups='cbn [ordinary_groups groups app]'
     if [ "$suite" = slow_groups ]; then
-      unfold_suite=slow_groups
+      expose_groups='unfold slow_groups'
       verify_group=verify_slow_selection
     fi
     cat >> "$source" <<ROCQ
 Goal mismatched_groups verified_matches ($suite tt) 0 = [].
 Proof.
-  apply verified_groups_from_stage. cbn [$unfold_suite].
+  apply verified_groups_from_stage. $expose_groups.
   verify_groups $verify_group.
 Qed.
 ROCQ

@@ -25,12 +25,12 @@ Proof.
   apply comp_index_outside. lia.
 Qed.
 
-Local Lemma field_over_last_carrier vis bz later A Z :
+Local Lemma field_over_last_carrier {hid} vis bz later A Z :
   Forall (fun e => match e with field _ _ => True | _ => False end) later ->
   of_maps A -> base_type A = ([var (total entry_size later)],
     wk (total entry_size (later ++ [carrier])) Z) ->
-  cov ((later ++ [carrier]) ++ vis) [] bz (wk (total entry_size (later ++ [carrier])) Z) ->
-  entry_ok LastOnly vis [] bz (later ++ [carrier]) (field A [Some 1]).
+  cov ((later ++ [carrier]) ++ vis) hid bz (wk (total entry_size (later ++ [carrier])) Z) ->
+  entry_ok LastOnly vis hid bz (later ++ [carrier]) (field A [Some 1]).
 Proof.
   intros plain form base target. apply ok_field; [now apply closed_plain_fields|exact form| | |].
   - rewrite base. constructor; [|constructor]. split.
@@ -39,7 +39,7 @@ Proof.
         by (rewrite length_app; cbn [length]; lia).
       rewrite firstn_app, firstn_all, Nat.sub_diag, app_nil_r.
       now exists (var 0); cbn [wk ren tr_tm]; rewrite ?Nat.add_0_r.
-  - rewrite base. change (between LastOnly vis [] bz (later ++ [carrier])
+  - rewrite base. change (between LastOnly vis hid bz (later ++ [carrier])
       ([] ++ var (total entry_size later) :: []) (wk (total entry_size (later ++ [carrier])) Z)).
     apply between_last.
     + reflexivity.

@@ -1353,6 +1353,8 @@ Facts/FullStarArrowValue.v
 Facts/FullStarClassifierTyping.v
 Facts/FullStarClassifierPlacement.v
 Facts/FullStarClassifierFormation.v
+Facts/FullStarCoreProduct.v
+Facts/FullStarCoreProductTyping.v
 Facts/FullStarSourceChangeTyping.v
 Facts/FullStarCommaPoint.v
 Facts/FullStarCommaLowerComponents.v

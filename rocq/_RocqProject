@@ -770,6 +770,8 @@ Facts/PullbackCommaArrowPaths.v
 Facts/LiftArrowTransformEquations.v
 Facts/PullbackSquareProjectionRestriction.v
 Facts/PullbackLiftBaseNormalization.v
+Facts/LiftProjectedPrecomposition.v
+Facts/RestrictedLiftProjection.v
 Facts/PullbackLiftTotalNormalization.v
 Facts/CylinderMoveLaws.v
 Facts/CylinderMovePostcomposition.v
@@ -778,6 +780,7 @@ Facts/UnaryCanonicalCylinder.v
 Facts/CanonicalCylinderPostcomposition.v
 Facts/PushoutRecursor.v
 Facts/DescentEquivalenceMap.v
+Facts/DescentDirectedTransport.v
 Facts/CanonicalCylinderEndpointMove.v
 Facts/CanonicalCylinderAgreement.v
 Facts/PullbackLiftProjectedArrowAgreement.v

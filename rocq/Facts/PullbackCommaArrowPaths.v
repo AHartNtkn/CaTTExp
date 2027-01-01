@@ -1,9 +1,9 @@
-(* The endpoint transports in the pullback comparison of the universal arrow. *)
+(* The projected arrow and endpoint paths for a map into a lax comma. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeProjectionFormation FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
+From CaTTExp.Facts Require Import ConeProjectionFormation FibrationCommaFormation
   FibrationUnaryWhiskering LaxCommaCellComponent LaxCommaProjectionTransport LaxCommaTransport ProductProjectionTyping
-  PullbackCommaProjectionTransport PullbackFormation PullbackLiftTotalArrow PullbackSourcePathCancellation
+  PullbackLiftTotalArrow PullbackSourcePathCancellation
   SelfPullPasteFormation SourceSubstitution UnaryArrowTransport.
 Import ListNotations.
 
@@ -42,25 +42,14 @@ Proof.
   now rewrite H.
 Qed.
 
-Section CommaPaths.
-Context (variance : sign) (side : side) (E S X p t : tm).
-Local Definition P := pull_sg E S X p t.
-Local Definition B := gen P 0.
-Local Definition e := gen P 1.
-Local Definition q := gen P 2.
-Local Definition Q := comma_sg variance side B S q.
+Section CommaConePaths.
+Context (variance : sign) (side : side) (E X p W g_E f_X phi : tm).
 Local Definition R := comma_sg variance side E X p.
-Local Definition W := gen Q 0.
 Local Definition T := gen R 0.
 Local Definition a := gen R 1.
 Local Definition b := gen R 2.
-Local Definition g := gen Q 1.
-Local Definition f := gen Q 2.
-Local Definition g_E := thenm W B E g e.
-Local Definition f_X := thenm W S X f t.
-Local Definition phi := pullback_comma_cell variance side W B E S X g e q p t (gen P 3) f (gen Q 3).
-Local Definition args := pullback_comma_args variance side E S X p t.
-Local Definition h := pullback_comma_map variance side E S X p t.
+Local Definition args := [phi; f_X; g_E; W].
+Local Definition h := lft R args 0.
 Local Definition h1 := lft R args 1.
 Local Definition h2 := lft R args 2.
 Local Definition d1 := part_at R args 1.
@@ -74,12 +63,12 @@ Local Definition source := thenm W E X g_E p.
 Local Definition prefixed := thenm W T X h (thenm T E X a p).
 Local Definition prefix_end := thenm W T X h b.
 
-Definition pullback_comma_source_path := Lc W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1).
+Definition lax_comma_cone_source_path := Lc W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1).
 
-Definition pullback_comma_prefixed_arrow_normalization_type :=
+Definition lax_comma_cone_prefixed_arrow_normalization_type :=
   eqT (arrv variance side W X prefixed prefix_end)
     (pre_lift_cell variance side W T X h (thenm T E X a p) b (gen R 3))
-    (PullbackLiftTotalArrow.move_lift_leg variance side W X source f_X prefixed prefix_end pullback_comma_source_path beta2 phi).
+    (PullbackLiftTotalArrow.move_lift_leg variance side W X source f_X prefixed prefix_end lax_comma_cone_source_path beta2 phi).
 
 Local Lemma beta1_shape :
   beta1 = span (mH W E) (carried_ d1 hargs1) first g_E h1 (drop_ d1 hargs1).
@@ -90,79 +79,71 @@ Local Lemma beta2_shape :
 Proof. exact (lax_comma_second_beta_span variance side E X p W g_E f_X phi). Qed.
 
 Local Lemma normalization_shape :
-  pullback_comma_projection_transport_type variance side E S X p t = pullback_comma_prefixed_arrow_normalization_type.
+  lax_comma_projection_transport_type variance side E X p W g_E f_X phi = lax_comma_cone_prefixed_arrow_normalization_type.
 Proof.
-  unfold pullback_comma_prefixed_arrow_normalization_type. rewrite beta2_shape.
-  unfold pullback_comma_projection_transport_type, lax_comma_projection_transport_type.
+  unfold lax_comma_cone_prefixed_arrow_normalization_type. rewrite beta2_shape.
+  unfold lax_comma_projection_transport_type.
   cbv [LaxCommaProjectionTransport.restricted lax_comma_restricted_arrow
-    PullbackCommaProjectionTransport.adjusted PullbackCommaProjectionTransport.g_E
-    PullbackCommaProjectionTransport.f_X PullbackCommaProjectionTransport.W PullbackCommaProjectionTransport.B
-    PullbackCommaProjectionTransport.e PullbackCommaProjectionTransport.g PullbackCommaProjectionTransport.P
-    PullbackCommaProjectionTransport.Q PullbackCommaProjectionTransport.q PullbackCommaProjectionTransport.f
     LaxCommaCellComponent.Q LaxCommaCellComponent.args LaxCommaCellComponent.T LaxCommaCellComponent.a
     LaxCommaCellComponent.b LaxCommaCellComponent.k
     LaxCommaProjectionTransport.A LaxCommaProjectionTransport.B LaxCommaProjectionTransport.moved
     LaxCommaProjectionTransport.T LaxCommaProjectionTransport.a LaxCommaProjectionTransport.b
     LaxCommaProjectionTransport.k LaxCommaProjectionTransport.i LaxCommaProjectionTransport.j
     LaxCommaProjectionTransport.args LaxCommaProjectionTransport.Q lax_comma_moved_arrow LaxCommaTransport.part
-    pre_lift_cell h args d1 d2 hargs1 hargs2 g_E f_X phi h1 h2 pullback_comma_source_path
-    prefix_end prefixed source R T a b W B e q g f P Q pullback_comma_map pullback_comma_args
+    pre_lift_cell h args d1 d2 hargs1 hargs2 h1 h2 lax_comma_cone_source_path
+    prefix_end prefixed source R T a b
     PullbackLiftTotalArrow.move_lift_leg LaxCommaTransport.move_lax].
   destruct variance; reflexivity.
 Qed.
 
-Theorem pullback_comma_prefixed_arrow_normalization_typed Σ Γ :
+Theorem lax_comma_cone_prefixed_arrow_normalization_typed Σ Γ :
   definitions_ok Σ ->
-  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
-  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
-  derivable Σ (j_tm Γ (pullback_comma_projection_transport variance side E S X p t)
-    pullback_comma_prefixed_arrow_normalization_type).
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ g_E (mapT W E)) -> derivable Σ (j_tm Γ f_X (mapT W X)) ->
+  derivable Σ (j_tm Γ phi (arrv variance side W X source f_X)) ->
+  derivable Σ (j_tm Γ (lax_comma_projection_transport variance side E X p W g_E f_X phi)
+    lax_comma_cone_prefixed_arrow_normalization_type).
 Proof.
-  intros registry E_type S_type X_type p_type t_type.
-  rewrite <- normalization_shape. now apply pullback_comma_projection_transport_typed.
+  intros registry E_type X_type p_type W_type g_E_type f_X_type phi_type.
+  rewrite <- normalization_shape. now apply lax_comma_projection_transport_typed.
 Qed.
 
-Definition pullback_comma_source_cancellation_type :=
+Definition lax_comma_cone_source_cancellation_type :=
   pullback_source_path_cancellation_type W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1).
 
-Lemma pullback_comma_source_cancellation_shape :
-  pullback_comma_source_cancellation_type =
+Lemma lax_comma_cone_source_cancellation_shape :
+  lax_comma_cone_source_cancellation_type =
   let A_X := thenm W E X first p in
   let step := term (postc (Cel (Hm W E g_E first) (reverse_map_equality W E first g_E beta1)) X p) in
   eqq W X source source
     (glue (mH W X) [source; A_X; prefixed; source]
-      [(0, 1, step); (1, 2, assoc3 W T E X h a p); (2, 3, pullback_comma_source_path)] 0 3)
+      [(0, 1, step); (1, 2, assoc3 W T E X h a p); (2, 3, lax_comma_cone_source_path)] 0 3)
     (reflT (mapT W X) source).
 Proof.
   cbv zeta. rewrite beta1_shape.
-  cbv [pullback_comma_source_cancellation_type pullback_source_path_cancellation_type pullback_source_path
-    pullback_comma_source_path source prefixed first].
+  cbv [lax_comma_cone_source_cancellation_type pullback_source_path_cancellation_type pullback_source_path
+    lax_comma_cone_source_path source prefixed first].
   reflexivity.
 Qed.
 
-Definition pullback_comma_source_cancellation :=
+Definition lax_comma_cone_source_cancellation :=
   pullback_source_path_cancellation W T E X h a p (carried_ d1 hargs1) g_E h1 (drop_ d1 hargs1).
 
 Local Lemma comma_source_path_and_cancellation_typed Σ Γ :
   definitions_ok Σ ->
-  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
-  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
-  derivable Σ (j_tm Γ pullback_comma_source_path (eqm W X prefixed source)) /\
-  derivable Σ (j_tm Γ pullback_comma_source_cancellation pullback_comma_source_cancellation_type).
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ g_E (mapT W E)) -> derivable Σ (j_tm Γ f_X (mapT W X)) ->
+  derivable Σ (j_tm Γ phi (arrv variance side W X source f_X)) ->
+  derivable Σ (j_tm Γ lax_comma_cone_source_path (eqm W X prefixed source)) /\
+  derivable Σ (j_tm Γ lax_comma_cone_source_cancellation lax_comma_cone_source_cancellation_type).
 Proof.
-  intros registry E_type S_type X_type p_type t_type.
-  pose proof (pull_typed Σ Γ E S X p t registry E_type S_type X_type p_type t_type) as B_type.
-  pose proof (pull_first_projection_typed Σ Γ E S X p t registry E_type S_type X_type p_type t_type) as e_type.
-  destruct (pull_second_projection_and_cell_typed Σ Γ E S X p t registry E_type S_type X_type p_type t_type)
-    as [q_type _].
-  destruct (fibration_comma_typed Σ Γ variance side B S q registry B_type S_type q_type)
-    as (W_type & g_type & _ & _).
+  intros registry E_type X_type p_type W_type g_E_type f_X_type phi_type.
   destruct (fibration_comma_typed Σ Γ variance side E X p registry E_type X_type p_type)
     as (T_type & a_type & _).
-  destruct (family_pullback_comma_typed Σ Γ variance side E S X p t registry E_type S_type X_type p_type t_type)
-    as (_ & _ & _ & _ & h_type & _).
-  change (derivable Σ (j_tm Γ h (mapT W T))) in h_type.
-  pose proof (thenm_typed Σ Γ W B E g e W_type B_type E_type g_type e_type) as g_E_type.
+  destruct (fibration_comma_lift_typed Σ Γ variance side E X p W g_E f_X phi
+    registry E_type X_type p_type W_type g_E_type f_X_type phi_type) as (h_type & _).
   destruct (lax_comma_map_components_typed variance side E X p W g_E f_X phi Σ Γ h_type) as [h1_type _].
   destruct (pull_first_part_drop_typed Σ Γ E X (var 0) W g_E f_X (var 0) T h
     registry E_type W_type g_E_type T_type h_type) as [carried_type drop_type].
@@ -173,23 +154,27 @@ Proof.
       W_type T_type E_type X_type h_type a_type p_type carried_type g_E_type h1_type drop_type).
 Qed.
 
-Theorem pullback_comma_source_path_typed Σ Γ :
+Theorem lax_comma_cone_source_path_typed Σ Γ :
   definitions_ok Σ ->
-  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
-  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
-  derivable Σ (j_tm Γ pullback_comma_source_path (eqm W X prefixed source)).
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ g_E (mapT W E)) -> derivable Σ (j_tm Γ f_X (mapT W X)) ->
+  derivable Σ (j_tm Γ phi (arrv variance side W X source f_X)) ->
+  derivable Σ (j_tm Γ lax_comma_cone_source_path (eqm W X prefixed source)).
 Proof.
-  intros registry E_type S_type X_type p_type t_type.
-  exact (Logic.proj1 (comma_source_path_and_cancellation_typed Σ Γ registry E_type S_type X_type p_type t_type)).
+  intros registry E_type X_type p_type W_type g_E_type f_X_type phi_type.
+  exact (Logic.proj1 (comma_source_path_and_cancellation_typed Σ Γ registry E_type X_type p_type W_type g_E_type f_X_type phi_type)).
 Qed.
 
-Theorem pullback_comma_source_cancellation_typed Σ Γ :
+Theorem lax_comma_cone_source_cancellation_typed Σ Γ :
   definitions_ok Σ ->
-  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
-  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
-  derivable Σ (j_tm Γ pullback_comma_source_cancellation pullback_comma_source_cancellation_type).
+  derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ W star) ->
+  derivable Σ (j_tm Γ g_E (mapT W E)) -> derivable Σ (j_tm Γ f_X (mapT W X)) ->
+  derivable Σ (j_tm Γ phi (arrv variance side W X source f_X)) ->
+  derivable Σ (j_tm Γ lax_comma_cone_source_cancellation lax_comma_cone_source_cancellation_type).
 Proof.
-  intros registry E_type S_type X_type p_type t_type.
-  exact (Logic.proj2 (comma_source_path_and_cancellation_typed Σ Γ registry E_type S_type X_type p_type t_type)).
+  intros registry E_type X_type p_type W_type g_E_type f_X_type phi_type.
+  exact (Logic.proj2 (comma_source_path_and_cancellation_typed Σ Γ registry E_type X_type p_type W_type g_E_type f_X_type phi_type)).
 Qed.
-End CommaPaths.
+End CommaConePaths.

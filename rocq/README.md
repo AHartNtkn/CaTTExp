@@ -37,7 +37,7 @@ fixture. Its test constructs the exact carrier judgment under two checked
 opaque definitions. Rocq proves the test's result agrees with the ordinary
 checker on that judgment, including fallback. The runner delays the large fixture values
 until it selects the appended group. To run it on its own, use
-`Tests/run.sh group 34` or `Tests/run.sh verified group 34`. Both default suites include this case. The full VM evaluation remains unverified.
+`Tests/run.sh group 34` or `Tests/run.sh verified group 34`. Both default suites include this case. The Rocq runner checks its premises in separate VM reductions and combines the results into a proof of the public group verdict.
 
 Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Parts A and B have a five-minute guideline. An aggregate overrun is advisory. Parts C and D together, Part E, and the fast tests each have a 120-second limit. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
 

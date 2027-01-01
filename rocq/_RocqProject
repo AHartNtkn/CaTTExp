@@ -1229,6 +1229,7 @@ Derived/ChiRightTotalRebaseUnit.v
 Derived/ChiRightTotalRebase.v
 Derived/ChiRightTotalEquationExplicit.v
 Derived/ChiRightIdentityPrefixBoundarySyntax.v
+Derived/ChiRightIdentityBoundarySubstitution.v
 Derived/ChiRightIdentityPrefixBoundary.v
 Derived/ChiRightOutgoingFinish.v
 Derived/ChiRightNormalizationReadout.v

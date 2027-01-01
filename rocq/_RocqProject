@@ -1073,6 +1073,8 @@ Derived/ChiRightConePrecompositionSubstitution.v
 Derived/ChiRightUnrestrictionOfMapSubstitution.v
 Derived/ChiRightCoordinatePathTransport.v
 Derived/ChiRightUnrestrictionPathCongruence.v
+Derived/ChiRightUnrestrictionBoundary.v
+Derived/ChiRightUnrestrictionPullback.v
 Derived/FamilyChiReverseUnrestrictionComparison.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v

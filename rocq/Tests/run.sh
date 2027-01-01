@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 build_proofs() {
   # Start the longest proof chains first. Rocq supplies the import order.
   local proofs=(
-    Def19TensorFixtureCheck
+    Def19TensorFixtureCheck Def19OrdinaryExpansion
     CoreSliceLiftCounterexample PlacesAmbientTypedProjection StandaloneDecisions CutScopeProbe
     NestedCoreChecks NaturalityScope VerifiedH6Contractions Common Terms Structures OverStar
     NotionCases Refused ContractionDomain Naturality Pasting CoherenceChecks ContractionChoices

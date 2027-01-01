@@ -1,7 +1,9 @@
 (* Place supplied globular comparison fields at the original projection. *)
-From Stdlib Require Import List.
+From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
-From CaTTExp.Facts Require Import AppendedProjectedUnaryField BasedOverFormation OrdinaryProjectedCarrier ReflexivityTemplate
+From CaTTExp.Facts Require Import AppendedProjectedUnaryField BasedOverFormation ConeSubstitution DiagonalComparedFields OrdinaryProjectedCarrier
+  ReflexivityEquality ReflexivityTemplate RenamingSubstitution RenamingSyntax SourceSubstitution
+  SubstitutionJudgment
   RelativePlaceLookup RelativeTruncation RelativeTruncationSourceCovariance
   UnaryEqualityOverFormation UnaryPostWhiskSyntax.
 Import ListNotations.
@@ -45,4 +47,50 @@ Proof.
     try assumption.
   exact (unary_equality_over_formed Sigma F W X B g fs p lambda checked all positive
     W_type X_type B_type p_type A_type lambda_type).
+Qed.
+
+Theorem append_projected_equality_arguments_iff Sigma Gamma es W i B p g fs w args e r :
+  proj_of es i = Some (p,B) ->
+  fs <> [] ->
+  let H := Hom (Some ([W],var i)) g fs in
+  let rho := at_ args in
+  derivable Sigma (j_args Gamma (r :: e :: args)
+    (sg_ctx (append_projected_unary_field es (ty_of H) w))) <->
+  derivable Sigma (j_args Gamma args (sg_ctx es)) /\
+  derivable Sigma (j_tm Gamma e (ty_of (sub_hom rho H))) /\
+  derivable Sigma (j_tm Gamma r
+    (diagonal_compared_over (sub rho B) (sub rho p) (sub_hom rho H) (sub rho w) e)).
+Proof.
+  intros projection nonempty H rho.
+  destruct (unary_field_base W (var i) g fs) as [maps base].
+  rewrite (append_projected_unary_field_context es (ty_of H) W i B p w maps base projection).
+  cbv zeta. unfold followed, wk_ty.
+  rewrite ren_ty_as_sub, <- ty_of_substitution.
+  set (shift := fun j => var (1+j)).
+  assert (positive : 0 < dim (sub_hom shift H)).
+  { unfold H, dim, sub_hom. destruct fs as [|[[k l] s] fs]; [contradiction|cbn; lia]. }
+  rewrite positive_view_ty_of by exact positive.
+  assert (remaining : faces (sub_hom shift H) <> []) by
+    (intro gone; unfold dim in positive; rewrite gone in positive; cbn in positive; lia).
+  rewrite unary_post_whisk_hom by exact remaining.
+  change (derivable Sigma (j_args Gamma (r :: e :: args)
+    (diagonal_compared_over (wk 1 B) (wk 1 p) (sub_hom shift H) (wk 1 w) (var 0) ::
+      ty_of H :: sg_ctx es)) <->
+    derivable Sigma (j_args Gamma args (sg_ctx es)) /\
+    derivable Sigma (j_tm Gamma e (ty_of (sub_hom rho H))) /\
+    derivable Sigma (j_tm Gamma r
+      (diagonal_compared_over (sub rho B) (sub rho p) (sub_hom rho H) (sub rho w) e))).
+  rewrite !arguments_ext_iff, <- ty_of_substitution.
+  rewrite diagonal_compared_over_substitution by (exact remaining || discriminate).
+  assert (drop : forall t, sub (at_ (e :: args)) (wk 1 t) = sub rho t).
+  { intro t. rewrite wk_as_sub. now apply sub_tm_comp. }
+  assert (drop_hom : sub_hom (at_ (e :: args)) (sub_hom shift H) = sub_hom rho H).
+  { unfold H, sub_hom. cbn [base_of gap_of faces sub_args option_map map].
+    change (sub (at_ (e :: args)) (shift i)) with (rho i).
+    unfold shift. rewrite <- wk_as_sub, drop, map_map.
+    f_equal. apply map_ext. intros [[k l] s].
+    change ((k, sub (at_ (e :: args)) (sub (fun j => var (1+j)) l),
+      sub (at_ (e :: args)) (sub (fun j => var (1+j)) s)) = (k, sub rho l, sub rho s)).
+    now rewrite <- !wk_as_sub, !drop. }
+  rewrite !drop, drop_hom. tauto.
 Qed.

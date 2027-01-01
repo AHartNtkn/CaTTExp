@@ -1,7 +1,7 @@
 (* Eliminate a point equality into two dependent cell fields. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CompleteSubstitution ContractionReflexivityTyping
+From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution ContractionReflexivityTyping
   DependentEqualityFields EqualityPathTransport EqualityPointElimination EqualityTelescopeFormation
   Presupposition ResultTypeFormation ContractionReflexivity RenamingSound RenamingInduction RenamingSyntax RenamingSubstitution
   SignatureContextSubstitution SourceSubstitution SubstitutionContractions TermFormation TypedRenaming.
@@ -169,3 +169,36 @@ Proof.
   exact result.
 Qed.
 End Pair.
+
+Lemma equality_point_open_first_substitution rho left g A u C e :
+  sub (up_sub 2 rho) (equality_point_open_first left g A u C e) =
+  equality_point_open_first left g (sub_ty rho A) (sub rho u) (sub_ty (up_sub 2 rho) C) (sub rho e).
+Proof.
+  unfold equality_point_open_first, lifted_C.
+  rewrite SubstitutionContractions.substitute_con_syntax.
+  cbn [motive_tel tel_size sub_args map sub_motive sub_tel tr_motive tr_tel].
+  rewrite subst_wk_ty, !sub_wk_ambient.
+  f_equal.
+  transitivity (sub_ty (fun i => sub (up_sub 2 (up_sub 2 rho)) (up_sub 2 shift i)) C).
+  - apply sub_ty_comp. reflexivity.
+  - symmetry. apply sub_ty_comp.
+    intros [|[|i]]; [reflexivity|reflexivity|].
+    change (sub (up_sub 2 shift) (up_sub 2 rho (2+i)) =
+      sub (up_sub 2 (up_sub 2 rho)) (up_sub 2 shift (2+i))).
+    rewrite !up_sub_shift, sub_wk_ambient.
+    unfold shift. rewrite <- wk_as_sub. change (wk 2 (wk 2 (rho i)) = up_sub 2 (up_sub 2 rho) (2+(2+i))).
+    now rewrite !up_sub_shift.
+Qed.
+
+Lemma equality_point_pair_substitution rho left g A u C e R r g0 v h :
+  let pair := equality_point_pair left g A u C e R r g0 v h in
+  (sub rho (fst pair), sub rho (snd pair)) =
+  equality_point_pair left g (sub_ty rho A) (sub rho u) (sub_ty (up_sub 2 rho) C) (sub rho e)
+    (sub_ty (up_sub 1 (up_sub 2 rho)) R) (sub rho r) g0 (sub rho v) (sub rho h).
+Proof.
+  unfold equality_point_pair. cbn [fst snd].
+  rewrite dependent_equality_second_substitution, equality_point_open_first_substitution.
+  unfold beta.
+  now rewrite SubstitutionContractions.substitute_con_syntax,
+    SubstitutionContractions.substitute_conb_syntax.
+Qed.

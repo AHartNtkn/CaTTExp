@@ -3,8 +3,18 @@ From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import FullStar.
 From CaTTExp.Facts Require Import FullStarChosenArrowPlacement FullStarClassifierCovariance FullStarDeclarations
   FullStarFillerComparison FullStarFillerCovariance FullStarFillers FullStarSourceRecords
-  RelativeElAtCut RelativePlaceLookup RelativePlacementTransport.
+  OrdinaryProjectedCarrier RelativeElAtCut RelativePlaceLookup RelativePlacementTransport.
 Import ListNotations.
+
+(* In an ordinary signature an El entry cannot follow a projection. *)
+Lemma ordinary_el_has_no_projection es i F m :
+  all_entries m [] [] None es -> el_of es i = Some F -> proj_of es i = None.
+Proof.
+  intros placed found.
+  destruct (proj_of es i) as [[p B]|] eqn:projection; [|reflexivity].
+  pose proof (ordinary_projected_carrier_no_el_in_entries es i p B m placed projection) as no_el.
+  congruence.
+Qed.
 
 Local Lemma no_projection_after_detached_prefix prefix es i :
   detached_prefix prefix -> proj_of es i = None ->
@@ -36,15 +46,15 @@ Proof.
   repeat split; reflexivity.
 Qed.
 
-Theorem full_star_filler_entries_placed es i v s G chosen :
-  all_entries AnySignature [] [] None es -> closed es ->
+Theorem full_star_filler_entries_placed m es i v s G chosen :
+  m <> LastOnly -> all_entries m [] [] None es -> closed es ->
   el_of es i = Some (Fam v s G) -> proj_of es i = None -> length G = fib_size ->
   full_star_chosen_arrow es i = Some chosen ->
-  all_entries AnySignature [] [] None (full_star_chosen_filler chosen v s (var i) G) /\
+  all_entries m [] [] None (full_star_chosen_filler chosen v s (var i) G) /\
   closed (full_star_chosen_filler chosen v s (var i) G).
 Proof.
-  intros es_placed es_closed lookup no_proj width entries.
-  destruct (full_star_chosen_arrow_entries_placed es i v s G chosen es_placed es_closed lookup no_proj width entries)
+  intros mode es_placed es_closed lookup no_proj width entries.
+  destruct (full_star_chosen_arrow_entries_placed m es i v s G chosen mode es_placed es_closed lookup no_proj width entries)
     as [chosen_placed chosen_closed].
   destruct (chosen_arrow_detached_prefix es i v s G chosen lookup entries) as (prefix & -> & size & detached).
   set (X := var i). set (F := Fam v s G). set (Q := full_star_fillers v s X G).
@@ -61,9 +71,10 @@ Proof.
   rewrite size in suffix_carrier.
   assert (X'_bound : carrier_at chosen (3+i)).
   { apply suffix_carrier. exact (FullStarClassifierCovariance.el_carrier_bound es i F lookup). }
-  assert (e_placed : entry_ok AnySignature [] [] None chosen e).
+  assert (e_placed : entry_ok m [] [] None chosen e).
   { change e with (record chosen (field A [])).
-    apply (full_star_based_field_placed chosen A (Q' 0) (3+i)); try reflexivity.
+    apply (full_star_based_field_placed m chosen A (Q' 0) (3+i)); try reflexivity.
+    - exact mode.
     - exact chosen_closed.
     - exact X'_bound.
     - exact Q'_place. }
@@ -89,22 +100,22 @@ Proof.
   set (B := cell To (gap_at s) (maps [Q' 0] (wk 3 X)) ha hb).
   set (d := term (pre (Q' 0) (Q' 1) (Cel (view (cell To (gap_at s)
     (maps [H 0] (wk 3 X)) (H 1) (H 2))) (var 2)))).
-  eapply (full_star_comparison_annotation_placed chosen A Eq v s (3+i) B d (Q' 2)
-    (map (wk 4) G) w c [r]); try exact no_projection; try exact shifted;
+  eapply (full_star_comparison_annotation_placed m chosen A Eq v s (3+i) B d (Q' 2)
+    (map (wk 4) G) w c [r]); try exact mode; try exact no_projection; try exact shifted;
     try exact target_A; try exact target_next; try reflexivity; try exact I.
   change (exists S_, inputs (view (pT (cell_transport next))) = [S_]).
   rewrite transported. destruct v; eexists; reflexivity.
 Qed.
 
-Theorem full_star_chosen_entries_placed es i v s G filled :
-  all_entries AnySignature [] [] None es -> closed es ->
+Theorem full_star_chosen_entries_placed m es i v s G filled :
+  m <> LastOnly -> all_entries m [] [] None es -> closed es ->
   el_of es i = Some (Fam v s G) -> proj_of es i = None -> length G = fib_size ->
   full_star_chosen_entries es i = Some filled ->
-  all_entries AnySignature [] [] None filled /\ closed filled.
+  all_entries m [] [] None filled /\ closed filled.
 Proof.
-  intros prefix prefix_closed lookup no_proj width chosen.
+  intros mode prefix prefix_closed lookup no_proj width chosen.
   unfold full_star_chosen_entries in chosen. rewrite lookup in chosen.
   destruct (full_star_chosen_arrow es i) as [arrows|] eqn:arrow; [|discriminate].
   injection chosen as <-.
-  exact (full_star_filler_entries_placed es i v s G arrows prefix prefix_closed lookup no_proj width arrow).
+  exact (full_star_filler_entries_placed m es i v s G arrows mode prefix prefix_closed lookup no_proj width arrow).
 Qed.

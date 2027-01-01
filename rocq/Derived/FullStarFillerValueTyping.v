@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import DependentPairPathTyping FullStarClassifierForm
   TransportFamilyRestriction Def19FamilyBoundaryShape.
 From CaTTExp.Facts Require Import FullStarDirectedSource FullStarFillerComparisonTyping PullbackPairProjection TransportSourcePair.
 From CaTTExp.Facts Require Import ElFamilyVariableTyping FullStarDeclarations FullStarFillerAnnotationFormation
-  FullStarSignatureExtension.
+  FullStarFillerPlacement FullStarSignatureExtension SignatureScope.
 From CaTTExp.Derived Require Import FullStarTransportPair.
 Import ListNotations.
 
@@ -166,18 +166,19 @@ Proof.
     destruct rest as [δ_type δc_type]; exact (fill δ_type δc_type).
 Qed.
 
-Theorem full_star_declarations_formed Σ Γ es i v s G filled d :
+Theorem full_star_declarations_checked Σ Γ es i v s G filled d m :
   definitions_ok Σ ->
-  all_entries AnySignature [] [] None es -> closed es -> Forall full_entry es ->
+  m <> LastOnly -> all_entries m [] [] None es -> closed es -> Forall full_entry es ->
   el_of es i = Some (Fam v s G) -> proj_of es i = None ->
   full_star_chosen_entries es i = Some filled ->
   Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
-  any_signature (Sg d filled) /\ closed filled /\ Forall (derivable Σ) (sg_ok Γ (Sg d filled)).
+  all_entries m [] [] None filled /\ Forall full_entry filled /\ closed filled /\
+  Forall (derivable Σ) (sg_ok Γ (Sg d filled)).
 Proof.
-  intros checked placed es_closed full lookup no_proj selected premises.
+  intros checked mode placed es_closed full lookup no_proj selected premises.
   destruct (ordinary_el_family_typed Σ Γ es i v s G (Forall_inv premises) no_proj lookup)
     as (width & X_type & family).
-  apply (full_star_signature_from_checked_context Σ Γ es i v s G filled d placed es_closed full
+  apply (full_star_signature_from_checked_context Σ Γ es i v s G filled d m mode placed es_closed full
     lookup no_proj width selected (Forall_inv_tail premises)).
   unfold full_star_chosen_entries in selected. rewrite lookup in selected.
   destruct (full_star_chosen_arrow es i) as [chosen|] eqn:entries; [|discriminate].
@@ -190,4 +191,58 @@ Proof.
   destruct observation as (formed & map_type & cell_type).
   exact (full_star_filler_annotation_context_formed Σ Γ es i v s G chosen f c checked
     lookup width entries family formed map_type cell_type value).
+Qed.
+
+Theorem full_star_declarations_formed Σ Γ es i v s G filled d :
+  definitions_ok Σ ->
+  all_entries AnySignature [] [] None es -> closed es -> Forall full_entry es ->
+  el_of es i = Some (Fam v s G) -> proj_of es i = None ->
+  full_star_chosen_entries es i = Some filled ->
+  Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
+  any_signature (Sg d filled) /\ closed filled /\ Forall (derivable Σ) (sg_ok Γ (Sg d filled)).
+Proof.
+  intros checked placed es_closed full lookup no_proj selected premises.
+  destruct (full_star_declarations_checked Σ Γ es i v s G filled d AnySignature checked ltac:(discriminate)
+    placed es_closed full lookup no_proj selected premises)
+    as (filled_placed & filled_full & filled_closed & checked_filled).
+  split; [|exact (conj filled_closed checked_filled)].
+  unfold any_signature. cbn [entries]. split; [now left|].
+  destruct filled; [exact I|now inversion filled_full].
+Qed.
+
+Theorem full_star_declarations_exist Σ Γ es i F d :
+  definitions_ok Σ ->
+  all_entries AnySignature [] [] None es -> closed es -> Forall full_entry es ->
+  el_of es i = Some F ->
+  Forall (derivable Σ) (sg_ok Γ (Sg d es)) ->
+  exists filled, full_star_chosen_entries es i = Some filled /\
+    any_signature (Sg d filled) /\ closed filled /\ Forall (derivable Σ) (sg_ok Γ (Sg d filled)).
+Proof.
+  intros checked placed es_closed full lookup premises.
+  pose proof (ordinary_el_has_no_projection es i F AnySignature placed lookup) as no_proj.
+  destruct (SignatureScope.el_family_shape es i F lookup) as (v & s & G & -> & _).
+  destruct (full_star_chosen_entries_present es i (Fam v s G) lookup) as [filled selected].
+  exists filled. split; [exact selected|].
+  exact (full_star_declarations_formed Σ Γ es i v s G filled d
+    checked placed es_closed full lookup no_proj selected premises).
+Qed.
+
+Theorem full_star_first_declarations_exist Σ Γ es i F :
+  definitions_ok Σ ->
+  placed FirstOnly [] [] None (Sg First es) ->
+  el_of es i = Some F ->
+  Forall (derivable Σ) (sg_ok Γ (Sg First es)) ->
+  exists filled, full_star_chosen_entries es i = Some filled /\ first_signature_over Σ Γ filled.
+Proof.
+  intros checked prefix lookup premises.
+  inversion prefix as [m vis hid bz P placed_es full closed_es]; subst.
+  pose proof (ordinary_el_has_no_projection es i F FirstOnly placed_es lookup) as no_proj.
+  destruct (SignatureScope.el_family_shape es i F lookup) as (v & s & G & -> & _).
+  destruct (full_star_chosen_entries_present es i (Fam v s G) lookup) as [filled selected].
+  destruct (full_star_declarations_checked Σ Γ es i v s G filled First FirstOnly checked ltac:(discriminate)
+    placed_es closed_es full lookup no_proj selected premises)
+    as (filled_placed & filled_full & filled_closed & checked_filled).
+  exists filled. split; [exact selected|].
+  apply signature_formation; [|exact checked_filled].
+  apply ordinary_signature, placed_sg; assumption.
 Qed.

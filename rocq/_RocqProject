@@ -851,6 +851,7 @@ Facts/CommonStartReflexiveComparison.v
 Facts/EqualityPointElimination.v
 Facts/EqualityPathTransport.v
 Facts/EqualityTransportDifference.v
+Facts/EqualityTransportDifferenceSubstitution.v
 Facts/PostPathReflexivity.v
 Facts/DiagonalPathSubstitution.v
 Facts/CommonStartPostedChange.v
@@ -865,6 +866,7 @@ Facts/EqualityPointPairs.v
 Facts/RelativeZeroOverTransport.v
 Facts/RelativeZeroInnerTransport.v
 Facts/RelativeZeroNativeCenter.v
+Facts/RelativeZeroNativeCenterSubstitution.v
 Facts/RelativeZeroSignatureArguments.v
 Facts/RelativeZeroProjectionBeta.v
 Facts/RelativeZeroReverseSquare.v
@@ -902,13 +904,16 @@ Facts/UnaryPostWhiskCoherence.v
 Facts/UnaryPostWhiskResultTyping.v
 Facts/UnaryPostWhiskTyping.v
 Facts/UnaryEqualityOverFormation.v
-Facts/RelativeTruncationProjectedFields.v
 Facts/RelativeTruncationComparisonStep.v
 Facts/DiagonalComparedFields.v
+Facts/RelativeTruncationProjectedFields.v
 Facts/RelativeOnePairTransport.v
+Facts/RelativeOnePairSubstitution.v
 Facts/DiagonalComparedCubes.v
 Facts/RelativeOneProjectedType.v
 Facts/RelativeTwoProjectedType.v
+Facts/DiagonalComparedCubeSubstitution.v
+Facts/RelativeTwoSignatureArguments.v
 Facts/RelativeOneForward.v
 Facts/EqualityDifferenceReadback.v
 Facts/PostCubeReflexivity.v
@@ -1319,6 +1324,7 @@ Facts/FullStarFillerComparisonTyping.v
 Facts/FullStarFillerCovariance.v
 Facts/FullStarDeclarations.v
 Facts/FullStarFillerPlacement.v
+Facts/FullStarSliceRestriction.v
 Facts/FamilyPairEqualityTransport.v
 Facts/FamilyPairEqualityTransportSyntax.v
 Facts/DependentCellPairContext.v

@@ -5,13 +5,13 @@ From CaTTExp.Facts Require Import FullStarClassifierCovariance FullStarSourceRec
   FullStarValueSubstitution RelativeElAtCut.
 Import ListNotations.
 
-Theorem full_star_chosen_arrow_entries_placed es i v s G chosen :
-  all_entries AnySignature [] [] None es -> closed es ->
+Theorem full_star_chosen_arrow_entries_placed m es i v s G chosen :
+  m <> LastOnly -> all_entries m [] [] None es -> closed es ->
   el_of es i = Some (Fam v s G) -> proj_of es i = None -> length G = fib_size ->
   full_star_chosen_arrow es i = Some chosen ->
-  all_entries AnySignature [] [] None chosen /\ closed chosen.
+  all_entries m [] [] None chosen /\ closed chosen.
 Proof.
-  intros placed closed_es lookup no_proj width chosen_entries.
+  intros mode placed closed_es lookup no_proj width chosen_entries.
   set (X := var i).
   set (F := Fam v s G).
   set (P := full_star_arrows X F).
@@ -33,7 +33,7 @@ Proof.
   split; [|exact I].
   apply more_entries.
   - apply more_entries; [exact placed|].
-    exact (full_star_arrow_field_placed es i v s G closed_es lookup width).
+    exact (full_star_arrow_field_placed m es i v s G mode closed_es lookup width).
   - pose proof (el_of_shifted_present [first] es i F lookup) as shifted.
     change (el_of next (1+i) = Some (wk_fam 1 F)) in shifted.
     assert (transported : cell_transport next =
@@ -41,9 +41,9 @@ Proof.
     { unfold cell_transport. change (declared next) with (wk_ty 1 A, [r], 0).
       cbv zeta. unfold target_fam. change (target_of (wk_ty 1 A)) with (1+i).
       now rewrite shifted. }
-    change (entry_ok AnySignature [] [] None next (full_star_comparison_annotation next w c)).
-    eapply (full_star_comparison_annotation_placed es A To v s i (maps [H 0] X) (H 1) (H 2)
-      (map (wk 1) G) w c [r]); try exact no_proj; try reflexivity.
+    change (entry_ok m [] [] None next (full_star_comparison_annotation next w c)).
+    eapply (full_star_comparison_annotation_placed m es A To v s i (maps [H 0] X) (H 1) (H 2)
+      (map (wk 1) G) w c [r]); try exact mode; try exact no_proj; try reflexivity.
     + exact shifted.
     + change (exists S_, inputs (view (pT (cell_transport next))) = [S_]).
       rewrite transported. destruct v; eexists; reflexivity.

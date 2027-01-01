@@ -28,23 +28,23 @@ Definition full_star_comparison_annotation es w c :=
   let source := hd None (map (shortest es) (inputs (view (pT (cell_transport es))))) in
   over_cell (wk 1 w) (wk 1 c) [] source.
 
-Lemma full_star_comparison_annotation_placed es A k variance s X W u v G w c r :
+Lemma full_star_comparison_annotation_placed m es A k variance s X W u v G w c r :
   let e := field A r in
   let next := e :: es in
-  proj_of es X = None ->
+  m <> LastOnly -> proj_of es X = None ->
   el_of next (1+X) = Some (Fam variance s G) ->
   A = cell k (gap_at s) W u v ->
   target_of A = X ->
   target_of (wk_ty 1 A) = 1+X ->
   (match k, W with Eq, maps _ _ => False | _, _ => True end) ->
   (exists S_, inputs (view (pT (cell_transport next))) = [S_]) ->
-  entry_ok AnySignature [] [] None next (full_star_comparison_annotation next w c).
+  entry_ok m [] [] None next (full_star_comparison_annotation next w c).
 Proof.
-  intros e next no_projection family shape projected endpoint input_kind [S_ input].
+  intros e next mode no_projection family shape projected endpoint input_kind [S_ input].
   unfold full_star_comparison_annotation. rewrite input.
   eapply ok_over_cell with (k := k) (g := gap_at s) (v := variance) (s := s)
       (A := wk_ty 1 W) (t := wk 1 u) (u := wk 1 v) (G := G).
-  - discriminate.
+  - exact mode.
   - change (Forall (over_ctx 1) [wk 1 w;wk 1 c]).
     constructor; [now exists w|]. constructor; [now exists c|constructor].
   - unfold next, e. now rewrite projected.
@@ -56,18 +56,23 @@ Proof.
   - rewrite input. constructor; [apply shortest_records_source|constructor].
 Qed.
 
-Lemma full_star_based_field_placed es A S_ i :
-  closed es -> carrier_at es i -> cov es [] None S_ ->
+Lemma full_star_based_field_placed m es A S_ i :
+  m <> LastOnly -> closed es -> carrier_at es i -> cov es [] None S_ ->
   of_maps A -> base_type A = ([S_], var i) -> inputs (view A) = [S_] -> star_type A ->
-  entry_ok AnySignature [] [] None es (record es (field A [])).
+  entry_ok m [] [] None es (record es (field A [])).
 Proof.
-  intros closed_es carrier source maps base input form.
+  intros mode closed_es carrier source maps base input form.
   cbn [record]. rewrite input.
   apply ok_field; try assumption.
   - rewrite base. constructor; [apply shortest_records_source|constructor].
-  - rewrite base. apply between_any; [reflexivity| | |].
-    + rewrite app_nil_r. now constructor.
-    + rewrite app_nil_r. now apply cov_carrier, carrier_is_place.
-    + intros _. exact carrier.
+  - rewrite base.
+    destruct m.
+    + apply between_first; [reflexivity| |exact carrier].
+      rewrite app_nil_r. now constructor.
+    + contradiction.
+    + apply between_any; [reflexivity| | |].
+      * rewrite app_nil_r. now constructor.
+      * rewrite app_nil_r. now apply cov_carrier, carrier_is_place.
+      * intros _. exact carrier.
   - rewrite base. intros _. now split.
 Qed.

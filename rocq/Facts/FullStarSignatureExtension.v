@@ -5,16 +5,17 @@ From CaTTExp.Facts Require Import FullStarDeclarations FullStarFillerComparison 
   FullStarSourceRecords.
 Import ListNotations.
 
-Theorem full_star_signature_from_checked_context Σ Γ es i v s G filled d :
-  all_entries AnySignature [] [] None es -> closed es -> Forall full_entry es ->
+Theorem full_star_signature_from_checked_context Σ Γ es i v s G filled d m :
+  m <> LastOnly -> all_entries m [] [] None es -> closed es -> Forall full_entry es ->
   el_of es i = Some (Fam v s G) -> proj_of es i = None -> length G = fib_size ->
   full_star_chosen_entries es i = Some filled ->
   Forall (derivable Σ) (entry_premises Γ es) ->
   derivable Σ (j_ctx (sg_ctx filled ++ Γ)) ->
-  any_signature (Sg d filled) /\ closed filled /\ Forall (derivable Σ) (sg_ok Γ (Sg d filled)).
+  all_entries m [] [] None filled /\ Forall full_entry filled /\ closed filled /\
+  Forall (derivable Σ) (sg_ok Γ (Sg d filled)).
 Proof.
-  intros placed es_closed full lookup no_proj width selected premises context.
-  destruct (full_star_chosen_entries_placed es i v s G filled
+  intros mode placed es_closed full lookup no_proj width selected premises context.
+  destruct (full_star_chosen_entries_placed m es i v s G filled mode
     placed es_closed lookup no_proj width selected) as [filled_placed filled_closed].
   assert (rest : Forall full_entry filled /\ entry_premises Γ filled = entry_premises Γ es).
   { unfold full_star_chosen_entries in selected. rewrite lookup in selected.
@@ -31,9 +32,8 @@ Proof.
     cbv beta iota zeta.
     split; [repeat (apply Forall_cons; [exact I|]); exact full|reflexivity]. }
   destruct rest as [filled_full same].
-  split.
-  - unfold any_signature. cbn [entries]. split; [now left|].
-    destruct filled; [exact I|now inversion filled_full].
-  - split; [exact filled_closed|].
-    unfold sg_ok. cbn [entries]. constructor; [exact context|now rewrite same].
+  split; [exact filled_placed|].
+  split; [exact filled_full|].
+  split; [exact filled_closed|].
+  unfold sg_ok. cbn [entries]. constructor; [exact context|now rewrite same].
 Qed.

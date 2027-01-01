@@ -4,12 +4,12 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import SourceMap SignaturePlacedContextSubstitution.
 Import ListNotations.
 
-Theorem ordinary_projected_carrier_no_el es i p B :
-  placed FirstOnly [] [] None (Sg First es) ->
+Lemma ordinary_projected_carrier_no_el_in_entries es i p B m :
+  all_entries m [] [] None es ->
   proj_of es i = Some (p,B) ->
   el_of es i = None.
 Proof.
-  intros placed_es found.
+  intros entries_ok found.
   unfold proj_of, el_of, locate in *.
   destruct (locate_ [] es i) as [[[[later inner] earlier] part]|] eqn:position;
     [|discriminate].
@@ -19,13 +19,21 @@ Proof.
   destruct next as [| |variance timing| | | | | | | |]; try reflexivity.
   destruct (locate_decomposition _ _ _ _ _ _ _ position) as (layout & _ & _).
   cbn [rev app] in layout. rewrite <- !app_assoc in layout. cbn [app] in layout.
-  assert (entries_ok : all_entries FirstOnly [] [] None es)
-    by (inversion placed_es; subst; assumption).
-  assert (suffix : all_entries FirstOnly [] [] None (el variance timing :: proj target :: carrier :: earlier)).
+  assert (suffix : all_entries m [] [] None (el variance timing :: proj target :: carrier :: earlier)).
   { eapply (SignaturePlacedContextSubstitution.all_entries_suffix _ _ _ _ (rev remaining)).
     now rewrite layout. }
   inversion suffix as [|? ? ? ? ? ? _ entry_valid]; subst.
   inversion entry_valid; subst. contradiction.
+Qed.
+
+Theorem ordinary_projected_carrier_no_el es i p B :
+  placed FirstOnly [] [] None (Sg First es) ->
+  proj_of es i = Some (p,B) ->
+  el_of es i = None.
+Proof.
+  intros placed_es found.
+  inversion placed_es; subst.
+  eapply ordinary_projected_carrier_no_el_in_entries; eassumption.
 Qed.
 
 From CaTTExp.Facts Require Import CarrierProjectionStep ProjectionSubstitution

@@ -60,16 +60,17 @@ Proof.
   - exact (full_star_classifier_placed X v s G width).
 Qed.
 
-Lemma full_star_arrow_field_placed es i v s G :
-  closed es ->
+Lemma full_star_arrow_field_placed m es i v s G :
+  m <> LastOnly -> closed es ->
   el_of es i = Some (Fam v s G) ->
   length G = fib_size ->
   let H := gen (full_star_arrows (var i) (Fam v s G)) in
   let A := cell To (gap_at s) (maps [H 0] (var i)) (H 1) (H 2) in
-  entry_ok AnySignature [] [] None es (record es (field A [])).
+  entry_ok m [] [] None es (record es (field A [])).
 Proof.
-  intros closed_es lookup width H A.
-  apply (full_star_based_field_placed es A (H 0) i); try reflexivity.
+  intros mode closed_es lookup width H A.
+  apply (full_star_based_field_placed m es A (H 0) i); try reflexivity.
+  - exact mode.
   - exact closed_es.
   - exact (el_carrier_bound es i (Fam v s G) lookup).
   - exact (full_star_classifier_covariant es i v s G lookup width).

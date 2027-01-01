@@ -141,12 +141,6 @@ Proof.
     displayed_natural_depth_b_spec no_definitions).
 Qed.
 
-Local Lemma kernel_check_fine J : derivable [] J -> check_kernel [] J = fine.
-Proof.
-  intros valid%(Logic.proj2 (check_kernel_b_spec [] _ no_definitions)).
-  unfold check_kernel_b in valid. now destruct (check_kernel [] J).
-Qed.
-
 Local Lemma verified_observation_eq t :
   verified_observation t =
   observe_test (check_kernel []) (infer_kernel_result []) t.
@@ -155,7 +149,8 @@ Proof.
   destruct (t tt) as [J|Γ term|J failure|Γ E ps width types row suffix target reuse]; try reflexivity.
   - destruct (infer_kernel_result [] Γ term) as [A|failure] eqn:inferred; [|reflexivity].
     apply inferred_formation in inferred as [context result].
-    now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
+    now rewrite (kernel_fine_of_derivable [] _ no_definitions context),
+      (kernel_fine_of_derivable [] _ no_definitions result).
   - now rewrite verified_check_target_exact.
 Qed.
 
@@ -230,7 +225,8 @@ Proof.
   unfold stage_check_target, stage_check, prepared_subject. apply check_contraction_point_stage_exact.
 Qed.
 
-Definition stage_matches expected t :=
+(* Proof-only baseline for materialization at the staged checker verdict. *)
+Local Definition stage_matches expected t :=
   observation_matches expected
     (observe (stage_check []) stage_check_target stage_infer
       (fun _ _ => Inferred_checks fine fine) t).
@@ -295,7 +291,8 @@ Proof.
     assert (accepted : infer_kernel_result [] Γ term = inl A).
     { rewrite stage_infer_definitive; rewrite inferred; congruence. }
     apply inferred_formation in accepted as [context result].
-    now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
+    now rewrite (kernel_fine_of_derivable [] _ no_definitions context),
+      (kernel_fine_of_derivable [] _ no_definitions result).
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     apply andb_true_iff in passes as [_ refusal].
     apply exact_refusal_sound in refusal as [<- definitive]. exact definitive.

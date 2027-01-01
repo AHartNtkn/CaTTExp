@@ -769,6 +769,7 @@ Facts/UnaryWhiskeringEquations.v
 Facts/PullbackCommaArrowPaths.v
 Facts/LiftArrowTransformEquations.v
 Facts/PullbackSquareProjectionRestriction.v
+Facts/PullbackSquareAt.v
 Facts/PullbackLiftBaseNormalization.v
 Facts/LiftProjectedPrecomposition.v
 Facts/RestrictedLiftProjection.v
@@ -778,6 +779,14 @@ Facts/CylinderMovePostcomposition.v
 Facts/CylinderEvaluationPostcomposition.v
 Facts/UnaryCanonicalCylinder.v
 Facts/CanonicalCylinderPostcomposition.v
+Facts/DirectedLiftTransportComposition.v
+Facts/DirectedPostcompositionEquality.v
+Facts/DirectedPostcompositionPair.v
+Facts/DirectedEndpointTransportPasting.v
+Facts/DirectedEndpointSpanCancellation.v
+Facts/MovedArrowPrecomposition.v
+Facts/PullbackArrowProjectionAgreement.v
+Facts/PullbackRebasedArrowProjection.v
 Facts/PushoutRecursor.v
 Facts/DescentEquivalenceMap.v
 Facts/DescentDirectedTransport.v
@@ -1275,6 +1284,10 @@ Derived/ChiLeftCanonicalCoordinate.v
 Derived/ChiLeftArrowReadout.v
 Derived/ChiTriangleCoordinatePasting.v
 Derived/FamilyChiTriangleArrows.v
+Derived/PullbackChiLeftProjection.v
+Derived/PullbackChiRightFields.v
+Derived/PullbackChiPrefixProjection.v
+Derived/PullbackChiRightProjection.v
 Derived/ChiRestrictionCoordinates.v
 Derived/RelativeMapPathEquations.v
 Derived/RelativeMapPathPasting.v

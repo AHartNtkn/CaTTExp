@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import DirectedArrowEquality FamilyPullbackCommaTypin
   ProductProjectionTyping PullbackArrowSquareTransport PullbackFormation PullbackLiftBaseEquation
   PullbackLiftTargetPathComparison PullbackLiftTargetProjectionCompatibility PullbackLiftTotalArrow
   PullbackSquareProjectionCompatibility Presupposition ResultTypeFormation SelfPullCellCoherences SelfPullPasteFormation SelfPullSupportingCoherences
-  SphereBridgeTyping.
+  PullbackSquareAt SphereBridgeTyping.
 Import ListNotations.
 
 Section BaseNormalization.
@@ -34,9 +34,7 @@ Local Definition e_X := thenm B E X e p.
 Local Definition q_X := thenm B S X q t.
 Local Definition pref_E k := thenm W B X k e_X.
 Local Definition pref_S k := thenm W B X k q_X.
-Local Definition square_path k :=
-  three (mH W X) (point_E k) (pref_E k) (pref_S k) (point_S k)
-    (assoc3 W B E X k e p) (wh W B X k e_X q_X (gen P 3)) (assoc3 W B S X k q t).
+Local Definition square_path k := pullback_square_at W B E S X k e q p t (gen P 3).
 
 Definition pullback_lift_source_square := square_path g.
 Definition pullback_lift_target_square_path := square_path target.
@@ -57,7 +55,7 @@ Lemma pullback_lift_adjusted_normalization_shape :
       pullback_lift_source_square (reflT (mapT W X) f_X) source_in).
 Proof.
   cbv [pullback_lift_adjusted_normalization_type lift_source_normalization_type adjusted pullback_comma_cell
-    pullback_lift_source_square square_path three point_E point_S leg_E leg_S pref_E pref_S e_X q_X source_in].
+    pullback_lift_source_square square_path pullback_square_at three point_E point_S leg_E leg_S pref_E pref_S e_X q_X source_in].
   reflexivity.
 Qed.
 
@@ -87,22 +85,7 @@ Local Lemma square_path_typed Σ Γ k :
   derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
   derivable Σ (j_tm Γ (gen P 3) (eqm B X e_X q_X)) ->
   derivable Σ (j_tm Γ (square_path k) (eqm W X (point_E k) (point_S k))).
-Proof.
-  intros registry W_type B_type E_type S_type X_type k_type e_type q_type p_type t_type square_type.
-  pose proof (thenm_typed Σ Γ W B E k e W_type B_type E_type k_type e_type) as leg_E_type.
-  pose proof (thenm_typed Σ Γ W B S k q W_type B_type S_type k_type q_type) as leg_S_type.
-  pose proof (thenm_typed Σ Γ B E X e p B_type E_type X_type e_type p_type) as e_X_type.
-  pose proof (thenm_typed Σ Γ B S X q t B_type S_type X_type q_type t_type) as q_X_type.
-  unfold square_path.
-  apply three_typed; try assumption.
-  - exact (thenm_typed Σ Γ W E X (leg_E k) p W_type E_type X_type leg_E_type p_type).
-  - exact (thenm_typed Σ Γ W B X k e_X W_type B_type X_type k_type e_X_type).
-  - exact (thenm_typed Σ Γ W B X k q_X W_type B_type X_type k_type q_X_type).
-  - exact (thenm_typed Σ Γ W S X (leg_S k) t W_type S_type X_type leg_S_type t_type).
-  - now apply assoc3_typed.
-  - now apply wh_typed.
-  - now apply assoc3_typed.
-Qed.
+Proof. exact (pullback_square_at_typed Σ Γ W B E S X k e q p t (gen P 3)). Qed.
 
 Theorem pullback_lift_base_normalization_typed Σ Γ :
   definitions_ok Σ ->

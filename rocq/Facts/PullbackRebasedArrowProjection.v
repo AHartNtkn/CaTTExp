@@ -1,0 +1,127 @@
+(* Compare the base projections after rebasing the endpoints of a pullback arrow. *)
+From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CylinderEvaluationPostcomposition DirectedArrowEquality DirectedLiftTransportComposition
+  FibrationUnaryWhiskering LiftArrowTransformEquations ProductProjectionTyping PullbackFormation
+  PullbackArrowProjectionAgreement PullbackLiftTotalArrow PullbackSquareAt RestrictedLiftProjection SphereBridgeTyping.
+
+Section Projection.
+Context (v : sign) (s : side) (W E S X p t a b A B l r z : tm).
+Local Definition P := pull_sg E S X p t.
+Local Definition U := gen P 0.
+Local Definition e := gen P 1.
+Local Definition q := gen P 2.
+Local Definition aE := thenm W U E a e.
+Local Definition bE := thenm W U E b e.
+Local Definition aS := thenm W U S a q.
+Local Definition bS := thenm W U S b q.
+Local Definition onE x := thenm W E X x p.
+Local Definition onS x := thenm W S X x t.
+Local Definition zE := post_lift_cell v s W U E a b z e.
+Local Definition zS := post_lift_cell v s W U S a b z q.
+Local Definition X_arrow_E := post_lift_cell v s W E X aE bE zE p.
+Local Definition X_arrow_S := post_lift_cell v s W S X aS bS zS t.
+Local Definition move := PullbackLiftTotalArrow.move_lift_leg v s W X.
+Local Definition l' := term (postc (Cel (Hm W E A aE) l) X p).
+Local Definition r' := term (postc (Cel (Hm W E B bE) r) X p).
+Local Definition left_square := pullback_square_at W U E S X a e q p t (gen P 3).
+Local Definition right_square := pullback_square_at W U E S X b e q p t (gen P 3).
+Local Definition middle := move (onS aS) (onS bS) (onE aE) (onE bE) left_square right_square X_arrow_S.
+Local Definition final_move := move (onE aE) (onE bE) (onE A) (onE B) l' r'.
+Local Definition step1 := final_move X_arrow_E.
+Local Definition step2 := final_move middle.
+Local Definition left := cylinder_endpoint_chain W X (onE A) (onE aE) (onS aS) l' left_square.
+Local Definition right := cylinder_endpoint_chain W X (onE B) (onE bE) (onS bS) r' right_square.
+Local Definition result := move (onS aS) (onS bS) (onE A) (onE B) left right X_arrow_S.
+Local Definition rebased := PullbackLiftTotalArrow.move_lift_leg v s W E aE bE A B l r zE.
+Local Definition projected := post_lift_cell v s W E X A B rebased p.
+Local Definition eq1 := lift_moved_arrow_postcomposition v s W E X aE bE A B l r zE p.
+Local Definition eq2 := lift_transport_arrow_equation v s W X (onE aE) (onE bE) (onE A) (onE B) l' r'
+  X_arrow_E middle (pullback_arrow_projection_agreement v s W E S X p t a b z).
+Local Definition eq3 := lift_endpoint_transport_composition v s W X (onS aS) (onS bS) (onE aE) (onE bE)
+  (onE A) (onE B) X_arrow_S left_square right_square l' r'.
+Local Definition chain := directed_arrow_equality_chain v s W X (onE A) (onE B).
+
+Definition pullback_rebased_arrow_projection_type := eqT (arrv v s W X (onE A) (onE B)) projected result.
+Definition pullback_rebased_arrow_projection :=
+  chain projected step2 result (chain projected step1 step2 eq1 eq2) eq3.
+
+Local Lemma projected_arrow_type_shape :
+  pullback_arrow_projection_agreement_type v s W E S X p t a b z =
+  eqT (arrv v s W X (onE aE) (onE bE)) X_arrow_E middle.
+Proof.
+  cbv [pullback_arrow_projection_agreement_type PullbackArrowProjectionAgreement.endE
+    PullbackArrowProjectionAgreement.endS PullbackArrowProjectionAgreement.onE PullbackArrowProjectionAgreement.onS
+    PullbackArrowProjectionAgreement.E_arrow PullbackArrowProjectionAgreement.S_arrow PullbackArrowProjectionAgreement.result
+    PullbackArrowProjectionAgreement.post PullbackArrowProjectionAgreement.move PullbackArrowProjectionAgreement.sq_at
+    PullbackArrowProjectionAgreement.sq PullbackArrowProjectionAgreement.P
+    PullbackArrowProjectionAgreement.e PullbackArrowProjectionAgreement.q PullbackArrowProjectionAgreement.U
+    onE onS aE bE aS bS X_arrow_E X_arrow_S zE zS middle move left_square right_square].
+  reflexivity.
+Qed.
+
+Local Lemma composite_type_shape :
+  lift_endpoint_transport_composition_type v s W X (onS aS) (onS bS) (onE aE) (onE bE)
+    (onE A) (onE B) X_arrow_S left_square right_square l' r' =
+  eqT (arrv v s W X (onE A) (onE B)) step2 result.
+Proof.
+  cbv [lift_endpoint_transport_composition_type DirectedEndpointTransportComposition.chain
+    cylinder_endpoint_chain step2 result final_move middle move left right].
+  reflexivity.
+Qed.
+
+Theorem pullback_rebased_arrow_projection_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ a (mapT W U)) -> derivable Σ (j_tm Γ b (mapT W U)) ->
+  derivable Σ (j_tm Γ A (mapT W E)) -> derivable Σ (j_tm Γ B (mapT W E)) ->
+  derivable Σ (j_tm Γ l (eqm W E A aE)) -> derivable Σ (j_tm Γ r (eqm W E B bE)) ->
+  derivable Σ (j_tm Γ z (arrv v s W U a b)) ->
+  derivable Σ (j_tm Γ left (eqm W X (onE A) (onS aS))) /\
+  derivable Σ (j_tm Γ right (eqm W X (onE B) (onS bS))) /\
+  derivable Σ (j_tm Γ pullback_rebased_arrow_projection pullback_rebased_arrow_projection_type).
+Proof.
+  intros reg Wt Et St Xt pt tt atype btype At Bt lt rt zt.
+  pose proof (pull_typed Σ Γ E S X p t reg Et St Xt pt tt) as Ut.
+  pose proof (pull_first_projection_typed Σ Γ E S X p t reg Et St Xt pt tt) as et.
+  destruct (pull_second_projection_and_cell_typed Σ Γ E S X p t reg Et St Xt pt tt) as [qt square_type].
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Ut Et atype et) as aEt.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Ut Et btype et) as bEt.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Ut St atype qt) as aSt.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Ut St btype qt) as bSt.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Et Xt aEt pt) as ae.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Et Xt bEt pt) as be.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt St Xt aSt tt) as a_s.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt St Xt bSt tt) as b_s.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Et Xt At pt) as ax.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Et Xt Bt pt) as bx.
+  pose proof (sphere_post_equation_typed Σ Γ W E X A aE l p reg Wt Et Xt At aEt lt pt) as l't.
+  pose proof (sphere_post_equation_typed Σ Γ W E X B bE r p reg Wt Et Xt Bt bEt rt pt) as r't.
+  pose proof (pullback_square_at_typed Σ Γ W U E S X a e q p t (gen P 3) reg Wt Ut Et St Xt atype et qt pt tt square_type) as ls.
+  pose proof (pullback_square_at_typed Σ Γ W U E S X b e q p t (gen P 3) reg Wt Ut Et St Xt btype et qt pt tt square_type) as rs.
+  pose proof (post_lift_cell_typed Σ Γ v s W U E a b z e reg Wt Ut Et atype btype zt et) as zEt.
+  pose proof (post_lift_cell_typed Σ Γ v s W U S a b z q reg Wt Ut St atype btype zt qt) as zSt.
+  pose proof (post_lift_cell_typed Σ Γ v s W S X aS bS zS t reg Wt St Xt aSt bSt zSt tt) as Zs.
+  pose proof (lift_moved_arrow_postcomposition_typed Σ Γ v s W E X aE bE A B l r zE p
+    Wt Et Xt aEt bEt At Bt lt rt zEt pt) as first_eq.
+  pose proof (pullback_arrow_projection_agreement_typed v s W E S X p t a b z Σ Γ reg Wt Et St Xt pt tt atype btype zt) as agreement.
+  rewrite projected_arrow_type_shape in agreement.
+  pose proof (lift_transport_arrow_equation_typed Σ Γ v s W X (onE aE) (onE bE) (onE A) (onE B)
+    l' r' X_arrow_E middle _ reg Wt Xt ae be ax bx l't r't agreement) as second_eq.
+  pose proof (lift_endpoint_transport_composition_typed Σ Γ v s W X (onS aS) (onS bS) (onE aE) (onE bE)
+    (onE A) (onE B) X_arrow_S left_square right_square l' r'
+    Wt Xt a_s b_s ae be ax bx Zs ls rs l't r't) as last_eq.
+  rewrite composite_type_shape in last_eq.
+  pose proof (RestrictedLiftProjection.chain_typed_from_equations v s W Σ Γ X (onE A) (onE B)
+    projected step1 step2 _ _ reg Wt Xt ax bx first_eq second_eq) as prefix.
+  split.
+  { exact (cylinder_endpoint_chain_typed Σ Γ W X (onE A) (onE aE) (onS aS) l' left_square
+      Wt Xt ax ae a_s l't ls). }
+  split.
+  { exact (cylinder_endpoint_chain_typed Σ Γ W X (onE B) (onE bE) (onS bS) r' right_square
+      Wt Xt bx be b_s r't rs). }
+  exact (RestrictedLiftProjection.chain_typed_from_equations v s W Σ Γ X (onE A) (onE B)
+    projected step2 result _ _ reg Wt Xt ax bx prefix last_eq).
+Qed.
+End Projection.

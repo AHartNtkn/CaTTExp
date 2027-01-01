@@ -1109,6 +1109,9 @@ Derived/ChiRightCanonicalCoordinate.v
 Derived/ChiRightFirstPrecompositionReadout.v
 Derived/ChiRightFirstUniversalReturn.v
 Derived/ChiRightUpperLiftComponents.v
+Derived/ChiRightSecondArrowReadoutFrame.v
+Derived/ChiRightSecondArrowReadout.v
+Derived/ChiRightSecondCanonicalReadout.v
 Derived/FamilyChiReverseUnrestrictionComparison.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v

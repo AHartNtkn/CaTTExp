@@ -358,7 +358,8 @@ Proof.
   pose proof (native_cube_transport_reflexivity_typed W X B p a b z e r Sigma Gamma
     checked W_type X_type B_type p_type a_type b_type z_type e_type r_type) as refcase.
   assert (point : derivable Sigma (j_tm Gamma center (motive[^ eq_point_data 1 U e]))).
-  { unfold eq_point_data. rewrite motive_at. exact refcase. }
+  { unfold eq_point_data. rewrite motive_at, native_cube_transport_type_expansion.
+    exact refcase. }
   unfold native_cube_transport_comparison. rewrite <- motive_at.
   now apply equality_point_elimination_typed.
 Qed.

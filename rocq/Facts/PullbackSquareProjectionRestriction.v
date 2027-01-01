@@ -125,7 +125,9 @@ Proof.
   set (T := rebracket_type forward (v 18) (v 17) (v 16) (v 15) (v 14) (v 13) (v 12) (v 11) (v 10)
     (v 9) (v 8) (v 6) (v 5) (v 4) (v 3) (v 2)).
   set (args := [k_eq; h_eq; k; h; z; u; r; m; l; C; B; A; c; b; a; g; X; V; W]).
-  destruct forward; check_restriction Sigma Gamma D T args W_type.
+  destruct forward.
+  - check_restriction Sigma Gamma D T args W_type.
+  - check_restriction Sigma Gamma D T args W_type.
 Qed.
 
 Local Definition comparison_parameters :=

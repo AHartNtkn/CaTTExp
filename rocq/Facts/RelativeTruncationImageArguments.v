@@ -74,10 +74,25 @@ Proof.
   now rewrite !(SourceSubstitution.subst_args_cancel_wk [h;u;i;p;X]).
 Qed.
 
+Local Lemma merely_image_over_shape B r A iR k :
+  let E := merely_image_path_field B in
+  let w := gen (pull_sg (var 4) (var 4) (wk 5 B) (var 3) (var 3)) 3 in
+  hd star (sg_ctx [over w; field E r; over k; field A iR; proj (wk 1 B); carrier]) =
+    merely_image_over_field B.
+Proof.
+  intros E w.
+  assert (projection : proj_of [field E r; over k; field A iR; proj (wk 1 B); carrier]
+    (target_of (wk_ty 1 E)) = Some (var 3, wk 4 (wk 1 B))) by reflexivity.
+  cbn [sg_ctx hd part_ty declared map rev seq app entry_size]. rewrite projection.
+  unfold merely_image_over_field. fold w. reflexivity.
+Qed.
+
 Local Lemma merely_image_self_context_head X B p :
   hd star (sg_ctx (entries (Im_sg X B p))) =
     hd star (merely_image_self_context X B p).
-Proof. lazy. reflexivity. Qed.
+Proof.
+  eapply merely_image_over_shape.
+Qed.
 
 Local Lemma merely_image_self_context_tail X B p :
   tl (sg_ctx (entries (Im_sg X B p))) = tl (merely_image_self_context X B p).
@@ -87,8 +102,8 @@ Local Lemma merely_image_self_context_shape X B p :
   sg_ctx (entries (Im_sg X B p)) = merely_image_self_context X B p.
 Proof.
   generalize (merely_image_self_context_head X B p), (merely_image_self_context_tail X B p).
-  destruct (sg_ctx (entries (Im_sg X B p))) as [|head tail] eqn:shape.
-  - vm_compute in shape. discriminate.
+  destruct (sg_ctx (entries (Im_sg X B p))) as [|head tail].
+  - intros head _. discriminate head.
   - intros h t. change (head = hd star (merely_image_self_context X B p)) in h.
     change (tail = tl (merely_image_self_context X B p)) in t.
     now rewrite h, t.

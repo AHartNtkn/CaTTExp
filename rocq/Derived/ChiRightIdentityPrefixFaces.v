@@ -6,7 +6,7 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Fi
   CanonicalCylinderPostcomposition EqualityTelescopeFormation LaxCommaProjectionTransport Presupposition
   ProductProjectionTyping ResultTypeFormation RunSound SelfPullSupportingCoherences SphereBridgeTyping SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightIdentityJoin
-  ChiRightIdentityGeometry ChiRightIdentityPrefixBoundarySyntax ChiRightIdentityTransportAction ChiRightPrefixTransportTyping ChiRightPrefixPathAdvance ChiRightTotalEquationExplicit ChiRightUnrestriction LastMapNaturality.
+  ChiRightIdentityGeometry ChiRightIdentityPrefixBoundarySyntax ChiRightIdentityTransportAction ChiRightPrefixTransportTyping  ChiRightTotalEquationExplicit ChiRightUnrestriction LastMapNaturality.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
@@ -15,6 +15,10 @@ Local Abbreviation inv := reverse_map_equality.
 Local Abbreviation chain := cylinder_endpoint_chain.
 
 Module Prefix := ChiRightIdentityPrefixBoundarySyntax.
+
+(* Keep the shared maps and transport operations folded during conversion of the faces. *)
+Local Strategy 1000 [thenm postc glue PullbackLiftTotalArrow.move_lift_leg
+  directed_arrow_equality_chain post_lift_cell pre_lift_cell lift_transport_arrow_equation].
 
 Section Formation.
 Context (Sigma : list opaque) (Gamma : list ty) (variance : sign) (side : side)
@@ -121,7 +125,7 @@ Proof.
     (d_type u' u'_type) (alpha_type u u_type) (alpha_type u' u'_type) raw_prefix_type observed_prefix_type ) as face0_rule.
   lazymatch type of face0_rule with ?P -> _ =>
     let checked := fresh "prefix_checked" in
-    assert (checked : P) by exact (from0 <: P);
+    assert (checked : P) by exact from0;
     pose proof (face0_rule checked) as face0
   end.
   pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p (d u) (d u') (f u) (f u') (past u) (past u')
@@ -129,7 +133,7 @@ Proof.
     (f_type u' u'_type) (past_type u u_type) (past_type u' u'_type) observed_prefix_type final_prefix_type ) as face1_rule.
   lazymatch type of face1_rule with ?P -> _ =>
     let checked := fresh "prefix_checked" in
-    assert (checked : P) by exact (from1 <: P);
+    assert (checked : P) by exact from1;
     pose proof (face1_rule checked) as face1
   end.
   pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p (f u) (f u') (f u) (f u') (fixed (f u)) (fixed (f u'))
@@ -138,7 +142,7 @@ Proof.
     final_prefix_type final_prefix_type ) as face2_rule.
   lazymatch type of face2_rule with ?P -> _ =>
     let checked := fresh "prefix_checked" in
-    assert (checked : P) by exact (from2 <: P);
+    assert (checked : P) by exact from2;
     pose proof (face2_rule checked) as face2
   end.
   pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p (a u) (a u') (f u) (f u') (target u) (target u')
@@ -146,15 +150,15 @@ Proof.
     (f_type u' u'_type) (target_type u u_type) (target_type u' u'_type) prefix_type final_prefix_type ) as face_direct_rule.
   lazymatch type of face_direct_rule with ?P -> _ =>
     let checked := fresh "prefix_checked" in
-    assert (checked : P) by exact (from_direct <: P);
+    assert (checked : P) by exact from_direct;
     pose proof (face_direct_rule checked) as face_direct
   end.
   unfold Prefix.change0, Prefix.change1, Prefix.change2, Prefix.change_direct,
     Prefix.normalize0, Prefix.normalize1, Prefix.normalize2, Prefix.direct, Prefix.step, Prefix.path_move.
   repeat split.
-  - abstract (lazymatch goal with |- ?G => exact (face0 <: G) end).
-  - abstract (lazymatch goal with |- ?G => exact (face1 <: G) end).
-  - abstract (lazymatch goal with |- ?G => exact (face2 <: G) end).
-  - abstract (lazymatch goal with |- ?G => exact (face_direct <: G) end).
+  - exact face0.
+  - exact face1.
+  - exact face2.
+  - exact face_direct.
 Qed.
 End Formation.

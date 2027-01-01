@@ -6,6 +6,9 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Cy
   JudgmentPresentations ResultTypeFormation RunSound SubstitutionJudgment TermFormation TypedRenaming UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiDirectedEquationRebase.
 Import ListNotations.
+(* Prefer unfolding the local comparison over a shared map or pasting operation. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 
 Section Action.

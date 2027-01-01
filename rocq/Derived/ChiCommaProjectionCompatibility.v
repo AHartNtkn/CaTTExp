@@ -1,7 +1,8 @@
 (* Project the comparison with a supplied comma morphism to its first component. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaReturn ChiCommaProjectionFrame
-  ChiCommaProjectionMotive ChiCommaProjectionPoint ChiCommaProjectionReadout.
+From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaReturn ChiCommaProjectionFrame ChiCommaProjectionMotive.
+From CaTTExp.Derived Require Import ChiCommaProjectionTerm.
+Import ChiCommaProjectionPoint ChiCommaProjectionReadout.
 Import ListNotations.
 
 Section Compatibility.

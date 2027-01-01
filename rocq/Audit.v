@@ -4,7 +4,8 @@ From CaTTExp Require Import Statements.
 From CaTTExp.Kernel Require Import Limits.
 From CaTTExp.Checker Require Import CoherenceChoices.
 From CaTTExp.Facts Require Import CoherenceDecision InterchangerRefusal KernelDecidable NestedGeometricSC.
-From CaTTExp.Derived Require Import ChiPullbackMapComparison ChiPullbackObjectEquality GroupoidFibration GroupoidFibrationData.
+From CaTTExp.Derived Require Import ChiPullbackComparisons GroupoidFibrationStructure.
+Import ChiPullbackMapComparison ChiPullbackObjectEquality GroupoidFibration GroupoidFibrationData.
 From CaTTExp.Facts Require Import FreenessStatementProofs StructuralStatementAudit UniqueTypes.
 From CaTTExp.Facts Require Import NamedCoherenceProofs.
 From CaTTExp.Facts Require Import StandaloneJudgmentDecision.

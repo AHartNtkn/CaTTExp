@@ -3,7 +3,9 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import RunSound CompleteSubstitution FibrationSubstitution JudgmentPresentations LiftRenaming
   PlacesAmbientSyntax Presupposition RecordedSignatureSyntax SignatureContractionSubstitution SignatureContextSubstitution SubstitutionInduction SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaProjectionMotive ChiCommaProjectionMotiveAmbient ChiConeStructures ChiCommaProjectionFormalFrame.
+From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaProjectionMotive ChiConeStructures ChiCommaProjectionFormalFrame.
+From CaTTExp.Derived Require Import ChiCommaProjectionMotiveChange.
+Import ChiCommaProjectionMotiveAmbient.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Lemma context_instance variance side V E a W u y g :

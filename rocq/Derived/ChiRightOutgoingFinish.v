@@ -1,10 +1,13 @@
 (* Cancel the total correction to the outgoing field and compare the prefix correction. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedArrowEquality
+From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality
   EqualityTelescopeFormation FibrationUnaryWhiskering LaxCommaProjectionTransport Presupposition
-  ResultTypeFormation RunSound SubstitutionJudgment TermFormation.
+  ResultTypeFormation RunSound SubstitutionJudgment TermFormation PullbackSquarePastingLaws.
 From CaTTExp.Derived Require Import ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase.
 Import ListNotations.
+(* Prefer the local comparison definitions when checking the instantiated template. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 
 Section Finish.
@@ -124,7 +127,10 @@ Proof.
   rewrite shape.
   apply outgoing_formed.
   1: constructor.
-  all: apply (run_sound [] 70 D _ formed); destruct variance, side; vm_compute; reflexivity.
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.
 
 Theorem outgoing_finish_typed Sigma Gamma variance side W X a b c pN pD pF kN kC kF y
@@ -170,5 +176,90 @@ Proof.
       take raw_checked; take pref_checked; take k_action_type; take k_change_type; take raw_right_type; take actor_type;
       take pref_point_type; take pref_action_type; take pref_all_type; take y_type; take kF_type; take kC_type; take kN_type;
       take pF_type; take pD_type; take pN_type; take c_type; take b_type; take a_type; take X_type; take W_type;
+      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
+Qed.
+
+Definition append_outgoing_boundary_type variance side W X a b x y z w h p q tail :=
+  let D := arrv variance side W X a b in
+  let cat := directed_arrow_equality_chain variance side W X a b in
+  eqT (eqT D x w) (cat x z w h tail) (cat x y w p (cat y z w q tail)).
+Local Definition append_parameters variance side :=
+  let D := arrv variance side (v 0) (v 1) (v 2) (v 3) in
+  [star;star;mapT (v 0) (v 1);mapT (v 0) (v 1);D;D;D;D;
+    eqT D (v 4) (v 6);eqT D (v 4) (v 5);eqT D (v 5) (v 6);eqT D (v 6) (v 7);
+    eqT (eqT D (v 4) (v 6)) (v 8)
+      (directed_arrow_equality_chain variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 9) (v 10))].
+Local Definition append_template variance side := lower_ty 13
+  (append_outgoing_boundary_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) (v 10) (v 11)).
+Definition append_outgoing_boundary variance side W X a b x y z w h p q tail checked :=
+  coh (tel_ctx (append_parameters variance side)) (append_template variance side) [checked;tail;q;p;h;w;z;y;x;b;a;X;W].
+Theorem append_outgoing_boundary_typed Sigma Gamma variance side W X a b x y z w h p q tail checked :
+  let D := arrv variance side W X a b in
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) -> derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma x D) -> derivable Sigma (j_tm Gamma y D) ->
+  derivable Sigma (j_tm Gamma z D) -> derivable Sigma (j_tm Gamma w D) ->
+  derivable Sigma (j_tm Gamma h (eqT D x z)) -> derivable Sigma (j_tm Gamma p (eqT D x y)) ->
+  derivable Sigma (j_tm Gamma q (eqT D y z)) -> derivable Sigma (j_tm Gamma tail (eqT D z w)) ->
+  derivable Sigma (j_tm Gamma checked (eqT (eqT D x z) h
+    (directed_arrow_equality_chain variance side W X a b x y z p q))) ->
+  derivable Sigma (j_tm Gamma (append_outgoing_boundary variance side W X a b x y z w h p q tail checked)
+    (append_outgoing_boundary_type variance side W X a b x y z w h p q tail)).
+Proof.
+  intros D W_type X_type a_type b_type x_type y_type z_type w_type h_type p_type q_type tail_type checked_type.
+  set (args := [checked;tail;q;p;h;w;z;y;x;b;a;X;W]).
+  assert (shape : (append_template variance side)[^args] =
+    append_outgoing_boundary_type variance side W X a b x y z w h p q tail).
+  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  rewrite <- shape.
+  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma
+    (tel_ctx (append_parameters variance side)) (append_template variance side) args 110 95).
+  - destruct variance, side; vm_compute; reflexivity.
+  - destruct variance, side; vm_compute; reflexivity.
+  - unfold args, append_parameters.
+    destruct variance, side; repeat (apply arguments_ext_iff; split; [|assumption]);
+      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
+Qed.
+
+Definition outgoing_boundary_solution variance side W X a b y yf yd combined point :=
+  glue (view (arrv variance side W X a b)) [y;yf;yd] [(0,1,combined);(2,1,point)] 0 2.
+Definition solve_outgoing_boundary_type variance side W X a b y yf yd combined point actor :=
+  let D := arrv variance side W X a b in
+  eqT (eqT D y yd) actor (outgoing_boundary_solution variance side W X a b y yf yd combined point).
+Local Definition solve_parameters variance side :=
+  let D := arrv variance side (v 0) (v 1) (v 2) (v 3) in
+  [star;star;mapT (v 0) (v 1);mapT (v 0) (v 1);D;D;D;
+   eqT D (v 4) (v 5);eqT D (v 6) (v 5);eqT D (v 4) (v 6);
+   eqT (eqT D (v 4) (v 5)) (v 7)
+     (directed_arrow_equality_chain variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 6) (v 5) (v 9) (v 8))].
+Local Definition solve_template variance side := lower_ty 11
+  (solve_outgoing_boundary_type variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9)).
+Definition solve_outgoing_boundary variance side W X a b y yf yd combined point actor checked :=
+  coh (tel_ctx (solve_parameters variance side)) (solve_template variance side)
+    [checked;actor;point;combined;yd;yf;y;b;a;X;W].
+Theorem solve_outgoing_boundary_typed Sigma Gamma variance side W X a b y yf yd combined point actor checked :
+  let D := arrv variance side W X a b in
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) -> derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma y D) -> derivable Sigma (j_tm Gamma yf D) -> derivable Sigma (j_tm Gamma yd D) ->
+  derivable Sigma (j_tm Gamma combined (eqT D y yf)) -> derivable Sigma (j_tm Gamma point (eqT D yd yf)) ->
+  derivable Sigma (j_tm Gamma actor (eqT D y yd)) ->
+  derivable Sigma (j_tm Gamma checked (eqT (eqT D y yf) combined
+    (directed_arrow_equality_chain variance side W X a b y yd yf actor point))) ->
+  derivable Sigma (j_tm Gamma (solve_outgoing_boundary variance side W X a b y yf yd combined point actor checked)
+    (solve_outgoing_boundary_type variance side W X a b y yf yd combined point actor)).
+Proof.
+  intros D W_type X_type a_type b_type y_type yf_type yd_type combined_type point_type actor_type checked_type.
+  set (args := [checked;actor;point;combined;yd;yf;y;b;a;X;W]).
+  assert (shape : (solve_template variance side)[^args] =
+    solve_outgoing_boundary_type variance side W X a b y yf yd combined point actor).
+  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  rewrite <- shape.
+  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma
+    (tel_ctx (solve_parameters variance side)) (solve_template variance side) args 105 90).
+  - destruct variance, side; vm_compute; reflexivity.
+  - destruct variance, side; vm_compute; reflexivity.
+  - unfold args, solve_parameters.
+    destruct variance, side; repeat (apply arguments_ext_iff; split; [|assumption]);
       apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
 Qed.

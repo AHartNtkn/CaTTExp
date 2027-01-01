@@ -7,6 +7,9 @@ From CaTTExp.Derived Require Import ChiOutgoingTransportReturn ChiPostArrowUnit 
   ChiRightTotalEquationExplicit ChiRightTotalEquationReflexivePaste ChiRightTotalEquationReflexivePaths
   ChiRightTotalRebaseUnit ChiRestrictionEquation ChiTotalUnitPrimitive ChiUnitTransportEquation.
 Import ListNotations.
+(* Prefer unfolding the local comparison over a shared map or pasting operation. *)
+Local Strategy 1000 [thenm postc glue].
+
 Module E := ChiRightTotalEquationExplicit.
 Module P := ChiRightTotalEquationReflexivePaths.
 

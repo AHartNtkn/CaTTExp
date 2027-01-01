@@ -4,7 +4,9 @@ From Stdlib Require Import Lia.
 From CaTTExp.Facts Require Import JudgmentPresentations SubstitutionJudgment TermFormation ConeSubstitution ConePartsSubstitution CylinderEvaluationPostcomposition FibrationSubstitution MorphismTelescopeFormation
   PasteSubstitution RuleWidths PullConeSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
   SignatureOverCellPartsSubstitution SelfPullDataSubstitution.
-From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaProjectionPoint.
+From CaTTExp.Derived Require Import ChiCommaEndomorphism.
+From CaTTExp.Derived Require Import ChiCommaProjectionTerm.
+Import ChiCommaProjectionPoint.
 Import ListNotations.
 Module Point := ChiCommaProjectionPoint.
 Local Abbreviation v := var.

@@ -5,6 +5,9 @@ From CaTTExp.Facts Require Import ContractionReflexivityTyping FibrationUnaryWhi
 From CaTTExp.Derived Require Import ChiConeStructures ChiRightConePrecomposition ChiRightConeRebase
   ChiRightPrecomposeDirected ChiRightPrecomposeNormalization ChiRightConeNormalizationStep ChiRightPrefixTransportTyping.
 Import ListNotations.
+(* Prefer unfolding the local comparison over a shared map or pasting operation. *)
+Local Strategy 1000 [thenm postc glue].
+
 Module P := ChiRightConePrecomposition.
 Module Q := ChiRestrictionEquation.
 Module S := ChiRightEquationNormalizationStep.

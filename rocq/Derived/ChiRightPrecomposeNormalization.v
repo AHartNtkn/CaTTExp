@@ -1,10 +1,13 @@
 (* Separate the precomposed equation from the two boundary corrections. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
+From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
   LiftArrowTransformEquations PullbackLiftTotalArrow PullbackSquarePastingLaws EqualityTelescopeFormation LaxCommaProjectionTransport Presupposition ResultTypeFormation RunSound
   SubstitutionJudgment TermFormation.
 From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightPrecomposeDirected.
 Import ListNotations.
+(* Prefer the local comparison definitions when checking the instantiated template. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 
@@ -143,7 +146,10 @@ Proof.
   rewrite shape.
   apply precompose_normalized_formed.
   1: constructor.
-  all: apply (run_sound [] 60 D _ formed); destruct variance, side; vm_compute; reflexivity.
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.
 
 Theorem precompose_normalized_typed Sigma Gamma variance side W X a b c A B C l q r x y prefix outgoing m p e pair moved_m moved_p :

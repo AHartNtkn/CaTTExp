@@ -1,11 +1,14 @@
 (* Normalize one transport of a right-cone equation while accumulating its two endpoint paths. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedArrowEquality
+From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality
   FibrationUnaryWhiskering LiftArrowTransformEquations PullbackLiftTotalArrow PullbackSquarePastingLaws
   EqualityTelescopeFormation LaxCommaProjectionTransport Presupposition ResultTypeFormation
   RunSound SubstitutionJudgment TermFormation.
 From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiRightMoveConePaste.
 Import ListNotations.
+(* Prefer the local comparison definitions when checking the instantiated template. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 
 Section Step.
@@ -124,7 +127,10 @@ Proof.
   rewrite shape.
   apply step_formed with (checked := var 6).
   1: constructor.
-  all: apply (run_sound [] 60 D _ formed); destruct variance, side; vm_compute; reflexivity.
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.
 
 Theorem normalized_equation_step_typed Sigma Gamma variance side W X a b A B l r x x0 y0 y e0 e p q checked x' Y y' p' q1 q2 :

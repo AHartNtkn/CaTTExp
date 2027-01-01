@@ -8,6 +8,9 @@ From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRe
   ChiRightRestrictionPoint ChiRightUnrestriction ChiRightUnrestrictionOfMap ChiRightUnrestrictionWhiskeredEquation
   ChiRightUpperLiftComponents ChiTransportedEquationReflexivity.
 Import ListNotations.
+(* Prefer unfolding the local comparison over a shared map or pasting operation. *)
+Local Strategy 1000 [thenm postc glue].
+
 Module Cone := ChiRightConePrecomposition.
 Module Input := ChiRightConePrecompositionInput.
 Local Abbreviation v := var.

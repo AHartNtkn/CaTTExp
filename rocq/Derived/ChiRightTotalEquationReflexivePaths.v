@@ -7,6 +7,9 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Di
 From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase ChiRightTotalEquationExplicit
   ChiRightTotalRebaseUnit ChiUnitTransportEquation ChiTotalRightUnitPaste.
 Import ListNotations.
+(* Prefer unfolding the local comparison over a shared map or pasting operation. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.

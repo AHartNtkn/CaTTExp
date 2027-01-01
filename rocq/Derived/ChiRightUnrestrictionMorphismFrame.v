@@ -4,12 +4,13 @@ From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import CheckedSignaturePrefixes CompleteSubstitution ConePartsSubstitution ConeSubstitution FibrationSubstitution FibrationUnaryWhiskering JudgmentPresentations
   MorphismContextSubstitution RuleWidths OrdinaryLastLiftFormation SignatureScope
   RecordedMorphismSources RecordedSignatureSyntax PullConeSubstitution RenamingSound RenamingSyntax ResultTypeFormation ScopePremises Substitution
-  EqualityTelescopeFormation LaxCommaTransport MorphismPrefixFormation MorphismTelescopeFormation OrdinaryMorphismFormation Presupposition ProductProjectionTyping SourceSubstitution SubstitutionJudgment
+  EqualityTelescopeFormation LaxCommaTransport MorphismTelescopeFormation OrdinaryMorphismFormation Presupposition ProductProjectionTyping SourceSubstitution SubstitutionJudgment
   TermFormation PasteSubstitution TypedRenaming UnaryArrowTransport UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRestrictionEquation ChiRightRestrictionPoint ChiRightCanonicalCoordinate ChiRightConeTopChange ChiRightConeTyping ChiRightRestrictionNaturality
   ChiRightUnrestriction ChiLeftCoordinateIdentity ChiRightUnrestrictionCongruence ChiRightUnrestrictionWhiskeredEquation ChiRightUpperLiftComponents ChiRightUpperMorphismReadout
-  ChiSourceChange ChiTransportedEquationReturn LastCarrierTopCarriedSubstitution LastFrameMorphismVariables UnaryDirectedTransport.
+  ChiSourceChange ChiTransportedEquationReturn LastCarrierTopCarriedSubstitution LastFrameMorphismVariables LastMorphismUpperArgument UnaryDirectedTransport.
 Import ListNotations.
+
 Local Abbreviation v := var.
 
 Local Lemma whiskered_left_endpoint Sigma Gamma variance side W X a b x y l r :
@@ -120,15 +121,10 @@ Proof.
   pose proof (fun value A typed => weaken_typed_term_aligned Sigma Gamma F value A registry frame typed) as weak.
   rewrite width in weak.
   pose proof (last_frame_morphism_variables Sigma Gamma (entries R) args registry signature fields frame) as vars.
-  change (derivable Sigma (j_args (F ++ Gamma) (vs (sg_mor R) (sg_size R))
-    (sg_ctx (entries (wk_sg (sg_size R + sg_mor R) R)))) /\
-    derivable Sigma (j_args (F ++ Gamma) (vs 0 (sg_mor R)) (mor_ctx (wk_sg (sg_size R + sg_mor R) R)
-      (wks (sg_size R + sg_mor R) args) (vs (sg_mor R) (sg_size R))
-      (one_mor Last (entries (wk_sg (sg_size R + sg_mor R) R)) (wks (sg_size R + sg_mor R) args))))) in vars.
-  rewrite size, mors in vars. change (6 + 6) with 12 in vars. rewrite frame_signature in vars.
-  change (derivable Sigma (j_args (F ++ Gamma) target (sg_ctx (entries Q))) /\
-    derivable Sigma (j_args (F ++ Gamma) prefix (mor_ctx Q [w r;w k;w m;w z;w s;w W] target
-      (one_mor Last (entries Q) [w r;w k;w m;w z;w s;w W])))) in vars.
+  assert (signature_shape : Sg Last (entries R) = R) by reflexivity.
+  rewrite signature_shape, size, mors in vars.
+  cbn [Nat.add wks map vs seq] in vars.
+  rewrite frame_signature in vars.
   destruct vars as [target_type prefix_type].
   destruct (read_right_cone Sigma (F ++ Gamma) variance side (w E) (w X) (w p) (w T) (w u) (w u') (w ell)
     (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) target_type) as (target_left & target_k & _).
@@ -170,18 +166,9 @@ Proof.
   assert (morsQ : sg_mor Q = 6).
   { apply (Logic.proj2 (ChiRightRestrictionNaturality.right_cone_widths variance side
       (w E) (w X) (w p) (w T) (w u) (w u') (w ell))). }
-  pose proof (morphism_prefix_suffix Q [w r;w k;w m;w z;w s;w W] target
-    (one_mor Last (entries Q) [w r;w k;w m;w z;w s;w W]) (sg_mor Q) (Nat.le_refl _)) as all_components.
-  rewrite Nat.sub_diag in all_components.
-  cbn [skipn] in all_components.
-  rewrite all_components, morsQ in prefix_type.
-  pose proof (typed_morphism_prefix_at Sigma (F ++ Gamma) AnySignature _ Last (entries Q)
-    [w r;w k;w m;w z;w s;w W] target (one_mor Last (entries Q) [w r;w k;w m;w z;w s;w W]) prefix 6 5
-    pQ sQ cQ ltac:(reflexivity) ltac:(reflexivity) (one_mor_length _ _ _) ltac:(lia)
-    ltac:(change (6 <= sg_mor Q); rewrite morsQ; lia) prefix_type) as equation.
-  change (derivable Sigma (j_tm (F ++ Gamma) (v 0)
-    (mor_ty Last (entries Q) 5 [w r;w k;w m;w z;w s;w W] target input
-      (one_mor Last (entries Q) [w r;w k;w m;w z;w s;w W])))) in equation.
+  pose proof (last_morphism_upper_argument Sigma (F ++ Gamma) (entries Q)
+    [w r;w k;w m;w z;w s;w W] target input (v 0) 5
+    pQ sQ cQ shifted_args target_type prefix_type morsQ) as equation.
   rewrite right_upper_morphism_readout in equation.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry equation)) as equation_formed.
   assert (carried_type : derivable Sigma (j_tm (F ++ Gamma) carried equation_type)).

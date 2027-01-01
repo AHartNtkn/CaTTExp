@@ -1,12 +1,15 @@
 (* The second endpoint of identity transport distributes over a directed pair. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering
+From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering
   CylinderEvaluationPostcomposition DirectedArrowEquality LiftArrowTransformEquations PullbackLiftTotalArrow
   EqualityTelescopeFormation LaxCommaProjectionTransport ProductProjectionTyping ResultTypeFormation RunSound
   PullbackSquarePastingLaws Presupposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase ChiRightIdentityTransportAction
   ChiRightPrecomposeDirected.
 Import ListNotations.
+(* Prefer the local comparison definitions when checking the instantiated template. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 
@@ -274,7 +277,10 @@ Proof.
   rewrite shape.
   apply pair_type_formed.
   1: constructor.
-  all: apply (run_sound [] 70 D _ formed); destruct variance, side; vm_compute; reflexivity.
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.
 Theorem identity_transport_pair_typed Sigma Gamma variance side W X a b c a2 b2 c2 a3 b3 c3 a4 b4 c4 a5 b5 c5
   l2 m2 r2 l3 m3 r3 l4 m4 r4 l5 m5 r5 L M R qL qM qR prefix outgoing :

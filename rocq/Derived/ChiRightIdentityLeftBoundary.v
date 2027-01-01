@@ -1,12 +1,16 @@
 (* The incoming endpoint of the identity precomposition equation. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CoherenceSound EqualityTelescopeFormation GlueTyping LaxCommaProjectionTransport
+From CaTTExp.Facts Require Import TypedRenaming CanonicalCylinderPostcomposition CoherenceSound EqualityTelescopeFormation GlueTyping LaxCommaProjectionTransport
   ProductProjectionTyping ResultTypeFormation RunSound SelfPullSupportingCoherences SphereBridgeTyping ContractionReflexivityTyping FibrationUnaryWhiskering
   CylinderEvaluationPostcomposition DirectedArrowEquality LiftArrowTransformEquations
   PullbackEndpointProjectionPasting PullbackLiftTotalArrow PullbackSquarePastingLaws
   Presupposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import LastMapNaturality ChiRightIdentityTransportAction ChiRightIdentityGeometry ChiRightIdentityOutgoing.
 Import ListNotations.
+(* Prefer unfolding the local comparison over a shared map or pasting operation. *)
+Local Strategy 1000 [thenm postc glue PullbackLiftTotalArrow.move_lift_leg
+  directed_arrow_equality_chain post_lift_cell pre_lift_cell lift_transport_arrow_equation].
+
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.
@@ -274,7 +278,10 @@ Proof.
   rewrite shape.
   apply boundary_formed.
   1: constructor.
-  all: apply (run_sound [] 60 D _ formed); destruct variance, side; vm_compute; reflexivity.
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.
 
 Lemma incoming_identity_boundary_typed Sigma Gamma variance side W E X a z b d f p alpha back source unit joined m :

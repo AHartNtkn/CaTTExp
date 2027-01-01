@@ -1,11 +1,14 @@
 (* Follow the outgoing equation path while retaining the separate prefix correction. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
+From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
   EqualityTelescopeFormation LaxCommaProjectionTransport LiftArrowTransformEquations PullbackLiftTotalArrow
   Presupposition ResultTypeFormation RunSound SignatureProjectionTyping SubstitutionJudgment TermFormation.
 From CaTTExp.Derived Require Import ChiOutgoingTransportReturn ChiRestrictionEquation ChiRightConeRebase
-  ChiRightIdentityPairBoundary ChiRightPrefixPathAdvance ChiRightNormalizationReadout.
+  ChiRightIdentityPairBoundary ChiRightPrefixTransportTyping ChiRightNormalizationReadout.
 Import ListNotations.
+(* Prefer the local comparison definitions when checking the instantiated template. *)
+Local Strategy 1000 [thenm postc glue].
+
 Local Abbreviation v := var.
 
 Section Step.
@@ -137,7 +140,10 @@ Proof.
   rewrite shape.
   apply accumulation_formed.
   1: constructor.
-  all: apply (run_sound [] 60 D _ formed); destruct variance, side; vm_compute; reflexivity.
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
 Qed.
 
 Theorem pair_accumulation_typed Sigma Gamma variance side W X a b c A B C l m r old_pref prev_pref new_pref k

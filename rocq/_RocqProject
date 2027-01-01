@@ -1238,6 +1238,8 @@ Facts/FullStarClassifierTyping.v
 Facts/FullStarClassifierPlacement.v
 Facts/FullStarClassifierFormation.v
 Facts/FullStarSourceChangeTyping.v
+Facts/FullStarCommaPoint.v
+Facts/FullStarCommaLowerComponents.v
 Facts/Def19FamilyBoundaryShape.v
 Facts/PreparedArgumentSelection.v
 Facts/ProjectedTransportSources.v

@@ -152,7 +152,7 @@ let run_file file =
         if expected then incr good else different name "accepted, and kcheck refuses it"
     | Ok (Out_of_fuel | Rank_blocked _ as failure) -> undecided := (name, show failure) :: !undecided
     | Ok failure ->
-        if expected then different name (show failure)
+        if expected then different name (show ~details:verbose failure)
         else begin
           incr controls;
           if verbose then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show failure)

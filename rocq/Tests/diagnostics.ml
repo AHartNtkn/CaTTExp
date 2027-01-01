@@ -48,10 +48,13 @@ and dy a b = if eqty a b then [] else match a, b with
   | Cell (k, g, a, t, u), Cell (k', g', a', t', u') when k = k' && g = g' -> dy a a' @ dt t t' @ dt u u' | _ -> [ `Y (a, b) ]
 and de e f = match e, f with Field (a, r), Field (a', r') -> dy a a' @ (if r = r' then [] else [`S "records"]) | Proj a, Proj b | Over a, Over b -> dt a b | _ -> if eqentry e f then [] else [ `S "entry" ]
 let pd = ref 6
-let show = function
+let show ?(details = true) = function
   | No_rule (J_tm (g, t, a)) -> Printf.sprintf "NO RULE (%d) %s" (List.length g) (pt !pd t) | No_rule _ -> "no rule"
-  | Other_type (t, f, w) -> Printf.sprintf "TYPE of %s\n   found  %s\n   wanted %s\n%s" (pt 3 t) (py !pd f) (py !pd w)
-     (String.concat "\n" (List.filteri (fun i _ -> i < 4) (List.map (function `T (a, b) -> "   · " ^ pt !pd a ^ "\n   ≠ " ^ pt !pd b | `Y (a, b) -> "   · " ^ py !pd a ^ "\n   ≠ " ^ py !pd b | `S s -> "   " ^ s) (dy f w))))
+  | Other_type (t, f, w) ->
+      let heading = Printf.sprintf "TYPE of %s" (pt 3 t) in
+      if not details then heading
+      else Printf.sprintf "%s\n   found  %s\n   wanted %s\n%s" heading (py !pd f) (py !pd w)
+        (String.concat "\n" (List.filteri (fun i _ -> i < 4) (List.map (function `T (a, b) -> "   · " ^ pt !pd a ^ "\n   ≠ " ^ pt !pd b | `Y (a, b) -> "   · " ^ py !pd a ^ "\n   ≠ " ^ py !pd b | `S s -> "   " ^ s) (dy f w))))
   | Side_fails (J_natural (_, p, c, _)) -> "SIDE natural " ^ ps 3 p ^ " |- " ^ py !pd c
   | Side_fails (J_side s) -> "SIDE " ^ (match s with S_gap (_, g, a) -> Printf.sprintf "gap %d %s" g (py !pd a) | S_coherent (d, a) -> Printf.sprintf "coherent [%s] |- %s" (String.concat "; " (List.rev_map (py !pd) d)) (py !pd a)
      | S_cells _ -> "cells" | S_maps _ -> "maps" | S_signature p -> "signature " ^ ps !pd p | S_any p -> "any " ^ ps !pd p)

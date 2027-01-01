@@ -159,6 +159,19 @@ Definition supplied_carrier_beta_rebase :=
 Definition supplied_carrier_beta_rebase_type :=
   eqq W X Q D (beta_path side W X m f carrier_proof which) (planar_endpoint_beta side W X m f planar_proof which).
 
+Local Lemma supplied_carrier_beta_rebase_type_shape :
+  supplied_carrier_beta_rebase_type =
+  PlanarEtaPathCancellation.normalize_type W X C P Q D comparison post carrier_image planar_image.
+Proof.
+  unfold supplied_carrier_beta_rebase_type, PlanarEtaPathCancellation.normalize_type,
+    PlanarEtaPathCancellation.carrier_path, PlanarEtaPathCancellation.chain, PlanarEtaPathCancellation.reverse,
+    planar_endpoint_beta, beta_path, OrderedTensorEtaEndpoint.beta_path, OrderedTensorEtaEndpoint.from_carrier,
+    C, P, Q, D, comparison, post, carrier_image, planar_image, carrier_map, planar_map,
+    at_carrier, at_planar, at_map, post_endpoint, evaluated_delta, V, carrier, planar, generator, delta,
+    OrderedTensorEtaEndpoint.eval, OrderedTensorEtaEndpoint.eval_eq, eval, ap.
+  reflexivity.
+Qed.
+
 Theorem supplied_carrier_beta_rebase_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
@@ -169,13 +182,17 @@ Proof.
   intros registry W_type X_type m_type f_type planar_path.
   destruct (planar_endpoint_data_typed Sigma Gamma side W X m f which registry W_type X_type m_type f_type)
     as [sources_type V_type I_type j_type carrier_type planar_type delta_type D_type C_type P_type Q_type comparison_type post_type].
-  rewrite <- planar_map_shape in planar_type, delta_type.
-  destruct (reverse_carrier_planar_typed (ss side W) X f Sigma Gamma registry carrier_type planar_type delta_type)
-    as [refl_type backward_type].
+  pose proof planar_type as direct_planar_type.
+  pose proof delta_type as direct_delta_type.
+  rewrite <- planar_map_shape in direct_planar_type, direct_delta_type.
+  pose proof (reverse_carrier_planar_typed (ss side W) X f Sigma Gamma registry carrier_type direct_planar_type direct_delta_type)
+    as reverse_types.
+  pose proof (Logic.proj1 reverse_types) as refl_type.
+  pose proof (Logic.proj2 reverse_types) as backward_type.
   change (derivable Sigma (j_tm Gamma refl (eqT (maps (ss side W) X) carrier_map carrier_map))) in refl_type.
   unfold reverse_carrier_planar, OrderedTensorEtaEndpoint.planar_map, OrderedTensorEtaEndpoint.comparison_source,
     OrderedTensorEtaEndpoint.comparison_generator in backward_type.
-  rewrite planar_map_shape in planar_type, delta_type, backward_type.
+  rewrite planar_map_shape in backward_type.
   change (derivable Sigma (j_tm Gamma backward (eqT (maps (ss side W) X) planar_map carrier_map))) in backward_type.
   rewrite input_shape in carrier_type, planar_type, delta_type, refl_type, backward_type, m_type, planar_path.
   pose proof (CanonicalCylinderEndpointNormalization.ap_refl_typed Sigma Gamma side W I_ X carrier_map (Iend which)
@@ -192,13 +209,18 @@ Proof.
   unfold CanonicalCylinderEndpointNormalization.ap_refl_type, CanonicalCylinderEndpointNormalization.binary_carrier,
     CanonicalCylinderEndpointNormalization.shape in unit_type.
   rewrite <- input_shape in unit_type.
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry unit_type))) as [refl_image_type _].
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry backward_eq))) as [backward_image_type _].
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry carrier_eq))) as [carrier_image_type _].
+  pose proof (Logic.proj1 (typed_cell_endpoints _ _ _ _ _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ registry unit_type)))) as refl_image_type.
+  pose proof (Logic.proj1 (typed_cell_endpoints _ _ _ _ _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ registry backward_eq)))) as backward_image_type.
+  pose proof (Logic.proj1 (typed_cell_endpoints _ _ _ _ _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ registry carrier_eq)))) as carrier_image_type.
   pose proof (CylinderEndpointProjection.evaluated_equation_typed Sigma Gamma side W I_ X planar_map m planar_proof (Iend which)
     W_type I_type X_type planar_type m_type planar_path j_type) as planar_image_type.
   pose proof (endpoint_reverse_cancellation_typed Sigma Gamma W X C P comparison refl_image backward_image refl_unit backward_computation
     W_type X_type C_type P_type comparison_type refl_image_type backward_image_type unit_type backward_eq) as backward_checked.
+  unfold supplied_carrier_beta_rebase.
+  rewrite supplied_carrier_beta_rebase_type_shape.
   exact (carrier_path_cancellation_typed Sigma Gamma W X C P Q D comparison post planar_image backward_image carrier_image
     backward_cancellation carrier_computation W_type X_type C_type P_type Q_type D_type comparison_type post_type planar_image_type
     backward_image_type carrier_image_type backward_checked carrier_eq).

@@ -80,11 +80,18 @@ Local Definition terminal_arrows_context :=
 Local Lemma empty_ctx : derivable [] (j_ctx []).
 Proof. eapply derive; [apply r_empty|constructor]. Qed.
 
+Local Lemma terminal_arrows_context_typed : derivable [] (j_ctx terminal_arrows_context).
+Proof. apply (run_sound [] 35 [] _ empty_ctx). vm_compute. reflexivity. Qed.
+
 Local Lemma terminal_arrow_comparison_template :
   let W := v 5 in let p := v 4 in let q := v 3 in let r := v 2 in let s := v 1 in let e := v 0 in
   derivable [] (j_tm terminal_arrows_context (terminal_arrow_comparison W p q r s e)
     (eqT (unary_top_arrow_type W p q) r s)).
-Proof. cbn zeta. apply (run_sound [] 65 [] _ empty_ctx). vm_compute. reflexivity. Qed.
+Proof.
+  cbn zeta.
+  apply (run_sound [] 65 _ _ terminal_arrows_context_typed).
+  vm_compute. reflexivity.
+Qed.
 
 Local Lemma to_bang_template :
   let W := v 1 in let f := v 0 in

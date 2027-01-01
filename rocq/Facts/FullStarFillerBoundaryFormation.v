@@ -1,7 +1,7 @@
 (* Form the last two parts of the filler classifier (Def 19, §8). *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import Def19FamilyBoundaryShape FamilyPairContextFormation PullbackFormation
+From CaTTExp.Facts Require Import Def19FamilyBoundaryShape FibrationPremiseTyping FullStarTransportValueTyping ProductProjectionTyping FamilyPairContextFormation PullbackFormation
   TransportFamilyRestriction TransportFamilyValueTyping.
 Import ListNotations.
 
@@ -45,4 +45,48 @@ Proof.
   unfold filler_lift_pair. cbv zeta.
   destruct (family_map_into_pull F W X a b left). destruct (family_map_into_pull F W X a b right).
   exact formed.
+Qed.
+
+Theorem full_star_filler_boundary_of_arrow_formed Σ Γ es v s G W H X h a b r g c :
+  definitions_ok Σ -> length G = fib_size ->
+  let Δ := sg_ctx es ++ Γ in let F := Fam v s G in
+  Forall (derivable Σ) (families_ok Δ [Fibration X v s G]) ->
+  derivable Σ (j_tm Δ W star) -> derivable Σ (j_tm Δ H star) ->
+  derivable Σ (j_tm Δ X star) -> derivable Σ (j_tm Δ h (mapT W H)) ->
+  derivable Σ (j_tm Δ a (mapT H X)) -> derivable Σ (j_tm Δ b (mapT H X)) ->
+  let ha := thenm W H X h a in let hb := thenm W H X h b in
+  derivable Σ (j_tm Δ r (arrv Cocart s W X ha hb)) ->
+  let E := fam_total F in let p := fam_map F in
+  let '(target,source,target_h,source_h) :=
+    match v with Cocart => (b,a,hb,ha) | Cart => (a,b,ha,hb) end in
+  let P := gen (pull_sg E H X p source) in
+  derivable Σ (j_tm Δ g (mapT (P 0) E)) ->
+  derivable Σ (j_tm Δ c
+    (eqm (P 0) X (thenm (P 0) E X g p) (thenm (P 0) H X (P 2) target))) ->
+  let left := restricted_family_map F W H X h target source (Pair star star g c) in
+  let right := transport 1 F (view (arrv Cocart s W X ha hb)) r in
+  derivable Σ (j_ctx
+    (sg_ctx (filler_boundary_entry v s G W X target_h source_h left right :: es) ++ Γ)).
+Proof.
+  intros checked width Δ F family W_type H_type X_type h_type a_type b_type ha hb r_type E p.
+  pose proof (fibration_part_typed Σ Δ X v s G 0 family ltac:(repeat constructor)) as E_type.
+  pose proof (fibration_part_typed Σ Δ X v s G 1 family ltac:(repeat constructor)) as p_type.
+  pose proof (thenm_typed _ _ _ _ _ _ _ W_type H_type X_type h_type a_type) as ha_type.
+  pose proof (thenm_typed _ _ _ _ _ _ _ W_type H_type X_type h_type b_type) as hb_type.
+  set (chosen := Pair star star g c).
+  destruct v; cbn beta iota zeta; intros g_type c_type.
+  - pose proof (restricted_family_map_typed Σ Δ F W H X h b a chosen
+      checked E_type X_type H_type W_type p_type h_type b_type a_type g_type c_type) as [l_map l_square].
+    pose proof (full_star_transport_value_typed Σ Δ Cocart s G W X ha hb r
+      checked family X_type W_type ha_type hb_type r_type) as [r_map r_square].
+    exact (full_star_filler_boundary_context_formed Σ Γ es Cocart s G W X hb ha
+      (restricted_family_map F W H X h b a chosen) (comma_pair F W X To ha hb r)
+      checked width E_type X_type W_type p_type hb_type ha_type l_map l_square r_map r_square).
+  - pose proof (restricted_family_map_typed Σ Δ F W H X h a b chosen
+      checked E_type X_type H_type W_type p_type h_type a_type b_type g_type c_type) as [l_map l_square].
+    pose proof (full_star_transport_value_typed Σ Δ Cart s G W X hb ha r
+      checked family X_type W_type hb_type ha_type r_type) as [r_map r_square].
+    exact (full_star_filler_boundary_context_formed Σ Γ es Cart s G W X ha hb
+      (restricted_family_map F W H X h a b chosen) (comma_pair F W X To hb ha r)
+      checked width E_type X_type W_type p_type ha_type hb_type l_map l_square r_map r_square).
 Qed.

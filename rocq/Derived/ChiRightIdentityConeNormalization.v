@@ -147,9 +147,39 @@ Proof.
   unfold U.prefix_type in align_type.
   unfold right_cone_base_type in k_pre_type.
   assert (m_pre_exact : derivable Sigma (j_tm Gamma m_pre (arrv variance side W E (d u) z0))).
-  { abstract (lazymatch goal with |- ?G => exact (m_pre_type <: G) end). }
+  { lazymatch type of m_pre_type with
+    | derivable _ (j_tm _ ?old ?old_type) =>
+      lazymatch goal with |- derivable _ (j_tm _ ?new ?new_type) =>
+        assert (term_shape : old = new);
+        [|assert (type_shape : old_type = new_type)]
+      end
+    end.
+    - unfold after_precompose, precompose_cone_normalization_data, normalized_cone_step_data; cbn [cone_first].
+    unfold precomposed_right_first, Q.restrict_m, Q.source, Q.target, Q.restrict, Q.tt_, Q.reassociate.
+    unfold ChiRightConePrecomposition.pulled_m, ChiRightConePrecomposition.a,
+      ChiRightConePrecomposition.pulled.
+    unfold ChiRightPrecomposeNormalizationInstance.alpha, ChiRightConePrecomposition.pulled,
+      ChiRightConePrecomposition.a, ChiRightConePrecomposition.pulled_m, d.
+    reflexivity.
+    - unfold d. reflexivity.
+    - abstract (now rewrite <- term_shape, <- type_shape). }
   assert (k_pre_exact : derivable Sigma (j_tm Gamma k_pre (arrv variance side W X (on (d u')) (on z0)))).
-  { abstract (lazymatch goal with |- ?G => exact (k_pre_type <: G) end). }
+  { lazymatch type of k_pre_type with
+    | derivable _ (j_tm _ ?old ?old_type) =>
+      lazymatch goal with |- derivable _ (j_tm _ ?new ?new_type) =>
+        assert (term_shape : old = new);
+        [|assert (type_shape : old_type = new_type)]
+      end
+    end.
+    - unfold after_precompose, precompose_cone_normalization_data, normalized_cone_step_data; cbn [cone_second].
+    unfold precomposed_right_second, Q.restrict_k, Q.projected, Q.source, Q.target, Q.restrict, Q.tt_,
+      Q.posted_reassociate, Q.final_path, Q.post_path, Q.reassociate.
+    unfold ChiRightConeNormalizationStep.final_k, ChiRightConeNormalizationStep.m', ChiRightConeNormalizationStep.r',
+      ChiRightPrecomposeNormalizationInstance.alpha, ChiRightPrecomposeNormalizationInstance.fixed, d.
+    unfold ChiRightConePrecomposition.b, ChiRightConePrecomposition.pulled.
+    reflexivity.
+    - unfold d. reflexivity.
+    - abstract (now rewrite <- term_shape, <- type_shape). }
   assert (stage2 : derivable Sigma (j_tm Gamma after_unrestrict_comparison
     (cone_normalization_type variance side W X (on (f u)) (on z0) (image (f u) z0 m0)
       (compose (on (f u)) (on (f u')) (on z0) (image (f u) (f u') prefix) k0) r0 after_unrestrict))).
@@ -172,10 +202,10 @@ Proof.
     - exact (refl_type z0 z0_type).
     - exact prefix_pre_type.
     - exact prefix_type.
-    - lazymatch goal with |- ?G => exact (align_type <: G) end.
+    - unfold U.original, U.indexed in align_type. abstract exact align_type.
     - exact m_pre_exact.
     - exact k_pre_exact.
-    - exact stage1.
+    - abstract exact stage1.
   }
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E (d u) z0 (f u) z0 (l u)
     (fixed z0) m_pre W_type E_type (d_type u u_type) z0_type (f_type u u_type) z0_type l_type (refl_type z0 z0_type)

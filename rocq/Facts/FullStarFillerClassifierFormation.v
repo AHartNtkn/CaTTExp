@@ -51,32 +51,15 @@ Proof.
   cbv zeta in legs. rewrite <- H_shape in legs. destruct (legs H_type) as [a_type b_type].
   pose proof (full_star_classifier_value_typed Σ Δ X' v s G' checked G_width X_type' family') as value.
   cbv zeta in value. fold F' E p in value. rewrite <- H_shape in value.
-  pose proof (fibration_part_typed Σ Δ X' v s G' 0 family' ltac:(repeat constructor)) as E_type.
-  pose proof (fibration_part_typed Σ Δ X' v s G' 1 family' ltac:(repeat constructor)) as p_type.
-  pose proof (thenm_typed Σ Δ W S_ X' h a W_type H_type X_type' h_type a_type) as ha_type.
-  pose proof (thenm_typed Σ Δ W S_ X' h b W_type H_type X_type' h_type b_type) as hb_type.
   destruct (full_star_classifier_value H X' F') as [f c] eqn:chosen.
-  set (chosen_pair := Pair star star f c).
   unfold full_star_fillers. cbv zeta.
   fold es F P H S_ X' G' F' W h r a b ha hb.
   change (wk_fam 3 F) with F'. rewrite chosen.
-  destruct v.
-  - destruct value as [f_type c_type].
-    pose proof (restricted_family_map_typed Σ Δ F' W S_ X' h b a chosen_pair
-      checked E_type X_type' H_type W_type p_type h_type b_type a_type f_type c_type) as [l_map l_square].
-    pose proof (full_star_transport_value_typed Σ Δ Cocart s G' W X' ha hb r
-      checked family' X_type' W_type ha_type hb_type r_type) as [t_map t_square].
-    exact (full_star_filler_boundary_context_formed Σ Γ es Cocart s G' W X' hb ha
-      (restricted_family_map F' W S_ X' h b a chosen_pair) (comma_pair F' W X' To ha hb r)
-      checked G_width E_type X_type' W_type p_type hb_type ha_type l_map l_square t_map t_square).
-  - destruct value as [f_type c_type].
-    pose proof (restricted_family_map_typed Σ Δ F' W S_ X' h a b chosen_pair
-      checked E_type X_type' H_type W_type p_type h_type a_type b_type f_type c_type) as [l_map l_square].
-    pose proof (full_star_transport_value_typed Σ Δ Cart s G' W X' hb ha r
-      checked family' X_type' W_type hb_type ha_type r_type) as [t_map t_square].
-    exact (full_star_filler_boundary_context_formed Σ Γ es Cart s G' W X' ha hb
-      (restricted_family_map F' W S_ X' h a b chosen_pair) (comma_pair F' W X' To hb ha r)
-      checked G_width E_type X_type' W_type p_type ha_type hb_type l_map l_square t_map t_square).
+  destruct v; destruct value as [f_type c_type].
+  - exact (full_star_filler_boundary_of_arrow_formed Σ Γ es Cocart s G' W S_ X' h a b r f c
+      checked G_width family' W_type H_type X_type' h_type a_type b_type r_type f_type c_type).
+  - exact (full_star_filler_boundary_of_arrow_formed Σ Γ es Cart s G' W S_ X' h a b r f c
+      checked G_width family' W_type H_type X_type' h_type a_type b_type r_type f_type c_type).
 Qed.
 
 Local Lemma filler_last_entry_relative vis es v s G W X a b left right :

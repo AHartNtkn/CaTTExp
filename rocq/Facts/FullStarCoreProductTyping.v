@@ -46,6 +46,19 @@ Proof.
   constructor; [exact C'|]. constructor; [exact W'|constructor].
 Qed.
 
+Local Lemma full_star_core_carrier_context_formed Σ Γ C :
+  definitions_ok Σ -> derivable Σ (j_tm Γ C star) ->
+  derivable Σ (j_ctx (sg_ctx (full_star_core_carrier C) ++ Γ)).
+Proof.
+  intros checked C_type.
+  assert (with_carrier : derivable Σ (j_ctx (star :: Γ))).
+  { apply FullStarClassifierFormation.extend_formed. eapply derive; [apply r_star|].
+    constructor; [exact (term_context _ _ _ _ C_type)|constructor]. }
+  apply FullStarClassifierFormation.extend_formed, maps_formation_iff. split; [exact with_carrier|].
+  constructor; [exact (weaken_typed_term_aligned Σ Γ [star] _ _ checked with_carrier C_type)|].
+  constructor; [exact (variable_derivable _ _ 0 star with_carrier eq_refl)|constructor].
+Qed.
+
 Theorem full_star_core_product_context_formed Σ Γ C X p :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ C star) -> derivable Σ (j_tm Γ X star) ->
@@ -54,13 +67,7 @@ Theorem full_star_core_product_context_formed Σ Γ C X p :
 Proof.
   intros checked C_type X_type p_type.
   set (P := full_star_core_carrier C).
-  assert (with_carrier : derivable Σ (j_ctx (star :: Γ))).
-  { apply FullStarClassifierFormation.extend_formed. eapply derive; [apply r_star|].
-    constructor; [exact (term_context _ _ _ _ C_type)|constructor]. }
-  assert (P_context : derivable Σ (j_ctx (sg_ctx P ++ Γ))).
-  { apply FullStarClassifierFormation.extend_formed, maps_formation_iff. split; [exact with_carrier|].
-    constructor; [exact (weaken_typed_term_aligned Σ Γ [star] _ _ checked with_carrier C_type)|].
-    constructor; [exact (variable_derivable _ _ 0 star with_carrier eq_refl)|constructor]. }
+  pose proof (full_star_core_carrier_context_formed Σ Γ C checked C_type) as P_context.
   assert (P_with_a : derivable Σ (j_ctx (sg_ctx (full_star_core_leg C X p 0 P) ++ Γ))).
   { apply full_star_core_leg_context_formed; [exact checked|exact P_context| | | | |].
     - exact (variable_derivable _ _ 1 star P_context eq_refl).

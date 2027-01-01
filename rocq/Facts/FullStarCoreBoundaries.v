@@ -70,7 +70,7 @@ Definition full_star_core_classifier_value (H : nat -> tm) X F :=
   full_star_arrow_value F X (H 0) a b (H 6) (H 7).
 
 Definition full_star_core_fillers C X p v s G : sg :=
-  let H := gen (wk_sg 6 (full_star_core_arrows C X p (Fam v s G))) in
+  Sg Last (let H := gen (wk_sg 6 (full_star_core_arrows C X p (Fam v s G))) in
   let X' := wk 6 X in let F' := wk_fam 6 (Fam v s G) in
   let W := var 5 in let h := var 3 in let r := var 1 in
   let a := H 2 in let b := H 4 in
@@ -83,7 +83,7 @@ Definition full_star_core_fillers C X p v s G : sg :=
   (* All six preceding rows are needed to display the pullback source. *)
   let K := filler_boundary_entry v s (map (wk 6) G) W X' new_target new_source restricted transported in
   let K := match K with star_cell k A B _ bs => star_cell k A B (Some 6) bs | _ => K end in
-  Sg Last (K :: full_star_core_filler_prefix C X p v s G).
+  K :: full_star_core_filler_prefix C X p v s G).
 
 Theorem full_star_core_arrow_typed Σ Γ s W C a b q oa ob :
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ C star) ->

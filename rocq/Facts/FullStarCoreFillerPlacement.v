@@ -1,8 +1,9 @@
 (* The filler source over the projected carrier and its original El (Def 19, §8). *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar.
-From CaTTExp.Facts Require Import CarrierProjectionStep ConeSubstitution FullStarCoreBoundaries FullStarCoreProduct LastCommaCovariance
-  RelativeElAtCut RelativePlaceLookup PlacesAmbientSyntax SourceSubstitution.
+From CaTTExp.Facts Require Import CarrierProjectionStep ConeSubstitution FullStarCoreBoundaries FullStarCoreChosenArrowPlacement FullStarCoreProduct LastCommaCovariance
+  RelativePlacementTransport
+  Def19FamilyBoundaryShape RelativeElAtCut RelativePlaceLookup PlacesAmbientSyntax SourceSubstitution.
 Import ListNotations.
 
 Local Lemma full_star_core_carrier_sliced hid Z vis :
@@ -119,4 +120,154 @@ Proof.
   all: rewrite (el_of_before_suffix (P ++ vis) hid (6+i))
     by (apply carrier_at_inside; now apply carrier_at_suffix).
   all: exact family.
+Qed.
+
+Local Lemma full_star_core_carrier_placed vis hid bz C :
+  (forall pre, cov (pre ++ vis) hid bz (wk (total entry_size pre) C)) ->
+  all_entries LastOnly vis hid bz (full_star_core_carrier C).
+Proof.
+  intro base. unfold full_star_core_carrier.
+  apply more_entries; [repeat constructor|].
+  apply (LastCommaCovariance.field_over_last_carrier vis bz [] (maps [var 0] (wk 1 C)) C);
+    try solve [constructor|exact I|reflexivity].
+  apply (base [carrier]).
+Qed.
+
+Local Lemma full_star_core_filler_map_placed vis hid bz C X p v s G :
+  (forall pre, cov (pre ++ vis) hid bz (wk (total entry_size pre) C)) ->
+  (forall pre, cov (pre ++ vis) hid bz
+    (wk (total entry_size pre) (gen (full_star_core_arrows C X p (Fam v s G)) 0))) ->
+  all_entries LastOnly vis hid bz (FullStarCoreBoundaries.full_star_core_filler_map C X p v s G).
+Proof.
+  intros base H_place.
+  unfold FullStarCoreBoundaries.full_star_core_filler_map.
+  change (all_entries LastOnly vis hid bz
+    (full_star_core_leg C (gen (full_star_core_arrows C X p (Fam v s G)) 0)
+      (gen (full_star_core_arrows C X p (Fam v s G)) 1) 0
+      ([field (maps [var 0] (wk 1 C)) [Some 1]] ++ [carrier]))).
+  apply FullStarCoreProduct.full_star_core_leg_placed; try assumption; try reflexivity.
+  - repeat constructor.
+  - now apply full_star_core_carrier_placed.
+Qed.
+
+Local Lemma full_star_core_filler_prefix_placed vis hid bz C X p v s G :
+  (forall pre, cov (pre ++ vis) hid bz (wk (total entry_size pre) C)) ->
+  (forall pre, cov (pre ++ vis) hid bz (wk (total entry_size pre) X)) ->
+  (forall pre, cov (pre ++ vis) hid bz
+    (wk (total entry_size pre) (gen (full_star_core_arrows C X p (Fam v s G)) 0))) ->
+  placed LastOnly vis hid bz (Sg Last (full_star_core_filler_prefix C X p v s G)).
+Proof.
+  intros base carrier_target H_place.
+  set (P := FullStarCoreBoundaries.full_star_core_filler_map C X p v s G).
+  set (H := gen (wk_sg 4 (full_star_core_arrows C X p (Fam v s G)))).
+  set (ha := thenm (var 3) (H 0) (wk 4 X) (var 1) (H 2)).
+  set (hb := thenm (var 3) (H 0) (wk 4 X) (var 1) (H 4)).
+  set (A := arrv Cocart s (var 3) (wk 4 X) ha hb).
+  assert (map_placed : all_entries LastOnly vis hid bz P)
+    by (unfold P; now apply full_star_core_filler_map_placed).
+  unfold full_star_core_filler_prefix. cbv zeta. fold P H ha hb A.
+  lazymatch goal with
+  | |- placed _ _ _ _ (Sg Last (field ?B _ :: _)) => set (T := B)
+  end.
+  apply placed_sg.
+  - cbn [entries]. apply more_entries.
+    + apply more_entries; [exact map_placed|].
+      change (entry_ok LastOnly vis hid bz (firstn 3 P ++ [carrier]) (field A [Some 1])).
+      apply (LastCommaCovariance.field_over_last_carrier vis bz (firstn 3 P) A X).
+      * repeat constructor.
+      * exact I.
+      * reflexivity.
+      * apply carrier_target.
+    + change (entry_ok LastOnly vis hid bz
+        ((field A [Some 1] :: firstn 3 P) ++ [carrier]) (field T [Some 1])).
+      apply (LastCommaCovariance.field_over_last_carrier vis bz (field A [Some 1] :: firstn 3 P) T C).
+      * repeat constructor.
+      * exact I.
+      * unfold T. cbv zeta.
+        change (([var 4],wk 1 (wk 4 C)) = ([var 4],wk 5 C)). now rewrite wk_add.
+      * apply base.
+  - repeat constructor.
+  - apply (LastCommaCovariance.closed_plain_fields
+      (field T [Some 1] :: field A [Some 1] :: firstn 3 P)).
+    repeat constructor.
+Qed.
+
+Local Lemma full_star_core_fillers_relative vis hid bz C X p v s G :
+  let P := full_star_core_filler_prefix C X p v s G in
+  let F := Fam v s G in
+  placed LastOnly vis hid bz (Sg Last P) ->
+  family_ok (P ++ vis) hid bz (wk 6 X) (wk_fam 6 F) ->
+  (forall leg, cov (P ++ vis) [] bz
+    (val_total (pulled (var 5) leg (wk 6 X) (wk_fam 6 F)))) ->
+  placed LastOnly vis hid bz (full_star_core_fillers C X p v s G).
+Proof.
+  intros P F previous family pull_cov.
+  unfold full_star_core_fillers. fold P F. cbv zeta.
+  destruct (full_star_core_classifier_value _ _ _) as [g c].
+  destruct v; cbn [filler_boundary_entry].
+  all: apply FullStarCoreProduct.full_star_core_cone_relative; try assumption; try reflexivity.
+  all: try solve [exact (carrier_at_prefix (firstn 5 P) [])].
+  all: intros _; split; [reflexivity|exists 1; reflexivity].
+Qed.
+
+Theorem full_star_core_fillers_placed vis hid Z i p v s G :
+  carrier_at vis i -> el_of vis i = Some (Fam v s G) ->
+  placed LastOnly vis hid (Some Z) (full_star_core_fillers (core_at vis Z) (var i) p v s G).
+Proof.
+  intros bound lookup. apply full_star_core_fillers_relative.
+  - apply full_star_core_filler_prefix_placed.
+    + apply FullStarCoreProduct.shifted_core_covariant.
+    + intros pre. now apply FullStarCoreProduct.shifted_carrier_covariant.
+    + intros pre.
+      change (cov (pre ++ vis) hid (Some Z) (gen (wk_sg (total entry_size pre)
+        (full_star_core_arrows (core_at vis Z) (var i) p (Fam v s G))) 0)).
+      rewrite full_star_core_classifier_weaken, <- (FullStarCoreProduct.core_at_after_prefix Z vis pre).
+      change (wk (total entry_size pre) (var i)) with (var (total entry_size pre+i)).
+      apply FullStarCoreChosenArrowPlacement.full_star_core_arrows_covariant.
+      * now apply carrier_at_suffix.
+      * exact (el_of_shifted_present pre vis i (Fam v s G) lookup).
+  - set (P := full_star_core_filler_prefix (core_at vis Z) (var i) p v s G).
+    apply family_el. rewrite <- app_assoc.
+    apply el_of_shifted_present.
+    rewrite (el_of_before_suffix vis hid i) by exact (carrier_at_inside _ _ bound).
+    exact lookup.
+  - intros leg. apply FullStarCoreProduct.full_star_core_pulled_covariant; try assumption; try reflexivity.
+    exact (carrier_at_prefix (firstn 5 (full_star_core_filler_prefix (core_at vis Z) (var i) p v s G)) []).
+Qed.
+
+Theorem full_star_core_fillers_standalone C X p v s G :
+  length G = fib_size -> first_or_last (full_star_core_fillers C X p v s G).
+Proof.
+  intro width. apply ordinary_signature, full_star_core_fillers_relative.
+  - apply full_star_core_filler_prefix_placed.
+    + apply FullStarCoreProduct.full_star_fixed_covariant.
+    + apply FullStarCoreProduct.full_star_fixed_covariant.
+    + intros pre. apply covariance_after_prefix.
+      apply cov_form with (b := None) (m := LastOnly) (i := 0).
+      * exact (carrier_at_prefix (firstn 6 (entries (full_star_core_arrows C X p (Fam v s G)))) []).
+      * change (0 < 8). lia.
+      * reflexivity.
+      * now left.
+      * now apply FullStarCoreProduct.full_star_core_arrows_fixed_placed.
+  - change (family_ok (full_star_core_filler_prefix C X p v s G ++ []) [] None
+      (wk 6 X) (Fam v s (map (wk 6) G))).
+    apply family_over.
+    + now exists X.
+    + apply Forall_map, Forall_forall. intros t _. now exists t.
+    + now rewrite length_map.
+  - intros leg. apply FullStarCoreProduct.full_star_core_pulled_fixed_covariant; try assumption; try reflexivity.
+    exact (carrier_at_prefix (firstn 5 (full_star_core_filler_prefix C X p v s G)) []).
+Qed.
+
+Theorem full_star_core_fillers_lies_over hid Z vis i j v s G :
+  i = S j -> carrier_at vis i -> CarrierProjectionStep.carrier_declaration Z vis i ->
+  el_of vis i = Some (Fam v s G) ->
+  let Q := full_star_core_fillers (core_at vis Z) (var i) (var j) v s G in
+  lies_over hid Z vis (gen Q 0) (gen Q 1).
+Proof.
+  intros position bound declaration lookup Q.
+  apply lies_structure.
+  - unfold Q, full_star_core_fillers. destruct v; exact (full_star_core_product_over_core Z vis (var i) (var j)).
+  - now apply full_star_core_fillers_placed.
+  - now apply full_star_core_fillers_sliced.
 Qed.

@@ -1,10 +1,13 @@
 (* Recover the exact action on the moving first field from a level-two
    comparison and its reference comparison at the native posted cube. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DiagonalComparedCubes DiagonalComparedPairFirstAction DiagonalComparedPostedCube
+From CaTTExp.Facts Require Import ConeSubstitution DiagonalPathSubstitution DiagonalRetractionPasting PasteSubstitution
+  DiagonalComparedCubes DiagonalComparedPairFirstAction DiagonalComparedPostedCube
   DiagonalCubeProjectedComparison DiagonalComparedFields EqualityPathTransport
   PostUnaryCube PostUnaryEqComparison Presupposition PullbackFormation RelativeOneObservationCongruence RelativeOnePairTransport
-  RelativeTruncationComparisonStep RelativeZeroInnerTransport RelativeZeroFieldTransport RelativeZeroOverTransport ResultTypeFormation.
+  RelativeTruncationComparisonStep RelativeZeroInnerTransport RelativeZeroFieldTransport RelativeZeroOverTransport
+  RelativeZeroFieldActionNormalization RelativeZeroNativeCenter RelativeZeroNormalizedFieldRightRecovery
+  RelativeZeroProjectionBeta RelativeZeroTransportNormalization SourceSubstitution SphereBridgeTyping ResultTypeFormation.
 Local Opaque thenm postc glue pull_sg cone_beta.
 
 Section Recover.
@@ -38,6 +41,38 @@ Local Definition source := DiagonalComparedPairFirstAction.C W X B p a b k.
 Local Definition start := DiagonalComparedPairFirstAction.first W X B p a b h k (image m) e0 r0.
 Local Definition finish := DiagonalComparedPairFirstAction.first W X B p a b h k (image n) e0 r0.
 
+Local Definition field := fst (relative_zero_seeded_fields W X B p a b h e0 r0).
+Local Definition right_type := DiagonalCubeProjectedComparison.leg_type false W X B p a b h k.
+Local Definition right_leg := DiagonalCubeProjectedComparison.leg false W X B p a b h k.
+Local Definition right_action :=
+  relative_one_leg_action W X B p a b d0 d1 false (image m) (image n).
+Local Definition normal := normalized_field_transport W X B p a b d0 field d1.
+Local Definition normal_action := relative_zero_normalized_field_action W X B p a b d0 d1 field (image m) (image n).
+
+Local Lemma first_body :
+  DiagonalComparedPairFirstAction.body W X B p a b h k e0 r0 =
+  RelativeZeroFieldActionNormalization.open_actual W X B p a b d0 d1 field.
+Proof.
+  unfold DiagonalComparedPairFirstAction.body, DiagonalComparedFields.e, DiagonalComparedFields.transported,
+    relative_zero_native_transported_fields, RelativeZeroFieldActionNormalization.open_actual.
+  cbn [fst].
+  unfold DiagonalComparedFields.initial, field.
+  pose proof (relative_zero_seeded_fields_substitution (fun i => var (1+i)) W X B p a b h e0 r0) as first.
+  apply (f_equal fst) in first. cbn [fst] in first.
+  rewrite <- !wk_as_sub in first.
+  assert (post_shift : forall t,
+    wk 1 (DiagonalRetractionPasting.post W X (pull X X B p p) a b (diagonal X B p) t) =
+    DiagonalRetractionPasting.post (wk 1 W) (wk 1 X)
+      (pull (wk 1 X) (wk 1 X) (wk 1 B) (wk 1 p) (wk 1 p))
+      (wk 1 a) (wk 1 b) (diagonal (wk 1 X) (wk 1 B) (wk 1 p)) (wk 1 t)).
+  { intro t. unfold DiagonalRetractionPasting.post.
+    rewrite wk_as_sub, DiagonalPathSubstitution.post_equation_substitution, pull_substitution, diagonal_substitution.
+    now rewrite <- !wk_as_sub. }
+  unfold d0, d1, DiagonalCubeProjectedComparison.ih, DiagonalCubeProjectedComparison.ik,
+    DiagonalCubeProjectedComparison.D, DiagonalCubeProjectedComparison.d.
+  rewrite !post_shift, first. reflexivity.
+Qed.
+
 Local Lemma H_shape t : ty_of (H t) = cell Eq 1 T (fst (transported t)) (fst terminal).
 Proof.
   unfold H, diagonal_compared_cube_hom, diagonal_compared_seeded_cube_hom, relative_comparison_hom.
@@ -68,11 +103,15 @@ Theorem diagonal_compared_cube_first_recovery_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma
     (diagonal_cube_projected_leg_comparison true W X B p a b h k m n cube)
     (eqT (eqT leg_type (leg (image m)) (leg (image n))) (leg_action native) (leg_action cube))) /\
-  exists f s first,
+  exists f s first normalized right,
     derivable Sigma (j_tm Gamma f (ty_of (H native))) /\
     derivable Sigma (j_tm Gamma s (diagonal_compared_over B p (H native) (base native) f)) /\
     derivable Sigma (j_tm Gamma first
-      (eqT (cell Eq 1 source start finish) (action native) (action cube))).
+      (eqT (cell Eq 1 source start finish) (action native) (action cube))) /\
+    derivable Sigma (j_tm Gamma normalized
+      (eqT (eqT source (normal (image m)) (normal (image n))) (normal_action native) (normal_action cube))) /\
+    derivable Sigma (j_tm Gamma right
+      (eqT (eqT right_type (right_leg (image m)) (right_leg (image n))) (right_action native) (right_action cube))).
 Proof.
   intros checked Wt Xt Bt pt at' bt ht kt mt nt ct et.
   destruct (diagonal_cube_projected_comparison_typed true W X B p a b h k m n cube Sigma Gamma
@@ -127,6 +166,24 @@ Proof.
   pose proof (diagonal_compared_first_action_reflected_typed true W X B p a b h k (image m) (image n)
     e0 r0 ie ir native cube _ Sigma Gamma checked Wt Xt Bt pt at' bt ht kt im_m im_n native_t ct
     e0t r0t iet' agreement) as first_t.
-  exists f, s. eexists. split; [exact ft|]. split; [exact st|exact first_t].
+  pose proof (relative_zero_seeded_fields_typed W X B p a Sigma Gamma b h e0 r0
+    checked Wt Xt Bt pt at' bt ht e0t r0t) as source_field.
+  assert (field_t : derivable Sigma (j_tm Gamma field (relative_zero_field_type W X B p a b d0))).
+  { unfold field. destruct (relative_zero_seeded_fields W X B p a b h e0 r0). exact (Logic.proj1 source_field). }
+  pose proof (sphere_post_equation_typed _ _ _ _ _ _ _ _ _ checked Wt Xt Dt at' bt ht diag_t) as d0_t.
+  pose proof (sphere_post_equation_typed _ _ _ _ _ _ _ _ _ checked Wt Xt Dt at' bt kt diag_t) as d1_t.
+  pose proof first_t as first_actual.
+  unfold DiagonalComparedPairFirstAction.move in first_actual.
+  cbv iota in first_actual. rewrite first_body in first_actual.
+  pose proof (relative_zero_field_action_normalization_typed W X B p a b d0 d1 field (image m) (image n)
+    native cube _ Sigma Gamma checked Wt Xt Bt pt at' bt d0_t d1_t field_t im_m im_n native_t ct first_actual)
+    as normalized_t.
+  change (derivable Sigma (j_tm Gamma native (eqT A (image m) (image n)))) in native_t.
+  change (derivable Sigma (j_tm Gamma cube (eqT A (image m) (image n)))) in ct.
+  destruct (relative_zero_normalized_field_right_recovery_typed W X B p a b d0 d1 field (image m) (image n)
+    native cube _ _ Sigma Gamma checked Wt Xt Bt pt at' bt d0_t d1_t field_t im_m im_n native_t ct leg_t normalized_t)
+    as [right right_t].
+  exists f, s. eexists. eexists. exists right.
+  split; [exact ft|]. split; [exact st|]. split; [exact first_t|]. exact (conj normalized_t right_t).
 Qed.
 End Recover.

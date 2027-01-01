@@ -1,5 +1,5 @@
 From Stdlib Require Import List Bool Lia.
-From CaTTExp.Facts Require Import ProjectedTransportSources.
+From CaTTExp.Facts Require Import ProjectedTransportSources SharedArgumentSubstitution.
 From CaTTExp.Tests Require Import OverStar Def19TensorShape Def19FillerClassifier Def19RecordedTensor Def19FillerRegistry Def19FillerContextStages Def19PlanarTargetTyping Def19DependentTargetTyping Def19SecondComparison.
 From CaTTExp.Checker Require Import Check FreeVariableTests.
 From CaTTExp.Facts Require Import FreeVariableTestsCorrect PlaceChecks PlacesSound
@@ -12,7 +12,8 @@ Local Definition terminal := Def19TensorShape.terminal_family_context.
 Local Definition d_prefix := [el Cart Before; carrier].
 Local Definition c := op (S symbol_count) opaque_filler_arguments.
 Local Definition w := recorded_first tt.
-Local Definition e_prefix := over_cell w c [] (Some 2) :: Def19FillerClassifier.fullness_e.
+Local Definition e_prefix_values := tabulate (fun _ => over_cell w c [] (Some 2) :: Def19FillerClassifier.fullness_e) 0.
+Local Definition e_prefix := Streams.hd e_prefix_values.
 Local Definition P := recorded_full_tensor_fixture w c.
 
 Local Definition placement_entry fuel later e :=
@@ -80,7 +81,8 @@ Local Transparent P.
 Local Definition pad_width := 2 * Def19FillerClassifier.d_components.
 Local Definition padded_entries := repeat (field star []) pad_width ++ d_prefix.
 Local Definition padded_base := sg_ctx padded_entries ++ terminal.
-Local Definition padded_fixture := tensor_fixture_at padded_entries.
+Local Definition padded_fixture_values := tabulate (fun _ => tensor_fixture_at padded_entries) 0.
+Local Definition padded_fixture := Streams.hd padded_fixture_values.
 Local Definition entry_types e es :=
   map (part_ty es e) (rev (seq 0 (entry_size e))).
 
@@ -107,7 +109,8 @@ Proof.
   reflexivity.
 Qed.
 
-Local Definition padded_outer_context := outer_types padded_entries.
+Local Definition padded_outer_context_values := tabulate (fun _ => outer_types padded_entries) 0.
+Local Definition padded_outer_context := Streams.hd padded_outer_context_values.
 Local Definition exact_old_context := sg_ctx e_prefix ++ terminal.
 
 Definition outer_context_template_acceptance (_ : unit) :=
@@ -143,7 +146,9 @@ Local Lemma padded_outer_context_exact :
 Proof.
   intro aligned. unfold outer_type_alignment in aligned.
   apply (leqb_eq _ eqty_eq) in aligned.
-  unfold P, recorded_full_tensor_fixture. fold e_prefix.
+  unfold P, recorded_full_tensor_fixture.
+  change (sg_ctx (entries (tensor_fixture_at e_prefix)) ++ terminal =
+    padded_outer_context ++ exact_old_context).
   rewrite outer_types_exact, aligned.
   unfold exact_old_context. now rewrite app_assoc.
 Qed.

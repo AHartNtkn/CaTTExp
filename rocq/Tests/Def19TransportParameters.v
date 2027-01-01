@@ -1,5 +1,5 @@
-(* Substitution probe for the exact source of the e comparison. *)
-From CaTTExp.Tests Require Import OverStar Def19FillerClassifier Def19TensorShape Def19RestrictedFullnessClassifier Def19FillerParameters Def19FillerRegistry.
+(* The exact source of the e comparison and its generic argument list. *)
+From CaTTExp.Tests Require Import OverStar Def19FillerClassifier Def19TensorShape Def19RestrictedFullnessClassifier Def19FillerParameters.
 From CaTTExp.Facts Require Import TransportFamilyRestriction.
 From CaTTExp.Facts Require Import UnaryArrowTransport KernelDecidable.
 
@@ -30,7 +30,3 @@ Definition concrete_e_source_arguments :=
 Definition generic_e_source_acceptance (_ : unit) :=
   let T := generic_e_source_pair tt in
   check_kernel [] (j_tm generic_e_source_context (fst_ T) (pT T)).
-
-Definition generic_e_source_substitution_acceptance (_ : unit) :=
-  let Γ := sg_ctx Def19FillerClassifier.fullness_e ++ Def19TensorShape.terminal_family_context in
-  check_kernel [] (j_sub Γ concrete_e_source_arguments generic_e_source_context).

@@ -12,7 +12,6 @@ Definition short_first_e_parts (_ : unit) :=
   Def19StageVerdicts.admitted (source_change_admission tt) &&
   Def19StageVerdicts.admitted (opaque_filler_admission tt) &&
   Def19StageVerdicts.accepted (generic_e_source_acceptance tt) &&
-  Def19StageVerdicts.accepted (generic_e_source_substitution_acceptance tt) &&
   Def19StageVerdicts.accepted (non_kappa_argument_acceptance tt) &&
   generic_target_matches_fixture tt.
 
@@ -28,11 +27,10 @@ Proof.
   intro gates. unfold short_first_e_parts in gates.
   destruct (Logic.proj1 (andb_true_iff _ _) gates) as [g1 target_match].
   destruct (Logic.proj1 (andb_true_iff _ _) g1) as [g2 suffix].
-  destruct (Logic.proj1 (andb_true_iff _ _) g2) as [g3 args].
-  destruct (Logic.proj1 (andb_true_iff _ _) g3) as [g4 source].
-  destruct (Logic.proj1 (andb_true_iff _ _) g4) as [source_admitted filler_admitted].
+  destruct (Logic.proj1 (andb_true_iff _ _) g2) as [g3 source].
+  destruct (Logic.proj1 (andb_true_iff _ _) g3) as [source_admitted filler_admitted].
   apply Def19StageVerdicts.admitted_equiv in source_admitted, filler_admitted.
-  apply Def19StageVerdicts.accepted_equiv in source, args, suffix.
+  apply Def19StageVerdicts.accepted_equiv in source, suffix.
   pose proof (check_kernel_definition_admitted [] (source_change_directed_declaration tt)
     no_definitions source_admitted) as source_registry.
   pose proof (check_kernel_definition_admitted [source_change_directed_declaration tt]
@@ -40,17 +38,19 @@ Proof.
   change (definitions_ok Σ) in registry.
   pose proof (Def19PlanarTargetTyping.fixture_check_fine_sound [] _ no_definitions source) as source_template.
   pose proof (derivable_registry_extension [] Σ _ source_template) as generic_source.
-  pose proof (Def19PlanarTargetTyping.fixture_check_fine_sound [] _ no_definitions args) as args_proof.
-  pose proof (derivable_registry_extension [] Σ _ args_proof) as source_args.
   destruct (Def19StageVerdicts.target_readback_infers target_match) as [A inferred].
-  pose proof (fixture_first_target_from_checker_parts A registry args suffix inferred target_match) as target.
   pose proof (Def19PlanarTargetTyping.fixture_infer_fine_sound _ _ _ _ registry
     (inferred : infer_kernel_result Σ Def19FillerParameters.filler_context
       (Def19FillerContextStages.generic_first_w tt) = inl A)) as generic_target.
   pose proof (Def19PlanarTargetTyping.fixture_check_fine_sound Σ
     (j_args Γ Def19FillerArguments.concrete_sub11 Def19FillerParameters.g11) registry suffix) as suffix_typed.
+  pose proof (source_substitution_from_filler_arguments Σ
+    (term_context _ _ _ _ generic_source) suffix_typed) as source_args.
   pose proof (fixture_filler_substitution_from_parts Σ
     (term_context _ _ _ _ generic_target) suffix_typed source_args) as filler_args.
+  pose proof (fixture_first_target_from_readback A
+    (target_from_concrete_substitution A registry generic_target filler_args)
+    inferred target_match) as target.
   split; [exact registry|]. split; [|exact (conj source_args filler_args)].
   pose proof (substitute_complete_term Σ registry _ _ _ _ _ source_args generic_source)
     as concrete_source.

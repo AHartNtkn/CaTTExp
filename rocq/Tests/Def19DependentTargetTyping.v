@@ -6,7 +6,8 @@ From CaTTExp.Facts Require Import TransportFamilyRestriction.
 From CaTTExp.Facts Require Import ConeSubstitution PasteSubstitution StructurePairSubstitution
   UnaryArrowTransport DisplaySignatureFields SharedPullbackSignature RenamingSound
   GenericTemplateInstantiation ReflexivityTemplate.
-From CaTTExp.Facts Require Import SourceSubstitution Substitution.
+From CaTTExp.Facts Require Import SourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
+From CaTTExp.Tests Require Import Def19TransportParameters.
 Import ListNotations.
 
 Local Definition Γ := Def19FillerArguments.fixture_context.
@@ -66,8 +67,9 @@ Proof.
   assert (outside : nth_error kernel_symbol_ids (S symbol_count) = None).
   { apply nth_error_None. unfold kernel_symbol_ids. rewrite length_seq. lia. }
   rewrite outside. replace (S symbol_count - symbol_count) with 1 by lia.
-  unfold compact_filler_registry, declared_opaque_filler, Def19FillerRegistry.compact_generic_value.
-  cbn zeta.
+  unfold compact_filler_registry, declared_opaque_filler,
+    Def19FillerRegistry.declared_opaque_filler_values, Def19FillerRegistry.compact_generic_value.
+  cbn [Streams.hd SharedArgumentSubstitution.tabulate]. cbn zeta.
   rewrite surjective_pairing with (p := compact_filler_comparison_in_context
     (Def19FillerParameters.f 13) (Def19FillerParameters.x 13)
     (var 12) (var 11) (var 10) (var 9) (var 8) (var 7) (var 6)
@@ -202,6 +204,38 @@ Proof.
     !subst_thenm, !filler_gen_raise.
   change (sub (fun j => var (1+j)) (var (fib_size+n))) with (var (1 + (fib_size+n))).
   now rewrite Nat.add_succ_r.
+Qed.
+
+Local Lemma fullness_argument_type :
+  sub_ty (at_ (tl concrete_e_source_arguments)) (Def19TransportParameters.source_type 7) =
+  wk_ty 1 (equation_at Def19FillerClassifier.d_components).
+Proof.
+  rewrite filler_equation_raise.
+  unfold Def19TransportParameters.source_type. cbn zeta.
+  lazymatch goal with
+  | |- sub_ty ?s (cell Eq 0 ?A ?l ?r) = ?rhs =>
+      change (cell Eq 0 (sub_ty s A) (sub s l) (sub s r) = rhs)
+  end.
+  rewrite subst_filler_unary_arrow, pre_unary_term_substitution, !subst_thenm.
+  reflexivity.
+Qed.
+
+Theorem source_substitution_from_filler_arguments Sigma :
+  derivable Sigma (j_ctx generic_e_source_context) ->
+  derivable Sigma (j_args Γ Def19FillerArguments.concrete_sub11 Def19FillerParameters.g11) ->
+  derivable Sigma (j_sub Γ concrete_e_source_arguments generic_e_source_context).
+Proof.
+  intros target checked.
+  pose proof (arguments_source _ _ _ _ checked) as source.
+  do 4 (apply arguments_ext_iff in checked as [checked _]).
+  assert (lookup : nth_error Γ 0 =
+    Some (equation_at Def19FillerClassifier.d_components)) by reflexivity.
+  pose proof (variable_derivable _ _ _ _ source lookup) as head.
+  apply substitution_iff. split; [exact target|].
+  change (derivable Sigma (j_args Γ (var 0 :: tl concrete_e_source_arguments)
+    (Def19TransportParameters.source_type 7 :: Def19FillerParameters.g7))).
+  apply arguments_ext_iff. split; [exact checked|].
+  now rewrite fullness_argument_type.
 Qed.
 
 Local Lemma exact_e_transport_shape :

@@ -42,11 +42,7 @@ let select what items index =
   | Some item -> item
   | None -> invalid_arg ("no such " ^ what ^ " " ^ index)
 
-let group_limit default name =
-  if name = tensor_fixture_name then setting "LIMIT" 120 else default
-
 let run_group output limit index name (expected, tests) =
-  let limit = group_limit limit name in
   let started = Unix.gettimeofday () in
   let cases = tests () in
   let test_count = List.length cases in
@@ -225,8 +221,8 @@ let main args =
       run_group stdout (limit slow) (int_of_string index) name group
   | ["one"; group; index] | ["one"; group; index; _] ->
       (match args with ["one"; _; _; depth] -> pd := nonnegative "depth" depth | _ -> ());
-      let name, (expected, tests) = select "group" (suite slow) group in
-      (match verdict (group_limit (limit slow) name) expected (select "test" (tests ()) index) with
+      let _, (expected, tests) = select "group" (suite slow) group in
+      (match verdict (limit slow) expected (select "test" (tests ()) index) with
        | Ok (passed, message) -> print_endline (message ()); passed
        | Error message -> print_endline message; false)
   | _ -> invalid_arg "usage: Tests/run.sh [slow] [group G | one G I [DEPTH]]"

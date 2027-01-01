@@ -1,4 +1,4 @@
-From CaTTExp.Tests Require Import OverStar Def19FillerArguments Def19FillerRegistry Def19TransportParameters Def19FillerTargetTyping Def19FillerContextStages Def19RecordedTensor Def19FillerParameters.
+From CaTTExp.Tests Require Import OverStar Def19FillerArguments Def19FillerRegistry Def19FillerTargetTyping Def19FillerContextStages Def19RecordedTensor Def19FillerParameters.
 From CaTTExp.Facts Require Import KernelDecidable Presupposition.
 From CaTTExp.Facts Require Import TermFormation.
 
@@ -17,26 +17,6 @@ Proof.
 Qed.
 
 Local Opaque check_kernel infer_kernel_result.
-Theorem fixture_target_from_checker_parts A :
-  definitions_ok (compact_filler_registry tt) ->
-  generic_e_source_substitution_acceptance tt = fine ->
-  non_kappa_argument_acceptance tt = fine ->
-  generic_target_inference tt = inl A ->
-  derivable (compact_filler_registry tt)
-    (j_tm Def19FillerArguments.fixture_context (recorded_first tt) (sub_ty (at_ opaque_filler_arguments) A)).
-Proof.
-  intros registry source suffix inferred.
-  pose proof (fixture_check_fine_sound [] (j_sub Def19FillerArguments.fixture_context
-    concrete_e_source_arguments generic_e_source_context) no_definitions source) as source_typed.
-  pose proof (derivable_registry_extension _ (compact_filler_registry tt) _ source_typed) as source_registered.
-  pose proof (fixture_check_fine_sound _ (j_args Def19FillerArguments.fixture_context
-    Def19FillerArguments.concrete_sub11 Def19FillerParameters.g11) registry suffix) as suffix_typed.
-  pose proof (fixture_infer_fine_sound _ filler_context (Def19FillerContextStages.generic_first_w tt) A registry inferred) as generic.
-  apply target_from_concrete_substitution; [exact registry|exact generic|].
-  apply fixture_filler_substitution_from_parts; [|exact suffix_typed|exact source_registered].
-  exact (term_context _ _ _ _ generic).
-Qed.
-
 From CaTTExp.Facts Require Import PreparedOverCellTypes SharedTermSubstitution.
 From CaTTExp.Tests Require Import Def19FillerClassifier.
 From CaTTExp.Facts Require Import SharedPullbackSignature SharedArgumentSubstitution Equality.
@@ -68,20 +48,20 @@ Proof.
   unfold first_stage_type, first_stage_base, eqT, eq_. reflexivity.
 Qed.
 
-Theorem fixture_first_target_from_checker_parts A :
-  definitions_ok (compact_filler_registry tt) ->
-  generic_e_source_substitution_acceptance tt = fine ->
-  non_kappa_argument_acceptance tt = fine ->
+Theorem fixture_first_target_from_readback A :
+  derivable (compact_filler_registry tt)
+    (j_tm Def19FillerArguments.fixture_context (recorded_first tt)
+      (sub_ty (at_ opaque_filler_arguments) A)) ->
   generic_target_inference tt = inl A ->
   generic_target_matches_fixture tt = true ->
   derivable (compact_filler_registry tt) (prepared_e_type_premise tt 1 2).
 Proof.
-  intros registry source suffix inferred matches.
+  intros typed inferred matches.
   unfold generic_target_matches_fixture in matches.
   rewrite inferred, first_target_subject_exact in matches.
   apply eqty_eq in matches. rewrite shared_sub_ty_eq in matches.
   rewrite first_target_subject_exact.
   exact (eq_ind _ (fun T => derivable (compact_filler_registry tt)
     (j_tm Def19FillerArguments.fixture_context (recorded_first tt) T))
-    (fixture_target_from_checker_parts A registry source suffix inferred) _ matches).
+    typed _ matches).
 Qed.

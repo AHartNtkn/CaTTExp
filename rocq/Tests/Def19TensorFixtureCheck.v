@@ -73,7 +73,9 @@ Local Lemma fixture_signature_context_last :
   exists initial, sg_ctx (entries P) = initial ++ [star].
 Proof.
   unfold P, Def19TensorClosure.P, recorded_full_tensor_fixture.
-  fold Def19TensorClosure.e_prefix. rewrite Def19TensorClosure.outer_types_exact.
+  change (exists initial, sg_ctx (entries (tensor_fixture_at Def19TensorClosure.e_prefix)) =
+    initial ++ [star]).
+  rewrite Def19TensorClosure.outer_types_exact.
   exists (Def19TensorClosure.outer_types Def19TensorClosure.e_prefix ++ firstn 14 (sg_ctx Def19TensorClosure.e_prefix)).
   assert (old : sg_ctx Def19TensorClosure.e_prefix = firstn 14 (sg_ctx Def19TensorClosure.e_prefix) ++ [star]).
   { reflexivity. }

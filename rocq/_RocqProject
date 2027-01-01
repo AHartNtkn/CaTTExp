@@ -995,6 +995,8 @@ Derived/FamilyChiTriangleGenerator.v
 Derived/ChiCommaEndomorphism.v
 Derived/ChiCommaMorphismEndpoints.v
 Derived/ChiCommaReturn.v
+Derived/ChiCommaProjectionReadout.v
+Derived/ChiCommaProjectionPoint.v
 Derived/FamilyChiFirstTriangle.v
 Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v

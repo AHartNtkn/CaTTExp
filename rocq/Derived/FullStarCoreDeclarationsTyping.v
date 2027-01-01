@@ -90,16 +90,11 @@ Proof.
     change (record chosen (field E [])) with (field E [shortest chosen W]) in p_shift |- *.
     rewrite (projected_field_context_after_over chosen E [shortest chosen W] ordinary p' C' p_shift).
     reflexivity. }
-  assert (next_el : el_of next (2 + (4+i)) = Some (wk_fam 2 F')).
-  { pose proof (el_of_shifted_present (over ordinary :: field_e :: prefix) es i (Fam v s G) lookup) as shifted.
-    cbn [total entry_size] in shifted. rewrite width_entries in shifted.
-    unfold next. rewrite layout.
-    change (wk_fam 2 F') with (wk_fam 2 (wk_fam 4 (Fam v s G))).
-    rewrite RelativePlacementFrame.wk_fam_add. exact shifted. }
+  assert (chosen_el : el_of chosen (4+i) = Some F').
+  { pose proof (el_of_shifted_present prefix es i (Fam v s G) lookup) as shifted.
+    rewrite width_entries in shifted. unfold F'. now rewrite layout. }
   assert (transported : cell_transport next = transport 2 (wk_fam 2 F') (view (wk_ty 2 E)) (var 1)).
-  { unfold cell_transport. change (declared next) with (wk_ty 2 E,[shortest chosen W],1).
-    cbv zeta. unfold target_fam. change (target_of (wk_ty 2 E)) with (2+(4+i)).
-    now rewrite next_el. }
+  { exact (core_and_el_cell_transport chosen E ordinary F' (4+i) 2 eq_refl eq_refl chosen_el). }
   cbv zeta in deltas, el_typing.
   fold X X' C' p' F' H Q M W a b h r d ha hb u E in deltas, el_typing.
   unfold full_star_core_chosen_filler.

@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping EqualityTelescopeFormation FibrationUnaryWhiskering
-  FullStarCoreProduct FullStarCoreProductTyping FullStarCoreBoundaries FullStarClassifierFormation FullStarChosenArrowFormation LastCommaCovariance Presupposition ProductProjectionTyping
+  FullStarCoreChosenArrowPlacement FullStarCoreProduct FullStarCoreProductTyping FullStarCoreBoundaries FullStarClassifierFormation FullStarChosenArrowFormation LastCommaCovariance Presupposition ProductProjectionTyping
   RelativeElAtCut RelativePlaceLookup RenamingSound ResidualFormation SourceMap SourceSubstitution TypedRenaming.
 Import ListNotations.
 
@@ -202,12 +202,8 @@ Proof.
   change (derivable Σ (j_ctx (eq_snd_over T V :: eq_fst T V :: (sg_ctx prefix ++ Γ)))).
   rewrite prefix_shape.
   assert (transported : T = transport 1 (Fam v s G') (view (wk_ty 2 A)) (var 1)).
-  { unfold T, cell_transport.
-    change (declared prefix) with (wk_ty 2 A,[shortest es (H 0)],1).
-    cbv zeta. unfold target_fam. change (target_of (wk_ty 2 A)) with (2+i).
-    exact (f_equal (fun o => transport 1
-      (match o with Some F => F | None => no_fam end) (view (wk_ty 2 A)) (var 1))
-      (el_of_shifted_present [od;d] es i F lookup)). }
+  { exact (core_and_el_cell_transport es A (full_star_core_arrow_over C X p s H) F i 1
+      eq_refl eq_refl lookup). }
   unfold V. rewrite transported.
   clearbody P.
   destruct v; cbv beta iota zeta in value_type |- *;

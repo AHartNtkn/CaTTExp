@@ -1,7 +1,7 @@
 (* Read the four slots introduced by the sliced chosen arrow (Def 19, §8). *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar Judgments.
-From CaTTExp.Facts Require Import FibrationUnaryWhiskering FullStarCoreBoundaries FullStarCoreChosenArrowTyping FullStarCoreFillerGenerators FullStarCoreProduct
+From CaTTExp.Facts Require Import FibrationUnaryWhiskering FullStarCoreBoundaries FullStarCoreChosenArrowTyping FullStarCoreFillerGenerators FullStarCoreChosenArrowPlacement FullStarCoreProduct
   RelativeElAtCut RenamingSyntax SignatureOverCellPartsSubstitution SourceSubstitution PasteSubstitution StructurePairComparisonActions TypedRenaming.
 Import ListNotations.
 
@@ -42,12 +42,8 @@ Proof.
   { exact (projected_field_context_after_over es A [shortest es (H 0)]
       (full_star_core_arrow_over C X p s H) p C p_shift). }
   assert (transported : cell_transport prefix = T).
-  { unfold T, cell_transport.
-    change (declared prefix) with (wk_ty 2 A,[shortest es (H 0)],1).
-    cbv zeta. unfold target_fam. change (target_of (wk_ty 2 A)) with (2+i).
-    exact (f_equal (fun o => transport 1
-      (match o with Some F => F | None => no_fam end) (view (wk_ty 2 A)) (var 1))
-      (el_of_shifted_present [o;d] es i F lookup)). }
+  { exact (core_and_el_cell_transport es A (full_star_core_arrow_over C X p s H) F i 1
+      eq_refl eq_refl lookup). }
   unfold full_star_core_chosen_arrow in selected. rewrite projection, lookup in selected.
   change ((let '(w,c) := full_star_core_classifier_value H X F in
     Some (over_cell (wk 2 w) (wk 2 c) []

@@ -4,56 +4,6 @@ From CaTTExp.Kernel Require Import FullStar.
 From CaTTExp.Facts Require Import CarrierProjectionStep ElFamilyVariableTyping FullStarCoreBoundaries FullStarCoreChosenArrowPlacement FullStarCoreChosenArrowTyping FullStarCoreChosenArrowVariables FullStarCoreDeclarations FullStarCoreFillerComparison FullStarCoreFillerPlacement FullStarCoreProduct FullStarFillerComparison RelativePlaceLookup FullStarSourceRecords RelativeElAtCut SourceMap.
 Import ListNotations.
 
-Local Lemma core_and_el_cell_placed es hid Z X F W p q A o w c k v s G :
-  all_entries FirstOnly [] hid (Some Z) es -> closed es -> sliced hid Z [] es ->
-  carrier_at es X ->
-  proj_of es X = Some (p,core_at es Z) -> el_of es X = Some F ->
-  cov es hid (Some Z) W -> lies_over hid Z es W q -> lies_over hid Z es (var X) p ->
-  base_type A = ([W],var X) -> inputs (view A) = [W] ->
-  of_maps A -> star_type A -> target_of A = X ->
-  over_ctx 1 o -> right_base A (core_at es Z) p q o ->
-  let field_entry := record es (field A []) in
-  let prefix := over o :: field_entry :: es in
-  (exists B l r, fst (fst (declared prefix)) = cell k (gap_at s) B l r /\
-    target_of B = 2+X /\ (match k, B with Eq, maps _ _ => False | _, _ => True end)) ->
-  el_of prefix (2+X) = Some (Fam v s G) ->
-  (exists S_, inputs (view (pT (cell_transport prefix))) = [S_]) ->
-  let annotation := over_cell (wk 2 w) (wk 2 c) []
-    (hd None (map (shortest prefix) (inputs (view (pT (cell_transport prefix)))))) in
-  all_entries FirstOnly [] hid (Some Z) (annotation :: prefix) /\
-  sliced hid Z [] (annotation :: prefix) /\ closed (annotation :: prefix).
-Proof.
-  intros placed closed_es sliced_es bound projection lookup covariance source target base input maps form endpoint
-    scope right field_entry prefix
-    (B & l & r & declared_type & target_type & comparison) family [S_ transported] annotation.
-  assert (d_place : entry_ok FirstOnly [] hid (Some Z) es field_entry).
-  { apply (full_star_based_field_placed FirstOnly es A W X); try assumption; discriminate. }
-  assert (o_place : entry_ok FirstOnly [] hid (Some Z) (field_entry :: es) (over o)).
-  { unfold field_entry. cbn [record]. rewrite input.
-    apply ok_over; [discriminate| |exact scope]. rewrite endpoint, projection. discriminate. }
-  split.
-  - apply more_entries; [apply more_entries; [now apply more_entries|exact o_place]|].
-    unfold annotation. rewrite transported.
-    eapply ok_over_cell with (k := k) (g := gap_at s) (A := B) (t := l) (u := r)
-      (v := v) (s := s) (G := G).
-    + discriminate.
-    + change (Forall (over_ctx 2) [wk 2 w;wk 2 c]).
-      constructor; [now exists w|]. constructor; [now exists c|constructor].
-    + exact I.
-    + exact declared_type.
-    + now rewrite target_type.
-    + reflexivity.
-    + destruct k, B; try contradiction; reflexivity.
-    + rewrite transported. constructor; [apply shortest_records_source|constructor].
-  - split; [|exact I].
-    apply sliced_star; [exact I|].
-    unfold prefix, field_entry. cbn [record]. rewrite input.
-    apply sliced_first with (Xs := [W]) (i := X) (q := q) (q' := p); try assumption.
-    + rewrite app_nil_r. now apply over_one.
-    + now rewrite app_nil_r.
-    + now rewrite app_nil_r.
-Qed.
-
 Local Lemma core_filler_source_data hid Z es i p v s G :
   sliced hid Z [] es -> carrier_at es i ->
   proj_of es i = Some (p,core_at es Z) -> el_of es i = Some (Fam v s G) ->
@@ -139,19 +89,7 @@ Proof.
     | |- context [cell_transport (?o :: record ?previous (field ?A []) :: ?previous)] =>
       lazymatch type of el_shift with
       | el_of previous ?j = Some ?F =>
-        let e := constr:(record previous (field A [])) in
-        let next := constr:(o :: e :: previous) in
-        assert (action : cell_transport next =
-          transport 2 (wk_fam 2 F) (view (wk_ty 2 A)) (var 1)) by
-          (change (transport 2 (target_fam next (wk_ty 2 A)) (view (wk_ty 2 A)) (var 1) =
-                    transport 2 (wk_fam 2 F) (view (wk_ty 2 A)) (var 1));
-           unfold target_fam;
-           change (target_of (wk_ty 2 A)) with (2+j);
-           let shifted := fresh "shifted" in
-           pose proof (el_of_shifted_present [o;e] previous j F el_shift) as shifted;
-           change (el_of next (2+j) = Some (wk_fam 2 F)) in shifted;
-           rewrite shifted; reflexivity);
-        rewrite action; eexists; reflexivity
+        rewrite (core_and_el_cell_transport previous A _ F j 2 eq_refl eq_refl el_shift); eexists; reflexivity
       end
     end.
 Qed.

@@ -1264,6 +1264,7 @@ Derived/ChiIdentityCancellation.v
 Facts/TransportSourcePullback.v
 Facts/TransportDirectedCoherences.v
 Facts/TransportFamilyRestriction.v
+Facts/FullStarFillers.v
 Facts/PullbackPairProjection.v
 Facts/TransportSourceSquare.v
 Facts/TransportCommaSourceChange.v
@@ -1280,6 +1281,7 @@ Facts/SharedTermSubstitution.v
 Facts/PreparedOverCellTypes.v
 Facts/Def19FamilyBoundaryActions.v
 Facts/FullStarArrowValue.v
+Facts/FullStarClassifierTyping.v
 Facts/Def19FamilyBoundaryShape.v
 Facts/PreparedArgumentSelection.v
 Facts/ProjectedTransportSources.v

@@ -156,9 +156,13 @@ Proof.
     post_chi_coordinate, ChiRightCoordinatePostcomposition.reassociate, cylinder_endpoint_chain, chain_three_maps,
     PullbackEndpointProjectionPasting.post_path.
   cbv beta iota zeta.
-  repeat first [rewrite subst_glue | rewrite subst_mH | rewrite subst_thenm | rewrite subst_wh | rewrite subst_assoc3
-    | rewrite reverse_map_equality_substitution | rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | progress cbn [sub_args map]].
+  repeat progress (rewrite ?subst_glue,
+    ?subst_mH,
+    ?subst_thenm,
+    ?subst_wh,
+    ?subst_assoc3,
+    ?reverse_map_equality_substitution,
+    ?PullbackConeBaseNaturality.unary_post_path_substitution; cbn [sub_args map]).
   reflexivity.
 Qed.
 
@@ -169,9 +173,13 @@ Proof.
   unfold posted_coordinate_return, chi_right_forward_coordinate_return, prestart, first, second, third, lifted, fold_h, raw_right,
     PullbackEndpointProjectionPasting.post_path.
   cbv beta iota zeta.
-  repeat first [rewrite subst_glue | rewrite subst_mH | rewrite subst_thenm | rewrite subst_wh | rewrite subst_assoc3
-    | rewrite reverse_map_equality_substitution | rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | progress cbn [sub_args map]].
+  repeat progress (rewrite ?subst_glue,
+    ?subst_mH,
+    ?subst_thenm,
+    ?subst_wh,
+    ?subst_assoc3,
+    ?reverse_map_equality_substitution,
+    ?PullbackConeBaseNaturality.unary_post_path_substitution; cbn [sub_args map]).
   reflexivity.
 Qed.
 
@@ -185,9 +193,13 @@ Proof.
     ChiProjectedPullbackReturn.compare_left_at, ChiProjectedPullbackReturn.right_coordinate, chain_three_maps, three,
     PullbackEndpointProjectionPasting.post_path.
   cbv beta iota zeta.
-  repeat first [rewrite subst_glue | rewrite subst_mH | rewrite subst_thenm | rewrite subst_wh | rewrite subst_assoc3
-    | rewrite reverse_map_equality_substitution | rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | progress cbn [sub_args map]].
+  repeat progress (rewrite ?subst_glue,
+    ?subst_mH,
+    ?subst_thenm,
+    ?subst_wh,
+    ?subst_assoc3,
+    ?reverse_map_equality_substitution,
+    ?PullbackConeBaseNaturality.unary_post_path_substitution; cbn [sub_args map]).
   reflexivity.
 Qed.
 

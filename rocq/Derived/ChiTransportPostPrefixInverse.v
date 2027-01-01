@@ -27,21 +27,19 @@ Proof.
     ChiRestrictionEquation.new_base, ChiRestrictionEquation.moved_arrow, ChiRestrictionEquation.moved_base,
     ChiRestrictionEquation.l', ChiRestrictionEquation.r', ChiRestrictionEquation.image_path,
     post_lift_arrow_equation.
-  repeat first [progress rewrite subst_gencoh
-    | progress rewrite ChiRightReturnFields.inverse_readout_substitution
-    | progress rewrite moved_arrow_post_substitution
-    | progress rewrite UnaryWhiskeringEquations.post_lift_cell_substitution
-    | progress rewrite move_arrow_substitution
-    | progress cbn [sub_args map]].
+  repeat progress (rewrite ?subst_gencoh,
+    ?ChiRightReturnFields.inverse_readout_substitution,
+    ?moved_arrow_post_substitution,
+    ?UnaryWhiskeringEquations.post_lift_cell_substitution,
+    ?move_arrow_substitution; cbn [sub_args map]).
   unfold ChiPostReturnLoops.back, cylinder_endpoint_chain, PullbackEndpointProjectionPasting.post_path, ChiRestrictionEquation.on.
   unfold ChiRestrictionEquation.old_base, ChiRestrictionEquation.post_arrow.
   rewrite !UnaryWhiskeringEquations.post_lift_cell_substitution.
-  repeat first [progress rewrite PullbackConeBaseNaturality.unary_post_path_substitution
-    | progress rewrite subst_glue
-    | progress rewrite subst_mH
-    | progress rewrite reverse_map_equality_substitution
-    | progress rewrite subst_thenm
-    | progress cbn [sub_args map]].
+  repeat progress (rewrite ?PullbackConeBaseNaturality.unary_post_path_substitution,
+    ?subst_glue,
+    ?subst_mH,
+    ?reverse_map_equality_substitution,
+    ?subst_thenm; cbn [sub_args map]).
   reflexivity.
 Qed.
 

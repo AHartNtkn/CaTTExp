@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping FullStarClassifierFormation FullStarClassifierTyping FullStarFillers
-  LastCommaCovariance Presupposition ProductProjectionTyping RenamingSound ResidualFormation ResultTypeFormation SourceSubstitution TermFormation.
+  LastCommaCovariance Presupposition ProductProjectionTyping RenamingSound RelativePlacementTransport ResidualFormation ResultTypeFormation SourceSubstitution TermFormation.
 From CaTTExp.Facts Require Import TypedRenaming.
 Import ListNotations.
 
@@ -64,18 +64,28 @@ Proof.
   exact (conj three (conj W_type (conj h_type r_type))).
 Qed.
 
-Lemma full_star_filler_prefix_placed X v s G :
-  all_entries LastOnly [] [] None (full_star_filler_prefix X v s G).
+Lemma full_star_filler_prefix_relative vis X v s G :
+  cov vis [] None X -> cov vis [] None (gen (full_star_arrows X (Fam v s G)) 0) ->
+  all_entries LastOnly vis [] None (full_star_filler_prefix X v s G).
 Proof.
+  intros X_place H_place.
   set (Z := gen (full_star_arrows X (Fam v s G)) 0).
-  change (all_entries LastOnly [] [] None
+  change (all_entries LastOnly vis [] None
     [nth 0 (full_star_filler_prefix X v s G) carrier;canonical_first Z;carrier]).
   apply more_entries.
   - apply more_entries; [repeat constructor|].
-    apply (LastCommaCovariance.field_over_last_carrier [] None [] _ Z).
+    apply (LastCommaCovariance.field_over_last_carrier vis None [] _ Z).
     all: try solve [constructor|exact I|reflexivity].
-    apply cov_fixed, fixed_over. now exists Z.
-  - apply (LastCommaCovariance.field_over_last_carrier [] None [canonical_first Z] _ X).
+    exact (covariance_after_prefix [carrier] vis Z H_place).
+  - apply (LastCommaCovariance.field_over_last_carrier vis None [canonical_first Z] _ X).
     all: try solve [repeat constructor|exact I|reflexivity].
-    apply cov_fixed, fixed_over. now exists X.
+    exact (covariance_after_prefix [canonical_first Z;carrier] vis X X_place).
+Qed.
+
+Lemma full_star_filler_prefix_placed X v s G :
+  all_entries LastOnly [] [] None (full_star_filler_prefix X v s G).
+Proof.
+  apply full_star_filler_prefix_relative;
+    apply cov_fixed, fixed_over;
+    eexists; apply wk_zero.
 Qed.

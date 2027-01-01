@@ -6,10 +6,9 @@ From CaTTExp.Facts Require Import ContractionReflexivityTyping DependentPairPath
  FullStarFillerComparison FullStarTransportValueTyping MovedFamilyComposition ProductProjectionTyping
  PullbackFormation PullbackPairProjection RestrictedFamilyPairTyping ResultTypeFormation TransportFamilyRestriction
  TransportFamilyValueTyping.
-From CaTTExp.Derived Require Import FullStarTransportPair.
 Import ListNotations.
 
-Theorem full_star_filler_comparison_typed Σ Γ v s G X H W h a b d r g square δ δc κ κc :
+Theorem full_star_filler_comparison_from_transport_typed Σ Γ v s G X H W h a b d r g square δ δc κ κc actual :
   definitions_ok Σ -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
   derivable Σ (j_tm Γ X star) -> derivable Σ (j_tm Γ H star) -> derivable Σ (j_tm Γ W star) ->
   derivable Σ (j_tm Γ h (mapT W H)) -> derivable Σ (j_tm Γ a (mapT H X)) ->
@@ -36,12 +35,16 @@ Theorem full_star_filler_comparison_typed Σ Γ v s G X H W h a b d r g square �
   derivable Σ (j_tm Γ κ (eqm N U L R)) ->
   derivable Σ (j_tm Γ κc (eqT (KC[^ [R]]) (moved K KC L LC R κ) RC)) ->
   let first := comma_pair F W X To hb ha (prefix_oriented v s W H X h b a d) in
-  let comparison := full_star_filler_comparison v s G X H W h a b d r g square δ δc κ κc in
+  let previous_restricted := restricted_family_map F W H X h a b previous in
+  derivable Σ (j_tm Γ (fst actual) (eq_fst first previous_restricted)) ->
+  derivable Σ (j_tm Γ (snd actual) (eq_snd first previous_restricted (fst actual))) ->
+  let comparison := full_star_filler_comparison_from_transport F X H W h a b previous first supplied
+    actual g square δ δc κ κc in
   derivable Σ (j_tm Γ (fst comparison) (eq_fst first supplied)) /\
   derivable Σ (j_tm Γ (snd comparison) (eq_snd first supplied (fst comparison))).
 Proof.
   intros checked family X_type H_type W_type h_type a_type b_type ha hb d_type r_type F E p P M A B previous
-    g_type square_type δ_type δc_type Q N T U chosen restricted supplied L R LC RC K KC κ_type κc_type first comparison.
+    g_type square_type δ_type δc_type Q N T U chosen restricted supplied L R LC RC K KC κ_type κc_type first previous_restricted actual_map actual_eq comparison.
   pose proof (fibration_part_typed Σ Γ X v s G 0 family ltac:(repeat constructor)) as E_type.
   pose proof (fibration_part_typed Σ Γ X v s G 1 family ltac:(repeat constructor)) as p_type.
   pose proof (thenm_typed _ _ _ _ _ _ _ W_type H_type X_type h_type a_type) as ha_type.
@@ -60,8 +63,6 @@ Proof.
   pose proof square_type as square_eq. unfold B in square_eq. rewrite family_condition_instance in square_eq.
   destruct (restricted_family_map_typed Σ Γ F W H X h a b chosen checked E_type X_type H_type W_type p_type
     h_type a_type b_type g_type square_eq) as [g1_map g1_eq].
-  destruct (full_star_transport_source_pair_typed Σ Γ v s G H W X a b d h checked family H_type W_type X_type a_type
-    b_type d_type h_type) as [actual_map actual_eq].
   assert (previous_at : derivable Σ (j_tm Γ (snd_ previous) (B[^ [fst_ previous]])))
     by (unfold B; now rewrite family_condition_instance).
   destruct (restricted_family_pair_path_typed Σ Γ W H E X p a b h (fst_ previous) g (snd_ previous)

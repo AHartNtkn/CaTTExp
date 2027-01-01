@@ -38,10 +38,8 @@ Proof.
     apply arguments_ext_iff in typed as [typed y_type];
     apply arguments_ext_iff in typed as [typed x'_type];
     apply arguments_ext_iff in typed as [_ x_type];
-    repeat split;
-    try solve [lazymatch goal with |- ?G =>
-      first [exact (x_type <: G) | exact (x'_type <: G) | exact (y_type <: G) | exact (y'_type <: G)
-        | exact (left <: G) | exact (middle <: G) | exact (right <: G)] end].
+    (repeat split; [exact x_type | exact x'_type | exact y_type | exact y'_type
+      | exact left | exact middle | exact right]).
 Qed.
 
 Theorem normalized_rebase_inputs Sigma Gamma variance side W X a b x x' y y' l e r :

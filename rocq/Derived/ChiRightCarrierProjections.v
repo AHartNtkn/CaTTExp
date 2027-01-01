@@ -21,7 +21,6 @@ From CaTTExp.Facts Require TermFormation.
 From CaTTExp.Derived Require ChiRightCoordinate.
 From CaTTExp.Derived Require ChiRightConeTyping.
 From CaTTExp.Derived Require EqualityMapCongruence.
-From CaTTExp.Derived Require LastLiftTopBody.
 From CaTTExp.Derived Require LastLiftTopChange.
 From CaTTExp.Derived Require RelativeMapPathEquations.
 From CaTTExp.Facts Require CompleteSubstitution.
@@ -143,7 +142,7 @@ Module ChiRightTopCoordinateProjection.
 Import List.
 Import Judgments.
 Import ConeSubstitution ContractionReflexivityTyping FibrationSubstitution JudgmentPresentations LiftCarrierFormation PasteSubstitution Presupposition RenamingSound ResultTypeFormation SourceSubstitution TermFormation.
-Import ChiConeStructures ChiRightCoordinate ChiRightConeTopChange ChiRightConeTyping EqualityMapCongruence LastLiftTopBody LastLiftTopChange RelativeMapPathEquations.
+Import ChiConeStructures ChiRightCoordinate ChiRightConeTopChange ChiRightConeTyping EqualityMapCongruence LastLiftTopChange RelativeMapPathEquations.
 Import ListNotations.
 Local Abbreviation v := var.
 

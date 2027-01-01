@@ -218,14 +218,20 @@ Qed.
 
 Local Lemma regrouped_template_typed : derivable [] (j_tm frame regrouped_template regrouped_type).
 Proof.
-  assert (frame_typed : derivable [] (j_ctx frame)) by (exact (term_context _ _ _ _ return_template_typed)).
-  apply (run_at_sound [] 84 90 _ _ frame_typed). vm_compute. reflexivity.
+  pose proof (term_context _ _ _ _ return_template_typed) as frame_typed.
+  unfold regrouped_type, regrouped_template, coordinate_regrouped_return.
+  eapply PullbackConeComparison.square_chain_typed.
+  9: exact return_template_typed.
+  all: apply (run_at_sound [] 84 90 _ _ frame_typed); vm_compute; reflexivity.
 Qed.
 
 Local Lemma operational_template_typed : derivable [] (j_tm frame operational_template operational_type).
 Proof.
-  assert (frame_typed : derivable [] (j_ctx frame)) by (exact (term_context _ _ _ _ return_template_typed)).
-  apply (run_at_sound [] 84 90 _ _ frame_typed). vm_compute. reflexivity.
+  pose proof (term_context _ _ _ _ return_template_typed) as frame_typed.
+  unfold operational_type, operational_template, coordinate_operational_return.
+  eapply PullbackConeComparison.square_chain_typed.
+  9: exact regrouped_template_typed.
+  all: apply (run_at_sound [] 84 90 _ _ frame_typed); vm_compute; reflexivity.
 Qed.
 
 Definition chi_triangle_coordinate_return W P U X i b e f k j beta_forward beta_reverse beta_final :=
@@ -241,8 +247,9 @@ Proof.
   cbv zeta.
   rewrite subst_eqq, subst_reflT, subst_glue, subst_mH.
   cbn [sub_args map].
-  rewrite reverse_map_equality_substitution, coordinate_pasting_substitution,
-    !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
+  with_strategy opaque [thenm glue postc assoc3 wh]
+    rewrite reverse_map_equality_substitution, coordinate_pasting_substitution,
+      !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
   reflexivity.
 Qed.
 
@@ -261,8 +268,9 @@ Proof.
   cbn [sub_args map].
   rewrite subst_glue, subst_mH.
   cbn [sub_args map].
-  rewrite reverse_map_equality_substitution, coordinate_pasting_substitution,
-    !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
+  with_strategy opaque [thenm glue postc assoc3 wh]
+    rewrite reverse_map_equality_substitution, coordinate_pasting_substitution,
+      !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_thenm.
   reflexivity.
 Qed.
 
@@ -281,8 +289,9 @@ Proof.
   cbn [sub_args map].
   rewrite !subst_glue, !subst_mH.
   cbn [sub_args map].
-  rewrite !reverse_map_equality_substitution, coordinate_pasting_substitution,
-    !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_reflT, !subst_thenm.
+  with_strategy opaque [thenm glue postc assoc3 wh]
+    rewrite !reverse_map_equality_substitution, coordinate_pasting_substitution,
+      !subst_assoc3, !subst_wh, posted_equation_substitution, !subst_reflT, !subst_thenm.
   reflexivity.
 Qed.
 

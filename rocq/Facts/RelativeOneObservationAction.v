@@ -131,6 +131,36 @@ Proof.
     checked output_type out_gap mt m't (base_typed z zt) cap ct).
 Qed.
 
+Theorem relative_one_observation_action_identity_inhabited l r lc rc lb rb :
+  derivable Sigma (j_tm Gamma l (leg_type true)) ->
+  derivable Sigma (j_tm Gamma r (leg_type false)) ->
+  derivable Sigma (j_tm Gamma lc (eqT (leg_type true) l l)) ->
+  derivable Sigma (j_tm Gamma rc (eqT (leg_type false) r r)) ->
+  derivable Sigma (j_tm Gamma lb (eqT (eqT (H (P (leg true z)) (P (leg true z0))) (post true l) (post true l))
+    (post_cap true l l lc) (reflT (H (P (leg true z)) (P (leg true z0))) (post true l)))) ->
+  derivable Sigma (j_tm Gamma rb (eqT (eqT (H (P (leg false z)) (P (leg false z0))) (post false r) (post false r))
+    (post_cap false r r rc) (reflT (H (P (leg false z)) (P (leg false z0))) (post false r)))) ->
+  exists beta, derivable Sigma (j_tm Gamma beta
+    (eqT (eqT output (move l r) (move l r))
+      (relative_one_observation_action l l r r lc rc)
+      (refl (inverse_hom 1 output) (move l r)))).
+Proof.
+  intros lt rt lct rct lbt rbt.
+  pose proof (projected_typed true z zt) as x1t.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked x1t)) as Kt.
+  assert (gap : derivable Sigma (j_side (s_gap Eq 1 (eqm W B A Z))))
+    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
+  unfold relative_one_observation_action.
+  rewrite equality_endpoint_transport_comparison_expansion.
+  exact (endpoint_transport_pair_identity_inhabited 1 (eqm W B A Z)
+    (P (leg true z0)) (P (leg false z0)) (P (leg true z)) (P (leg false z)) (base z0)
+    (post true l) (post false r) (post_cap true l l lc) (post_cap false r r rc)
+    _ _ Sigma Gamma checked Kt gap
+    (projected_typed true z0 z0t) (projected_typed false z0 z0t) x1t (projected_typed false z zt)
+    (base_typed z0 z0t) (posted_typed true l lt) (posted_typed false r rt)
+    (cap_typed true l l lc lt lt lct)
+    (cap_typed false r r rc rt rt rct) lbt rbt).
+Qed.
 Theorem relative_one_observation_action_reflexivity_inhabited l r :
   derivable Sigma (j_tm Gamma l (leg_type true)) ->
   derivable Sigma (j_tm Gamma r (leg_type false)) ->
@@ -140,10 +170,6 @@ Theorem relative_one_observation_action_reflexivity_inhabited l r :
       (refl (inverse_hom 1 output) (move l r)))).
 Proof.
   intros lt rt.
-  pose proof (projected_typed true z zt) as x1t.
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked x1t)) as Kt.
-  assert (gap : derivable Sigma (j_side (s_gap Eq 1 (eqm W B A Z))))
-    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
   assert (leg_refl : forall which h, derivable Sigma (j_tm Gamma h (leg_type which)) ->
     derivable Sigma (j_tm Gamma (identity which h) (eqT (leg_type which) h h))).
   { intros which h ht. unfold identity,leg_type.
@@ -154,32 +180,26 @@ Proof.
     Wt Xt Bt pt at' bt (leg_typed true z zt) (leg_typed true z0 z0t) lt) as lbt.
   pose proof (post_cube_reflexivity_typed Sigma Gamma W X B p a b (leg false z) (leg false z0) r
     Wt Xt Bt pt at' bt (leg_typed false z zt) (leg_typed false z0 z0t) rt) as rbt.
-  unfold relative_one_observation_action.
-  rewrite equality_endpoint_transport_comparison_expansion.
-  exact (endpoint_transport_pair_identity_inhabited 1 (eqm W B A Z)
-    (P (leg true z0)) (P (leg false z0)) (P (leg true z)) (P (leg false z)) (base z0)
-    (post true l) (post false r) (post_cap true l l (identity true l)) (post_cap false r r (identity false r))
-    _ _ Sigma Gamma checked Kt gap
-    (projected_typed true z0 z0t) (projected_typed false z0 z0t) x1t (projected_typed false z zt)
-    (base_typed z0 z0t) (posted_typed true l lt) (posted_typed false r rt)
-    (cap_typed true l l (identity true l) lt lt (leg_refl true l lt))
-    (cap_typed false r r (identity false r) rt rt (leg_refl false r rt)) lbt rbt).
+  exact (relative_one_observation_action_identity_inhabited l r (identity true l) (identity false r) _ _
+    lt rt (leg_refl true l lt) (leg_refl false r rt) lbt rbt).
 Qed.
-Theorem relative_one_observation_transport_reflexivity_inhabited l r c :
+Theorem relative_one_observation_transport_identity_inhabited l r lc rc c beta :
   derivable Sigma (j_tm Gamma l (leg_type true)) ->
   derivable Sigma (j_tm Gamma r (leg_type false)) ->
   derivable Sigma (j_tm Gamma c (relative_one_observation_cube_type W X B p a b z0 z l r)) ->
+  derivable Sigma (j_tm Gamma beta (eqT (eqT output (move l r) (move l r))
+    (relative_one_observation_action l l r r lc rc)
+    (refl (inverse_hom 1 output) (move l r)))) ->
   exists result, derivable Sigma (j_tm Gamma result (eqT (relative_one_observation_cube_type W X B p a b z0 z l r)
-    (relative_one_observation_transport l l r r (identity true l) (identity false r) c) c)).
+    (relative_one_observation_transport l l r r lc rc c) c)).
 Proof.
-  intros lt rt ct.
-  destruct (relative_one_observation_action_reflexivity_inhabited l r lt rt) as [beta beta_type].
+  intros lt rt ct beta_type.
   pose proof (relative_one_observation_move_typed W X B p a b z0 Sigma Gamma z l r checked Wt Xt Bt pt at' bt z0t zt lt rt) as mt.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked mt)) as output_type.
   assert (gap : derivable Sigma (j_side (s_gap Eq 1 output)))
     by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
   set (A' := relative_one_observation_cube_type W X B p a b z0 z l r).
-  set (q := relative_one_observation_action l l r r (identity true l) (identity false r)).
+  set (q := relative_one_observation_action l l r r lc rc).
   set (id := refl (inverse_hom 1 output) (move l r)).
   change (derivable Sigma (j_tm Gamma beta (eqT (eqT output (move l r) (move l r)) q id))) in beta_type.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _
@@ -198,15 +218,27 @@ Proof.
   assert (shape : forall h k, eqT A' h k = cell Eq 1 A' h k).
   { intros h k. exact (formed_higher_equality_type _ _ _ _ _ _ _ _ A_type). }
   change (derivable Sigma (j_tm Gamma (target_transport_path_change 1 output (move l r) (move l r) (base z) c q id beta)
-    (eqT A' (relative_one_observation_transport l l r r (identity true l) (identity false r) c)
+    (eqT A' (relative_one_observation_transport l l r r lc rc c)
       (target_transport 1 output (move l r) (move l r) (base z) id c)))) in first.
   change (derivable Sigma (j_tm Gamma (target_transport_reflexivity 1 output (move l r) (base z) c)
     (eqT A' (target_transport 1 output (move l r) (move l r) (base z) id c) c))) in second.
   change (exists result, derivable Sigma (j_tm Gamma result (eqT A'
-    (relative_one_observation_transport l l r r (identity true l) (identity false r) c) c))).
+    (relative_one_observation_transport l l r r lc rc c) c))).
   rewrite !shape in first,second |- *.
   eexists. exact (equality_path_rebase_typed Sigma Gamma true 1 A' _ _ _ _ _
     checked A_type A_gap whole mid ct first second).
+Qed.
+Theorem relative_one_observation_transport_reflexivity_inhabited l r c :
+  derivable Sigma (j_tm Gamma l (leg_type true)) ->
+  derivable Sigma (j_tm Gamma r (leg_type false)) ->
+  derivable Sigma (j_tm Gamma c (relative_one_observation_cube_type W X B p a b z0 z l r)) ->
+  exists result, derivable Sigma (j_tm Gamma result (eqT (relative_one_observation_cube_type W X B p a b z0 z l r)
+    (relative_one_observation_transport l l r r (identity true l) (identity false r) c) c)).
+Proof.
+  intros lt rt ct.
+  destruct (relative_one_observation_action_reflexivity_inhabited l r lt rt) as [beta beta_type].
+  exact (relative_one_observation_transport_identity_inhabited l r (identity true l) (identity false r) c beta
+    lt rt ct beta_type).
 Qed.
 End Typed.
 End BaseAction.

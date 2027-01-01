@@ -3,8 +3,8 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution Def19FamilyBoundaryShape FamilyCommaTransportTemplate
   FibrationPremiseTyping FullStarClassifierFormation FullStarClassifierTyping FullStarFillerBoundaryFormation
-  FullStarFillerPrefix FullStarFillers FullStarTransportValueTyping PlacesAmbientComma Presupposition
-  ProductProjectionTyping RenamingSound RelativePlaceLookup RuleWidths SourceSubstitution TransportFamilyRestriction TransportFamilyValueTyping TypedLastStarCovariance.
+  FullStarFillerPrefix FullStarFillers FullStarTransportValueTyping LastCommaCovariance PlacesAmbientComma Presupposition
+  ProductProjectionTyping RenamingSound RelativePlaceLookup RuleWidths SourceSubstitution TransportFamilyRestriction TransportFamilyValueTyping.
 Import ListNotations.
 
 Local Lemma weaken_classifier n X v s G :
@@ -79,35 +79,31 @@ Proof.
       checked G_width E_type X_type' W_type p_type ha_type hb_type l_map l_square t_map t_square).
 Qed.
 
-Local Lemma filler_last_entry_placed Σ Γ es v s G W X a b left right :
-  all_entries LastOnly [] [] None es -> closed es -> length es = 3 ->
-  family_ok es [] None X (Fam v s G) -> from_carrier [] [] None es W ->
-  let e := filler_boundary_entry v s G W X a b left right in
-  derivable Σ (j_ctx (sg_ctx (e :: es) ++ Γ)) ->
-  entry_ok LastOnly [] [] None es e.
+Local Lemma filler_last_entry_relative vis es v s G W X a b left right :
+  closed es -> length es = 3 ->
+  family_ok (es ++ vis) [] None X (Fam v s G) -> carrier_at es 2 -> W = var 2 ->
+  cov (es ++ vis) [] None (val_total (pulled W a X (Fam v s G))) ->
+  entry_ok LastOnly vis [] None es (filler_boundary_entry v s G W X a b left right).
 Proof.
-  intros earlier closed_ width family source e formed.
+  intros closed_es width family source -> target.
   set (F := Fam v s G).
-  set (L := match v with Cart => pulled W a X F | Cocart => pulled W b X F end).
-  set (R := match v with Cart => pulled W b X F | Cocart => pulled W a X F end).
-  assert (shape : e = star_cell Eq L R (Some 3)
-    [family_map_into_pull F W X a b left; family_map_into_pull F W X a b right]).
-  { unfold e, filler_boundary_entry, L, R. destruct v; reflexivity. }
-  assert (left_star : star_term es [] None L) by (unfold L; destruct v; constructor; exact family).
-  assert (right_star : star_term es [] None R) by (unfold R; destruct v; constructor; exact family).
-  assert (same : val_source L = val_source R) by (unfold L,R; destruct v; reflexivity).
-  assert (from : from_carrier [] [] None es (val_source L)) by (unfold L; destruct v; exact source).
-  rewrite shape in formed |- *.
-  apply ok_star_cell; try rewrite app_nil_r; try assumption.
+  set (L := match v with Cart => pulled (var 2) a X F | Cocart => pulled (var 2) b X F end).
+  set (R := match v with Cart => pulled (var 2) b X F | Cocart => pulled (var 2) a X F end).
+  assert (shape : filler_boundary_entry v s G (var 2) X a b left right = star_cell Eq L R (Some 3)
+    [family_map_into_pull F (var 2) X a b left; family_map_into_pull F (var 2) X a b right]).
+  { unfold L, R, F, filler_boundary_entry. destruct v; reflexivity. }
+  rewrite shape.
+  apply ok_star_cell; try assumption.
   - discriminate.
-  - unfold L,R; destruct v; reflexivity.
-  - intros _. exact from.
-  - intros absurd. contradiction.
-  - exact (formed_last_star_entry_implies_covariant_target Σ Γ es None Eq L R _ _
-      earlier left_star right_star same from formed).
+  - unfold L. destruct v; apply pulled_ok; exact family.
+  - unfold R. destruct v; apply pulled_ok; exact family.
+  - destruct v; reflexivity.
+  - destruct v; reflexivity.
+  - intros _. destruct v; apply from_X; exact source.
+  - contradiction.
+  - unfold star_ends, L, R, F. destruct v; exact target.
   - intros _. split; [reflexivity|exists 1; reflexivity].
-  - unfold recorded. rewrite width. split; [lia|].
-    change (over_ctx 0 (val_total (fst (star_ends L R)))).
+  - unfold recorded. rewrite width. split; [reflexivity|].
     exists (val_total (fst (star_ends L R))). apply wk_zero.
 Qed.
 
@@ -134,8 +130,8 @@ Proof.
   pose proof (full_star_filler_prefix_placed X v s G) as es_placed.
   assert (es_closed : closed es).
   { apply no_base_lookups. unfold es, full_star_filler_prefix. repeat constructor. }
-  assert (from : from_carrier [] [] None es (var 2)).
-  { apply from_X. exact (carrier_at_prefix (firstn 2 es) []). }
+  assert (from : carrier_at es 2).
+  { exact (carrier_at_prefix (firstn 2 es) []). }
   assert (shape : exists a b left right,
     entries Q = filler_boundary_entry v s G' (var 2) X' a b left right :: es).
   { unfold Q, full_star_fillers. cbv zeta.
@@ -150,8 +146,18 @@ Proof.
     assert (mode : mode_of Q = LastOnly) by (unfold Q, full_star_fillers; destruct v; reflexivity).
     rewrite mode. apply placed_sg; rewrite shape.
     - apply more_entries; [exact es_placed|].
-      exact (filler_last_entry_placed Σ Γ es v s G' (var 2) X' a b left right
-        es_placed es_closed es_width family_here from context).
+      apply filler_last_entry_relative.
+      * exact es_closed.
+      * exact es_width.
+      * now rewrite app_nil_r.
+      * exact from.
+      * reflexivity.
+      * rewrite app_nil_r.
+        apply (LastCommaCovariance.covariance_of_star_over_carrier None es 2).
+        -- unfold es, full_star_filler_prefix. repeat constructor.
+        -- exact from.
+        -- now apply pulled_ok.
+        -- reflexivity.
     - unfold e, es, filler_boundary_entry, full_star_filler_prefix. destruct v; repeat constructor.
     - unfold e, filler_boundary_entry. destruct v; exact I. }
   unfold sg_ok. rewrite shape.

@@ -2,8 +2,8 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import FullStar Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping FamilyPairContextFormation
-  FibrationPremiseTyping FullStarClassifierFormation FullStarClassifierTyping FullStarFillerClassifierFormation
-  FullStarTransportValueTyping ProductProjectionTyping PullbackFormation RelativeElAtCut
+  FibrationPremiseTyping FullStarChosenArrowVariables FullStarClassifierFormation FullStarClassifierTyping FullStarFillerClassifierFormation
+  FullStarTransportValueTyping ProductProjectionTyping PullbackFormation
   Presupposition RenamingSound ResultTypeFormation TypedRenaming.
 Import ListNotations.
 
@@ -49,7 +49,6 @@ Proof.
   set (C := full_star_arrows X F).
   set (H := gen C).
   set (A := cell To (gap_at s) (mapT (H 0) X) (H 1) (H 2)).
-  set (first := record es (field A [])).
   pose proof (full_star_classifier_formed Σ Δ X v s G checked width X_type family) as H_type.
   destruct (full_star_classifier_legs_typed Σ Δ X F H_type) as [a_type b_type].
   assert (A_type : derivable Σ (j_ty Δ A)).
@@ -66,24 +65,12 @@ Proof.
   pose proof (weaken_typed_term_aligned Σ Δ [A] _ _ checked frame a_type) as shifted_a.
   pose proof (weaken_typed_term_aligned Σ Δ [A] _ _ checked frame b_type) as shifted_b.
   pose proof (variable_derivable Σ (A :: Δ) 0 A frame eq_refl) as d_type.
-  pose proof (el_of_shifted_present [first] es i F lookup) as shifted_lookup.
-  unfold full_star_chosen_arrow in entries. rewrite lookup in entries.
-  cbv beta iota zeta delta [family_sign] in entries.
-  fold X F C H A first in entries.
-  change (wk_fam 1 F) with (Fam v s (map (wk 1) G)) in entries.
-  set (value' := full_star_classifier_value (wk_sg 1 C) (wk 1 X) (Fam v s (map (wk 1) G))) in *.
-  destruct value' as [g c] eqn:observed. unfold value' in observed. injection entries as <-.
-  cbn [sg_ctx map rev seq entry_size app part_ty cell_over].
-  change (field (cell To (gap_at s) (maps [H 0] X) (H 1) (H 2)) [shortest es (H 0)]) with first.
-  assert (transported : cell_transport (first :: es) =
-    transport 1 (wk_fam 1 F) (view (wk_ty 1 A)) (var 0)).
-  { unfold cell_transport.
-    change (declared (first :: es)) with (wk_ty 1 A, [shortest es (H 0)], 0).
-    cbv zeta. unfold target_fam.
-    change (target_of (wk_ty 1 A)) with (1+i).
-    change (el_of (first :: es) (1+i) = Some (wk_fam 1 F)) in shifted_lookup.
-    now rewrite shifted_lookup. }
-  rewrite transported.
+  pose proof (full_star_chosen_arrow_context_shape es i v s G chosen lookup entries) as shape.
+  cbv zeta in shape. fold X F C H A in shape.
+  change (wk_fam 1 F) with (Fam v s (map (wk 1) G)) in shape.
+  destruct (full_star_classifier_value (wk_sg 1 C) (wk 1 X) (Fam v s (map (wk 1) G)))
+    as [g c] eqn:observed.
+  cbv beta iota zeta in shape. rewrite shape. fold Δ.
   assert (weakened : wk_sg 1 C = full_star_arrows (wk 1 X) (Fam v s (map (wk 1) G)))
     by apply FullStarFillerClassifierFormation.weaken_classifier.
   cbv zeta in value. rewrite <- weakened, observed in value.

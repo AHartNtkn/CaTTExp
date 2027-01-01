@@ -38,10 +38,12 @@ Proof.
      carried_one (ChiLeftCoordinateIdentity.part T W s);id_ob W;r;k;m;z;s;W]).
   {
     unfold morphism_point. change (dir_of R) with Last.
-    assert (ones : exists b5 b4 b3 b2, one_mor Last (entries R) args =
-      [b5;b4;b3;b2;carried_one (ChiLeftCoordinateIdentity.part T W s);id_ob W]).
-    { rewrite right_cone_shape, ChiSourceChange.left_chi_shape. do 4 eexists. reflexivity. }
-    destruct ones as (b5 & b4 & b3 & b2 & ones). now rewrite ones.
+    set (ones := one_mor Last (entries R) args).
+    assert (tail : skipn 4 ones =
+      [carried_one (ChiLeftCoordinateIdentity.part T W s); id_ob W]).
+    { unfold ones. rewrite right_cone_shape, ChiSourceChange.left_chi_shape. reflexivity. }
+    destruct ones as [|b5 [|b4 [|b3 [|b2 tail_ones]]]]; try discriminate tail.
+    now cbn [skipn] in tail; rewrite tail.
   }
   cbv zeta in point. rewrite point, !SourceSubstitution.subst_args_cancel_wk,
     ChiRightUnrestrictionMorphismFrame.right_unrestriction_morphism_frame_instance.

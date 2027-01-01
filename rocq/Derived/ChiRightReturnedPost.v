@@ -61,6 +61,20 @@ Local Definition abstract_return variance side W E X p A a l d e source_cancel s
     (post_return_type variance side (v 14) (v 13) (v 7) (v 6) (v 12) (v 11) (v 10) (v 9) (v 5) (v 3) (v 1) (v 0))
     [m; z; posted_compare; posted_cancel; source_compare; source_cancel; p; X; e; d; l; a; A; E; W].
 
+Local Lemma return_path_substitution f W E X p a b k :
+  sub f (post W E X p a b k) =
+  post (sub f W) (sub f E) (sub f X) (sub f p) (sub f a) (sub f b) (sub f k).
+Proof. exact (PullbackConeBaseNaturality.unary_post_path_substitution f W E X p a b k). Qed.
+
+Local Lemma return_back_substitution f W E A a l d :
+  sub f (back W E A a l d) =
+  back (sub f W) (sub f E) (sub f A) (sub f a) (sub f l) (sub f d).
+Proof.
+  unfold ChiPostReturnLoops.back, cylinder_endpoint_chain.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  now rewrite reverse_map_equality_substitution.
+Qed.
+
 Local Lemma post_return_type_substitution f variance side W E X p A a l d source_cancel posted_cancel z m :
   sub_ty f (post_return_type variance side W E X p A a l d source_cancel posted_cancel z m) =
   post_return_type variance side (sub f W) (sub f E) (sub f X) (sub f p) (sub f A) (sub f a)
@@ -74,18 +88,11 @@ Proof.
     !move_arrow_substitution, !subst_reflT, !FibrationUnaryWhiskering.whisker_type_substitution.
   unfold ChiRightReturnFields.posted_unit, ChiRightReturnFields.direct_unit.
   rewrite !subst_gencoh. cbn [sub_args map].
-  unfold ChiPostReturnLoops.back, cylinder_endpoint_chain, PullbackEndpointProjectionPasting.post_path.
-  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite !reverse_map_equality_substitution, !SelfPullSubstitution.subst_mapT, !subst_thenm.
-  repeat progress (rewrite ?move_arrow_substitution,
-    ?UnaryWhiskeringEquations.post_lift_cell_substitution,
-    ?PullbackConeBaseNaturality.unary_post_path_substitution,
-    ?subst_reflT,
-    ?SelfPullSubstitution.subst_mapT,
-    ?subst_thenm,
-    ?subst_glue,
-    ?subst_mH; cbn [sub_args map]).
+  with_strategy opaque [thenm postc glue PullbackLiftTotalArrow.move_lift_leg post_lift_cell]
+    repeat progress (rewrite ?move_arrow_substitution,
+      ?UnaryWhiskeringEquations.post_lift_cell_substitution,
+      ?return_path_substitution, ?return_back_substitution,
+      ?subst_reflT, ?SelfPullSubstitution.subst_mapT, ?subst_thenm).
   reflexivity.
 Qed.
 

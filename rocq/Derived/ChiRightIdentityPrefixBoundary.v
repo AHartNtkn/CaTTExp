@@ -7,9 +7,10 @@ From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflex
   ProductProjectionTyping ResultTypeFormation RunSound SelfPullSupportingCoherences SphereBridgeTyping
   SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightIdentityJoin ChiRightIdentityGeometry
-  ChiRightIdentityPrefixBoundarySyntax ChiRightIdentityTransportAction ChiRightIdentityPrefixFaces
+  ChiRightIdentityPrefixBoundarySyntax ChiRightIdentityTransportAction
   ChiRightPrefixTransportTyping ChiRightTotalEquationExplicit ChiRightUnrestriction LastMapNaturality.
 Import ListNotations.
+Import ChiRightIdentityPrefixBoundarySyntax.PrefixFaces.
 (* Prefer the local comparison definitions when checking the instantiated template. *)
 Local Strategy 1000 [thenm postc glue].
 

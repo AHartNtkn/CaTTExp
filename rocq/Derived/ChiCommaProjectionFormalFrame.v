@@ -51,7 +51,9 @@ Qed.
 Theorem comma_projection_frame_formed variance side :
   derivable [] (j_ty (context variance side) (template variance side)).
 Proof.
-  destruct variance, side;
-    first [apply formed_cart_before | apply formed_cart_after |
-           apply formed_cocart_before | apply formed_cocart_after].
+  destruct variance, side.
+  - exact formed_cocart_after.
+  - exact formed_cocart_before.
+  - exact formed_cart_after.
+  - exact formed_cart_before.
 Qed.

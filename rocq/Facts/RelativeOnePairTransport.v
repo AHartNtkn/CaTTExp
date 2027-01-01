@@ -169,6 +169,9 @@ Qed.
 
 Local Definition center := open_center W X B p a.
 
+Definition relative_one_pair_transport change_lambda e r :=
+  equality_point_pair orientation 1 A lambda0 T e R r 1 lambda change_lambda.
+
 Theorem relative_one_pair_transport_typed Sigma Gamma change_lambda e r :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
@@ -186,10 +189,11 @@ Theorem relative_one_pair_transport_typed Sigma Gamma change_lambda e r :
   derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a center e0)) ->
   derivable Sigma (j_tm Gamma e (ty_of (H lambda0))) ->
   derivable Sigma (j_tm Gamma r (over lambda0 e)) ->
-  let (f,s) := equality_point_pair orientation 1 A lambda0 T e R r 1 lambda change_lambda in
+  let (f,s) := relative_one_pair_transport change_lambda e r in
   derivable Sigma (j_tm Gamma f (ty_of (H lambda))) /\
   derivable Sigma (j_tm Gamma s (over lambda f)).
 Proof.
+  unfold relative_one_pair_transport.
   intros checked W_type X_type B_type p_type a_type b_type h_type k_type lambda0_type lambda_type path_type
     e0_type r0_type e_type r_type.
   assert (A_type : derivable Sigma (j_ty Gamma A))
@@ -248,7 +252,13 @@ Local Definition H0 t := diagonal_compared_seeded_hom W X B p a b h h t e0 r0.
 Local Definition base0 t := diagonal_compared_seeded_base W X B p a b h h t e0 r0.
 Local Definition center0 := DiagonalRetractionPasting.post W X Z0 a a d0 (reflT (mapT W X) a).
 
-Theorem relative_one_posted_reflexivity_inhabited Sigma Gamma :
+Definition relative_one_posted_reflexivity_fields :=
+  relative_one_pair_transport false W X B p a b h h identity posted_identity e0 r0
+    (post_square_reflexivity W X Z0 d0 a b h)
+    (diagonal_compared_reflexive_witness W X B p a b h e0 r0)
+    (diagonal_compared_reflexive_comparison W X B p a b h e0 r0).
+
+Theorem relative_one_posted_reflexivity_fields_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -259,7 +269,7 @@ Theorem relative_one_posted_reflexivity_inhabited Sigma Gamma :
   derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
   derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a a center0)) ->
   derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a center0 e0)) ->
-  exists e r,
+  let (e,r) := relative_one_posted_reflexivity_fields in
     derivable Sigma (j_tm Gamma e (ty_of (H0 posted_identity))) /\
     derivable Sigma (j_tm Gamma r (diagonal_compared_over B p (H0 posted_identity) (base0 posted_identity) e)).
 Proof.
@@ -291,7 +301,29 @@ Proof.
     (diagonal_compared_reflexive_comparison W X B p a b h e0 r0)
     checked W_type X_type B_type p_type a_type b_type h_type h_type identity_type posted_type actual_path
     e0_type r0_type first second) as result.
-  destruct equality_point_pair as [e r] in result. now exists e, r.
+  exact result.
+Qed.
+
+Theorem relative_one_posted_reflexivity_inhabited Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a a center0)) ->
+  derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a center0 e0)) ->
+  exists e r,
+    derivable Sigma (j_tm Gamma e (ty_of (H0 posted_identity))) /\
+    derivable Sigma (j_tm Gamma r (diagonal_compared_over B p (H0 posted_identity) (base0 posted_identity) e)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type h_type e0_type r0_type.
+  pose proof (relative_one_posted_reflexivity_fields_typed Sigma Gamma
+    checked W_type X_type B_type p_type a_type b_type h_type e0_type r0_type) as result.
+  cbn zeta in result. destruct relative_one_posted_reflexivity_fields as [e r].
+  now exists e, r.
 Qed.
 End PostedReflexivity.
 
@@ -329,7 +361,11 @@ Proof. unfold C,moved_hom. now rewrite open_first_at, moving_square_at. Qed.
 Local Lemma moved_over_at c u v : Q[^ [c;u;v]] = moved_over v u c.
 Proof. unfold Q,moved_over,moved_hom. rewrite open_second_at. cbn zeta. now rewrite moving_square_at. Qed.
 
-Theorem relative_one_posted_square_inhabited Sigma Gamma :
+Definition relative_one_posted_square_fields :=
+  let seed := relative_one_posted_reflexivity_fields W X B p a b h e0 r0 in
+  equality_point_pair true 1 L h C (fst seed) Q (snd seed) 1 k m.
+
+Theorem relative_one_posted_square_fields_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -342,8 +378,9 @@ Theorem relative_one_posted_square_inhabited Sigma Gamma :
   derivable Sigma (j_tm Gamma m (eqT L h k)) ->
   derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a a (open_center W X B p a))) ->
   derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a (open_center W X B p a) e0)) ->
-  exists e r, derivable Sigma (j_tm Gamma e (ty_of (moved_hom k m))) /\
-    derivable Sigma (j_tm Gamma r (moved_over k m e)).
+  let (e,r) := relative_one_posted_square_fields in
+  derivable Sigma (j_tm Gamma e (ty_of (moved_hom k m))) /\
+  derivable Sigma (j_tm Gamma r (moved_over k m e)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type h_type k_type m_type e0_type r0_type.
   assert (L_type : derivable Sigma (j_ty Gamma L))
@@ -393,8 +430,12 @@ Proof.
     by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
   assert (shape : forall x y, eqT (C[^ eq_point_data 1 L h]) x y =
     cell Eq 1 (C[^ eq_point_data 1 L h]) x y) by reflexivity.
-  destruct (relative_one_posted_reflexivity_inhabited W X B p a b h e0 r0 Sigma Gamma
-    checked W_type X_type B_type p_type a_type b_type h_type e0_type r0_type) as [e [r [first second]]].
+  pose proof (relative_one_posted_reflexivity_fields_typed W X B p a b h e0 r0 Sigma Gamma
+    checked W_type X_type B_type p_type a_type b_type h_type e0_type r0_type) as seed.
+  unfold relative_one_posted_square_fields.
+  destruct (relative_one_posted_reflexivity_fields W X B p a b h e0 r0) as [e r].
+  destruct seed as [first second].
+  cbn [fst snd].
   assert (e' : derivable Sigma (j_tm Gamma e (C[^ eq_point_data 1 L h]))).
   { unfold eq_point_data. rewrite moved_at. exact first. }
   assert (r' : derivable Sigma (j_tm Gamma r (Q[^ e :: eq_point_data 1 L h]))).
@@ -403,6 +444,29 @@ Proof.
     checked L_type h_type gap k_type m_type C_type C_cells Q_type
     ltac:(discriminate) e' r' gap0 shape) as result.
   destruct (equality_point_pair true 1 L h C e Q r 1 k m) as [f s].
-  exists f,s. now rewrite moved_at, moved_over_at in result.
+  now rewrite moved_at, moved_over_at in result.
+Qed.
+
+Theorem relative_one_posted_square_inhabited Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma h L) ->
+  derivable Sigma (j_tm Gamma k L) ->
+  derivable Sigma (j_tm Gamma m (eqT L h k)) ->
+  derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a a (open_center W X B p a))) ->
+  derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a (open_center W X B p a) e0)) ->
+  exists e r, derivable Sigma (j_tm Gamma e (ty_of (moved_hom k m))) /\
+    derivable Sigma (j_tm Gamma r (moved_over k m e)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type h_type k_type m_type e0_type r0_type.
+  pose proof (relative_one_posted_square_fields_typed Sigma Gamma
+    checked W_type X_type B_type p_type a_type b_type h_type k_type m_type e0_type r0_type) as result.
+  cbn zeta in result. destruct relative_one_posted_square_fields as [e r].
+  now exists e, r.
 Qed.
 End PostedSquare.

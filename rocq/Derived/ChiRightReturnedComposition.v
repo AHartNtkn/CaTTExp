@@ -1,6 +1,6 @@
 From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping ChiPostReturnLoops ChiRestrictionEquation
   ChiRestrictionTermSubstitution ChiRightReturnFields ChiRightUnrestriction ChiTransportPostPrefixInverse
-  ChiOutgoingReturnPaths ChiOutgoingTransportReturn ChiRightPrefixReturn ChiTriangleTransportCancellation.
+  ChiOutgoingTransportReturn ChiRightPrefixReturn ChiTriangleTransportCancellation.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution FibrationUnaryWhiskering GenericTemplateInstantiation
   Presupposition ProductProjectionTyping PullbackEndpointProjectionPasting PullbackConeCenterComputation
@@ -39,6 +39,7 @@ Definition inverse_compatibility :=
     (posted_cancel u) (compare_post_cancel u) (posted_cancel u') (compare_post_cancel u').
 
 Local Opaque pre_lift_cell.
+Local Strategy 1000 [thenm postc glue assoc3 PullbackLiftTotalArrow.move_lift_leg].
 
 Theorem inverse_compatibility_typed Sigma Gamma :
   definitions_ok Sigma ->

@@ -133,6 +133,8 @@ Section ChiCommaProjectionFrameProofs.
 Import ChiCommaProjectionMotiveAmbient.
 Import ListNotations.
 Local Abbreviation v := var.
+Local Strategy 1000 [mor_ctx gens one_mor].
+
 Local Lemma context_instance variance side V E a W u y g :
   sub_ctx (at_ [g;y;u;W;a;E;V])
     (comma_morphism_context variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)) =
@@ -153,6 +155,8 @@ Proof.
   assert (rows : substitute_entries f (entries J) = entries (sub_sg f J)).
   { symmetry. apply substitute_entries_direction. }
   rewrite rows. unfold J. rewrite comma_sig_substitution.
+  unfold comma_morphism_context, ChiCommaEndomorphism.J, ChiCommaEndomorphism.args,
+    ChiCommaEndomorphism.universal, ChiCommaEndomorphism.ones, f.
   reflexivity.
 Qed.
 

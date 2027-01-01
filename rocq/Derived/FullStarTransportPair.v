@@ -1,12 +1,11 @@
 (* Typed comparison of restriction with source change of transport (Def 19, §8). *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluationPostcomposition PullbackEndpointProjectionPasting EndpointPathNormalForms FamilyPairEqualityReadback
-  FamilyPostedSquareTyping FibrationPremiseTyping FullStarCommaPoint FullStarDirectedMotionTyping FullStarDirectedSource
-  FullStarSourceChangeTyping FullStarTransportValueTyping LastMapNaturalitySyntax LastRelativeMapEquationSyntax
-  Presupposition ProductProjectionTyping PullbackFormation PullbackPairProjection PullbackSquarePastingLaws
-  ResultTypeFormation SelfPullCellCoherences SelfPullSupportingCoherences TransportCommaNaturality TransportCoordinateComparison TransportEquationChange TransportFamilyRestriction
-  TransportFamilyValueTyping TransportSourceArrowPath TransportSourceCommaMorphism TransportSourceEndpoint TransportSourcePair TransportSourcePairTyping TransportSourcePullback.
+From CaTTExp.Facts Require Import ContractionReflexivityTyping FibrationPremiseTyping FullStarCommaPoint
+  FullStarDirectedMotionTyping FullStarDirectedSource FullStarSourceChangeTyping FullStarTransportValueTyping
+  LastMapNaturalitySyntax ProductProjectionTyping PullbackFormation ResultTypeFormation TransportCommaNaturality
+  TransportCoordinateComparison TransportFamilyRestriction TransportFamilyValueTyping TransportSourceCommaMorphism
+  TransportSourceEndpoint TransportSourcePair TransportSourcePairTyping TransportSourcePullback.
 From CaTTExp.Derived Require Import FullStarTransportCoordinate FullStarTransportNaturality.
 Import ListNotations.
 
@@ -36,12 +35,11 @@ Proof.
   set (N := gen Q 0). set (M := gen P 0).
   set (k := pullback_source_map E H X p b W h).
   set (x := thenm N W X (gen Q 2) ah). set (y := thenm M H X (gen P 2) a).
-  set (yk := thenm N M X k y).
   set (nf := comma_transport_naturality J E (part_of G 2) σ τ m).
   set (ng := natural_last_map J σ τ m X (var 1)).
   set (endpoint := source_change_last_endpoint E X p H a b W h).
   set (γ := transport_coordinate_comparison v s E X p σ τ m endpoint).
-  set (f := fst_ restricted). set (e := fst_ current).
+  set (e := fst_ current).
   set (equation := comma_transport_projection_naturality J E X p (part_of G 2) (part_of G 3) σ τ m).
   pose proof (fibration_part_typed Σ Γ X v s G 0 family ltac:(repeat constructor)) as E_type.
   pose proof (fibration_part_typed Σ Γ X v s G 1 family ltac:(repeat constructor)) as p_type.

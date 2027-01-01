@@ -1,6 +1,6 @@
 (* The two components of the fullness filler over a framed transport comparison (Def 19, §8). *)
-From CaTTExp.Kernel Require Import Notions.
-From CaTTExp.Facts Require Import DependentPairPaths FamilyPairEqualityReadback FullStarDirectedSource
+From CaTTExp.Kernel Require Import FullStar.
+From CaTTExp.Facts Require Import DependentPairPaths FamilyPairEqualityReadback FullStarDirectedSource FullStarFillers
  RestrictedFamilyPairPath TransportFamilyRestriction TransportSourcePair.
 
 Definition full_star_filler_comparison_from_transport F X H W h a b
@@ -28,3 +28,25 @@ Definition full_star_filler_comparison v s G X H W h a b d r g square δ δc κ 
   let supplied := comma_pair F W X To hb ha r in
   let actual := full_star_transport_source_pair v s G H W X a b d h in
   full_star_filler_comparison_from_transport F X H W h a b previous first supplied actual g square δ δc κ κc.
+
+(* The filler witness using the generators of the chosen filler source. *)
+Definition full_star_filler_value v s G X n d δ δc :=
+  let X' := wk n X in let G' := map (wk n) G in
+  let C := wk_sg n (full_star_arrows X (Fam v s G)) in
+  let H := gen C in let Q := gen (wk_sg n (full_star_fillers v s X G)) in
+  let '(a,b) := match v with Cart => (H 1,H 2) | Cocart => (H 2,H 1) end in
+  let '(g,c) := full_star_classifier_value C X' (Fam v s G') in
+  full_star_filler_comparison v s G' X' (H 0) (Q 0) (Q 1) a b d (Q 2) g c δ δc (Q 3) (Q 4).
+
+Lemma full_star_filler_transport_boundaries v s G X n d t :
+  let X' := wk n X in let F := Fam v s (map (wk n) G) in
+  let H := gen (wk_sg n (full_star_arrows X (Fam v s G))) in
+  let Q := gen (wk_sg n (full_star_fillers v s X G)) in
+  let W := Q 0 in let h := Q 1 in
+  let '(a,b) := match v with Cart => (H 1,H 2) | Cocart => (H 2,H 1) end in
+  let ha := thenm W (H 0) X' h a in let hb := thenm W (H 0) X' h b in
+  let T := transport 2 F (view (full_star_filler_type v s X G n d)) t in
+  let first := comma_pair F W X' To hb ha (prefix_oriented v s W (H 0) X' h b a d) in
+  let supplied := comma_pair F W X' To hb ha (Q 2) in
+  pT T = eq_fst first supplied /\ pS T = eq_snd_over first supplied.
+Proof. destruct v; split; reflexivity. Qed.

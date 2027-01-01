@@ -135,7 +135,9 @@ Proof.
   assert (M_size : length M = 6).
   { unfold M. now rewrite mor_ctx_length, RuleWidths.wk_signature_mor_length, R_mor. }
   assert (frame_view : M ++ sg_ctx (entries R) ++ Γ = Δ).
-  { unfold Δ, morphism_frame, M. rewrite <- app_assoc. unfold R, identity_chi_right. destruct sign, side; reflexivity. }
+  { pose proof (f_equal dir_of Rη) as direction.
+    change (Last = dir_of R) in direction.
+    now unfold Δ, morphism_frame, M; rewrite <- direction, <- app_assoc. }
   pose proof frame as extended. change (derivable Σ (j_ctx Δ)) in extended.
   rewrite <- frame_view in extended.
   change (derivable Σ (j_tm (sg_ctx (entries R) ++ Γ) (reverse_body L) (mapT (v 5) (wk 6 (gen L 0))))) in body.
@@ -145,9 +147,10 @@ Proof.
   rewrite wk_add in full_body.
   assert (target_carrier : derivable Σ (j_tm Δ (v 11) star)).
   { change (derivable Σ (j_tm Δ (v 11) (wk_ty 12 star))). apply variable_derivable; [exact frame|].
-    unfold Δ. rewrite nth_error_app1.
-    - unfold morphism_frame, R, σ. destruct sign, side; reflexivity.
-    - rewrite morphism_frame_width, R_width, R_mor. lia. }
+    rewrite <- frame_view, nth_error_app2 by (rewrite M_size; lia).
+    rewrite M_size.
+    rewrite nth_error_app1 by (rewrite sg_ctx_length; change (5 < sg_size R); lia).
+    unfold R. destruct sign, side; reflexivity. }
   assert (h_frame : derivable Σ (j_tm Δ (v 5) (mapT (wk 12 (gen L 0)) (v 11)))).
   { replace (mapT (wk 12 (gen L 0)) (v 11)) with (wk_ty 6 (mapT (wk 6 (gen L 0)) (v 5))).
     2: { change (mapT (wk 6 (wk 6 (gen L 0))) (v 11) = mapT (wk 12 (gen L 0)) (v 11)).

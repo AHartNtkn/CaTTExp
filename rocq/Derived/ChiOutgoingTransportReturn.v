@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionRef
   EqualityTelescopeFormation FibrationUnaryWhiskering LaxCommaProjectionTransport LiftArrowTransformEquations
   Presupposition PullbackLiftTotalArrow PullbackSquarePastingLaws ResultTypeFormation RunSound
   SubstitutionJudgment TermFormation TypedRenaming UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiOutgoingReturnPaths ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightConeRebase ChiRightReturnFields
+From CaTTExp.Derived Require Import ChiPostReturnLoops ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightConeRebase ChiRightReturnFields
   ChiTriangleTransportCancellation.
 From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 Import ListNotations.
@@ -245,7 +245,7 @@ Theorem outgoing_return_from_entries Sigma Gamma variance side W X A a l L H B b
     second_cancel (source_cancel W X B b r R K))) ->
   derivable Sigma (j_tm Gamma unit_cancel (unit_cancel_type W X c U)) ->
   derivable Sigma (j_tm Gamma unit_compare (eqT (unit_cancel_type W X c U)
-    unit_cancel (ChiOutgoingReturnPaths.unit_cancel W X c U J))) ->
+    unit_cancel (ChiPostReturnLoops.unit_cancel W X c U J))) ->
   derivable Sigma (j_tm Gamma inverse_compare
     (eqT (moved_prefix_equality variance side W X A B a b L R new_pref pref) pref_back
       (reverse_transport_readout variance side W X A B a b L R l r pref new_pref pref_forward first_cancel second_cancel))) ->

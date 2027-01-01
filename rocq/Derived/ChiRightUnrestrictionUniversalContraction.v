@@ -1,8 +1,8 @@
 From CaTTExp.Derived Require Import ChiRightEquationTransport ChiRightIdentityActualCone
   ChiRightPrefixTransportTyping ChiConeStructures ChiForwardNaturality ChiOutgoingTransportReturn
   ChiRightIdentityPairBoundary ChiRightIdentityPrefixBoundarySyntax ChiRightIdentityPrefixBoundary
-  ChiRightIdentityPrefixFaces ChiRightOutgoingFinish ChiRightNormalizedPairAccumulation
-  ChiRightPrecomposePairReadout ChiRightPrecomposeDirected ChiRightPrecomposeNormalization
+  ChiRightOutgoingFinish ChiRightNormalizedPairAccumulation
+  ChiRightPrecomposeDirected ChiRightPrecomposeNormalization
   ChiRightPrecomposeNormalizationInstance ChiRightConeNormalizationStep ChiRightConeLiftEquality
   ChiRightConeRebase ChiDirectedEquationRebase ChiRightIdentityConeNormalization ChiRightIdentityGeometry
   ChiRightRestrictionPoint LastMapNaturality ChiRightIdentityJoin ChiRightIdentityLeftBoundary
@@ -25,6 +25,8 @@ From CaTTExp.Facts Require Import DisplaySignatureFields CylinderEvaluationPostc
 
 (* Assemble the top equality of the identity precomposition from its outgoing boundary. *)
 Import ListNotations.
+Import ChiRightNormalizedPairAccumulation.PrecomposePairReadout.
+Import ChiRightIdentityPrefixBoundarySyntax.PrefixFaces.
 Module Actual := ChiRightIdentityActualCone.
 Module N := ChiRightIdentityConeNormalization.
 Module U := ChiRightUnrestriction.

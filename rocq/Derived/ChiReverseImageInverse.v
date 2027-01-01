@@ -1,7 +1,7 @@
 (* Read the inverse image square through its two coordinate boundaries. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Presupposition
-  PullbackEndpointProjectionPasting PullbackConeBaseNaturality ConeSubstitution PasteSubstitution RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
+  PullbackEndpointProjectionPasting ConeSubstitution PasteSubstitution RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiLeftInverse.
 Import ListNotations.
 Local Abbreviation v := var.

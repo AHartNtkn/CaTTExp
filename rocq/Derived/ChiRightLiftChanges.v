@@ -2,7 +2,7 @@
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import RecordedSignatureSyntax SourceSubstitution.
-From CaTTExp.Derived Require Import ChiConeAction ChiConeStructures ChiRightConeTyping ChiRightNormalization
+From CaTTExp.Derived Require Import ChiConeStructures ChiRightConeTyping ChiRightNormalization
   EqualityMapCongruence LastLiftTopChange WeightedArrowComparison.
 Import ListNotations.
 Local Abbreviation v := var.

@@ -28,9 +28,24 @@ Local Abbreviation restricted := (pre_lift_cell variance side W U E j (thenm U T
 
 Local Definition e1 := field (mapT (var 0) (wk 1 T)) [Some 1].
 Local Definition e2 := field (mapT (var 1) (wk 2 E)) [Some 1].
+Local Definition arrow_type :=
+  arrv variance side (var 2) (wk 3 E) (thenm (var 2) (wk 3 T) (wk 3 E) (var 1) (wk 3 u)) (var 0).
+Local Lemma entries_shape : entries R =
+    [field (right_cone_comparison_type variance side (wk 5 E) (wk 5 X) (wk 5 p) (wk 5 T)
+        (wk 5 u) (wk 5 u') (wk 5 ell) (var 4) (var 3) (var 2) (var 1) (var 0)) [Some 1];
+     field (right_cone_base_type variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u')
+        (var 3) (var 2) (var 1)) [Some 1];
+     field arrow_type [Some 1]; e2; e1; carrier].
+Proof. now rewrite (right_cone_shape variance side E X p T u u' ell), ChiSourceChange.left_chi_shape. Qed.
+Local Lemma generated : gens R = [gen R 5;gen R 4;v;y;s;U].
+Proof.
+  destruct (ChiRightRestrictionNaturality.right_cone_widths variance side E X p T u u' ell) as (width & _).
+  unfold gens. now rewrite width.
+Qed.
 Local Lemma first_shape :
   lift_result_type R args 1 = LaxCommaTransport.first_type variance side T E u W t z m U s j.
 Proof.
+  unfold lift_result_type. rewrite entries_shape, generated.
   change (comp_at self_pull Last [carrier] (atom_of (mapT (var 0) (wk 1 T)) [Some 1])
     [W] [U] [j] (one_mor Last [carrier] [W]) t s = LaxCommaTransport.first_type variance side T E u W t z m U s j).
   pose proof (carrier_cone_morphism_comparison ([] : list entry) ([] : list tm) []
@@ -50,6 +65,7 @@ Qed.
 Local Lemma second_shape :
   lift_result_type R args 2 = LaxCommaTransport.second_type variance side T E u W t z m U s y j j1.
 Proof.
+  unfold lift_result_type. rewrite entries_shape, generated.
   change (comp_at self_pull Last [e1;carrier] (atom_of (mapT (var 1) (wk 2 E)) [Some 1])
     [t;W] [s;U] [j1;j] (one_mor Last [e1;carrier] [t;W]) z y =
     LaxCommaTransport.second_type variance side T E u W t z m U s y j j1).
@@ -68,24 +84,12 @@ Proof.
   exact (carrier_cone_field [e1] (mapT (var 1) (wk 2 E)) (wk 2 E)
     first_carrier_cone eq_refl (Nat.le_0_l _) (Nat.le_0_l _)).
 Qed.
-Local Definition arrow_type :=
-  arrv variance side (var 2) (wk 3 E) (thenm (var 2) (wk 3 T) (wk 3 E) (var 1) (wk 3 u)) (var 0).
 Local Lemma directed_shape :
   lift_result_type R args 3 = eqT (arrv variance side W E start finish) carried restricted.
 Proof.
   unfold lift_result_type.
   change (mor_ty Last (entries R) 3 args (gens R) [j2;j1;j] (one_mor Last (entries R) args) =
     eqT (arrv variance side W E start finish) carried restricted).
-  assert (entries_shape : entries R =
-    [field (right_cone_comparison_type variance side (wk 5 E) (wk 5 X) (wk 5 p) (wk 5 T)
-        (wk 5 u) (wk 5 u') (wk 5 ell) (var 4) (var 3) (var 2) (var 1) (var 0)) [Some 1];
-     field (right_cone_base_type variance side (wk 4 E) (wk 4 X) (wk 4 p) (wk 4 T) (wk 4 u')
-        (var 3) (var 2) (var 1)) [Some 1];
-     field arrow_type [Some 1]; e2; e1; carrier]).
-  { now rewrite (right_cone_shape variance side E X p T u u' ell), ChiSourceChange.left_chi_shape. }
-  assert (generated : gens R = [gen R 5;gen R 4;v;y;s;U]).
-  { destruct (ChiRightRestrictionNaturality.right_cone_widths variance side E X p T u u' ell) as (width & _).
-    unfold gens. now rewrite width. }
   rewrite entries_shape, generated.
   change (comp_at self_pull Last [e2;e1;carrier] (atom_of arrow_type [Some 1])
     [z;t;W] [y;s;U] [j2;j1;j] (one_mor Last [e2;e1;carrier] [z;t;W]) m v =

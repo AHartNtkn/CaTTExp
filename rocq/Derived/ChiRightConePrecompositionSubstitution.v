@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution DirectedArrowEquality FibrationUnaryWhiskering LiftArrowTransformEquations LaxCommaProjectionTransport
   PasteSubstitution SelfPullDataSubstitution PullbackLiftTotalArrow UnaryArrowTransport UnaryWhiskeringEquations UnaryWhiskeringInterchange.
-From CaTTExp.Derived Require Import ChiLeftRestriction ChiRestrictionBoundary ChiRestrictionTermSubstitution
+From CaTTExp.Derived Require Import ChiLeftRestriction ChiRestrictionTermSubstitution
   ChiRightConePrecomposition ChiRightConeRebase ChiRightPrecomposeDirected.
 Import ListNotations.
 Module Cone := ChiRightConePrecomposition.
@@ -23,7 +23,7 @@ Lemma precomposed_right_second_substitution f variance side W U E X T j p u' s z
 Proof.
   unfold precomposed_right_second, Cone.pulled_k, Cone.nested_k, Cone.b, Cone.flat_base,
     Cone.pulled_base, Cone.base, Cone.pulled, Cone.boundary.
-  now rewrite ChiRestrictionBoundary.restrict_k_substitution, move_arrow_substitution, UnaryWhiskeringEquations.pre_lift_cell_substitution, !subst_assoc3,
+  now rewrite restrict_k_substitution, move_arrow_substitution, UnaryWhiskeringEquations.pre_lift_cell_substitution, !subst_assoc3,
     !subst_thenm.
 Qed.
 

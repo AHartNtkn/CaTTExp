@@ -3,7 +3,7 @@ From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping FibrationSubstitution JudgmentPresentations LiftCarrierFormation PasteSubstitution
   Presupposition RenamingSound ResultTypeFormation SourceSubstitution TermFormation.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardCoordinateNaturality ChiRightCoordinate
+From CaTTExp.Derived Require Import ChiConeStructures ChiRightCoordinate
   ChiRightConeTopChange ChiRightConeTyping EqualityMapCongruence LastLiftTopBody LastLiftTopChange RelativeMapPathEquations.
 Import ListNotations.
 Local Abbreviation v := var.

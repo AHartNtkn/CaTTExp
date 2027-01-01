@@ -1,7 +1,7 @@
 (* Replace the three supplied χ edges by the paths of their first coordinates. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping CylinderEvaluationPostcomposition
-  PullbackEndpointProjectionPasting Presupposition RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
+From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping CylinderEvaluationPostcomposition
+  PasteSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting Presupposition RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiPostMapTriple RelativeMapPathEquations.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -44,7 +44,16 @@ Local Definition template_type :=
 Local Lemma template_instance W R T p a b c d z e0 e1 e2 eta_b eta_c right_coord left_coord br bc bl :
   template_type[^ [bl; bc; br; left_coord; right_coord; eta_c; eta_b; e2; e1; e0; z; d; c; b; a; p; T; R; W]] =
   chi_coordinate_edge_pasting_type W R T p a b c d z e0 e1 e2 right_coord left_coord.
-Proof. reflexivity. Qed.
+Proof.
+  unfold template_type, chi_coordinate_edge_pasting_type, chi_coordinate_bridge,
+    image, posted_supplied, backward, cylinder_endpoint_chain, chi_post_map_triple_path,
+    chi_map_triple, three, ChiLeftInverse.chain_three_maps, PullbackEndpointProjectionPasting.post_path.
+  cbv beta iota zeta.
+  rewrite subst_eqq, !subst_glue, !subst_mH. cbn [sub_args map].
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution,
+    !subst_thenm, !reverse_map_equality_substitution.
+  reflexivity.
+Qed.
 
 Local Lemma template_formed : derivable [] (j_ty (tel_ctx parameters) template_type).
 Proof.

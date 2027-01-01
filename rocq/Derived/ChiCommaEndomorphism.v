@@ -3,7 +3,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityTyping EqualityTelescopeFormation JudgmentPresentations LaxCommaCellComponent LiftCarrierFormation
   MorphismPrefixFormation MorphismTelescopeFormation ProductProjectionTyping Presupposition RecordedSignatureFormation RecordedSignatureSyntax
-  RenamingSound ResidualFormation ResultTypeFormation SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming UnaryArrowTransport
+  RenamingSound ResidualFormation SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming UnaryArrowTransport
   UnaryMapEquations FibrationCommaFormation.
 From CaTTExp.Derived Require Import ChiConeStructures FibrationCommaTyping.
 Import ListNotations.
@@ -71,19 +71,23 @@ Proof.
   rewrite <- (motive_instance h h_width).
   unfold chi_comma_cone_comparison.
   apply arguments_premises_iff in actual as (ps & computed & checked).
-  eapply derive.
-  - apply r_tm. cbn [rule_tm motive_tel contracts_to].
+  assert (row : rule_tm Sigma Gamma
+      (con (ordinary_motive (eLift J args)) motive (reflT (mapT Y U) center) h) =
+    Some ((j_side (s_signature J) :: sg_ok Gamma J) ++ ps ++
+      [j_ty (comma_morphism_context ++ Gamma) motive; j_side (s_maps motive);
+       j_tm Gamma (reflT (mapT Y U) center) (motive[^ lifts J args 4]);
+       j_args Gamma h comma_morphism_context], motive[^ h])).
+  { cbn [rule_tm motive_tel contracts_to].
     change (subst_ok Gamma args (sg_ctx (entries J)) = Some ps) in computed.
-    rewrite computed. reflexivity.
-  - apply Forall_app. split.
-    + change (Forall (derivable Sigma) ((j_side (s_signature J) :: sg_ok Gamma J) ++ ps)).
-      apply Forall_app. split; [destruct variance, side; now apply signature_over_iff|exact checked].
-    + change (Forall (derivable Sigma) [j_ty (comma_morphism_context ++ Gamma) motive; j_side (s_maps motive);
-        j_tm Gamma (reflT (mapT Y U) center) (motive[^ lifts J args (sg_mor J)]); j_args Gamma h comma_morphism_context]).
-      assert (morphism_width : sg_mor J = 4) by (destruct variance, side; reflexivity).
-      rewrite morphism_width.
-      constructor; [exact motive_type|].
-      constructor; [eapply derive; [apply r_side; exact I|constructor]|now repeat constructor].
+    rewrite computed, app_assoc.
+    unfold comma_morphism_context, universal, ones.
+    assert (morphism_width : sg_mor J = 4) by (destruct variance, side; reflexivity).
+    rewrite morphism_width. reflexivity. }
+  eapply derive; [exact (r_tm _ _ _ _ _ row)|].
+  apply Forall_app. split; [destruct variance, side; now apply signature_over_iff|].
+  apply Forall_app. split; [exact checked|].
+  constructor; [exact motive_type|].
+  constructor; [eapply derive; [apply r_side; exact I|constructor]|now repeat constructor].
 Qed.
 
 Theorem chi_comma_cone_comparison_typed Sigma Gamma h :

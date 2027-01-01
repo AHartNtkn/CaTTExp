@@ -1,7 +1,7 @@
 (* Whiskering the ordinary pullback's coordinate comparison. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution CylinderEvaluationPostcomposition
-  EndpointPathNormalForms PasteSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
+  PasteSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
   Presupposition RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiLeftInverse ChiPostMapTriple ChiRightKNormalization PullbackCoordinateComparison.
 Import ListNotations.

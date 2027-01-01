@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution FibrationSubstitution FibrationUnaryWhiskering GenericTemplateInstantiation
   JudgmentPresentations LiftCarrierFormation PasteSubstitution Presupposition SourceSubstitution SubstitutionJudgment TermFormation UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction ChiRestrictionBoundary
+From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction
   ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightConeTyping ChiRightRestriction.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -85,7 +85,7 @@ Proof.
   unfold ChiRightRestriction.lift_template in result. cbv zeta in result.
   rewrite SelfPullSubstitution.subst_mapT in result.
   cbn [sub tr_tm] in result. fold sub sub_sg in result. cbn [sub_args map] in result.
-  rewrite !rsg_substitution, restrict_m_substitution, ChiRestrictionBoundary.restrict_k_substitution, subst_thenm in result.
+  rewrite !rsg_substitution, restrict_m_substitution, restrict_k_substitution, subst_thenm in result.
   unfold cmp in result. rewrite cone_comparison_substitution in result.
   assert (exact_lift : derivable Sigma (j_tm Gamma (lft R [r'; k'; m'; z; thenm W V T t h; W] 0) (mapT W (gen R 0))))
      by exact result.
@@ -108,7 +108,7 @@ Proof.
   unfold right_restriction_at_cone.
   assert (sub_lift : forall Q args, sub f (lft Q args 0) = lft (sub_sg f Q) (sub_args f args) 0) by reflexivity.
   rewrite sub_lift. cbn [sub_args map].
-  now rewrite rsg_substitution, cone_comparison_substitution, ChiRestrictionBoundary.restrict_k_substitution,
+  now rewrite rsg_substitution, cone_comparison_substitution, restrict_k_substitution,
     restrict_m_substitution, subst_thenm.
 Qed.
 

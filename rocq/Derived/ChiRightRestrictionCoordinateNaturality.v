@@ -1,10 +1,10 @@
 (* Project naturality of right χ restriction to the first cone coordinate. *)
-From Stdlib Require Import List Lia.
+From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution FibrationSubstitution FibrationUnaryWhiskering JudgmentPresentations LiftCarrierFormation
-  PasteSubstitution Presupposition ProductProjectionTyping RecordedSignatureSyntax RenamingSound ResidualFormation
-  ResultTypeFormation RuleWidths SourceSubstitution TermFormation TypedRenaming.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiForwardCoordinateNaturality ChiRestrictionBoundary
+  PasteSubstitution Presupposition ProductProjectionTyping RecordedSignatureSyntax RecordedSourceActions RenamingSound ResidualFormation
+  ResultTypeFormation RuleWidths SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
+From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality
   ChiLeftRestriction ChiRestrictionCoordinates ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightCoordinate ChiRightConeTopChange ChiRightConeTyping ChiRightRestriction
   ChiRightRestrictionNaturality ChiRightRestrictionPoint ChiSourceChange FibrationCommaTyping
   LastMapNaturality LastRelativeEquationAction LastRelativeMapEquations LastRelativeMapNaturality.
@@ -50,13 +50,18 @@ Proof.
   pose proof (weaken _ _ T_type) as T_frame.
   pose proof (weaken _ _ V_type) as V_frame.
   pose proof (weaken _ _ h_type) as h_frame.
-  pose proof (ChiRightCoordinate.coordinate_frame_typed variance side E X p V (thenm V T E h u) (thenm V T E h a)
-    (pre_lift_cell variance side V T E h u a ell) Sigma Gamma context) as first.
-  assert (carrier : derivable Sigma (j_tm (frame ++ Gamma) (v 5) star)).
-  { change (derivable Sigma (j_tm (frame ++ Gamma) (v 5) (wk_ty 6 star))).
-    apply TypedRenaming.variable_derivable; [exact context|].
-    unfold frame, Q, restricted_chi_right.
-    rewrite right_cone_context_shape, ChiSourceChange.left_chi_shape. reflexivity. }
+  assert (bindings : nth_error frame 5 = Some star /\
+    nth_error frame 4 = Some (mapT (v 0) (wk 1 V))).
+  { unfold frame, Q, restricted_chi_right.
+    rewrite right_cone_context_shape, ChiSourceChange.left_chi_shape.
+    split; reflexivity. }
+  destruct bindings as (carrier_binding & first_binding).
+  pose proof (TypedRenaming.variable_derivable Sigma (frame ++ Gamma) 5 star context
+    ltac:(rewrite nth_error_app1 by (rewrite width; repeat constructor); exact carrier_binding)) as carrier.
+  pose proof (TypedRenaming.variable_derivable Sigma (frame ++ Gamma) 4 (mapT (v 0) (wk 1 V)) context
+    ltac:(rewrite nth_error_app1 by (rewrite width; repeat constructor); exact first_binding)) as first.
+  change (derivable Sigma (j_tm (frame ++ Gamma) (v 4) (mapT (v 5) (wk 5 (wk 1 V))))) in first.
+  rewrite wk_add in first.
   split.
   - exact (thenm_typed Sigma (frame ++ Gamma) (v 5) (wk 6 V) (wk 6 T) (v 4) (wk 6 h)
       carrier V_frame T_frame first h_frame).
@@ -84,7 +89,7 @@ Local Lemma body_equation_at W t z m k r :
   body_equation[! [r; k; m; z; t; W]] = point_coordinate W t z m k r.
 Proof.
   unfold body_equation, point_coordinate.
-  rewrite right_coordinate_beta_substitution, coordinate_at, restrict_m_substitution, ChiRestrictionBoundary.restrict_k_substitution,
+  rewrite right_coordinate_beta_substitution, coordinate_at, restrict_m_substitution, restrict_k_substitution,
     cone_comparison_substitution.
   now rewrite !SourceSubstitution.subst_args_cancel_wk.
 Qed.
@@ -127,12 +132,16 @@ Proof.
   destruct (chi_right_structure Sigma Gamma variance side E X p T u a ell registry E_type X_type p_type T_type
     u_type a_type ell_type) as (R_signed & _).
   pose proof (right_coordinate_typed variance side E X p T u a ell Sigma Gamma R_signed) as projection.
-  pose proof (ChiRightRestrictionNaturality.point_lift_typed variance side E X p T u a ell V h Sigma Gamma
-    W t z m k r registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type fields) as point.
-  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [W] (gen R 0))
-    (Logic.proj2 (term_presupposition _ _ _ _ registry point))) as (_ & R_type & _).
-  destruct (read_right_cone Sigma Gamma variance side E X p V (thenm V T E h u) (thenm V T E h a)
-    (pre_lift_cell variance side V T E h u a ell) W t z m k r fields) as (left_fields & _ & _).
+  destruct (Logic.proj1 (maps_formation_iff Sigma Gamma [gen R 0] T)
+    (Logic.proj2 (term_presupposition _ _ _ _ registry projection))) as (_ & _ & sources).
+  pose proof (Forall_inv sources) as R_type.
+  assert (left_fields : derivable Sigma (j_args Gamma [m; z; t; W]
+    (sg_ctx (entries (Lsg variance side V E (thenm V T E h u)))))).
+  { pose proof fields as supplied.
+    unfold frame, Q, restricted_chi_right in supplied.
+    rewrite right_cone_context_shape in supplied.
+    apply arguments_ext_iff in supplied as (tail & _).
+    now apply arguments_ext_iff in tail as (result & _). }
   destruct (read_left_cone Sigma Gamma variance side E V (thenm V T E h u) W t z m left_fields)
     as (W_type & t_type & _).
   pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as source_coordinate.
@@ -149,7 +158,11 @@ Proof.
   cbv zeta in naturality. rewrite shape in naturality.
   destruct Q_widths as (width & mor_width). rewrite width, mor_width in naturality.
   assert (source_F : derivable Sigma (j_tm Gamma (body[! [r; k; m; z; t; W]]) (mapT W (gen R 0)))).
-  { unfold body. now rewrite ChiRightRestrictionNaturality.body_at. }
+  { pose proof (substitute_relative_term Sigma Gamma frame [r; k; m; z; t; W] body _
+      registry fields lifted) as specialized.
+    change (derivable Sigma (j_tm Gamma (body[! [r; k; m; z; t; W]])
+      (mapT W ((wk (length [r; k; m; z; t; W]) (gen R 0))[! [r; k; m; z; t; W]])))) in specialized.
+    now rewrite SourceSubstitution.subst_args_cancel_wk in specialized. }
   assert (source_G : derivable Sigma (j_tm Gamma (coordinate[! [r; k; m; z; t; W]]) (mapT W T)))
     by now rewrite coordinate_at.
   pose proof (naturality (right_cone_operations variance side E X p V (thenm V T E h u) (thenm V T E h a)

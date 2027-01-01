@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution ContractionReflexivityTyping
   JudgmentPresentations FibrationSubstitution PasteSubstitution Presupposition RunSound RenamingSound ResidualFormation ResultTypeFormation SourceSubstitution
   SubstitutionJudgment TermFormation TypedRenaming.
-From CaTTExp.Derived Require Import ChiConeStructures ChiForwardCoordinateNaturality ChiRightConeLiftEquality
+From CaTTExp.Derived Require Import ChiConeStructures ChiRightConeLiftEquality
   ChiRightCoordinate ChiRightFrameSupport ChiRightTopCoordinateProjection EqualityMapCongruence RelativeMapPathEquations.
 Import ListNotations.
 Local Abbreviation v := var.

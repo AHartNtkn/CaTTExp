@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import CompleteSubstitution CoherenceSound ConeSubsti
   GenericTemplateInstantiation MorphismTelescopeFormation OrdinaryMorphismFormation PasteSubstitution PullbackConeBaseNaturality
   PullbackEndpointProjectionPasting Presupposition
   ResultTypeFormation RunSound SelfPullDataSubstitution SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
-From CaTTExp.Derived Require Import LastMapNaturality LastMorphismFrameComputation.
+From CaTTExp.Derived Require Import LastMapNaturality.
 Import ListNotations.
 Local Abbreviation v := var.
 

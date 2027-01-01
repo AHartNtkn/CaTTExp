@@ -56,9 +56,10 @@ Local Opaque thenm assoc3 wh postc glue cone_beta.
 Local Lemma moved_shape : moved =
   PullbackLiftTotalArrow.move_lift_leg variance side W E old_source y new_source new_target start_forward finish_forward g.
 Proof.
-  unfold moved, lax_comma_moved_arrow, LaxCommaTransport.move_lax, old_source, new_source, new_target,
-    start_forward, finish_forward, first_carried, second_carried, first_drop, second_drop, first_part, second_part.
-  destruct variance; reflexivity.
+  unfold moved, lax_comma_moved_arrow, LaxCommaTransport.move_lax, PullbackLiftTotalArrow.move_lift_leg,
+    old_source, new_source, new_target, source_of_generator, start_forward, finish_forward,
+    first_carried, second_carried, first_drop, second_drop, first_part, second_part,
+    LaxCommaTransport.part, args, J. reflexivity.
 Qed.
 
 Local Lemma entry_shape :
@@ -66,7 +67,10 @@ Local Lemma entry_shape :
     eqT (arrv variance side W E new_source new_target) carried_arrow restricted_arrow.
 Proof.
   unfold lax_comma_directed_morphism_type, lax_comma_morphism_restricted_arrow, restricted_arrow.
-  rewrite LaxCommaProjectionTransport.restricted_cell_type. reflexivity.
+  rewrite LaxCommaProjectionTransport.restricted_cell_type.
+  unfold carried_arrow, new_source, new_target, source_of_generator, U, t, z, w, J.
+  unfold LaxCommaCellComponent.T, LaxCommaCellComponent.a, LaxCommaCellComponent.b, LaxCommaCellComponent.Q.
+  reflexivity.
 Qed.
 
 Local Lemma chi_comma_fields_typed Sigma Gamma :

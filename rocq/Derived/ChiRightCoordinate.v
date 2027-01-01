@@ -1,9 +1,9 @@
 (* The first map of a right cone is preserved by a carrier lift. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import JudgmentPresentations SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
+From CaTTExp.Facts Require Import FibrationSubstitution JudgmentPresentations LiftRenaming PlacesAmbientSyntax SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRightConeTopChange
   ChiRightConeTyping ChiRightRestrictionNaturality ChiRightRestrictionPoint ChiSourceChange
-  LastMapNaturality LastRelativeMapNaturality.
+  LastMapNaturality LastMapNaturalitySubstitution LastRelativeMapNaturality.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -67,3 +67,16 @@ Proof.
   unfold right_coordinate_beta. cbv zeta. rewrite generators. exact beta.
 Qed.
 End FirstCoordinate.
+
+Lemma right_coordinate_beta_substitution f variance side E X p T u a ell W t z m k r :
+  sub f (right_coordinate_beta variance side E X p T u a ell W t z m k r) =
+  right_coordinate_beta variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f a) (sub f ell)
+    (sub f W) (sub f t) (sub f z) (sub f m) (sub f k) (sub f r).
+Proof.
+  pose proof (ChiRightRestrictionNaturality.right_cone_widths variance side E X p T u a ell) as (width & _).
+  unfold right_coordinate_beta.
+  rewrite natural_last_map_substitution by (rewrite width; simpl; repeat constructor).
+  rewrite LiftRenaming.gens_substitution, LiftRenaming.lifts_substitution, rsg_substitution, width.
+  change (sub (up_sub 6 f) (v 4)) with (up_sub 6 f 4).
+  now rewrite PlacesAmbientSyntax.up_sub_keeps by repeat constructor.
+Qed.

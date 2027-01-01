@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution DirectedArrowEquality FibrationUnaryWhiskering
   LiftArrowTransformEquations NamedTermSubstitution PasteSubstitution PullbackConeBaseNaturality
-  PullbackLiftTotalArrow UnaryArrowTransport UnaryWhiskeringEquations.
+  PullbackLiftTotalArrow SelfPullDataSubstitution UnaryArrowTransport UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase.
 Import ListNotations.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
@@ -108,4 +108,17 @@ Proof.
     ChiRestrictionEquation.chi_precompose_comparison.
   rewrite !UnaryWhiskeringEquations.pre_lift_cell_substitution, subst_gencoh, !subst_thenm,
     !SelfPullDataSubstitution.subst_assoc3, subst_reflT. reflexivity.
+Qed.
+
+Lemma restrict_k_substitution f variance side E X p T u V h W t z k :
+  sub f (restrict_k variance side E X p T u V h W t z k) =
+  restrict_k variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f V) (sub f h)
+    (sub f W) (sub f t) (sub f z) (sub f k).
+Proof.
+  unfold restrict_k, ChiRestrictionEquation.source, ChiRestrictionEquation.target,
+    ChiRestrictionEquation.posted_reassociate, ChiRestrictionEquation.reassociate, ChiRestrictionEquation.final_path,
+    ChiRestrictionEquation.post_path, ChiRestrictionEquation.projected,
+    ChiRestrictionEquation.restrict, ChiRestrictionEquation.tt_, PullbackLiftTotalArrow.move_lift_leg.
+  destruct variance; rewrite move_unary_arrow_substitution, !PullbackConeBaseNaturality.unary_post_path_substitution,
+    !subst_thenm, subst_assoc3, subst_reflT; reflexivity.
 Qed.

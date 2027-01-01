@@ -1,6 +1,6 @@
 (* The identity lift of an invertible cell and its comparison over the base. *)
 From Stdlib Require Import List Lia.
-From CaTTExp.Kernel Require Import Judgments Notions.
+From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationSubstitution
   NamedTermSubstitution Presupposition RunSound Substitution SubstitutionJudgment TermFormation.
 From CaTTExp.Facts Require Import UnaryArrowTransport.

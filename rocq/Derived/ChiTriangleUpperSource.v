@@ -1,7 +1,7 @@
 (* Normalize the upper four transports and cancel the shared comma route. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution ContractionReflexivityTyping CylinderEvaluationPostcomposition
-  DirectedEndpointTransportLaws PasteSubstitution Presupposition PullbackConeBaseNaturality PullbackConeComparison
+  DirectedEndpointTransportLaws PasteSubstitution Presupposition PullbackConeComparison
   PullbackEndpointProjectionPasting ResidualFormation ResultTypeFormation RunSound SelfPullDataSubstitution SubstitutionJudgment TermFormation
   UnaryArrowTransport UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiLeftInverse.

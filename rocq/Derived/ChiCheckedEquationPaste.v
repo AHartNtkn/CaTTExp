@@ -1,7 +1,7 @@
 (* Read the supplied boundary paths of a checked equality paste. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution GenericTemplateInstantiation GlueTyping NamedScope SimultaneousWhiskTyping
+From CaTTExp.Facts Require Import ConeSubstitution GenericTemplateInstantiation GlueTyping NamedScope
   ReflexivityTemplate SignatureProjectionTyping SubstitutionJudgment.
 Import ListNotations.
 

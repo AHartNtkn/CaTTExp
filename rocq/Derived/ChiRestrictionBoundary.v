@@ -45,19 +45,6 @@ Local Definition right_restriction_k_comparison :=
     (boundary u') (reflT (mapT W E) z) w.
 End Boundary.
 
-Local Lemma restrict_k_substitution f variance side E X p T u V h W t z k :
-  sub f (restrict_k variance side E X p T u V h W t z k) =
-  restrict_k variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f V) (sub f h)
-    (sub f W) (sub f t) (sub f z) (sub f k).
-Proof.
-  unfold restrict_k, ChiRestrictionEquation.source, ChiRestrictionEquation.target,
-    ChiRestrictionEquation.posted_reassociate, ChiRestrictionEquation.reassociate, ChiRestrictionEquation.final_path,
-    ChiRestrictionEquation.post_path, ChiRestrictionEquation.projected,
-    ChiRestrictionEquation.restrict, ChiRestrictionEquation.tt_, PullbackLiftTotalArrow.move_lift_leg.
-  destruct variance; rewrite move_unary_arrow_substitution, !PullbackConeBaseNaturality.unary_post_path_substitution,
-    !subst_thenm, subst_assoc3, subst_reflT; reflexivity.
-Qed.
-
 Local Lemma images_substitution f variance side E X p T u u' a V h W t z w :
   sub_args f (restricted_image variance side E X p T u u' a V h W t z w) =
     restricted_image variance side (sub f E) (sub f X) (sub f p) (sub f T) (sub f u) (sub f u') (sub f a)

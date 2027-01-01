@@ -1,7 +1,7 @@
 (* Recover a supplied coordinate path from the first morphism component. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import PullbackCommaArrowPaths ResultTypeFormation ConeProjectionFormation TermFormation JudgmentPresentations CylinderEvaluationPostcomposition FibrationCommaFormation PullbackEndpointProjectionPasting SphereBridgeTyping ProductProjectionTyping Presupposition PullbackConeComparison PullbackSquarePastingLaws SubstitutionJudgment UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaReturn FibrationCommaTyping OrdinaryContractionFrameComputation.
+From CaTTExp.Facts Require Import ResultTypeFormation ConeProjectionFormation TermFormation JudgmentPresentations CylinderEvaluationPostcomposition FibrationCommaFormation PullbackEndpointProjectionPasting SphereBridgeTyping ProductProjectionTyping Presupposition PullbackConeComparison PullbackSquarePastingLaws SubstitutionJudgment UnaryMapEquations.
+From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaReturn FibrationCommaTyping.
 Import ListNotations.
 Local Abbreviation v := var.
 

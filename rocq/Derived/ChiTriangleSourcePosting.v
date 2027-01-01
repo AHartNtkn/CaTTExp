@@ -1,9 +1,8 @@
 (* Compare direct and iterated posting in the first triangle's source path. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution CoherenceSound ConeSubstitution CylinderEvaluationPostcomposition PasteSubstitution
-  PullbackConeBaseNaturality PullbackConeCenterComputation PullbackConeComparison PullbackEndpointProjectionPasting
+  PullbackConeCenterComputation PullbackConeComparison PullbackEndpointProjectionPasting
   Presupposition RunSound SelfPullDataSubstitution SubstitutionJudgment TermFormation UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiLeftInverse.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.

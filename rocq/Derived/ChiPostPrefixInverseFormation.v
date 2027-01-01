@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CoherenceSoun
   EqualityTelescopeFormation FibrationUnaryWhiskering LaxCommaProjectionTransport LiftArrowTransformEquations
   Presupposition ProductProjectionTyping PullbackEndpointProjectionPasting PullbackLiftTotalArrow ResultTypeFormation
   RunSound SphereBridgeTyping SubstitutionJudgment TermFormation TypedRenaming UnaryArrowTransport UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiPostReturnLoops ChiRestrictionEquation ChiTriangleTransportCancellation.
+From CaTTExp.Derived Require Import ChiPostReturnLoops ChiRestrictionEquation ChiRightPrefixTransportTyping ChiTriangleTransportCancellation.
 Import ListNotations.
 Local Abbreviation v := var.
 Local Abbreviation post := post_lift_cell.
@@ -65,40 +65,6 @@ Proof.
   now apply reverse_map_equality_typed.
 Qed.
 
-Local Definition posted_prefix_type variance side W E X p a b A B l r rest orig :=
-  eqT (arrv variance side W X (thenm W E X A p) (thenm W E X B p))
-    (move variance side W X (thenm W E X a p) (thenm W E X b p) (thenm W E X A p) (thenm W E X B p)
-      (path W E X p A a l) (path W E X p B b r) (post variance side W E X a b rest p))
-    (post variance side W E X A B orig p).
-
-Lemma posted_prefix_typed Sigma Gamma variance side W E X p a b A B l r rest orig forward :
-  definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
-  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma p (mapT E X)) ->
-  derivable Sigma (j_tm Gamma a (mapT W E)) -> derivable Sigma (j_tm Gamma b (mapT W E)) ->
-  derivable Sigma (j_tm Gamma A (mapT W E)) -> derivable Sigma (j_tm Gamma B (mapT W E)) ->
-  derivable Sigma (j_tm Gamma l (eqm W E A a)) -> derivable Sigma (j_tm Gamma r (eqm W E B b)) ->
-  derivable Sigma (j_tm Gamma rest (arrv variance side W E a b)) ->
-  derivable Sigma (j_tm Gamma orig (arrv variance side W E A B)) ->
-  derivable Sigma (j_tm Gamma forward (moved_prefix_equality variance side W E a b A B l r rest orig)) ->
-  derivable Sigma (j_tm Gamma (ChiRestrictionEquation.prefix_comparison variance side W E X p a b A B l r rest orig forward)
-    (posted_prefix_type variance side W E X p a b A B l r rest orig)).
-Proof.
-  intros registry W_type E_type X_type p_type a_type b_type A_type B_type l_type r_type rest_type orig_type forward_type.
-  pose proof (lift_moved_arrow_postcomposition_typed Sigma Gamma variance side W E X a b A B l r rest p
-    W_type E_type X_type a_type b_type A_type B_type l_type r_type rest_type p_type) as commute.
-  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X _ _ _ _ _ registry commute) as (center & left).
-  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E a b A B l r rest
-    W_type E_type a_type b_type A_type B_type l_type r_type rest_type) as moved.
-  pose proof (post_lift_arrow_equation_typed Sigma Gamma variance side W E X p A B _ orig forward
-    W_type E_type X_type p_type A_type B_type moved orig_type forward_type) as post_forward.
-  destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X _ _ _ _ _ registry post_forward) as (_ & right).
-  pose proof (thenm_typed Sigma Gamma W E X A p W_type E_type X_type A_type p_type) as post_A.
-  pose proof (thenm_typed Sigma Gamma W E X B p W_type E_type X_type B_type p_type) as post_B.
-  exact (LaxCommaProjectionTransport.chain_typed Sigma Gamma variance side W X _ _ _ _ _ _ _
-    W_type X_type post_A post_B center left right commute post_forward).
-Qed.
-
 Local Lemma post_prefix_inverse_type_formed Sigma Gamma variance side W E A a l d B b r D X p rest orig forward
     source_a source_b posted_a posted_b :
   definitions_ok Sigma ->
@@ -125,9 +91,9 @@ Proof.
   pose proof (reverse_transport_readout_typed variance side W E A B a b _ _ l r rest orig forward source_a source_b
     Sigma Gamma registry W_type E_type A_type B_type a_type b_type inverse_l inverse_r l_type r_type rest_type
     forward_type source_a_type source_b_type) as inverse.
-  pose proof (posted_prefix_typed Sigma Gamma variance side W E X p a b A B l r rest orig forward
+  pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p a b A B l r rest orig forward
     registry W_type E_type X_type p_type a_type b_type A_type B_type l_type r_type rest_type orig_type forward_type) as left_forward.
-  pose proof (posted_prefix_typed Sigma Gamma variance side W E X p A B a b _ _ orig rest _
+  pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p A B a b _ _ orig rest _
     registry W_type E_type X_type p_type A_type B_type a_type b_type inverse_l inverse_r orig_type rest_type inverse) as left.
   pose proof (thenm_typed Sigma Gamma W E X a p W_type E_type X_type a_type p_type) as image_a.
   pose proof (thenm_typed Sigma Gamma W E X b p W_type E_type X_type b_type p_type) as image_b.

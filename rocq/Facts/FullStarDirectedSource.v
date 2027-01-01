@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FullStarCommaPoint FamilyCommaTransportTemplate
   TransportDirectedCoherences UnaryArrowTransport.
 From CaTTExp.Facts Require Import ConeSubstitution Def19FamilyBoundaryActions FibrationSubstitution
-  NamedTermSubstitution PasteSubstitution Presupposition PullbackSquarePastingLaws SubstitutionJudgment.
+  NamedTermSubstitution PasteSubstitution Presupposition PullbackSquarePastingLaws Substitution SubstitutionJudgment.
 Import ListNotations.
 
 Definition move_oriented v s W X a b A B l r z :=
@@ -116,15 +116,20 @@ Proof.
   assert (result : A[^args] = full_star_changed_source_type v s W M S_ X k d u w z square r q h z' j).
   { unfold A, source_template_type. now rewrite changed_source_type_substitution. }
   rewrite <- result.
-  destruct v;
-    first [change (derivable Σ (j_tm Γ (coh (tel_ctx (source_parameters Cocart s)) A args) (A[^args])))
-          |change (derivable Σ (j_tm Γ (coh (tel_ctx (source_parameters Cart s)) A args) (A[^args])))];
-    apply (checked_pasting_coherence _ _ _ _ _ 40 30).
-  1,4: apply source_template_formed.
-  1,3: apply source_template_coherent.
-  all: unfold args, source_parameters; destruct s;
-    repeat (apply arguments_ext_iff; split; [|assumption]);
-    apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
+  assert (displayed : full_star_change_source v s W M S_ X k d u w z square r q h z' j =
+    coh (tel_ctx (source_parameters v s)) A args).
+  { unfold full_star_change_source, gencoh.
+    change (coh (tel_ctx (source_parameters v s))
+      (lower_ty 15 (full_star_changed_source_type v s (var 0) (var 1) (var 2) (var 3)
+        (var 4) (var 5) (var 6) (var 7) (var 8) (var 9) (var 10) (var 11) (var 12) (var 13) (var 14)))
+      args = coh (tel_ctx (source_parameters v s)) A args).
+    unfold lower_ty. rewrite Substitution.ren_ty_as_sub, changed_source_type_substitution. reflexivity. }
+  rewrite displayed. apply (checked_pasting_coherence _ _ _ _ _ 40 30).
+  - apply source_template_formed.
+  - apply source_template_coherent.
+  - unfold args, source_parameters. destruct v, s;
+      repeat (apply arguments_ext_iff; split; [|assumption]);
+      apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
 Qed.
 
 Definition full_star_square_change_type v s W S_ X d z u w square square' r :=

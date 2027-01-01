@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import ConeSubstitution FibrationUnaryWhiskering Gene
   PullbackConeCenterComputation SelfPullSupportingCoherences SphereBridgeTyping SubstitutionJudgment UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiOutgoingReturnPaths ChiOutgoingTransportReturn ChiPostReturnLoops
   ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRestrictionLastInstance ChiRightPostedPrefixReturn ChiRightPrefixReturn ChiRightReturnFields ChiRightUnrestriction
-  ChiTransportPostPrefixInverse ChiTriangleTransportCancellation.
+  ChiRightPrefixTransportTyping ChiTransportPostPrefixInverse ChiTriangleTransportCancellation.
 Import ListNotations.
 
 Section Return.
@@ -146,7 +146,7 @@ Proof.
     registry W_type E_type X_type (nested_type u u_type) (nested_type u' u'_type) restricted_type p_type) as before_type.
   pose proof (post_lift_cell_typed Sigma Gamma variance side W E X (flat u) (flat u') original p
     registry W_type E_type X_type (flat_type u u_type) (flat_type u' u'_type) original_type p_type) as after_type.
-  pose proof (posted_prefix_typed Sigma Gamma variance side W E X p (nested u) (nested u') (flat u) (flat u')
+  pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p (nested u) (nested u') (flat u) (flat u')
     (associate u) (associate u') restricted original forward_prefix registry W_type E_type X_type p_type
     (nested_type u u_type) (nested_type u' u'_type) (flat_type u u_type) (flat_type u' u'_type)
     (assoc_type u u_type) (assoc_type u' u'_type) restricted_type original_type forward_prefix_type) as posted_forward_type.
@@ -156,7 +156,7 @@ Proof.
     (nested_type u u_type) (nested_type u' u'_type) (reverse_type u u_type) (reverse_type u' u'_type)
     (assoc_type u u_type) (assoc_type u' u'_type) restricted_type forward_prefix_type
     (source_cancel_type u u_type) (source_cancel_type u' u'_type)) as backward_prefix_type.
-  pose proof (posted_prefix_typed Sigma Gamma variance side W E X p (flat u) (flat u') (nested u) (nested u')
+  pose proof (right_prefix_face_typed Sigma Gamma variance side W E X p (flat u) (flat u') (nested u) (nested u')
     (reverse u) (reverse u') original restricted backward_prefix registry W_type E_type X_type p_type
     (flat_type u u_type) (flat_type u' u'_type) (nested_type u u_type) (nested_type u' u'_type)
     (reverse_type u u_type) (reverse_type u' u'_type) original_type restricted_type backward_prefix_type) as posted_backward_type.

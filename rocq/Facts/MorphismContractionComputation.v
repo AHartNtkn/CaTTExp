@@ -5,6 +5,7 @@ From CaTTExp.Kernel Require Import Rules.
 From CaTTExp.Facts Require Import ConeSubstitution Equality FieldMorphismComputation LiftRenaming
   LiftSignatureSubstitution PlacementDepthComplete PlacesAmbientSyntax RuleWidths
   SelfPullComputation SharedArgumentSubstitution SignatureSourceSubstitution SourceSubstitution.
+From CaTTExp.Facts Require Import StructuredSource PreparedOrigins PreparedShifts SharedOperationSymbols.
 Import ListNotations.
 
 Local Definition uses_identity (s : source) :=
@@ -120,14 +121,14 @@ Local Definition shared_gen_C d es a args ones :=
   let n := total entry_size es in
   let m := total mor_size es in
   let K := n + m in
-  ty_of (hom_of (along self_pull d (entries (wk_sg K (Sg d es)))
-    (wk_atom n K a) (weaken_arguments args K) (vs m n) (vs 0 m) (wks K ones) (var 0))).
+  ty_of (hom_of (shared_along d (entries (wk_sg K (Sg d es)))
+    (wk_atom n K a) (weaken_arguments args K) (Some (vs m n)) (vs 0 m) (wks K ones) (var 0))).
 
 Local Lemma shared_gen_C_unfiltered_eq d es a args ones :
   argument_weakenings_correct args ->
   shared_gen_C d es a args ones = gen_C self_pull d es a (argument_terms args) ones.
 Proof.
-  intro correct. unfold shared_gen_C, gen_C. cbn zeta. now rewrite correct.
+  intro correct. unfold shared_gen_C, gen_C. cbn zeta. now rewrite shared_along_exact, correct.
 Qed.
 
 Local Lemma shared_gen_C_eq d es a args ones :
@@ -136,6 +137,21 @@ Local Lemma shared_gen_C_eq d es a args ones :
     gen_C self_pull d es a (argument_terms args) (ones tt).
 Proof.
   intro correct. rewrite <- gen_C_motive_identities. now apply shared_gen_C_unfiltered_eq.
+Qed.
+
+Local Definition identity_at d es a args ones x :=
+  let sigma := argument_terms args in
+  conb (ordinary_motive (eMor (Sg d es) sigma))
+    (shared_gen_C d es a args (motive_identities a (fun _ => ones)))
+    (term (shared_along d es a sigma None ones ones x)).
+
+Local Lemma identity_at_eq d es a args ones x :
+  argument_weakenings_correct args ->
+  identity_at d es a args ones x = one_at self_pull d es a (argument_terms args) ones x.
+Proof.
+  intro correct. unfold identity_at, one_at, point_of.
+  rewrite shared_gen_C_eq by exact correct.
+  now rewrite shared_along_exact.
 Qed.
 
 Local Definition identity_component d es e j args ones :=
@@ -147,11 +163,8 @@ Local Definition identity_component d es e j args ones :=
       let prefix := cut e j es in
       let a := Atom (part_ty es e j) (part_sources es e j) in
       let earlier := skip_arguments k args in
-      let σ' := argument_terms earlier in
       let x := nth (k - 1) σ (var 0) in
-      conb (ordinary_motive (eMor (Sg d prefix) σ'))
-        (shared_gen_C d prefix a earlier (motive_identities a (fun _ => ones)))
-        (point_of self_pull d prefix a σ' ones x)
+      identity_at d prefix a earlier ones x
   end.
 
 Local Lemma identity_component_eq d es e j args ones :
@@ -160,8 +173,7 @@ Local Lemma identity_component_eq d es e j args ones :
 Proof.
   intro correct. destruct e; cbn [identity_component one_comp].
   1,3: reflexivity.
-  all: rewrite shared_gen_C_eq by now apply skip_arguments_correct.
-  all: cbn [argument_terms skip_arguments]; reflexivity.
+  all: apply identity_at_eq; now apply skip_arguments_correct.
 Qed.
 
 Local Lemma fold_identity_components d es e args js ones :
@@ -280,7 +292,7 @@ Local Definition delayed_source d es σ (ones : list suspended_term) s :=
   | of_ty _ None | of_value _ None => None
   | of_ty t (Some m) => plain t m
   | of_value (structure _ _) (Some _) =>
-      let h := map force_term ones in source_map self_pull d es σ σ h h s
+      let h := map force_term ones in shared_source d es σ None h h s
   | of_value w (Some m) => plain (val_total w) m
   end.
 
@@ -291,18 +303,19 @@ Proof.
   destruct s as [t [m|]|w [m|]]; try reflexivity.
   - cbn [delayed_source source_map]. now rewrite delayed_object_source_eq, skipn_map.
   - destruct w; cbn [delayed_source source_map]; try reflexivity;
-      now rewrite delayed_object_source_eq, skipn_map.
+      try now rewrite delayed_object_source_eq, skipn_map.
+    now rewrite shared_source_exact.
   - now destruct w.
 Qed.
 
 Local Definition delayed_point d es a σ ones x :=
   term (whisk (map (delayed_source d es σ ones) (sources a)) None
-    (Cel (view (sub_ty (at_ σ) (atom_ty a))) x)).
+    (Cel (view (substitute_with_origins σ (atom_ty a))) x)).
 
 Local Lemma delayed_point_eq d es a σ ones x :
   delayed_point d es a σ ones x = point_of self_pull d es a σ (map force_term ones) x.
 Proof.
-  unfold delayed_point, point_of, along. f_equal. f_equal.
+  unfold delayed_point, point_of, along. rewrite substitute_with_origins_exact. f_equal. f_equal.
   apply map_ext, delayed_source_eq.
 Qed.
 
@@ -318,7 +331,7 @@ Local Definition delayed_component d es e j args τ h ones :=
       let σ' := argument_terms earlier in let τ' := skipn k τ in
       let x := nth (k - 1) σ (var 0) in let y := nth (k - 1) τ (var 0) in
       let needed := motive_identities a (fun _ => map force_term ones) in
-      let R := along self_pull d prefix a σ' τ' h needed y in
+      let R := shared_along d prefix a σ' (Some τ') h needed y in
       let from := con (ordinary_motive (eMor (Sg d prefix) σ'))
         (shared_gen_C d prefix a earlier needed) (delayed_point d prefix a σ' ones x) (h ++ τ') in
       eqT (ty_of (hom_of R)) from (term R)
@@ -331,7 +344,7 @@ Local Lemma delayed_component_eq d es e j args τ h ones :
 Proof.
   intro correct. destruct e; cbn [delayed_component comp_ty comp_at carried].
   1,3: reflexivity.
-  all: rewrite along_motive_identities, delayed_point_eq.
+  all: rewrite shared_along_exact, along_motive_identities, delayed_point_eq.
   all: rewrite shared_gen_C_eq by now apply skip_arguments_correct.
   all: cbn [argument_terms skip_arguments]; reflexivity.
 Qed.
@@ -414,14 +427,9 @@ Qed.
 
 (* Source maps contain references to the earlier identities. Construct
    them at the required depth so those references remain shared. *)
-CoInductive suspended_identities :=
-| suspend_identities (terms : list tm).
-
-Local CoFixpoint delay_identities (make : unit -> list tm) : suspended_identities :=
-  suspend_identities (make tt).
-
-Local Definition force_identities identities :=
-  match identities with suspend_identities terms => terms end.
+Definition suspended_identities := @SharedOperationSymbols.suspended (list tm).
+Local Definition delay_identities := @SharedOperationSymbols.delay (list tm).
+Local Definition force_identities := @SharedOperationSymbols.force (list tm).
 
 Local Fixpoint indexed_identities d es args : suspended_identities * (nat -> list tm) :=
   match es with
@@ -633,33 +641,20 @@ Definition compute_contraction Γ E :=
   compute_contraction_with (fun ps _ types point _ _ condition =>
     let telescope := types tt in Contraction ps telescope (point tt) (condition telescope)) Γ E.
 
-CoInductive suspended_telescope := suspend_telescope (types : list ty).
+Definition suspended_telescope := @SharedOperationSymbols.suspended (list ty).
+Local Definition delay_telescope := @SharedOperationSymbols.delay (list ty).
+Definition force_telescope := @SharedOperationSymbols.force (list ty).
 
-Local CoFixpoint delay_telescope (make : unit -> list ty) : suspended_telescope :=
-  suspend_telescope (make tt).
-
-Definition force_telescope ts :=
-  match ts with suspend_telescope types => types end.
-
-CoInductive suspended_row_selection := suspend_row_selection (select : nat -> ty).
-
-Local CoFixpoint delay_row_selection (build : unit -> nat -> ty) : suspended_row_selection :=
-  suspend_row_selection (build tt).
-
-Local Definition force_row_selection rows :=
-  match rows with suspend_row_selection select => select end.
+Local Definition delay_row_selection := @SharedOperationSymbols.delay (nat -> ty).
+Local Definition force_row_selection := @SharedOperationSymbols.force (nat -> ty).
 
 Local Definition prepared_rows Γ E :=
   compute_contraction_with (fun ps width types _ row suffix _ =>
     let select := delay_row_selection row in
     (ps, width tt, delay_telescope types, (fun i => force_row_selection select i), suffix tt)) Γ E.
 
-CoInductive suspended_row := suspend_row (A : ty).
-
-Local CoFixpoint delay_row (build : unit -> ty) : suspended_row := suspend_row (build tt).
-
-Local Definition force_row row :=
-  match row with suspend_row A => A end.
+Local Definition delay_row := @SharedOperationSymbols.delay (ty).
+Local Definition force_row := @SharedOperationSymbols.force (ty).
 
 Definition prepare_contraction Γ E :=
   option_map (fun '(ps, width, _, row, suffix) =>
@@ -713,14 +708,14 @@ Proof.
       by apply RuleWidths.wk_signature_mor_length.
     destruct (any_signature_depth_b P) eqn:placement.
     + rewrite length_app, rebuilt_morphism_context_width.
-      repeat (split; [reflexivity|]). intro i. split; [cbn [force_row_selection delay_row_selection]|apply mor_point_suffix_eq].
+      repeat (split; [reflexivity|]). intro i. split; [cbn [force_row_selection delay_row_selection SharedOperationSymbols.force SharedOperationSymbols.delay]|apply mor_point_suffix_eq].
       destruct (i <? sg_mor P) eqn:inside.
       * rewrite app_nth1 by (rewrite rebuilt_morphism_context_width; now apply Nat.ltb_lt).
         apply morphism_row_at_eq.
       * rewrite app_nth2 by (rewrite rebuilt_morphism_context_width; now apply Nat.ltb_ge).
         now rewrite rebuilt_morphism_context_width.
     + rewrite length_app, delayed_morphism_context_width, shift_width.
-      repeat (split; [reflexivity|]). intro i. split; [cbn [force_row_selection delay_row_selection]|apply mor_point_suffix_eq].
+      repeat (split; [reflexivity|]). intro i. split; [cbn [force_row_selection delay_row_selection SharedOperationSymbols.force SharedOperationSymbols.delay]|apply mor_point_suffix_eq].
       destruct (i <? sg_mor P) eqn:inside.
       * rewrite app_nth1 by (rewrite delayed_morphism_context_width, shift_width; now apply Nat.ltb_lt).
         unfold morphism_row_at, delayed_morphism_context. rewrite shift_width.
@@ -790,6 +785,135 @@ Proof.
 Qed.
 
 
+Local Definition source_views d es sigma tau h ones s :=
+  match s with
+  | of_value (structure Z P) (Some m) =>
+      let identities := raw_list ones in
+      let finish := prepare_recorded_structure_view d es sigma identities m Z P in
+      (finish (Some tau) h, finish None ones)
+  | _ => (shared_source d es sigma (Some tau) (raw_list h) [] s,
+          shared_source d es sigma None (raw_list ones) [] s)
+  end.
+
+Local Lemma source_views_exact d es sigma tau h ones s :
+  source_views d es sigma tau h ones s =
+    (source_map self_pull d es sigma tau (raw_list h) (raw_list ones) s,
+     source_map self_pull d es sigma sigma (raw_list ones) (raw_list ones) s).
+Proof.
+  destruct s as [t m|w m]; [destruct m|destruct w, m];
+    cbn [source_views];
+    try (rewrite !shared_source_exact; reflexivity).
+  now rewrite !prepare_recorded_structure_view_exact.
+Qed.
+
+Local Definition paired_along_point d es a sigma tau h ones x y :=
+  let plugs := map (source_views d es sigma tau h ones) (sources a) in
+  (whisk (map fst plugs) None (Cel (view (substitute_with_origins tau (atom_ty a))) y),
+   term (whisk (map snd plugs) None (Cel (view (substitute_with_origins sigma (atom_ty a))) x))).
+
+Local Lemma paired_along_point_eq d es a sigma tau h ones x y :
+  paired_along_point d es a sigma tau h ones x y =
+    (along self_pull d es a sigma tau (raw_list h) (raw_list ones) y,
+     point_of self_pull d es a sigma (raw_list ones) x).
+Proof.
+  unfold paired_along_point, point_of, along.
+  rewrite !substitute_with_origins_exact, !map_map.
+  f_equal.
+  - f_equal. apply map_ext. intro s. now rewrite source_views_exact.
+  - f_equal. f_equal. apply map_ext. intro s. now rewrite source_views_exact.
+Qed.
+
+Local Definition shared_gen_C_view d es a args ones :=
+  let n := total entry_size es in
+  let m := total mor_size es in
+  let K := n + m in
+  ty_of (hom_of (shared_along d (entries (wk_sg K (Sg d es)))
+    (wk_atom n K a) (weaken_arguments args K) (Some (vs m n)) (vs 0 m)
+    (motive_identities a (fun _ => list_at_depth ones K)) (var 0))).
+
+Local Lemma shared_gen_C_view_exact d es a args ones :
+  argument_weakenings_correct args ->
+  shared_gen_C_view d es a args ones = gen_C self_pull d es a (argument_terms args) (raw_list ones).
+Proof.
+  intro correct. unfold shared_gen_C_view. rewrite list_at_depth_exact.
+  replace (motive_identities a (fun _ => map (wk (total entry_size es + total mor_size es)) (raw_list ones)))
+    with (wks (total entry_size es + total mor_size es) (motive_identities a (fun _ => raw_list ones))).
+  - exact (shared_gen_C_eq d es a args (fun _ => raw_list ones) correct).
+  - unfold motive_identities, wks. now destruct (existsb uses_identity (sources a)).
+Qed.
+
+Local Definition lift_component_from_views d es e j args tau h ones :=
+  let sigma := argument_terms args in
+  match e with
+  | carrier | el _ _ => comp_ty d es e j sigma tau (raw_list h) []
+  | _ =>
+      let k := entry_size e - j in
+      let prefix := cut e j es in
+      let a := Atom (part_ty es e j) (part_sources es e j) in
+      let earlier := skip_arguments k args in
+      let sigma' := argument_terms earlier in let tau' := skipn k tau in
+      let x := nth (k - 1) sigma (var 0) in let y := nth (k - 1) tau (var 0) in
+      let '(R, point) := paired_along_point d prefix a sigma' tau' h ones x y in
+      let from := con (ordinary_motive (eMor (Sg d prefix) sigma'))
+        (shared_gen_C_view d prefix a earlier ones) point (raw_list h ++ tau') in
+      eqT (ty_of (hom_of R)) from (term R)
+  end.
+
+Local Lemma lift_component_from_views_exact d es e j args tau h ones :
+  argument_weakenings_correct args ->
+  lift_component_from_views d es e j args tau h ones =
+    comp_ty d es e j (argument_terms args) tau (raw_list h) (raw_list ones).
+Proof.
+  intro correct. destruct e; cbn [lift_component_from_views comp_ty comp_at carried].
+  1,3: reflexivity.
+  all: rewrite paired_along_point_eq; cbn zeta.
+  all: rewrite shared_gen_C_view_exact by now apply skip_arguments_correct.
+  all: cbn [argument_terms skip_arguments]; reflexivity.
+Qed.
+
+Local Definition point_source_view d es sigma ones source :=
+  match source with
+  | of_value (structure Z P) (Some m) =>
+      prepare_recorded_structure_view d es sigma (raw_list ones) m Z P None ones
+  | _ => shared_source d es sigma None (raw_list ones) [] source
+  end.
+
+Local Lemma point_source_view_exact d es sigma ones source :
+  point_source_view d es sigma ones source =
+    source_map self_pull d es sigma sigma (raw_list ones) (raw_list ones) source.
+Proof.
+  destruct source as [t m|[X f Y F|Y F|Z P] [m|]];
+    cbn [point_source_view]; try (rewrite shared_source_exact; reflexivity).
+  apply prepare_recorded_structure_view_exact.
+Qed.
+
+Local Definition identity_component_from_view d es e j sigma ones :=
+  match e with
+  | carrier | el _ _ => one_comp d es e j sigma (raw_list ones)
+  | _ =>
+      let k := entry_size e - j in
+      let prefix := cut e j es in
+      let a := Atom (part_ty es e j) (part_sources es e j) in
+      let earlier := skipn k sigma in
+      let x := nth (k - 1) sigma (var 0) in
+      let point := term (whisk (map (point_source_view d prefix earlier ones) (sources a)) None
+        (Cel (view (substitute_with_origins earlier (atom_ty a))) x)) in
+      conb (ordinary_motive (eMor (Sg d prefix) earlier))
+        (shared_gen_C_view d prefix a (plain_arguments earlier) ones) point
+  end.
+
+Local Lemma identity_component_from_view_exact d es e j sigma ones :
+  identity_component_from_view d es e j sigma ones =
+    identity_component d es e j (plain_arguments sigma) (raw_list ones).
+Proof.
+  rewrite (identity_component_eq _ _ _ _ _ _ (plain_arguments_correct sigma)).
+  destruct e; cbn [identity_component_from_view one_comp one_at]; try reflexivity.
+  all: rewrite shared_gen_C_view_exact by apply plain_arguments_correct.
+  all: cbn [plain_arguments argument_terms]; rewrite substitute_with_origins_exact.
+  all: unfold one_at, point_of, along; f_equal; f_equal; f_equal.
+  all: apply map_ext; intro src; apply point_source_view_exact.
+Qed.
+
 Local Definition preceding_identities d es e j σ :=
   fold_left (fun acc k => identity_component d es e k (plain_arguments σ) acc :: acc)
     (seq 0 (Nat.min j (mor_size e)))
@@ -810,60 +934,210 @@ Proof.
   apply skipn_fold_cons.
 Qed.
 
-(* Use the retained generator origin for the source throughout a lift. *)
-Local Fixpoint compute_lift_component d es i source τ h : ty :=
-  let σ := argument_terms source in
-  match es with
-  | [] => star
-  | e :: rest =>
+Local Definition shifted_entry_for_tail depth es e :=
+  tr_entry (nat -> nat) (fun f n => var (f n)) up_ren
+    (wk_in (total entry_size es) depth) e.
+
+Local Definition preceding_at_depth d es e j sigma depth :=
+  match entries (wk_sg depth (Sg d (e :: es))) with
+  | [] => []
+  | shifted_e :: shifted_es => preceding_identities d shifted_es shifted_e j (list_at_depth sigma depth)
+  end.
+
+Local Lemma preceding_at_depth_exact d es e j sigma depth :
+  (exists m bz, all_entries m [] [] bz (e :: es)) ->
+  length (raw_list sigma) = total entry_size (e :: es) ->
+  preceding_at_depth d es e j sigma depth =
+    wks depth (preceding_identities d es e j (raw_list sigma)).
+Proof.
+  intros placed width.
+  pose proof (rebuilt_identities_eq depth (Sg d (e :: es)) (raw_list sigma) placed width) as rebuilt.
+  rewrite !contraction_identities_eq in rebuilt.
+  change (preceding_identities d (entries (wk_sg depth (Sg d es)))
+      (shifted_entry_for_tail depth es e) j (list_at_depth sigma depth) =
+    wks depth (preceding_identities d es e j (raw_list sigma))).
+  rewrite list_at_depth_exact. fold (wks depth (raw_list sigma)).
+  rewrite !preceding_identities_eq.
+  replace (mor_size (shifted_entry_for_tail depth es e)) with (mor_size e)
+    by (destruct e; reflexivity).
+  change (skipn (mor_size e - j) (one_mor d (entries (wk_sg depth (Sg d (e :: es)))) (wks depth (raw_list sigma))) =
+    wks depth (skipn (mor_size e - j) (one_mor d (e :: es) (raw_list sigma)))).
+  change (one_mor d (entries (wk_sg depth (Sg d (e :: es)))) (wks depth (raw_list sigma)) =
+    wks depth (one_mor d (e :: es) (raw_list sigma))) in rebuilt.
+  rewrite rebuilt. unfold wks. now rewrite skipn_map.
+Qed.
+
+Local Definition prefix_placement es :=
+  {b : bool | b = true -> exists m bz, all_entries m [] [] bz es}.
+
+Local Definition placement_for P : prefix_placement (entries P).
+Proof.
+  exists (first_or_last_depth_b P). intro checked.
+  apply first_or_last_depth_b_spec in checked.
+  destruct (first_or_last_entries P checked) as [bz placed].
+  now exists (mode_of P), bz.
+Defined.
+
+Local Definition placement_tail e es (placed : prefix_placement (e :: es)) : prefix_placement es.
+Proof.
+  refine (exist _ (proj1_sig placed) _). intro yes.
+  destruct (proj2_sig placed yes) as (m & bz & all).
+  exists m, bz. now inversion all.
+Defined.
+
+Local Lemma preceding_identities_step d es e k sigma :
+  S k <= mor_size e ->
+  preceding_identities d es e (S k) sigma =
+    identity_component d es e k (plain_arguments sigma) (preceding_identities d es e k sigma) ::
+    preceding_identities d es e k sigma.
+Proof.
+  intro bound. unfold preceding_identities. rewrite !Nat.min_l by lia.
+  replace (S k) with (k + 1) by lia. rewrite seq_app, fold_left_app.
+  cbn [seq fold_left]. now rewrite Nat.add_0_l.
+Qed.
+
+Local Definition cache_identity_depth (build : nat -> list tm) : nat -> list tm :=
+  let depths := tabulate (fun depth => delay_identities (fun _ => build depth)) 0 in
+  fun depth => force_identities (Streams.Str_nth depth depths).
+
+Local Lemma cache_identity_depth_exact build depth :
+  cache_identity_depth build depth = build depth.
+Proof.
+  unfold cache_identity_depth. rewrite SharedArgumentSubstitution.tabulate_at, Nat.add_0_r.
+  reflexivity.
+Qed.
+
+Local Definition preceding_family d es e (sigma : certified_list) k
+    (placed : exists m bz, all_entries m [] [] bz (e :: es))
+    (width : length (raw_list sigma) = total entry_size (e :: es))
+    (bound : k <= mor_size e) :
+    {build : nat -> list tm |
+      forall depth, build depth = preceding_at_depth d es e k sigma depth}.
+Proof.
+  revert bound. induction k as [|k IH]; intro bound.
+  - refine (exist _ (cache_identity_depth (preceding_at_depth d es e 0 sigma)) _).
+    apply cache_identity_depth_exact.
+  - destruct (IH ltac:(lia)) as [prior prior_exact].
+    assert (earlier_view : forall depth, {ones : certified_list | raw_list ones = prior depth}).
+    { intro depth.
+      refine (exist _ (exist _ (ArgumentListView (prior depth) (fun extra => prior (extra + depth))) _) eq_refl).
+      intro extra. cbn [terms_at_depth terms_of_view].
+      rewrite !prior_exact, !preceding_at_depth_exact by assumption.
+      unfold wks. rewrite map_map. apply map_ext. intros. symmetry. apply wk_add. }
+    pose (next depth :=
+      let earlier := proj1_sig (earlier_view depth) in
+      match entries (wk_sg depth (Sg d (e :: es))) with
+      | [] => []
+      | shifted_e :: shifted_es =>
+          identity_component_from_view d shifted_es shifted_e k (list_at_depth sigma depth) earlier ::
+          raw_list earlier
+      end).
+    refine (exist _ (cache_identity_depth next) _). intro depth.
+    rewrite cache_identity_depth_exact. unfold next, preceding_at_depth.
+    change (identity_component_from_view d (entries (wk_sg depth (Sg d es)))
+      (shifted_entry_for_tail depth es e) k (list_at_depth sigma depth) (proj1_sig (earlier_view depth)) ::
+      raw_list (proj1_sig (earlier_view depth)) =
+      preceding_identities d (entries (wk_sg depth (Sg d es)))
+        (shifted_entry_for_tail depth es e) (S k) (list_at_depth sigma depth)).
+    rewrite identity_component_from_view_exact, (proj2_sig (earlier_view depth)), prior_exact.
+    rewrite preceding_identities_step.
+    + reflexivity.
+    + now replace (mor_size (shifted_entry_for_tail depth es e)) with (mor_size e)
+        by (destruct e; reflexivity).
+Defined.
+
+Local Lemma preceding_identities_min d es e j sigma :
+  preceding_identities d es e (Nat.min j (mor_size e)) sigma = preceding_identities d es e j sigma.
+Proof. unfold preceding_identities. rewrite Nat.min_l at 1 by lia. reflexivity. Qed.
+
+Local Definition preceding_view_cert d es e j sigma (placed : prefix_placement (e :: es)) :
+  {ones : certified_list | raw_list ones = preceding_identities d es e j sigma}.
+Proof.
+  destruct (proj1_sig placed && (length sigma =? total entry_size (e :: es))) eqn:checked.
+  - apply Bool.andb_true_iff in checked as [place width]. apply Nat.eqb_eq in width.
+    pose (prior := preceding_family d es e (prepare_terms sigma) (Nat.min j (mor_size e))
+      (proj2_sig placed place) width (Nat.le_min_r _ _)).
+    pose (build := proj1_sig prior).
+    assert (exact_at : forall depth, build depth = wks depth (preceding_identities d es e j sigma)).
+    { intro depth. unfold build. rewrite (proj2_sig prior).
+      rewrite preceding_at_depth_exact by (exact (proj2_sig placed place) || exact width).
+      now rewrite preceding_identities_min. }
+    assert (sound : argument_list_view_exact (ArgumentListView (build 0) build)).
+    { intro depth. cbn [terms_at_depth terms_of_view]. now rewrite !exact_at, wks_zero. }
+    refine (exist _ (exist _ (ArgumentListView (build 0) build) sound) _).
+    unfold raw_list; cbn [proj1_sig terms_of_view]. now rewrite exact_at, wks_zero.
+  - exact (exist _ (prepare_terms (preceding_identities d es e j sigma)) eq_refl).
+Defined.
+
+Local Definition preceding_view d es e j sigma placed :=
+  proj1_sig (preceding_view_cert d es e j sigma placed).
+
+Local Lemma preceding_view_exact d es e j sigma placed :
+  raw_list (preceding_view d es e j sigma placed) = preceding_identities d es e j sigma.
+Proof. apply (proj2_sig (preceding_view_cert d es e j sigma placed)). Qed.
+
+(* Rebuild checked identity components where a pullback needs their weakening. *)
+Local Fixpoint compute_lift_component d es i source tau h {struct es} :
+    prefix_placement es -> ty :=
+  let sigma := argument_terms source in
+  match es as display return prefix_placement display -> ty with
+  | [] => fun _ => star
+  | e :: rest => fun placed =>
       let m := total mor_size rest in
       if m <=? i then
         let j := i - m in
-        match e, j with
-        | carrier, _ | el _ _, _ => comp_ty d rest e j σ τ h []
-        | field A r, 0 =>
-            let older := skip_arguments 1 source in
-            let atom := Atom A (with_records (inputs (view A)) r) in
-            field_component d rest A r (argument_terms older) (tl τ) h
-              (hd (var 0) σ) (hd (var 0) τ) (shared_gen_C d rest atom older [])
-        | _, _ =>
-            let ones := preceding_identities d rest e j σ in
-            delayed_component d rest e j source τ h (map (fun t => delay_term (fun _ => t)) ones)
-        end
-      else compute_lift_component d rest i (skip_arguments (entry_size e) source) (skipn (entry_size e) τ) h
+        match e as selected return prefix_placement (selected :: rest) -> ty with
+        | carrier => fun _ => comp_ty d rest e j sigma tau (raw_list h) []
+        | el _ _ => fun _ => comp_ty d rest e j sigma tau (raw_list h) []
+        | field A r => fun placed =>
+            match j with
+            | 0 =>
+              let older := skip_arguments 1 source in
+              let atom := Atom A (with_records (inputs (view A)) r) in
+              field_component d rest A r (argument_terms older) (tl tau) (raw_list h)
+                (hd (var 0) sigma) (hd (var 0) tau) (shared_gen_C d rest atom older [])
+            | _ => lift_component_from_views d rest (field A r) j source tau h
+                (preceding_view d rest (field A r) j sigma placed)
+            end
+        | other => fun placed => lift_component_from_views d rest other j source tau h
+            (preceding_view d rest other j sigma placed)
+        end placed
+      else compute_lift_component d rest i (skip_arguments (entry_size e) source)
+        (skipn (entry_size e) tau) h (placement_tail e rest placed)
   end.
 
-Local Lemma compute_lift_component_eq d es i source τ h :
+Local Lemma compute_lift_component_eq d es i source tau h placed :
   argument_weakenings_correct source ->
-  compute_lift_component d es i source τ h =
-    mor_ty d es i (argument_terms source) τ h (one_mor d es (argument_terms source)).
+  compute_lift_component d es i source tau h placed =
+    mor_ty d es i (argument_terms source) tau (raw_list h) (one_mor d es (argument_terms source)).
 Proof.
-  revert source τ. induction es as [|e rest IH]; intros source τ correct; [reflexivity|].
+  revert source tau placed. induction es as [|e rest IH]; intros source tau placed correct; [reflexivity|].
   cbn [compute_lift_component mor_ty]. destruct (total mor_size rest <=? i).
-  - assert (fallback : forall e j,
-        delayed_component d rest e j source τ h
-          (map (fun t => delay_term (fun _ => t)) (preceding_identities d rest e j (argument_terms source))) =
-        comp_ty d rest e j (argument_terms source) τ h
+  - assert (fallback : forall e j placed,
+        lift_component_from_views d rest e j source tau h
+          (preceding_view d rest e j (argument_terms source) placed) =
+        comp_ty d rest e j (argument_terms source) tau (raw_list h)
           (skipn (mor_size e - j) (one_mor d (e :: rest) (argument_terms source)))).
-    { intros e' j. rewrite delayed_component_eq, map_map by assumption. cbn [force_term].
-      now rewrite map_id, preceding_identities_eq. }
+    { intros selected j placement.
+      now rewrite lift_component_from_views_exact, preceding_view_exact, preceding_identities_eq. }
     destruct e; cbv beta iota zeta.
     all: try lazymatch goal with
-    | |- delayed_component _ _ _ _ _ _ _ _ = _ => apply fallback
+    | |- lift_component_from_views _ _ _ _ _ _ _ _ = _ => apply fallback
     | |- comp_ty _ _ _ _ _ _ _ _ = _ => reflexivity
     end.
     destruct (i - total mor_size rest); [|apply fallback].
     rewrite field_component_eq by (apply shared_gen_C_unfiltered_eq; now apply skip_arguments_correct).
     cbn [comp_ty cut part_ty part_sources entry_size mor_size skip_arguments argument_terms].
-    now destruct (argument_terms source), τ.
+    now destruct (argument_terms source), tau.
   - rewrite skipn_one_mor_entry. apply IH. now apply skip_arguments_correct.
 Qed.
 
 Definition compute_lift_type P args i :=
-  let h := lifts P args i in
+  let h := prepare_lift_terms P args i in
+  let placed := placement_for P in
   match dir_of P with
-  | First => compute_lift_component First (entries P) i (generator_arguments P) args h
-  | Last => compute_lift_component Last (entries P) i (plain_arguments args) (gens P) h
+  | First => compute_lift_component First (entries P) i (generator_arguments P) args h placed
+  | Last => compute_lift_component Last (entries P) i (plain_arguments args) (gens P) h placed
   end.
 
 Lemma compute_lift_type_eq P args i :
@@ -871,5 +1145,5 @@ Lemma compute_lift_type_eq P args i :
 Proof.
   unfold compute_lift_type, lift_result_type.
   destruct (dir_of P); cbn zeta;
-    now rewrite compute_lift_component_eq by (apply generator_arguments_correct || apply plain_arguments_correct).
+    rewrite compute_lift_component_eq by (apply generator_arguments_correct || apply plain_arguments_correct); reflexivity.
 Qed.

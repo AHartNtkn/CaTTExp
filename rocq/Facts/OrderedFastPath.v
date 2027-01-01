@@ -1,6 +1,7 @@
 From Stdlib Require Import FMapPositive PArith Lia.
 From CaTTExp.Facts Require Import Presupposition ContextIndex ResultTypeFormation
-  ContractionReflexivity ContractionReflexivityTyping SideChecks.
+  ContractionReflexivity ContractionReflexivityTyping SideChecks KernelSymbolFormation
+  RuleResultScope TermFormation SubstitutionJudgment TypedSubstitutionLaws.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
 From CaTTExp.Checker Require Import Check.
@@ -1031,7 +1032,7 @@ Local Definition prepare_ordered_inference Γ t :=
   option_map (fun '(ps, A) =>
     (A, check_ordered_precomputed_stage ordered_fast_depth Γ t A ps)) (shared_rule_tm Σ Γ t).
 
-Definition infer_ordered_stage (Γ : list ty) (t : tm) : ty + result_ :=
+Local Definition infer_ordered_unseeded (Γ : list ty) (t : tm) : ty + result_ :=
   match prepare_ordered_inference Γ t with
   | None => inr (no_rule (j_tm Γ t star))
   | Some (A, checked) =>
@@ -1041,8 +1042,8 @@ Definition infer_ordered_stage (Γ : list ty) (t : tm) : ty + result_ :=
       end
   end.
 
-Local Lemma infer_ordered_stage_eq Γ t :
-  infer_ordered_stage Γ t =
+Local Lemma infer_ordered_unseeded_eq Γ t :
+  infer_ordered_unseeded Γ t =
     match rule_tm Σ Γ t with
     | None => inr (no_rule (j_tm Γ t star))
     | Some (_, A) =>
@@ -1052,13 +1053,43 @@ Local Lemma infer_ordered_stage_eq Γ t :
       end
     end.
 Proof.
-  unfold infer_ordered_stage, prepare_ordered_inference.
+  unfold infer_ordered_unseeded, prepare_ordered_inference.
   rewrite shared_rule_tm_eq. destruct (rule_tm Σ Γ t) as [[ps A]|] eqn:computed; [|reflexivity].
   cbn [option_map]. rewrite check_ordered_precomputed_stage_eq; [now destruct check_ordered_stage|].
   cbn [fst]. rewrite concrete_row_eq.
   unfold context_first_row, ordered_row, checker_row. rewrite computed.
   now rewrite (Logic.proj2 (eqty_eq A A) eq_refl).
 Qed.
+
+(* A registered declaration supplies context formation when its arity
+   equals the actual ambient context. The scheduled checker still verifies
+   the supplied arguments before returning the instantiated result. *)
+Local Definition check_registered_arguments Γ args :=
+  if leqb eqtm args (ids (length Γ)) then fine
+  else check_scheduled_fast_at row context_first_schedule concrete_context_move ordered_fast_depth
+    (j_args Γ args Γ, length Γ).
+
+Local Definition infer_registered_application Γ t :=
+  match t with
+  | op h args =>
+      match shared_symbol Σ h with
+      | Some (D, A) =>
+          if ctx_eqb Γ D then
+            match check_registered_arguments D args with
+            | fine => Some (shared_sub_ty args A)
+            | _ => None
+            end
+          else None
+      | None => None
+      end
+  | _ => None
+  end.
+
+Definition infer_ordered_stage Γ t :=
+  match infer_registered_application Γ t with
+  | Some A => inl A
+  | None => infer_ordered_unseeded Γ t
+  end.
 
 Definition infer_ordered_fast (Γ : list ty) (t : tm) : ty + result_ :=
   match infer_ordered_stage Γ t with
@@ -1067,6 +1098,7 @@ Definition infer_ordered_fast (Γ : list ty) (t : tm) : ty + result_ :=
   end.
 
 Local Lemma infer_ordered_fast_eq Γ t :
+  infer_registered_application Γ t = None ->
   infer_ordered_fast Γ t =
     match rule_tm Σ Γ t with
     | None => inr (no_rule (j_tm Γ t star))
@@ -1077,8 +1109,8 @@ Local Lemma infer_ordered_fast_eq Γ t :
       end
     end.
 Proof.
-  unfold infer_ordered_fast, infer_ordered, check_ordered_fast, check_ordered_with_fast_depth.
-  rewrite infer_ordered_stage_eq. destruct (rule_tm Σ Γ t) as [[ps A]|]; [|reflexivity].
+  intro failed. unfold infer_ordered_fast, infer_ordered_stage, infer_ordered, check_ordered_fast, check_ordered_with_fast_depth.
+  rewrite failed, infer_ordered_unseeded_eq. destruct (rule_tm Σ Γ t) as [[ps A]|]; [|reflexivity].
   now destruct check_ordered_stage.
 Qed.
 
@@ -1150,6 +1182,61 @@ Proof.
   apply check_ordered_with_fast_depth_correct.
 Qed.
 
+Local Lemma registered_arity_formed h D A :
+  symbol Σ h = Some (D, A) -> derivable Σ (j_ctx D).
+Proof.
+  rewrite symbol_check_equation.
+  destruct (h <? symbol_count) eqn:builtin.
+  - intro declaration. injection declaration as shape.
+    pose proof (Logic.proj1 (kernel_symbols_formation Σ checked h
+      (Logic.proj1 (Nat.ltb_lt _ _) builtin))) as formed.
+    rewrite shape in formed. exact (Logic.proj1 formed).
+  - destruct (nth_error Σ (h - symbol_count)) as [o|] eqn:found; [|discriminate].
+    cbn [option_map]. intro declaration. injection declaration as <- <-.
+    eapply type_context. exact (Logic.proj2 (opaque_declaration_in_registry Σ _ o checked found)).
+Qed.
+
+Local Lemma check_registered_arguments_sound Γ args :
+  derivable Σ (j_ctx Γ) ->
+  check_registered_arguments Γ args = fine ->
+  derivable Σ (j_args Γ args Γ).
+Proof.
+  intros context. unfold check_registered_arguments.
+  destruct (leqb eqtm args (ids (length Γ))) eqn:identity.
+  - intros _. apply (Logic.proj1 (leqb_eq _ eqtm_eq _ _)) in identity as ->.
+    apply (Logic.proj2 (Logic.proj1 (substitution_iff _ _ _ _)
+      (typed_substitution_identity Σ checked Γ context))).
+  - intro computed.
+    assert (valid : ordered_cache_valid Σ (j_args Γ args Γ, length Γ)).
+    { unfold ordered_cache_valid. cbn [fst snd ordered_context].
+      rewrite Nat.sub_diag. split; [apply Nat.le_refl|exact context]. }
+    pose proof (check_scheduled_fast_at_correct Σ row context_first_schedule concrete_context_move
+      (context_first_derivation Σ first_last_b any_b displayed_b first_last_spec any_spec displayed_spec)
+      (context_first_row_fails Σ first_last_b any_b displayed_b)
+      (context_first_schedule_valid Σ first_last_b any_b displayed_b checked)
+      (concrete_context_move_valid Σ first_last_b any_b displayed_b)
+      ordered_fast_depth (j_args Γ args Γ, length Γ) valid) as arguments.
+    now rewrite computed in arguments.
+Qed.
+
+Local Lemma infer_registered_application_sound Γ t B :
+  infer_registered_application Γ t = Some B -> derivable Σ (j_tm Γ t B).
+Proof.
+  destruct t as [| |h args| | | | | | |]; try discriminate.
+  unfold infer_registered_application.
+  destruct (shared_symbol Σ h) as [[D A]|] eqn:declared; [|discriminate].
+  destruct (ctx_eqb Γ D) eqn:ambient; [|discriminate].
+  destruct (check_registered_arguments D args) eqn:computed; try discriminate.
+  intros [= <-]. apply (Logic.proj1 (leqb_eq _ eqty_eq _ _)) in ambient. subst D.
+  rewrite shared_symbol_exact in declared.
+  pose proof (registered_arity_formed h Γ A declared) as context.
+  pose proof (check_registered_arguments_sound Γ args context computed) as arguments.
+  apply term_derivation_iff.
+  exists [j_sub Γ args Γ]. split.
+  - cbn [rule_tm]. now rewrite declared, shared_sub_ty_eq.
+  - constructor; [|constructor]. apply substitution_iff. exact (conj context arguments).
+Qed.
+
 Theorem infer_ordered_fast_correct Γ t :
   match infer_ordered_fast Γ t with
   | inl A => forall B, derivable Σ (j_tm Γ t B) <-> B = A
@@ -1157,7 +1244,13 @@ Theorem infer_ordered_fast_correct Γ t :
   | inr _ => forall B, ~ derivable Σ (j_tm Γ t B)
   end.
 Proof.
-  rewrite infer_ordered_fast_eq. destruct (rule_tm Σ Γ t) as [[ps A]|] eqn:computed.
+  destruct (infer_registered_application Γ t) as [A|] eqn:registered.
+  { unfold infer_ordered_fast, infer_ordered_stage. rewrite registered.
+    pose proof (infer_registered_application_sound Γ t A registered) as typed.
+    intro B. split; [|now intros ->].
+    intros (ps & inferred & _)%term_derivation_iff.
+    apply term_derivation_iff in typed as (qs & baseline & _). congruence. }
+  rewrite infer_ordered_fast_eq by exact registered. destruct (rule_tm Σ Γ t) as [[ps A]|] eqn:computed.
   - pose proof (check_ordered_fast_correct (j_tm Γ t A)) as correct.
     assert (unique : forall B, derivable Σ (j_tm Γ t B) -> B = A).
     { intros B (qs & inferred & _)%term_derivation_iff. congruence. }

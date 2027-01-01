@@ -1,3 +1,6 @@
+From CaTTExp.Facts Require Import GenericTemplateInstantiation ConeSubstitution NamedTermSubstitution
+  PasteSubstitution SelfPullSubstitution SelfPullDataSubstitution PullbackConeBaseNaturality.
+From CaTTExp.Derived Require Import ChiRestrictionTermSubstitution ChiRightUnrestrictionCongruence.
 (* Read the prefix endpoint of the identity-precomposed cone equation. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering
@@ -190,48 +193,286 @@ Proof.
 Qed.
 End Formation.
 
-Local Definition prefix_boundary_instance variance side :=
-  forall W V T E X t h u u' ell p,
-  (Prefix.template variance side)[^[p;ell;u';u;h;t;X;E;T;V;W]] =
-    identity_prefix_boundary_type variance side W V T E X t h u u' ell p.
+Local Lemma boundary_post_substitution rho W E X p a b h :
+  sub rho (post W E X p a b h) =
+  post (sub rho W) (sub rho E) (sub rho X) (sub rho p) (sub rho a) (sub rho b) (sub rho h).
+Proof. apply PullbackConeBaseNaturality.unary_post_path_substitution. Qed.
 
-Local Lemma prefix_boundary_instance_cocart_after :
-  prefix_boundary_instance Cocart After.
+Local Lemma boundary_chain_substitution rho W X a b c h k :
+  sub rho (chain W X a b c h k) =
+  chain (sub rho W) (sub rho X) (sub rho a) (sub rho b) (sub rho c) (sub rho h) (sub rho k).
+Proof. unfold cylinder_endpoint_chain. rewrite subst_glue, subst_mH. reflexivity. Qed.
+
+Local Lemma boundary_interchange_substitution rho variance side W U E X h a b z p :
+  sub rho (lift_arrow_whiskering_interchange variance side W U E X h a b z p) =
+  lift_arrow_whiskering_interchange variance side (sub rho W) (sub rho U) (sub rho E) (sub rho X)
+    (sub rho h) (sub rho a) (sub rho b) (sub rho z) (sub rho p).
+Proof. destruct variance; reflexivity. Qed.
+
+Local Lemma boundary_coh_substitution rho D A args :
+  sub rho (coh D A args) = coh D A (sub_args rho args).
+Proof. reflexivity. Qed.
+
+Local Lemma boundary_advance_substitution rho variance side W X a b A B l r x y z e changed :
+  sub rho (advance_prefix_path variance side W X a b A B l r x y z e changed) =
+  advance_prefix_path variance side (sub rho W) (sub rho X) (sub rho a) (sub rho b)
+    (sub rho A) (sub rho B) (sub rho l) (sub rho r) (sub rho x) (sub rho y) (sub rho z)
+    (sub rho e) (sub rho changed).
 Proof.
-  intros W V T E X t h u u' ell p.
-  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+  unfold advance_prefix_path. cbv zeta.
+  now rewrite arrow_chain_substitution, !move_arrow_substitution, equation_transport_substitution.
 Qed.
 
-Local Lemma prefix_boundary_instance_cocart_before :
-  prefix_boundary_instance Cocart Before.
+(* Follow the syntax of each boundary expression with substitution and
+   congruence lemmas. This keeps the expanded pasting out of kernel conversion. *)
+Local Ltac boundary_substitute step :=
+  lazymatch goal with
+  | |- ?lhs = ?rhs =>
+    tryif constr_eq lhs rhs then reflexivity else
+    lazymatch lhs with
+      | sub _ (thenm _ _ _ _ _) => etransitivity; [apply subst_thenm|boundary_substitute step]
+      | sub _ (id_ob _) => etransitivity; [apply subst_identity|boundary_substitute step]
+      | sub _ (assoc3 _ _ _ _ _ _ _) => etransitivity; [apply SelfPullDataSubstitution.subst_assoc3|boundary_substitute step]
+      | sub _ (unit_l _ _ _) => etransitivity; [apply subst_unit_l|boundary_substitute step]
+      | sub _ (reflT _ _) => etransitivity; [apply subst_reflT|boundary_substitute step]
+      | sub _ (post _ _ _ _ _ _ _) => etransitivity; [apply boundary_post_substitution|boundary_substitute step]
+      | sub _ (chain _ _ _ _ _ _ _) => etransitivity; [apply boundary_chain_substitution|boundary_substitute step]
+      | sub _ (inv _ _ _ _ _) => etransitivity; [apply reverse_map_equality_substitution|boundary_substitute step]
+      | sub _ (move _ _ _ _ _ _ _ _ _ _ _) => etransitivity; [apply move_arrow_substitution|boundary_substitute step]
+      | sub _ (post_lift_cell _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply UnaryWhiskeringEquations.post_lift_cell_substitution|boundary_substitute step]
+      | sub _ (pre_lift_cell _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply UnaryWhiskeringEquations.pre_lift_cell_substitution|boundary_substitute step]
+      | sub _ (lift_arrow_whiskering_interchange _ _ _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply boundary_interchange_substitution|boundary_substitute step]
+      | sub _ (lift_transport_arrow_equation _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply equation_transport_substitution|boundary_substitute step]
+      | sub _ (directed_arrow_equality_reverse _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply arrow_reverse_substitution|boundary_substitute step]
+      | sub _ (directed_arrow_equality_chain _ _ _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply arrow_chain_substitution|boundary_substitute step]
+      | sub_ty _ (eqT _ _ _) => etransitivity; [apply subst_eqT|boundary_substitute step]
+      | sub_ty _ (arrv _ _ _ _ _ _) =>
+        etransitivity; [apply FibrationUnaryWhiskering.whisker_type_substitution|boundary_substitute step]
+      | sub_ty _ (mapT _ _) => etransitivity; [apply SelfPullSubstitution.subst_mapT|boundary_substitute step]
+      | sub _ (gencoh _ _ _) => etransitivity; [apply subst_gencoh|cbn [sub_args map]; boundary_substitute step]
+      | sub _ (coh _ _ _) => etransitivity; [apply boundary_coh_substitution|cbn [sub_args map]; boundary_substitute step]
+      | _ =>
+        tryif let rule := step lhs in idtac then
+          let rule := step lhs in etransitivity; [apply rule|boundary_substitute step]
+        else lazymatch lhs with
+        | sub _ _ => fail 1 "Missing term substitution for" lhs
+        | sub_ty _ _ => fail 1 "Missing type substitution for" lhs
+        | ?fn ?arg =>
+          lazymatch rhs with
+          | ?gn ?arg' =>
+            let F := type of fn in
+            let A := type of arg in
+            let B := type of lhs in
+            refine (@f_equal2 F A B (fun f x => f x) fn gn arg arg' _ _);
+            boundary_substitute step
+          end
+        end
+      end
+  end.
+
+Local Lemma prefix_src_cert_substitution rho W V T E X t h p c :
+  sub rho (Prefix.src_cert W V T E X t h p c) =
+    Prefix.src_cert (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho h) (sub rho p)
+    (sub rho c).
 Proof.
-  intros W V T E X t h u u' ell p.
-  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+  cbv beta iota zeta delta [Prefix.src_cert Prefix.alpha Prefix.back Prefix.unit Prefix.source Prefix.joined Prefix.a
+    Prefix.d Prefix.f Prefix.s0 Prefix.s ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back
+    ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0 incoming_identity_source identity_join].
+  rewrite !boundary_coh_substitution. cbn [sub_args map].
+  boundary_substitute ltac:(fun term => lazymatch term with | O => constr:(eq_refl) end).
 Qed.
 
-Local Lemma prefix_boundary_instance_cart_after :
-  prefix_boundary_instance Cart After.
+Local Lemma prefix_raw_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.raw variance side W V T E X t h u u' ell p) =
+    Prefix.raw variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho h)
+    (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
 Proof.
-  intros W V T E X t h u u' ell p.
-  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+  cbv beta iota zeta delta [Prefix.raw Prefix.flat_move Prefix.pre_obj Prefix.pre_original Prefix.original
+    Prefix.image Prefix.flat Prefix.on Prefix.a0 Prefix.a Prefix.s].
+  boundary_substitute ltac:(fun term => lazymatch term with | O => constr:(eq_refl) end).
 Qed.
 
-Local Lemma prefix_boundary_instance_cart_before :
-  prefix_boundary_instance Cart Before.
+Local Lemma prefix_actor_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.actor variance side W V T E X t h u u' ell p) =
+    Prefix.actor variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho h)
+    (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
 Proof.
-  intros W V T E X t h u u' ell p.
-  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+  cbv beta iota zeta delta [Prefix.actor Prefix.original Prefix.image Prefix.post_eq Prefix.on Prefix.flat
+    Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.a0 Prefix.a Prefix.d Prefix.f Prefix.s0 Prefix.s
+    Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back
+    ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  cbv beta iota zeta delta [identity_transport_arrow].
+  rewrite !boundary_coh_substitution. cbn [sub_args map].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (Prefix.src_cert _ _ _ _ _ _ _ _ _) => constr:(prefix_src_cert_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_change0_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.change0 variance side W V T E X t h u u' ell p) =
+    Prefix.change0 variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho
+    h) (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.change0 Prefix.path_move Prefix.from_unit Prefix.from_inverted
+    Prefix.from_reflexive Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.a0 Prefix.a Prefix.d Prefix.f
+    Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back
+    ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  cbv beta iota zeta delta [ChiRestrictionEquation.chi_precompose_comparison].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+        | sub _ (ChiRestrictionEquation.prefix_comparison _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+    constr:(ChiRestrictionTermSubstitution.prefix_transport_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_change1_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.change1 variance side W V T E X t h u u' ell p) =
+    Prefix.change1 variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho
+    h) (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.change1 Prefix.path_move Prefix.from_unit Prefix.from_inverted
+    Prefix.from_reflexive Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.a0 Prefix.a Prefix.d Prefix.f
+    Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back
+    ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  cbv beta iota zeta delta [ChiRestrictionEquation.chi_precompose_comparison].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+        | sub _ (ChiRestrictionEquation.prefix_comparison _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+    constr:(ChiRestrictionTermSubstitution.prefix_transport_substitution)
+        | sub _ (ChiRightUnrestriction.prefix_readout _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+    constr:(ChiRightUnrestrictionCongruence.prefix_readout_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_change2_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.change2 variance side W V T E X t h u u' ell p) =
+    Prefix.change2 variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho
+    h) (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.change2 Prefix.path_move Prefix.from_unit Prefix.from_inverted
+    Prefix.from_reflexive Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.a0 Prefix.a Prefix.d Prefix.f
+    Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back
+    ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  cbv beta iota zeta delta [ChiRestrictionEquation.chi_precompose_comparison].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+        | sub _ (ChiRestrictionEquation.prefix_comparison _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+    constr:(ChiRestrictionTermSubstitution.prefix_transport_substitution)
+        | sub _ (ChiRightTotalEquationExplicit.moved_prefix_same _ _ _ _ _ _ _) =>
+    constr:(ChiRightTotalEquationExplicit.moved_prefix_same_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_change_direct_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.change_direct variance side W V T E X t h u u' ell p) =
+    Prefix.change_direct variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub
+    rho h) (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.change_direct Prefix.path_move Prefix.from_unit Prefix.from_inverted
+    Prefix.from_reflexive Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.a0 Prefix.a Prefix.d Prefix.f
+    Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back
+    ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  cbv beta iota zeta delta [ChiRestrictionEquation.chi_precompose_comparison].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+        | sub _ (ChiRestrictionEquation.prefix_comparison _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+    constr:(ChiRestrictionTermSubstitution.prefix_transport_substitution)
+        | sub _ (ChiRightUnrestriction.prefix_readout _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+    constr:(ChiRightUnrestrictionCongruence.prefix_readout_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_p0_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.p0 variance side W V T E X t h u u' ell p) =
+    Prefix.p0 variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho h)
+    (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.p0 Prefix.normalized Prefix.normalize0 Prefix.normalize1 Prefix.normalize2
+    Prefix.direct Prefix.step Prefix.inter Prefix.first Prefix.second Prefix.result Prefix.original Prefix.image
+    Prefix.post_eq Prefix.flat Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.on Prefix.a0 Prefix.a
+    Prefix.d Prefix.f Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha
+    ChiRightIdentityJoin.back ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (advance_prefix_path _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_advance_substitution)
+    | sub _ (Prefix.raw _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_raw_substitution)
+    | sub _ (Prefix.change0 _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_change0_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_p1_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.p1 variance side W V T E X t h u u' ell p) =
+    Prefix.p1 variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho h)
+    (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.p1 Prefix.normalized Prefix.normalize0 Prefix.normalize1 Prefix.normalize2
+    Prefix.direct Prefix.step Prefix.inter Prefix.first Prefix.second Prefix.result Prefix.original Prefix.image
+    Prefix.post_eq Prefix.flat Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.on Prefix.a0 Prefix.a
+    Prefix.d Prefix.f Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha
+    ChiRightIdentityJoin.back ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (advance_prefix_path _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_advance_substitution)
+    | sub _ (Prefix.raw _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_raw_substitution)
+    | sub _ (Prefix.change1 _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_change1_substitution)
+    | sub _ (Prefix.p0 _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_p0_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_p2_substitution rho variance side W V T E X t h u u' ell p :
+  sub rho (Prefix.p2 variance side W V T E X t h u u' ell p) =
+    Prefix.p2 variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub rho t) (sub rho h)
+    (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [Prefix.p2 Prefix.normalized Prefix.normalize0 Prefix.normalize1 Prefix.normalize2
+    Prefix.direct Prefix.step Prefix.inter Prefix.first Prefix.second Prefix.result Prefix.original Prefix.image
+    Prefix.post_eq Prefix.flat Prefix.alpha Prefix.past Prefix.target Prefix.fixed Prefix.on Prefix.a0 Prefix.a
+    Prefix.d Prefix.f Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit ChiRightIdentityJoin.alpha
+    ChiRightIdentityJoin.back ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (advance_prefix_path _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_advance_substitution)
+    | sub _ (Prefix.raw _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_raw_substitution)
+    | sub _ (Prefix.change2 _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_change2_substitution)
+    | sub _ (Prefix.p1 _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_p1_substitution)
+    end).
+Qed.
+
+Local Lemma prefix_identity_prefix_boundary_type_substitution rho variance side W V T E X t h u u' ell p :
+  sub_ty rho (identity_prefix_boundary_type variance side W V T E X t h u u' ell p) =
+    identity_prefix_boundary_type variance side (sub rho W) (sub rho V) (sub rho T) (sub rho E) (sub rho X) (sub
+    rho t) (sub rho h) (sub rho u) (sub rho u') (sub rho ell) (sub rho p).
+Proof.
+  cbv beta iota zeta delta [identity_prefix_boundary_type Prefix.normalized Prefix.normalize0 Prefix.normalize1
+    Prefix.normalize2 Prefix.direct Prefix.step Prefix.inter Prefix.first Prefix.second Prefix.result
+    Prefix.original Prefix.image Prefix.post_eq Prefix.flat Prefix.alpha Prefix.past Prefix.target Prefix.fixed
+    Prefix.on Prefix.a0 Prefix.a Prefix.d Prefix.f Prefix.s0 Prefix.s Prefix.source Prefix.back Prefix.unit
+    ChiRightIdentityJoin.alpha ChiRightIdentityJoin.back ChiRightIdentityJoin.unit ChiRightIdentityJoin.s0].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (Prefix.raw _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_raw_substitution)
+    | sub _ (Prefix.actor _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_actor_substitution)
+    | sub _ (Prefix.change_direct _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_change_direct_substitution)
+    | sub _ (Prefix.p2 _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(prefix_p2_substitution)
+    end).
 Qed.
 
 Local Lemma prefix_boundary_instantiation variance side W V T E X t h u u' ell p :
   (Prefix.template variance side)[^[p;ell;u';u;h;t;X;E;T;V;W]] =
     identity_prefix_boundary_type variance side W V T E X t h u u' ell p.
 Proof.
-  destruct variance, side.
-  - apply prefix_boundary_instance_cocart_after.
-  - apply prefix_boundary_instance_cocart_before.
-  - apply prefix_boundary_instance_cart_after.
-  - apply prefix_boundary_instance_cart_before.
+  unfold Prefix.template.
+  change [p;ell;u';u;h;t;X;E;T;V;W] with (rev [W;V;T;E;X;t;h;u;u';ell;p]).
+  rewrite (template_lower_instance [W;V;T;E;X;t;h;u;u';ell;p]).
+  rewrite prefix_identity_prefix_boundary_type_substitution.
+  reflexivity.
 Qed.
 
 Local Lemma prefix_boundary_template_formed variance side :

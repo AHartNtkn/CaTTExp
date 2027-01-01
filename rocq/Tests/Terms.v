@@ -292,11 +292,9 @@ Local Definition typed_symbol_test h : test :=
 Definition image_and_fill_symbols (_ : unit) : list test := map typed_symbol_test [4; 5; 6; 7].
 
 Local Definition symbol_application_test h : test :=
-  let context _ := symbol_arity h in
-  let args _ := symbol_arguments h in
-  fun _ => Check_corresponding_inference context (fun _ => op h (args tt))
-    (fun _ => identity_application h (args tt))
-    (fun u A => identity_application_exact h (args tt) u A).
+  fun _ =>
+    let '(D, _) := shared_kernel_symbol h in
+    Infer_term D (op h (ids (length D))).
 
 Definition symbol_applications (_ : unit) : list test :=
   let Γ := G [star; star; maps [v 0] (v 1)] in
@@ -305,7 +303,6 @@ Definition symbol_applications (_ : unit) : list test :=
 Local Definition inference_subject (t : test) : option (list ty * tm) :=
   match t tt with
   | Infer_term Γ term => Some (Γ, term)
-  | Check_corresponding_inference context subject _ _ => Some (context tt, subject tt)
   | _ => None
   end.
 
@@ -318,7 +315,8 @@ Lemma symbol_applications_exact :
 Proof.
   unfold symbol_applications. cbn [map]. apply (f_equal (cons _)). rewrite map_map.
   apply map_ext. intro h.
-  unfold inference_subject, symbol_application_test. now rewrite symbol_arguments_exact, symbol_arity_exact.
+  unfold inference_subject, symbol_application_test.
+  rewrite shared_kernel_symbol_exact. now destruct (kernel_symbol h).
 Qed.
 
 Example operation_symbols_at_registry_boundary :

@@ -1,3 +1,6 @@
+From CaTTExp.Facts Require Import GenericTemplateInstantiation ConeSubstitution NamedTermSubstitution
+  PasteSubstitution SelfPullSubstitution SelfPullDataSubstitution PullbackConeBaseNaturality.
+From CaTTExp.Derived Require Import ChiRestrictionTermSubstitution.
 (* The incoming endpoint of the identity precomposition equation. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CanonicalCylinderPostcomposition CoherenceSound EqualityTelescopeFormation GlueTyping LaxCommaProjectionTransport
@@ -220,7 +223,7 @@ Proof.
     (lift_arrow_whiskering_interchange variance side W W E X I a z m p)
     (eqT (arr a0 z0) (raw_X variance side W E X a z p m)
       (flat_move variance side W E X a z p (before variance side W E X a z p m))))).
-  { destruct variance; lazymatch goal with |- ?goal => exact (interchange <: goal) end. }
+  { rewrite lift_arrow_whiskering_interchange_shape in interchange. exact interchange. }
   unfold lift_moved_arrow_postcomposition_type in first_face, second_face, third_face, direct.
   pose proof (move_chain_typed Sigma Gamma variance side W X (on a0) (on z0) (on d) (on z0) _ _ _ _ _ _ _
     registry W_type X_type (on_type a0 a0_type) (on_type z0 z0_type) (on_type d d_type) (on_type z0 z0_type)
@@ -267,6 +270,228 @@ Proof.
 Qed.
 End Formation.
 
+Local Lemma boundary_post_substitution rho W E X p a b h :
+  sub rho (post W E X p a b h) =
+  post (sub rho W) (sub rho E) (sub rho X) (sub rho p) (sub rho a) (sub rho b) (sub rho h).
+Proof. apply PullbackConeBaseNaturality.unary_post_path_substitution. Qed.
+
+Local Lemma boundary_chain_substitution rho W X a b c h k :
+  sub rho (chain W X a b c h k) =
+  chain (sub rho W) (sub rho X) (sub rho a) (sub rho b) (sub rho c) (sub rho h) (sub rho k).
+Proof. unfold cylinder_endpoint_chain. rewrite subst_glue, subst_mH. reflexivity. Qed.
+
+Local Lemma boundary_interchange_substitution rho variance side W U E X h a b z p :
+  sub rho (lift_arrow_whiskering_interchange variance side W U E X h a b z p) =
+  lift_arrow_whiskering_interchange variance side (sub rho W) (sub rho U) (sub rho E) (sub rho X)
+    (sub rho h) (sub rho a) (sub rho b) (sub rho z) (sub rho p).
+Proof. destruct variance; reflexivity. Qed.
+
+Local Lemma boundary_coh_substitution rho D A args :
+  sub rho (coh D A args) = coh D A (sub_args rho args).
+Proof. reflexivity. Qed.
+
+(* Follow the syntax of each boundary expression with substitution and
+   congruence lemmas. This keeps the expanded pasting out of kernel conversion. *)
+Local Ltac boundary_substitute step :=
+  lazymatch goal with
+  | |- ?lhs = ?rhs =>
+    tryif constr_eq lhs rhs then reflexivity else
+    lazymatch lhs with
+      | sub _ (thenm _ _ _ _ _) => etransitivity; [apply subst_thenm|boundary_substitute step]
+      | sub _ (id_ob _) => etransitivity; [apply subst_identity|boundary_substitute step]
+      | sub _ (assoc3 _ _ _ _ _ _ _) => etransitivity; [apply SelfPullDataSubstitution.subst_assoc3|boundary_substitute step]
+      | sub _ (unit_l _ _ _) => etransitivity; [apply subst_unit_l|boundary_substitute step]
+      | sub _ (reflT _ _) => etransitivity; [apply subst_reflT|boundary_substitute step]
+      | sub _ (post _ _ _ _ _ _ _) => etransitivity; [apply boundary_post_substitution|boundary_substitute step]
+      | sub _ (chain _ _ _ _ _ _ _) => etransitivity; [apply boundary_chain_substitution|boundary_substitute step]
+      | sub _ (inv _ _ _ _ _) => etransitivity; [apply reverse_map_equality_substitution|boundary_substitute step]
+      | sub _ (move _ _ _ _ _ _ _ _ _ _ _) => etransitivity; [apply move_arrow_substitution|boundary_substitute step]
+      | sub _ (post_lift_cell _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply UnaryWhiskeringEquations.post_lift_cell_substitution|boundary_substitute step]
+      | sub _ (pre_lift_cell _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply UnaryWhiskeringEquations.pre_lift_cell_substitution|boundary_substitute step]
+      | sub _ (lift_arrow_whiskering_interchange _ _ _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply boundary_interchange_substitution|boundary_substitute step]
+      | sub _ (lift_transport_arrow_equation _ _ _ _ _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply equation_transport_substitution|boundary_substitute step]
+      | sub _ (directed_arrow_equality_reverse _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply arrow_reverse_substitution|boundary_substitute step]
+      | sub _ (directed_arrow_equality_chain _ _ _ _ _ _ _ _ _ _ _) =>
+        etransitivity; [apply arrow_chain_substitution|boundary_substitute step]
+      | sub_ty _ (eqT _ _ _) => etransitivity; [apply subst_eqT|boundary_substitute step]
+      | sub_ty _ (arrv _ _ _ _ _ _) =>
+        etransitivity; [apply FibrationUnaryWhiskering.whisker_type_substitution|boundary_substitute step]
+      | sub_ty _ (mapT _ _) => etransitivity; [apply SelfPullSubstitution.subst_mapT|boundary_substitute step]
+      | sub _ (gencoh _ _ _) => etransitivity; [apply subst_gencoh|cbn [sub_args map]; boundary_substitute step]
+      | sub _ (coh _ _ _) => etransitivity; [apply boundary_coh_substitution|cbn [sub_args map]; boundary_substitute step]
+      | _ =>
+        tryif let rule := step lhs in idtac then
+          let rule := step lhs in etransitivity; [apply rule|boundary_substitute step]
+        else lazymatch lhs with
+        | sub _ _ => fail 1 "Missing term substitution for" lhs
+        | sub_ty _ _ => fail 1 "Missing type substitution for" lhs
+        | ?fn ?arg =>
+          lazymatch rhs with
+          | ?gn ?arg' =>
+            let F := type of fn in
+            let A := type of arg in
+            let B := type of lhs in
+            refine (@f_equal2 F A B (fun f x => f x) fn gn arg arg' _ _);
+            boundary_substitute step
+          end
+        end
+      end
+  end.
+
+Local Lemma boundary_old_substitution rho variance side W E X a z b d f p alpha back source m :
+  sub rho (old variance side W E X a z b d f p alpha back source m) =
+    old variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho b) (sub rho d) (sub rho
+    f) (sub rho p) (sub rho alpha) (sub rho back) (sub rho source) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [old normalized1 normalized0 move_X post_eq_boundary flat_move before post_arrow
+    ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on ChiRightIdentityGeometry.fixed
+    ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst
+    ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.a0].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (lift_moved_arrow_postcomposition _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(moved_arrow_post_substitution)
+    end).
+Qed.
+
+Local Lemma boundary_new_substitution rho variance side W E X a z b f p source unit m :
+  sub rho (new variance side W E X a z b f p source unit m) =
+    new variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho b) (sub rho f) (sub rho
+    p) (sub rho source) (sub rho unit) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [new move_X post_eq_boundary post_arrow ChiRightIdentityGeometry.pre_obj
+    ChiRightIdentityGeometry.on ChiRightIdentityGeometry.fixed ChiRightIdentityGeometry.flat
+    ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst ChiRightIdentityGeometry.z_back
+    ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.a0].
+  boundary_substitute ltac:(fun term => lazymatch term with | O => constr:(eq_refl) end).
+Qed.
+
+Local Lemma boundary_middle_substitution rho variance side W E X a z b d f p alpha back source unit joined m :
+  sub rho (middle variance side W E X a z b d f p alpha back source unit joined m) =
+    middle variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho b) (sub rho d) (sub
+    rho f) (sub rho p) (sub rho alpha) (sub rho back) (sub rho source) (sub rho unit) (sub rho joined) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [middle l2_boundary r2_boundary l3_boundary r3_boundary l4_boundary r4_boundary
+    l5_boundary r5_boundary L_boundary R_boundary source_eq total_eq post_arrow post_eq_boundary
+    ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on ChiRightIdentityGeometry.fixed
+    ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst
+    ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.a0
+    identity_transport_arrow incoming_identity_source incoming_identity_target].
+    rewrite !boundary_coh_substitution. cbn [sub_args map]. boundary_substitute ltac:(fun term => lazymatch term
+    with | O => constr:(eq_refl) end).
+Qed.
+
+Local Lemma boundary_first_substitution rho variance side W E X a z d p alpha m :
+  sub rho (first variance side W E X a z d p alpha m) =
+    first variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho d) (sub rho p) (sub
+    rho alpha) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [first normalized0 move_X raw_X flat_move before inter face0 post_arrow lift_path
+    post_eq_boundary step ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on
+    ChiRightIdentityGeometry.fixed ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src
+    ChiRightIdentityGeometry.dst ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0
+    ChiRightIdentityGeometry.a0 ChiRightIdentityGeometry.raw ChiRightIdentityGeometry.m0
+    ChiRightIdentityGeometry.m1 ChiRightIdentityGeometry.m2].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (lift_moved_arrow_postcomposition _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(moved_arrow_post_substitution)
+    end).
+Qed.
+
+Local Lemma boundary_second_substitution rho variance side W E X a z b d f p alpha back source m :
+  sub rho (second variance side W E X a z b d f p alpha back source m) =
+    second variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho b) (sub rho d) (sub
+    rho f) (sub rho p) (sub rho alpha) (sub rho back) (sub rho source) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [second normalized1 normalized0 move_X post_eq_boundary flat_move before face1 post_arrow
+    lift_path step ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on ChiRightIdentityGeometry.fixed
+    ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst
+    ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.a0
+    ChiRightIdentityGeometry.raw ChiRightIdentityGeometry.m0 ChiRightIdentityGeometry.m1
+    ChiRightIdentityGeometry.m2].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (lift_moved_arrow_postcomposition _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(moved_arrow_post_substitution)
+    | sub _ (first _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_first_substitution)
+    end).
+Qed.
+
+Local Lemma boundary_third_substitution rho variance side W E X a z b d f p alpha back source m :
+  sub rho (third variance side W E X a z b d f p alpha back source m) =
+    third variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho b) (sub rho d) (sub
+    rho f) (sub rho p) (sub rho alpha) (sub rho back) (sub rho source) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [third normalized1 normalized0 move_X post_eq_boundary flat_move before face2 post_arrow
+    lift_path step ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on ChiRightIdentityGeometry.fixed
+    ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst
+    ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.a0
+    ChiRightIdentityGeometry.raw ChiRightIdentityGeometry.m0 ChiRightIdentityGeometry.m1
+    ChiRightIdentityGeometry.m2].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (lift_moved_arrow_postcomposition _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(moved_arrow_post_substitution)
+    | sub _ (old _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_old_substitution)
+    | sub _ (second _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_second_substitution)
+    end).
+Qed.
+
+Local Lemma boundary_lhs_substitution rho variance side W E X a z b d f p alpha back source unit joined m :
+  sub rho (lhs variance side W E X a z b d f p alpha back source unit joined m) =
+    lhs variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub rho b) (sub rho d) (sub rho
+    f) (sub rho p) (sub rho alpha) (sub rho back) (sub rho source) (sub rho unit) (sub rho joined) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [lhs post_path l post_arrow ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on
+    ChiRightIdentityGeometry.fixed ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src
+    ChiRightIdentityGeometry.dst ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0
+    ChiRightIdentityGeometry.a0 ChiRightIdentityGeometry.raw ChiRightIdentityGeometry.m0
+    ChiRightIdentityGeometry.m1 ChiRightIdentityGeometry.m2 ChiRightIdentityGeometry.result].
+  rewrite subst_glue, <- view_substitution. cbn [sub_args map].
+  cbv beta iota zeta delta [incoming_identity_field post_lift_arrow_equation].
+  rewrite !subst_gencoh. cbn [sub_args map].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (old _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_old_substitution)
+    | sub _ (new _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_new_substitution)
+    | sub _ (middle _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_middle_substitution)
+    | sub _ (third _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_third_substitution)
+    end).
+Qed.
+
+Local Lemma boundary_incoming_identity_boundary_type_substitution rho variance side W E X a z b d f p alpha back source unit joined m :
+  sub_ty rho (incoming_identity_boundary_type variance side W E X a z b d f p alpha back source unit joined m) =
+    incoming_identity_boundary_type variance side (sub rho W) (sub rho E) (sub rho X) (sub rho a) (sub rho z) (sub
+    rho b) (sub rho d) (sub rho f) (sub rho p) (sub rho alpha) (sub rho back) (sub rho source) (sub rho unit) (sub
+    rho joined) (sub rho m).
+Proof.
+  cbv beta iota zeta delta [incoming_identity_boundary_type right_face step post_arrow
+    ChiRightIdentityGeometry.pre_obj ChiRightIdentityGeometry.on ChiRightIdentityGeometry.fixed
+    ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst
+    ChiRightIdentityGeometry.z_back ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.a0
+    ChiRightIdentityGeometry.result].
+  boundary_substitute ltac:(fun term =>
+    lazymatch term with
+    | sub _ (lift_moved_arrow_postcomposition _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(moved_arrow_post_substitution)
+    | sub _ (new _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_new_substitution)
+    | sub _ (lhs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _) => constr:(boundary_lhs_substitution)
+    end).
+Qed.
+
+Local Lemma boundary_instantiation variance side W E X a z b d f p alpha back source unit joined m :
+  (boundary_template variance side)[^[m;p;X;joined;unit;source;back;alpha;f;d;b;z;a;E;W]] =
+  incoming_identity_boundary_type variance side W E X a z b d f p alpha back source unit joined m.
+Proof.
+  unfold boundary_template.
+  change [m;p;X;joined;unit;source;back;alpha;f;d;b;z;a;E;W] with
+    (rev [W;E;a;z;b;d;f;alpha;back;source;unit;joined;X;p;m]).
+  rewrite (template_lower_instance [W;E;a;z;b;d;f;alpha;back;source;unit;joined;X;p;m]).
+  rewrite boundary_incoming_identity_boundary_type_substitution.
+  reflexivity.
+Qed.
+
 Local Lemma boundary_template_formed variance side :
   derivable [] (j_ty (tel_ctx (boundary_parameters variance side)) (boundary_template variance side)).
 Proof.
@@ -276,7 +501,9 @@ Proof.
   { apply (run_sound [] 100 [] _ empty). destruct variance, side; vm_compute; reflexivity. }
   assert (shape : boundary_template variance side = incoming_identity_boundary_type variance side
     (v 14) (v 13) (v 2) (v 12) (v 11) (v 10) (v 9) (v 8) (v 1) (v 7) (v 6) (v 5) (v 4) (v 3) (v 0)).
-  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { transitivity ((boundary_template variance side)[^ids 15]).
+    - symmetry. apply ChiRightIdentityTransportAction.lowered_template_identity.
+    - apply boundary_instantiation. }
   rewrite shape.
   apply boundary_formed.
   1: constructor.
@@ -300,9 +527,8 @@ Lemma incoming_identity_boundary_typed Sigma Gamma variance side W E X a z b d f
 Proof.
   intros W_type E_type X_type a_type z_type b_type d_type f_type p_type alpha_type back_type source_type unit_type joined_type m_type.
   set (args := [m;p;X;joined;unit;source;back;alpha;f;d;b;z;a;E;W]).
-  assert (shape : (boundary_template variance side)[^args] =
-    incoming_identity_boundary_type variance side W E X a z b d f p alpha back source unit joined m).
-  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  pose proof (boundary_instantiation variance side W E X a z b d f p alpha back source unit joined m) as shape.
+  fold args in shape.
   rewrite <- shape.
   pose proof (derivable_registry_extension [] Sigma _ (boundary_template_formed variance side)) as formed.
   apply reflexivity_apply_coherence.

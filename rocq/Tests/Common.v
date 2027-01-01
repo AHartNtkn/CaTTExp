@@ -13,14 +13,7 @@ Inductive test_case :=
     (prepared : prepared_reuse [] context shape premises width types row suffix)
 | Check_corresponding_judgment
     (registry : unit -> list opaque) (subject : unit -> judgment) (run : unit -> result_)
-    (correspondence : forall u, run u = check_kernel (registry u) (subject u))
-(* A successful callback supplies the public inferred type. A miss uses
-   ordinary inference. Keep the type suspended for verdict-only observers. *)
-| Check_corresponding_inference
-    (context : unit -> list ty) (subject : unit -> tm)
-    (run : unit -> option (unit -> ty))
-    (correspondence : forall u A, run u = Some A ->
-      infer_kernel_result [] (context u) (subject u) = inl (A u)).
+    (correspondence : forall u, run u = check_kernel (registry u) (subject u)).
 Definition test := unit -> test_case.
 Definition J (subject : judgment) : test := fun _ => Check_judgment subject.
 Definition T (Γ : list ty) (t : tm) : test := fun _ => Infer_term Γ t.

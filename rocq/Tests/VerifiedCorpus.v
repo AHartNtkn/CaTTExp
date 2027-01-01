@@ -75,7 +75,7 @@ Local Definition observe_inference (infer : list ty -> tm -> ty + result_)
   | inr failure => Test_verdict failure
   end.
 
-Local Definition observe (reuse_inference : bool) (check : judgment -> result_)
+Local Definition observe (check : judgment -> result_)
     (check_target : forall Γ E ps width types row suffix, option nat ->
       prepared_reuse [] Γ E ps width types row suffix -> result_)
     (infer : list ty -> tm -> ty + result_)
@@ -87,16 +87,11 @@ Local Definition observe (reuse_inference : bool) (check : judgment -> result_)
   | Check_prepared_target Γ E ps width types row suffix target reuse =>
       Test_verdict (check_target Γ E ps width types row suffix target reuse)
   | Infer_term Γ term => observe_inference infer on_inferred Γ term
-  | Check_corresponding_inference context subject run _ =>
-      match (if reuse_inference then run tt else None) with
-      | Some A => on_inferred (context tt) A
-      | None => observe_inference infer on_inferred (context tt) (subject tt)
-      end
   end.
 
 Definition observe_test (check : judgment -> result_)
     (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
-  observe false check
+  observe check
     (fun Γ _ _ _ types row suffix target _ => check (prepared_subject Γ types row suffix target)) infer
     (fun Γ A => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ (A tt)))) t.
 
@@ -138,7 +133,7 @@ Definition verified_matches := matches (check_kernel []) (infer_kernel_result []
 
 (* Successful kernel inference establishes both formation verdicts by presupposition. *)
 Local Definition verified_observation :=
-  observe true (check_kernel []) verified_check_target (infer_kernel_result [])
+  observe (check_kernel []) verified_check_target (infer_kernel_result [])
     (fun _ _ => Inferred_checks fine fine).
 
 Local Lemma inferred_formation Γ t A :
@@ -175,12 +170,9 @@ Local Lemma verified_observation_eq t :
 Proof.
   unfold verified_observation, observe_test, observe.
   destruct (t tt) as [J|Γ term|J failure|Γ E ps width types row suffix target reuse|
-    registry subject run correspondence|Γ term run correspondence]; try reflexivity.
+    registry subject run correspondence]; try reflexivity.
   - apply ordinary_inference_observation.
   - now rewrite verified_check_target_exact.
-  - destruct (run tt) as [A|] eqn:computed; [|apply ordinary_inference_observation].
-    unfold observe_inference. rewrite (correspondence tt A computed).
-    symmetry. now apply (inferred_observation (Γ tt) (term tt) (A tt)), correspondence.
 Qed.
 
 Definition verified_test (expected : bool) (t : test) : bool * test_observation :=
@@ -257,7 +249,7 @@ Qed.
 (* Proof-only baseline for materialization at the staged checker verdict. *)
 Local Definition stage_matches expected t :=
   observation_matches expected
-    (observe true (stage_check []) stage_check_target stage_infer
+    (observe (stage_check []) stage_check_target stage_infer
       (fun _ _ => Inferred_checks fine fine) t).
 
 Lemma stage_matches_materialized expected t :
@@ -278,7 +270,7 @@ Local Definition stage_check_reusing_target Γ E ps width types row suffix targe
 
 Definition stage_matches_reusing expected t :=
   observation_matches expected
-    (observe true (stage_check []) stage_check_reusing_target stage_infer
+    (observe (stage_check []) stage_check_reusing_target stage_infer
       (fun _ _ => Inferred_checks fine fine) t).
 
 Local Lemma stage_check_definitive Σ J :
@@ -326,7 +318,7 @@ Local Lemma matches_definitive expected t :
 Proof.
   unfold stage_matches_reusing, verified_matches, matches, observe_test, observe,
     observation_matches.
-  destruct (t tt) as [J | Γ term | J premise | Γ E ps width types row suffix target reuse | registry subject run correspondence | Γ term run correspondence].
+  destruct (t tt) as [J | Γ term | J premise | Γ E ps width types row suffix target reuse | registry subject run correspondence].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
   - apply inference_matches_definitive.
@@ -340,12 +332,6 @@ Proof.
       intro passes. rewrite stage_check_definitive; [exact passes|].
       intro exhausted. rewrite exhausted in passes. discriminate.
   - exact (fun passes => passes).
-  - destruct (run tt) as [A|] eqn:computed; [|apply inference_matches_definitive].
-    unfold observe_inference.
-    rewrite (correspondence tt A computed).
-    pose proof (inferred_formation _ _ _ (correspondence tt A computed)) as [context result].
-    now rewrite (kernel_fine_of_derivable [] _ no_definitions context),
-      (kernel_fine_of_derivable [] _ no_definitions result).
 Qed.
 
 Local Lemma verified_tests_from_stage expected tests n :

@@ -27,9 +27,9 @@ Theorem common_start_posted_recovery Sigma Gamma W X B p u a b l r s beta :
   let I := common_start W B U A C L R in let J := common_start W B U A C L S in
   derivable Sigma (j_tm Gamma E (eqq W X u b r s)) /\
   exists agreement, derivable Sigma (j_tm Gamma agreement (eqT (eqq W B A C H J)
+    (chain W B A C H K J (sent W X B p a b h k beta) (posted_common_start W X B p u a b l s))
     (chain W B A C H I J (posted_common_start W X B p u a b l r)
-      (common_start_change_right W B U A C L R S (sent W X B p u b r s E)))
-    (chain W B A C H K J (sent W X B p a b h k beta) (posted_common_start W X B p u a b l s)))).
+      (common_start_change_right W B U A C L R S (sent W X B p u b r s E))))).
 Proof.
   intros checked W_type X_type B_type p_type u_type a_type b_type l_type r_type s_type
     h k beta_type E U A C L R S H K I J.
@@ -66,6 +66,8 @@ Proof.
     (Logic.proj2 (term_presupposition _ _ _ _ checked natural))) as [source_type middle_type].
   destruct (typed_cell_endpoints _ _ _ _ _ _ _
     (Logic.proj2 (term_presupposition _ _ _ _ checked append))) as [_ target_type].
-  eexists. exact (cube_chain_typed _ _ _ _ _ _ _ _ _ _ _ _ _
-    W_type B_type A_type C_type H_type J_type source_type middle_type target_type natural append).
+  pose proof (cube_chain_typed _ _ _ _ _ _ _ _ _ _ _ _ _
+    W_type B_type A_type C_type H_type J_type source_type middle_type target_type natural append) as total.
+  eexists. exact (cube_reverse_typed _ _ _ _ _ _ _ _ _ _ _
+    W_type B_type A_type C_type H_type J_type source_type target_type total).
 Qed.

@@ -868,6 +868,7 @@ Facts/SquareResultCongruence.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v
 Facts/SquareRebasing.v
+Facts/RelativeZeroPostedSquareRebase.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

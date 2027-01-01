@@ -1,5 +1,5 @@
 (* Build only the first component of the full arrow-path comparison. *)
-From CaTTExp.Facts Require Import TransportCommaSourceChange TransportSourcePullback PullbackPairProjection DependentPairPaths FamilyPairEqualityReadback.
+From CaTTExp.Facts Require Import FullStarCommaPoint TransportSourcePullback PullbackPairProjection DependentPairPaths FamilyPairEqualityReadback.
 From CaTTExp.Facts Require Import Def19SourceComparison TransportCommaNaturality Def19CompactTransportPair.
 From CaTTExp.Tests Require Import OverStar Def19RestrictedFullnessClassifier Def19GenericFillerComparison Def19FillerParameters.
 From CaTTExp.Facts Require Import TransportFamilyRestriction.
@@ -14,8 +14,8 @@ Local Definition source_change_first F H W X a b r h :=
   let v0 := transport 1 F (view (unary_arrow 0 H X a b)) r in
   let a0 := restricted_family_map F W H X h a b v0 in
   let vb := transport 1 F (view (unary_arrow 0 W X ha hb)) hr in
-  let τ := transport_comma_point E X p H a b r in
-  let σ := transport_comma_point E X p W ha hb hr in
+  let τ := full_star_comma_point Cart Before E X p H b a r in
+  let σ := full_star_comma_point Cart Before E X p W hb ha hr in
   let m := compact_source_comma_morphism symbol_count E X p H a b r W h in
   let N := nth 3 σ (var 0) in
   let nf := comma_transport_naturality J E projection σ τ m in

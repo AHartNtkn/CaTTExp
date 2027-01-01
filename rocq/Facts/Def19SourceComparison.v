@@ -1,5 +1,5 @@
 (* The directed component, carrier, and both maps of transport source change. *)
-From CaTTExp.Facts Require Import TransportSourcePullback TransportCommaSourceChange.
+From CaTTExp.Facts Require Import TransportSourcePullback FullStarCommaPoint.
 From CaTTExp.Facts Require Import TransportDirectedCoherences TransportSourceSquare TransportSourceCommaMorphism.
 From CaTTExp.Kernel Require Import Notions.
 From CaTTExp.Facts Require Import UnaryArrowTransport PullbackConeComparison LaxCommaCellComponent.
@@ -25,7 +25,7 @@ Definition source_change_lower_components E X p S_ a b r W h :=
   let Q := gen (pull_sg E W X p bh) in let N := Q 0 in let e' := Q 1 in let d' := Q 2 in
   let rho := term (pre W h (Cel (view (unary_arrow 0 S_ X a b)) r)) in
   let J := comma_sg Cart Before E X p in
-  let σ := transport_comma_point E X p W ah bh rho in
+  let σ := full_star_comma_point Cart Before E X p W bh ah rho in
   let a0 := thenm M S_ X d a in let a1 := thenm N W X d' ah in
   let k := pullback_source_map E S_ X p b W h in
   let eb := pullback_source_total_comparison E S_ X p b W h in
@@ -41,8 +41,8 @@ Definition source_change_directed_type E X p S_ a b r W h :=
   let J := comma_sg Cart Before E X p in
   let ah := thenm W S_ X h a in let bh := thenm W S_ X h b in
   let rho := term (pre W h (Cel (view (unary_arrow 0 S_ X a b)) r)) in
-  let σ := transport_comma_point E X p W ah bh rho in
-  let τ := transport_comma_point E X p S_ a b r in
+  let σ := full_star_comma_point Cart Before E X p W bh ah rho in
+  let τ := full_star_comma_point Cart Before E X p S_ b a r in
   let components := source_change_lower_components E X p S_ a b r W h in
   mor_ty Last (entries J) 3 σ τ components (one_mor Last (entries J) σ).
 

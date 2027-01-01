@@ -1,5 +1,5 @@
 (* Convert the rebase equation to the directed component of a comma morphism. *)
-From CaTTExp.Facts Require Import TransportSourcePullback TransportCommaSourceChange.
+From CaTTExp.Facts Require Import TransportSourcePullback FullStarCommaPoint.
 From CaTTExp.Facts Require Import TransportSourceArrowPath.
 From CaTTExp.Kernel Require Import Notions.
 From CaTTExp.Facts Require Import UnaryArrowTransport PullbackConeComparison LaxCommaTransport LaxCommaCellComponent
@@ -64,7 +64,7 @@ Definition transport_source_comma_morphism (E X p S_ a b r W h : tm) : list tm :
   let N := Q 0 in let e' := Q 1 in let d' := Q 2 in
   let rho := term (pre W h (Cel (view (unary_arrow 0 S_ X a b)) r)) in
   let J := comma_sg Cart Before E X p in
-  let σ := transport_comma_point E X p W ah bh rho in
+  let σ := full_star_comma_point Cart Before E X p W bh ah rho in
   let a0 := thenm M S_ X d a in let a1 := thenm N W X d' ah in
   let q := thenm N W S_ d' h in
   let k := pullback_source_map E S_ X p b W h in
@@ -80,7 +80,7 @@ Definition transport_source_comma_morphism (E X p S_ a b r W h : tm) : list tm :
   let hz := source_coordinate_check N M E X k e p e' c1 d1 eb in
   let hx := coordinate_span_check N X c2 (thenm N M X k a0) a1 d2 bX in
   let z := thenm M E X e p in let z' := thenm N E X e' p in
-  let phi := hd (var 0) (transport_comma_point E X p S_ a b r) in
+  let phi := hd (var 0) (full_star_comma_point Cart Before E X p S_ b a r) in
   let phi' := hd (var 0) σ in
   let old := term (pre N k (Cel (view (unary_arrow 0 M X a0 z)) phi)) in
   let lower := restore_arrow_source N X

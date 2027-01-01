@@ -1,7 +1,7 @@
 From CaTTExp.Facts Require Import Def19SourceComparison.
 
 (* Compare transport after precomposition with restriction of transported data. *)
-From CaTTExp.Facts Require Import PullbackPairProjection DependentPairPaths FamilyPairEqualityReadback TransportCommaSourceChange.
+From CaTTExp.Facts Require Import PullbackPairProjection DependentPairPaths FamilyPairEqualityReadback FullStarCommaPoint.
 From CaTTExp.Facts Require Import TransportSourceCommaMorphism TransportSourceArrowPath TransportCommaNaturality CommaCoordinateNaturality.
 From CaTTExp.Facts Require Import TransportFamilyRestriction.
 From CaTTExp.Kernel Require Import Notions.
@@ -22,8 +22,8 @@ Definition compact_el_transport_source_pair (symbol : nat) (F : family) (H W X a
   let restricted := restricted_family_map F W H X h a b vr in
   let directed := unary_arrow 0 W X ha hb in
   let now_ := transport 1 F (view directed) hr in
-  let τ := transport_comma_point E X p H a b r in
-  let σ := transport_comma_point E X p W ha hb hr in
+  let τ := full_star_comma_point Cart Before E X p H b a r in
+  let σ := full_star_comma_point Cart Before E X p W hb ha hr in
   let m := compact_source_comma_morphism symbol E X p H a b r W h in
   let N := nth 3 σ (var 0) in let M := nth 3 τ (var 0) in let k := nth 3 m (var 0) in
   let nf := comma_transport_naturality J E lift_projection σ τ m in

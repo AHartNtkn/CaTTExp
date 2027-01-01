@@ -232,6 +232,8 @@ Definition family_chi_reverse_projected_image :=
       (post start right middle) canonical_square (post right image_right second) (post image_right image_left inverse)
       family_chi_reverse_image_coordinate_square).
 
+(* Prefer unfolding the named route pieces over the shared pasting operations. *)
+Local Strategy 1000 [thenm postc glue PullbackConeComparison.square_chain].
 Local Lemma distributed_and_square_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma S star) ->
@@ -291,8 +293,9 @@ Proof.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry expanded)) as expanded_formed.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ expanded_formed) as (_ & _ & distributed_type & _).
   split.
-  - unfold distributed_comparison, distributed_image_type.
-    eapply PullbackConeComparison.square_chain_typed; eassumption.
+  - exact (PullbackConeComparison.square_chain_typed Sigma Gamma A T (image start) (image image_left)
+      (post start image_left original) (post start image_left regrouped) distributed _ _
+      A_type T_type image_start image_finish post_old post_regrouped distributed_type posted expanded).
   - destruct (lax_comma_generators_typed Sigma Gamma variance side T E a registry T_type E_type a_type)
       as (_ & j_type & _ & _).
     pose proof (chi_projected_pullback_return_comparison_typed Sigma Gamma A A H0 L R V T m e d r chi q j h pi

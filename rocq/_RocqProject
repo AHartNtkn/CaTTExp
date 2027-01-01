@@ -1217,7 +1217,6 @@ Facts/TransportFamilyRestriction.v
 Facts/FullStarFillers.v
 Facts/PullbackPairProjection.v
 Facts/TransportSourceSquare.v
-Facts/TransportCommaSourceChange.v
 Facts/TransportSourceArrowPath.v
 Facts/TransportSourceCommaMorphism.v
 Facts/Def19SourceComparison.v

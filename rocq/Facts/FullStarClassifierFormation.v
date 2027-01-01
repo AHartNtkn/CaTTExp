@@ -150,18 +150,13 @@ Proof.
   { intros a b a_typed b_typed.
     exact (arrow_boundary_context_typed _ _ _ _ _ _ _ _ checked E_type W_type X_shift p_type a_typed b_typed). }
   constructor.
-  - destruct v.
-    + pose proof (boundary (var 1) (var 0) a_type b_type) as formed.
-      unfold arrow_equation_type in formed. rewrite !wk_pull_part in formed.
-      unfold E, p in formed.
+  - destruct v;
+      [pose proof (boundary (var 1) (var 0) a_type b_type) as formed
+      |pose proof (boundary (var 0) (var 1) b_type a_type) as formed];
+      unfold arrow_equation_type in formed; rewrite !wk_pull_part in formed;
+      unfold E, p in formed;
       rewrite <- !(family_projection_shift F 0 F_width ltac:(lia)),
-        <- !(family_projection_shift F 1 F_width ltac:(lia)) in formed.
-      exact formed.
-    + pose proof (boundary (var 0) (var 1) b_type a_type) as formed.
-      unfold arrow_equation_type in formed. rewrite !wk_pull_part in formed.
-      unfold E, p in formed.
-      rewrite <- !(family_projection_shift F 0 F_width ltac:(lia)),
-        <- !(family_projection_shift F 1 F_width ltac:(lia)) in formed.
+        <- !(family_projection_shift F 1 F_width ltac:(lia)) in formed;
       exact formed.
   - change (Forall (derivable Σ) (families_ok (arrow_context X ++ Γ)
       [Fibration (wk 3 X) v s F; Fibration (wk 3 X) v s F])).

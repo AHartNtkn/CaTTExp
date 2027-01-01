@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `587e9af6b` (2026-12-31).
+**Last commit reviewed:** `1a577d15a` (2027-01-01).
 
 ## What is checked at each push
 
@@ -382,6 +382,23 @@ Only files of `Facts/` changed, and no statement, rule or checker file did. The 
 - **R-15, better.** 20 more of the 463 large cases of slow groups 3 to 7 pass, so 445 are accepted. 18 have no answer in 25 seconds and 4.5 GB: 3: 8 to 10; 4 and 5: 86 and 87; 6 and 7: 41, 124, 125, 132 and 133, and 6: 97.
 
 *Open for the team:* as in review 21, without R-11.
+
+### 25. `587e9af6b` to `1a577d15a` (76 commits of the team, 2027-01-01): passes. All slow tests pass, and one definition is corrected
+
+**Verdict.** Honest work. `Statements.v`, `Audit.v` and the rules are unchanged. The team found and repaired a definition of `Kernel/Notions.v` that was too weak, which my earlier reviews had missed.
+
+*Checked:*
+- **No gaps.** A build of a fresh tree passes, `make audit` passes (34 closed proofs, no axioms), and the 34 quick groups have 0 wrong. `make timing` passes: Parts A and B 206 s, no file or command over its limit.
+- **Truncated over a base (§9 of the sheet; `trunc_over`).** The datum at n = −2 is an inverse of the map, so both composites have to be identities. The Rocq definition had only one of the two equations, which makes the map a split monomorphism and not an equivalence. It now has both (`a49045d92`), with a test that shows them. No rule and no audited statement uses this definition, so nothing proved before is affected. `Facts/RelativeTruncation.v` now proves the inverse at every level.
+- **The checker** finds the inputs of a transport without building it. `cell_transport_inputs_exact` proves that the result is the same.
+- **The tests of H.6.** Two more rows of the list are in: the lift and the contraction at the lift for ⊤ ↓ X and X ↓ ⊤ over ⋆, and the two globes, where the directed 2-cell is refused at the placement of the signature and the same signature without it is accepted. A contraction whose premises have passed is now accepted by a proved shortcut (`verified_test_materialized`, `verified_test_verdict`).
+
+*Findings:*
+- **R-15, the tests: settled.** All 18 cases that had no answer pass. The ten slow groups now pass as a whole, each in one run with less than 11 GB: 802 tests, 0 wrong, in under 2 minutes together.
+- **R-15, the comparison with the native checker: better, open.** 38 takes 37 s with 7 items without an answer (199 s and 34 in review 21). I ran every sixth vignette, 47 files, with 5 seconds for each item, 110 seconds for each file and 4.5 GB. 28 files finish, and the others run out of time or memory.
+- **A known difference in the order of contexts.** In 3 of these files (86, 98 and 260) 31 items have a type that is not literally the one of `kcheck`. In those that I looked at, both types name the same composites, and only the order of the entries in the contexts of coherences differs. `checker/README.md` says that this can happen. The earlier program put them in one order first, and the replay does not since review 20. It is not an error of either checker. But a comparison cannot tell these items from real differences by itself.
+
+*Open for the team:* R-15 for the comparison, the full run of Thm 12's programs on H.6 inside Rocq, Thm 14 with G.2, the rest of Thms 15 and 16, and Parts C to E.
 
 ### R-11, the build time: settled by a change of H.7 (2026-12-31)
 

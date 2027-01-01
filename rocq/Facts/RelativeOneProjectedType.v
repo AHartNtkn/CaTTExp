@@ -1,6 +1,7 @@
 (* The projected comparison and its prescribed base at relative level one. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import UnaryPostWhiskSyntax.
+From CaTTExp.Facts Require Import UnaryPostWhiskSyntax ConeSubstitution RelativeZeroFieldTransport
+  RelativeZeroOverSubstitution SourceSubstitution.
 From CaTTExp.Facts Require Import DiagonalComparedFields DiagonalRetractionPasting
   EqualityTelescopeFormation PullbackFormation RelativeZeroBaseComparison ResultTypeFormation.
 
@@ -56,3 +57,59 @@ Proof.
     checked W_type X_type B_type p_type a_type b_type h_type k_type lambda_type).
 Qed.
 End Boundary.
+
+
+Section Substitution.
+Context (rho : nat -> tm) (X B p : tm).
+Local Abbreviation X' := (sub rho X).
+Local Abbreviation B' := (sub rho B).
+Local Abbreviation p' := (sub rho p).
+
+Local Lemma level_one_frame_substitution i :
+  sub rho (gen (P X B p) i) = gen (P X' B' p') i.
+Proof.
+  unfold P, D2, d2, D1, d1.
+  now rewrite subst_pull_part, !pull_substitution, !diagonal_substitution, pull_substitution.
+Qed.
+
+Local Lemma level_one_components_substitution :
+  sub rho (W X B p) = W X' B' p' /\
+  sub rho (a X B p) = a X' B' p' /\
+  sub rho (b X B p) = b X' B' p' /\
+  sub rho (h X B p) = h X' B' p' /\
+  sub rho (k X B p) = k X' B' p' /\
+  sub rho (lambda X B p) = lambda X' B' p'.
+Proof.
+  pose proof (RelativeZeroFieldTransport.relative_zero_path_substitution rho (W X B p) X (D1 X B p)
+    (d1 X B p) (a X B p) (b X B p) (z X B p) true) as src.
+  pose proof (RelativeZeroFieldTransport.relative_zero_path_substitution rho (W X B p) X (D1 X B p)
+    (d1 X B p) (a X B p) (b X B p) (z X B p) false) as tgt.
+  cbn iota in src,tgt.
+  unfold lambda,h,k,W,a,b,z in *.
+  rewrite !level_one_frame_substitution in src,tgt.
+  unfold D1,d1 in src,tgt. rewrite pull_substitution, diagonal_substitution in src,tgt.
+  split; [apply level_one_frame_substitution|].
+  split; [apply level_one_frame_substitution|].
+  split; [apply level_one_frame_substitution|].
+  split; [exact src|].
+  split; [exact tgt|].
+  rewrite relative_zero_base_comparison_substitution, !level_one_frame_substitution.
+  unfold D1,d1. now rewrite pull_substitution, diagonal_substitution.
+Qed.
+
+Lemma relative_one_projected_hom_substitution :
+  sub_hom rho (relative_one_projected_hom X B p) = relative_one_projected_hom X' B' p'.
+Proof.
+  destruct level_one_components_substitution as [domain [first [second [left [right base]]]]].
+  unfold relative_one_projected_hom.
+  now rewrite diagonal_compared_hom_substitution, domain, first, second, left, right, base.
+Qed.
+
+Lemma relative_one_projected_base_substitution :
+  sub rho (relative_one_projected_base X B p) = relative_one_projected_base X' B' p'.
+Proof.
+  destruct level_one_components_substitution as [domain [first [second [left [right base]]]]].
+  unfold relative_one_projected_base.
+  now rewrite diagonal_compared_base_substitution, domain, first, second, left, right, base.
+Qed.
+End Substitution.

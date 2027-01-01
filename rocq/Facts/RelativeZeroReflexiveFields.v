@@ -1,5 +1,7 @@
 (* The signature fields at the reflexive path on the diagonal. *)
 From CaTTExp.Kernel Require Import Judgments.
+From CaTTExp.Facts Require Import ConeSubstitution DiagonalCommutationSubstitution DiagonalPathSubstitution
+  NamedTermSubstitution PasteSubstitution PostcompositionSubstitution RelativeZeroFieldTransport SourceSubstitution.
 From CaTTExp.Facts Require Import CommonStartReflexiveComparison ContractionReflexivity
   CylinderEvaluationPostcomposition DiagonalIdentityComparison DiagonalPathComparison
   DiagonalRestrictedLegs DiagonalRetractionPasting PostUnaryEqComparison Presupposition
@@ -125,3 +127,101 @@ Proof.
     nat0_type canonical_type rev_type actual_type posted_type base_match post_match).
 Qed.
 End Reflexive.
+
+Section Substitution.
+Context (rho : nat -> tm) (W X B p a : tm).
+
+Local Lemma subst_reflexive_map U V :
+  sub_ty rho (mapT U V) = mapT (sub rho U) (sub rho V).
+Proof. reflexivity. Qed.
+
+Lemma relative_zero_reflexive_comparison_substitution :
+  sub rho (relative_zero_reflexive_comparison W X B p a) =
+  relative_zero_reflexive_comparison (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a).
+Proof.
+  unfold relative_zero_reflexive_comparison.
+  rewrite CommonStartReflexiveComparison.sub_reflexive_comparison.
+  unfold l, r, u, w, z, x, q0, q1, D, d, P.
+  rewrite diagonal_restricted_first_substitution, diagonal_restricted_second_substitution,
+    !subst_reflT, !subst_reflexive_map, !subst_thenm, !diagonal_substitution, !subst_pull_part.
+  reflexivity.
+Qed.
+
+Local Lemma diagonal_position_substitution i :
+  sub rho (gen (P X B p) i) = gen (P (sub rho X) (sub rho B) (sub rho p)) i.
+Proof. unfold P. apply subst_pull_part. Qed.
+
+Local Lemma reflexive_start_substitution :
+  sub rho (x W X B p a) = x (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a).
+Proof.
+  unfold x,D,d. now rewrite subst_thenm, diagonal_position_substitution, diagonal_substitution.
+Qed.
+
+Local Lemma reflexive_path_substitution :
+  sub rho (z W X B p a) = z (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a).
+Proof.
+  unfold z,D. now rewrite subst_reflT, subst_reflexive_map,
+    diagonal_position_substitution, reflexive_start_substitution.
+Qed.
+
+Local Lemma reflexive_leg_substitution :
+  sub rho (l W X B p a) = l (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) /\
+  sub rho (r W X B p a) = r (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a).
+Proof.
+  split.
+  - unfold l. now rewrite diagonal_restricted_first_substitution, reflexive_start_substitution, reflexive_path_substitution.
+  - unfold r. now rewrite diagonal_restricted_second_substitution, reflexive_start_substitution, reflexive_path_substitution.
+Qed.
+
+Local Lemma reflexive_endpoint_substitution :
+  sub rho (u W X B p a) = u (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) /\
+  sub rho (w W X B p a) = w (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a).
+Proof.
+  split; unfold u,w,D,q0,q1;
+    now rewrite subst_thenm, !diagonal_position_substitution, reflexive_start_substitution.
+Qed.
+
+Lemma relative_zero_reflexive_over_substitution :
+  sub rho (relative_zero_reflexive_over W X B p a) =
+  relative_zero_reflexive_over (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a).
+Proof.
+  unfold relative_zero_reflexive_over, sandwich_comparison.
+  rewrite subst_gencoh. cbn [sub_args map].
+  unfold natur0, natur1_rev, natur1, canonical, actual.
+  unfold projected_common_start_reflexivity, posted_common_start_reflexivity,
+    posted_common_start, reverse_path_comparison, common_start_reflexive_comparison,
+    common_start_comparison.
+  repeat (rewrite !subst_gencoh; cbn [sub_args map]).
+  assert (coh_action : forall D T args, sub rho (coh D T args) = coh D T (sub_args rho args))
+    by (intros; reflexivity).
+  rewrite !coh_action. cbn [sub_args map].
+  unfold projected.
+  change (sub rho (term (post_unary_eq_comparison W X B a a (path0 W X B p a) (path1 W X B p a)
+    (relative_zero_reflexive_comparison W X B p a) p))) with
+    (term (sub_cel rho (post_unary_eq_comparison W X B a a (path0 W X B p a) (path1 W X B p a)
+      (relative_zero_reflexive_comparison W X B p a) p))).
+  rewrite post_unary_eq_comparison_substitution, relative_zero_reflexive_comparison_substitution.
+  unfold origin0, origin1, base0, base1, post, DiagonalRetractionPasting.post.
+  rewrite !CommonStartReflexiveComparison.sub_common_start,
+    !DiagonalPathSubstitution.post_equation_substitution.
+  unfold triangle.
+  rewrite !CommonStartReflexiveComparison.sub_square_chain.
+  unfold path_chain_right_unit.
+  rewrite !subst_gencoh. cbn [sub_args map].
+  unfold chain.
+  rewrite !DiagonalCommutationSubstitution.sub_chain.
+  unfold commute, S, L, R, A, U, V, on_base, post, DiagonalRetractionPasting.post.
+  rewrite diagonal_restricted_legs_commute_substitution, !cone_square_path_substitution,
+    !DiagonalPathSubstitution.post_equation_substitution.
+  unfold path0,path1.
+  pose proof (RelativeZeroFieldTransport.relative_zero_path_substitution rho W X B p a a (z W X B p a) true) as src.
+  pose proof (RelativeZeroFieldTransport.relative_zero_path_substitution rho W X B p a a (z W X B p a) false) as tgt.
+  cbn iota in src,tgt. rewrite !src, !tgt.
+  destruct reflexive_leg_substitution as [left right].
+  destruct reflexive_endpoint_substitution as [first second].
+  rewrite !left, !right, !first, !second, !reflexive_start_substitution, !reflexive_path_substitution.
+  unfold q0,q1,D.
+  now rewrite !diagonal_position_substitution, !subst_reflT, !subst_reflexive_map,
+    !subst_thenm, !first, !second.
+Qed.
+End Substitution.

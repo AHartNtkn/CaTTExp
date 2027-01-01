@@ -6,6 +6,7 @@ From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityT
   PullbackFormation RelativeZeroBaseComparison RelativeZeroFieldTransport RelativeZeroOverSubstitution
   RelativeZeroSignature RenamingSound RenamingSubstitution ResultTypeFormation SourceSubstitution
   SubstitutionContractions TypedRenaming.
+From CaTTExp.Facts Require Import StructureSourceSubstitution.
 Import ListNotations.
 Local Opaque thenm postc glue pull_sg cone_beta.
 Local Opaque relative_zero_first_path relative_zero_second_path relative_zero_base_comparison post_unary_eq_comparison.
@@ -73,7 +74,7 @@ Proof.
   now rewrite <- left, <- right, <- comparison.
 Qed.
 
-Local Lemma relative_zero_field_transport_substitution rho W X B p a b z' z e base :
+Lemma relative_zero_field_transport_substitution rho W X B p a b z' z e base :
   sub rho (relative_zero_field_transport W X B p a b z' z e base) =
   relative_zero_field_transport (sub rho W) (sub rho X) (sub rho B) (sub rho p)
     (sub rho a) (sub rho b) (sub rho z') (sub rho z) (sub rho e) (sub rho base).
@@ -121,7 +122,7 @@ Definition relative_zero_transported_fields z h e0 r0 : tm * tm :=
   (sub (at_ [h;z]) (chosen e0),
     dependent_equality_second true 1 A z' C R (chosen e0) 1 e0 beta r0 z h).
 
-Theorem relative_zero_transported_fields_typed Sigma Gamma z h e0 r0 :
+Local Lemma relative_zero_transport_context_formed Sigma Gamma z h e0 :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -132,11 +133,13 @@ Theorem relative_zero_transported_fields_typed Sigma Gamma z h e0 r0 :
   derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
   derivable Sigma (j_tm Gamma h (eqT A z' z)) ->
   derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a b z')) ->
-  derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a b z' e0)) ->
-  let (e,r) := relative_zero_transported_fields z h e0 r0 in derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
-    derivable Sigma (j_tm Gamma r (relative_zero_over_type W X B p a b z e)).
+  derivable Sigma (j_ty Gamma A) /\
+  derivable Sigma (j_side (s_gap Eq 1 A)) /\
+  derivable Sigma (j_ty (F ++ Gamma) C) /\
+  derivable Sigma (j_ty (C :: F ++ Gamma) R) /\
+  derivable Sigma (j_tm (F ++ Gamma) (chosen e0) C).
 Proof.
-  intros checked W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type r0_type.
+  intros checked W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked z'_type)) as A_type.
   assert (gap : derivable Sigma (j_side (s_gap Eq 1 A))).
   { eapply derive; [apply r_side|constructor].
@@ -180,6 +183,28 @@ Proof.
   pose proof (relative_zero_over_motive_formed _ _ _ _ _ _ _ _ _
     checked W' X' B' p' a' b' local_z) as R_type.
   change (derivable Sigma (j_ty (C :: F ++ Gamma) R)) in R_type.
+  repeat split; assumption.
+Qed.
+
+Theorem relative_zero_transported_fields_typed Sigma Gamma z h e0 r0 :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
+  derivable Sigma (j_tm Gamma h (eqT A z' z)) ->
+  derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a b z')) ->
+  derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a b z' e0)) ->
+  let (e,r) := relative_zero_transported_fields z h e0 r0 in derivable Sigma (j_tm Gamma e (relative_zero_field_type W X B p a b z)) /\
+    derivable Sigma (j_tm Gamma r (relative_zero_over_type W X B p a b z e)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type r0_type.
+  destruct (relative_zero_transport_context_formed Sigma Gamma z h e0 checked
+    W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type)
+    as [A_type [gap [C_type [R_type chosen_type]]]].
   pose proof (equality_point_elimination_beta_typed Sigma Gamma true 1 A z' C e0
     A_type z'_type gap C_type) as beta.
   assert (C_cell : derivable Sigma (j_side (s_cells C))).
@@ -232,4 +257,136 @@ Proof.
     ltac:(assumption) ltac:(assumption) ltac:(assumption) ltac:(assumption)) as typed.
   now rewrite fields in typed.
 Qed.
+Local Definition transport_center_first e0 :=
+  relative_zero_field_transport W X B p a b z' z' (reflT A z') e0.
+
+Definition relative_zero_transport_with_center z h e0 branch :=
+  con (ordinary_motive (ePt true 1 A z')) (R[^ [chosen e0]]) branch [h;z].
+
+Definition relative_zero_transport_with_center_beta e0 branch :=
+  conb (ordinary_motive (ePt true 1 A z')) (R[^ [chosen e0]]) branch.
+
+Theorem relative_zero_transport_with_center_typed Sigma Gamma z h e0 branch :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
+  derivable Sigma (j_tm Gamma h (eqT A z' z)) ->
+  derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a b z')) ->
+  derivable Sigma (j_tm Gamma branch (relative_zero_over_type W X B p a b z' (transport_center_first e0))) ->
+  derivable Sigma (j_tm Gamma (relative_zero_transport_with_center z h e0 branch)
+    (relative_zero_over_type W X B p a b z (relative_zero_field_transport W X B p a b z' z h e0))) /\
+  derivable Sigma (j_tm Gamma (relative_zero_transport_with_center_beta e0 branch)
+    (eqT (relative_zero_over_type W X B p a b z' (transport_center_first e0))
+      (relative_zero_transport_with_center z' (reflT A z') e0 branch) branch)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type branch_type.
+  destruct (relative_zero_transport_context_formed Sigma Gamma z h e0 checked
+    W_type X_type B_type p_type a_type b_type z'_type z_type h_type e0_type)
+    as [A_type [gap [C_type [R_type chosen_type]]]].
+  assert (motive_type : derivable Sigma (j_ty (F ++ Gamma) (R[^ [chosen e0]]))).
+  { eapply equality_dependent_field_instantiation; eassumption. }
+  assert (motive_cells : derivable Sigma (j_side (s_cells (R[^ [chosen e0]])))).
+  { eapply derive; [apply r_side|constructor]. unfold R, relative_zero_over_type. discriminate. }
+  assert (instance : forall v q, (R[^ [chosen e0]])[^ [q;v]] =
+    relative_zero_over_type W X B p a b v (relative_zero_field_transport W X B p a b z' v q e0)).
+  { intros. rewrite substitute_dependent_field_instantiation, over_instance, chosen_instance. reflexivity. }
+  assert (branch_at : derivable Sigma (j_tm Gamma branch ((R[^ [chosen e0]])[^ eq_point_data 1 A z']))).
+  { unfold eq_point_data. now rewrite instance. }
+  split.
+  - unfold relative_zero_transport_with_center. rewrite <- instance.
+    apply equality_point_elimination_typed; assumption.
+  - pose proof (equality_point_elimination_beta_typed Sigma Gamma true 1 A z' (R[^ [chosen e0]]) branch
+      A_type z'_type gap motive_type motive_cells branch_at) as beta.
+    unfold eq_point_data in beta. rewrite instance in beta. exact beta.
+Qed.
 End Both.
+
+Local Lemma chosen_action rho W X B p a b z' e0 :
+  sub (up_sub 2 rho) (chosen W X B p a b z' e0) =
+    chosen (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+      (sub rho a) (sub rho b) (sub rho z') (sub rho e0).
+Proof.
+  unfold chosen. rewrite relative_zero_field_transport_substitution, !sub_wk_ambient.
+    reflexivity.
+Qed.
+
+Local Lemma base_action rho W X B p a b :
+  sub_ty rho (A W X B p a b) = A (sub rho W) (sub rho X)
+    (sub rho B) (sub rho p) (sub rho a) (sub rho b).
+Proof.
+  unfold A, D, d. now rewrite subst_eqm, !subst_thenm, !diagonal_substitution, !pull_substitution.
+Qed.
+
+Local Lemma first_action rho W X B p a b :
+  sub_ty (up_sub 2 rho) (C W X B p a b) =
+    C (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) (sub rho b).
+Proof.
+  unfold C, RelativeZeroFieldTransport.family. rewrite relative_zero_field_type_substitution, !sub_wk_ambient.
+    reflexivity.
+Qed.
+
+Local Lemma second_action rho W X B p a b :
+  sub_ty (up_sub 1 (up_sub 2 rho)) (R W X B p a b) =
+    R (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) (sub rho b).
+Proof.
+  rewrite (sub_ty_ext _ _ (up_sub 3 rho)) by (intro j; apply up_sub_nested).
+    unfold R. rewrite !wk_add, relative_zero_over_type_substitution, !sub_wk_ambient, <- !wk_add.
+    reflexivity.
+Qed.
+
+Local Lemma beta_action rho W X B p a b z' e0 :
+    sub rho (conb (ordinary_motive (ePt true 1 (A W X B p a b) z')) (C W X B p a b) e0) =
+    conb (ordinary_motive (ePt true 1 (A (sub rho W) (sub rho X) (sub rho B)
+      (sub rho p) (sub rho a) (sub rho b)) (sub rho z')))
+      (C (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) (sub rho b)) (sub rho e0).
+Proof.
+  rewrite SubstitutionContractions.substitute_conb_syntax.
+  change (conb (ordinary_motive (ePt true 1 (sub_ty rho (A W X B p a b)) (sub rho z')))
+    (sub_ty (up_sub 2 rho) (C W X B p a b)) (sub rho e0) =
+    conb (ordinary_motive (ePt true 1 (A (sub rho W) (sub rho X) (sub rho B)
+      (sub rho p) (sub rho a) (sub rho b)) (sub rho z')))
+      (C (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) (sub rho b)) (sub rho e0)).
+  now rewrite base_action, first_action.
+Qed.
+
+Lemma relative_zero_transported_fields_substitution rho W X B p a b z' z h e0 r0 :
+  let before := relative_zero_transported_fields W X B p a b z' z h e0 r0 in
+  (sub rho (fst before), sub rho (snd before)) =
+  relative_zero_transported_fields (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+    (sub rho a) (sub rho b) (sub rho z') (sub rho z) (sub rho h) (sub rho e0) (sub rho r0).
+Proof.
+  unfold relative_zero_transported_fields. cbv zeta. cbn [fst snd].
+  rewrite (subst_instantiated_source rho [h;z]), dependent_equality_second_substitution.
+  rewrite chosen_action.
+  rewrite base_action, first_action, second_action.
+  cbn [length sub_args map]. now rewrite beta_action, chosen_action.
+Qed.
+
+
+Lemma relative_zero_transport_beta_substitution rho W X B p a b z' e0 :
+  sub rho (relative_zero_field_transport_beta W X B p a b z' e0) =
+  relative_zero_field_transport_beta (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+    (sub rho a) (sub rho b) (sub rho z') (sub rho e0).
+Proof.
+  exact (beta_action rho W X B p a b z' e0).
+Qed.
+
+Lemma relative_zero_transport_with_center_substitution rho W X B p a b z' z h e0 branch :
+  sub rho (relative_zero_transport_with_center W X B p a b z' z h e0 branch) =
+  relative_zero_transport_with_center (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+    (sub rho a) (sub rho b) (sub rho z') (sub rho z) (sub rho h) (sub rho e0) (sub rho branch).
+Proof.
+  unfold relative_zero_transport_with_center.
+  rewrite SubstitutionContractions.substitute_con_syntax.
+  change (sub_motive rho (ordinary_motive (ePt true 1 (A W X B p a b) z'))) with
+    (ordinary_motive (ePt true 1 (sub_ty rho (A W X B p a b)) (sub rho z'))).
+  cbn [motive_tel tel_size].
+  rewrite DependentEqualityFields.instantiate_type_action.
+  cbn [length sub_args map].
+  now rewrite base_action, second_action, chosen_action.
+Qed.

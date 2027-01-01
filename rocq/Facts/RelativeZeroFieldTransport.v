@@ -62,7 +62,7 @@ Proof.
   now rewrite !(SourceSubstitution.subst_args_cancel_wk [e;z]).
 Qed.
 
-Theorem relative_zero_field_transport_typed Sigma Gamma z' z e base :
+Local Lemma relative_zero_field_transport_family_formed Sigma Gamma z' :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -70,13 +70,10 @@ Theorem relative_zero_field_transport_typed Sigma Gamma z' z e base :
   derivable Sigma (j_tm Gamma p (mapT X B)) ->
   derivable Sigma (j_tm Gamma a (mapT W X)) ->
   derivable Sigma (j_tm Gamma b (mapT W X)) ->
-  derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
-  derivable Sigma (j_tm Gamma e (eqT A z' z)) ->
-  derivable Sigma (j_tm Gamma base (relative_zero_field_type W X B p a b z')) ->
-  derivable Sigma (j_tm Gamma (relative_zero_field_transport z' z e base)
-    (relative_zero_field_type W X B p a b z)).
+  derivable Sigma (j_tm Gamma z' A) ->
+  derivable Sigma (j_ty ([eq_point_type true 1 A z';A] ++ Gamma) family).
 Proof.
-  intros checked W_type X_type B_type p_type a_type b_type z'_type z_type e_type base_type.
+  intros checked W_type X_type B_type p_type a_type b_type z'_type.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked z'_type)) as A_type.
   assert (gap : derivable Sigma (j_side (s_gap Eq 1 A))).
   { eapply derive; [apply r_side|constructor].
@@ -108,10 +105,66 @@ Proof.
     - exact (Logic.proj2 (term_presupposition _ _ _ _ checked l)).
     - exact l.
     - exact r. }
+  exact family_type.
+Qed.
+
+Theorem relative_zero_field_transport_typed Sigma Gamma z' z e base :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
+  derivable Sigma (j_tm Gamma e (eqT A z' z)) ->
+  derivable Sigma (j_tm Gamma base (relative_zero_field_type W X B p a b z')) ->
+  derivable Sigma (j_tm Gamma (relative_zero_field_transport z' z e base)
+    (relative_zero_field_type W X B p a b z)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type z'_type z_type e_type base_type.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked z'_type)) as A_type.
+  assert (gap : derivable Sigma (j_side (s_gap Eq 1 A))).
+  { eapply derive; [apply r_side|constructor]. split; [discriminate|reflexivity]. }
+  pose proof (relative_zero_field_transport_family_formed Sigma Gamma z'
+    checked W_type X_type B_type p_type a_type b_type z'_type) as family_type.
   unfold relative_zero_field_transport. rewrite <- (specialize_field e z).
   apply equality_point_elimination_typed; try assumption.
   - eapply derive; [apply r_side|constructor]. discriminate.
   - unfold eq_point_data. now rewrite specialize_field.
+Qed.
+Definition relative_zero_field_transport_beta z base :=
+  conb (ordinary_motive (ePt true 1 A z)) family base.
+
+Theorem relative_zero_field_transport_beta_typed Sigma Gamma z base :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma z A) ->
+  derivable Sigma (j_tm Gamma base (relative_zero_field_type W X B p a b z)) ->
+  derivable Sigma (j_tm Gamma (relative_zero_field_transport_beta z base)
+    (eqT (relative_zero_field_type W X B p a b z)
+      (relative_zero_field_transport z z (reflT A z) base) base)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type z_type base_type.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked z_type)) as A_type.
+  assert (gap : derivable Sigma (j_side (s_gap Eq 1 A))).
+  { eapply derive; [apply r_side|constructor]. split; [discriminate|reflexivity]. }
+  pose proof (relative_zero_field_transport_family_formed Sigma Gamma z
+    checked W_type X_type B_type p_type a_type b_type z_type) as family_type.
+  assert (cells : derivable Sigma (j_side (s_cells family))).
+  { eapply derive; [apply r_side|constructor]. discriminate. }
+  assert (base_at : derivable Sigma (j_tm Gamma base (family[^ eq_point_data 1 A z]))).
+  { unfold eq_point_data. now rewrite specialize_field. }
+  pose proof (equality_point_elimination_beta_typed Sigma Gamma true 1 A z family base
+    A_type z_type gap family_type cells base_at) as beta.
+  unfold eq_point_data in beta.
+  rewrite specialize_field in beta.
+  exact beta.
 Qed.
 End Transport.
 
@@ -126,6 +179,21 @@ Local Definition transport_motive :=
   relative_zero_field_type (wk 2 W) (wk 2 X) (wk 2 B) (wk 2 p) (wk 2 a) (var 1)
     (pm (wk 2 W) (wk 2 X) (pull (wk 2 X) (wk 2 X) (wk 2 B) (wk 2 p) (wk 2 p)) (wk 2 a) (var 1)
       (diagonal (wk 2 X) (wk 2 B) (wk 2 p)) (var 0)).
+
+Lemma relative_zero_transport_motive_substitution rho :
+  sub_ty (up_sub 2 rho) transport_motive =
+  relative_zero_field_type (wk 2 (sub rho W)) (wk 2 (sub rho X)) (wk 2 (sub rho B))
+    (wk 2 (sub rho p)) (wk 2 (sub rho a)) (var 1)
+    (pm (wk 2 (sub rho W)) (wk 2 (sub rho X))
+      (pull (wk 2 (sub rho X)) (wk 2 (sub rho X)) (wk 2 (sub rho B))
+        (wk 2 (sub rho p)) (wk 2 (sub rho p))) (wk 2 (sub rho a)) (var 1)
+      (diagonal (wk 2 (sub rho X)) (wk 2 (sub rho B)) (wk 2 (sub rho p))) (var 0)).
+Proof.
+  unfold transport_motive, pm. rewrite relative_zero_field_type_substitution.
+  unfold DiagonalRetractionPasting.post at 1.
+  rewrite DiagonalPathSubstitution.post_equation_substitution, pull_substitution, diagonal_substitution.
+  now rewrite !sub_wk_ambient.
+Qed.
 
 Local Lemma path_motive_specialize h b :
   transport_motive[^ [h;b]] =

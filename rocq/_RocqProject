@@ -859,6 +859,8 @@ Facts/RelativeZeroSignatureArguments.v
 Facts/RelativeZeroProjectionBeta.v
 Facts/RelativeZeroReverseSquare.v
 Facts/CommonStartCancellation.v
+Facts/CubeComposition.v
+Facts/CommonStartCancellationRoundTrip.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

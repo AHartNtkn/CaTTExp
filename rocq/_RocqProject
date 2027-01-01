@@ -998,6 +998,12 @@ Derived/ChiCommaMorphismEndpoints.v
 Derived/ChiCommaReturn.v
 Derived/ChiCommaProjectionReadout.v
 Derived/ChiCommaProjectionPoint.v
+Derived/ChiCommaProjectionMotive.v
+Derived/ChiCommaProjectionShift.v
+Derived/ChiCommaProjectionMotiveAmbient.v
+Derived/ChiCommaProjectionFormalFrame.v
+Derived/ChiCommaProjectionFrame.v
+Derived/ChiCommaProjectionCompatibility.v
 Derived/FamilyChiFirstTriangle.v
 Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v

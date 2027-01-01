@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping FamilyPullbackCommaTyping FibrationCommaFormation FibrationPremiseTyping
   FibrationUnaryWhiskering LiftCarrierFormation ProductProjectionTyping PullbackLiftTotalArrow ResultTypeFormation
   SelfPullCellCoherences SelfPullSupportingCoherences TermFormation UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiCommaMorphismEndpoints ChiCommaReturn ChiForwardNaturality ChiLeftInverse
+From CaTTExp.Derived Require Import ChiCommaProjectionCompatibility ChiCommaProjectionReadout ChiCommaMorphismEndpoints ChiCommaReturn ChiForwardNaturality ChiLeftInverse
   ChiLeftRestriction ChiLeftRestrictionNaturality ChiRestrictionEquation ChiReverseLeftArrow ChiRightKNormalization FamilyChiRestrictionCone
   FamilyChiRestrictionReverse FamilyChiTriangleArrow FamilyChiTriangleCoordinates FibrationCommaTyping.
 Import ListNotations.
@@ -101,14 +101,23 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem family_chi_reverse_second_projection_typed Sigma Gamma :
+Definition reverse_point_projection :=
+  chi_comma_first_projection variance side T E a A point_coordinate z restored_arrow d
+    beta_point beta_total point_arrow_comparison.
+
+Definition reverse_point_projection_type :=
+  comma_first_projection_type variance side T E a A point_coordinate z restored_arrow d
+    beta_point beta_total point_arrow_comparison.
+
+Theorem family_chi_reverse_projections_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) ->
   derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
   derivable Sigma (j_tm Gamma family_chi_reverse_second_projection
-    (eqm A U (thenm A A U family_chi_reverse_then_forward d) d)).
+    (eqm A U (thenm A A U family_chi_reverse_then_forward d) d)) /\
+  derivable Sigma (j_tm Gamma reverse_point_projection reverse_point_projection_type).
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as parts.
@@ -159,6 +168,9 @@ Proof.
   pose proof (chi_comma_cone_to_map_typed variance side T E a A point_coordinate z restored_arrow d
     beta_point beta_total point_arrow_comparison Sigma Gamma registry T_type E_type a_type A_type point_coordinate_type
     z_type restored_type d_type point_beta_type total_beta_type arrow_agreement) as from_point.
+  split; [|exact (chi_comma_first_projection_typed variance side T E a A point_coordinate z restored_arrow d
+    beta_point beta_total point_arrow_comparison Sigma Gamma registry T_type E_type a_type A_type point_coordinate_type
+    z_type restored_type d_type point_beta_type total_beta_type arrow_agreement)].
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry natural)) as natural_formed.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ natural_formed) as (_ & left_type & point_type & _).
   pose proof (ChiRightKNormalization.pair_map_comparison_typed Sigma Gamma A U left_composite point_lift d _ _
@@ -176,5 +188,17 @@ Proof.
   exact (chain_three_maps_typed Sigma Gamma A U (thenm A A U family_chi_reverse_then_forward d)
     (thenm A W U b (thenm W A U f d)) left_composite d _ _ _ A_type U_type
     path_start_type path_middle_type left_type d_type first_edge second_edge reverse_left).
+Qed.
+Theorem family_chi_reverse_second_projection_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma S star) ->
+  derivable Sigma (j_tm Gamma t (mapT S X)) ->
+  Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
+  derivable Sigma (j_tm Gamma family_chi_reverse_second_projection
+    (eqm A U (thenm A A U family_chi_reverse_then_forward d) d)).
+Proof.
+  intros registry X_type S_type t_type family.
+  exact (Logic.proj1 (family_chi_reverse_projections_typed Sigma Gamma registry X_type S_type t_type family)).
 Qed.
 End SecondProjection.

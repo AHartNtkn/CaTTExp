@@ -1317,6 +1317,7 @@ Derived/FamilyChiTriangleArrows.v
 Derived/PullbackChiLeftProjection.v
 Derived/PullbackChiRightFields.v
 Derived/PullbackChiRightProjection.v
+Derived/PullbackChiForwardArrowComparison.v
 Derived/PullbackChiRightReadback.v
 Derived/PullbackChiInverseTotal.v
 Derived/PullbackChiInverseTotalTriangle.v

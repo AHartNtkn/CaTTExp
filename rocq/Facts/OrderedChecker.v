@@ -29,10 +29,15 @@ Context (Σ : list opaque).
 Context (first_last_b any_b : sg -> bool).
 Context (displayed_b : sg -> ty -> natural_data -> bool).
 
+(* Give the deterministic coherence witness search room to finish before
+   the complete search enumerates other contraction and cell choices. *)
+Local Definition ordered_coherence_probe_depth := 32.
+
 Definition ordered_side_b (s : side_condition) : bool :=
   match s with
   | s_signature P => first_last_b P
   | s_any P => any_b P
+  | s_coherent _ _ => side_b_at ordered_coherence_probe_depth s
   | _ => side_b_at 0 s
   end.
 

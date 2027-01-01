@@ -1148,8 +1148,6 @@ Derived/ChiCheckedEquationPaste.v
 Derived/ChiTransportFourPaste.v
 Derived/ChiReturnPaste.v
 Derived/ChiRightReturnedLast.v
-Derived/ChiRightReturnedLastInstance.v
-Derived/ChiRightReturnAtCone.v
 Derived/ChiRightReturnIdentity.v
 Derived/ChiRightUnrestrictionSection.v
 Derived/FamilyChiReverseFromUnrestrictionSection.v

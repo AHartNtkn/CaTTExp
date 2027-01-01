@@ -1016,6 +1016,14 @@ Derived/ChiPostedCoordinatePaste.v
 Derived/ChiCoordinatePrefixPaste.v
 Derived/FamilyChiReversePostedLeftCoordinate.v
 Derived/FamilyChiReverseRightPaths.v
+Derived/ChiReverseImagePasting.v
+Derived/FamilyChiReversePostedImage.v
+Derived/ChiReverseImageInverse.v
+Derived/FamilyChiReverseImageInverse.v
+Derived/ChiReverseImageBoundaryReturn.v
+Derived/FamilyChiReverseImageBoundaryReturn.v
+Derived/ChiReverseLeftWhiskeredReturn.v
+Derived/FamilyChiReverseLeftWhiskeredReturn.v
 Derived/ChiProjectionCancel.v
 Derived/FamilyChiReverseFirstProjection.v
 Derived/ChiRightEquationTransport.v

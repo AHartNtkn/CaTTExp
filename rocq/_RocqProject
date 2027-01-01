@@ -882,6 +882,8 @@ Facts/RelativeZeroRawSquare.v
 Facts/RelativeZeroSignatureReverse.v
 Facts/FirstSignatureFieldAppend.v
 Facts/RelativeTruncationSourceCovariance.v
+Facts/OrdinaryProjectedCarrier.v
+Facts/AppendedProjectedUnaryField.v
 Facts/RelativeZeroSignatureAppend.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v

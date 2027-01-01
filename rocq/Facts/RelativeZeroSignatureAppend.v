@@ -1,7 +1,7 @@
 (* Append the two level-zero evidence entries at an existing carrier and projection. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
-From CaTTExp.Facts Require Import FirstSignatureFieldAppend PullbackFormation ProductProjectionTyping
+From CaTTExp.Facts Require Import AppendedProjectedUnaryField OrdinaryProjectedCarrier PullbackFormation ProductProjectionTyping
   RelativeTruncationSourceCovariance RelativeTruncationIterated RelativeZeroSignature SourceSubstitution
   ConeSubstitution RelativeZeroSignatureArguments RelativeZeroSignatureReverse RelativeZeroFieldTransport RelativeZeroOverTransport
   SubstitutionJudgment BasedOverFormation ProjectionSubstitution RelativePlaceLookup PlacesAmbientSyntax SignatureScope.
@@ -9,56 +9,23 @@ Import ListNotations.
 
 Definition append_relative_zero es i B p :=
   let X := var i in
-  over (wk 1 (relative_zero_path_base X B p)) ::
-  field (relative_zero_path_type X B p) [Some (length es)] :: es.
-
-Local Lemma projection_under_field es A R i B p :
-  proj_of es i = Some (p, B) ->
-  proj_of (field A R :: es) (S i) = Some (wk 1 p, wk 1 B).
-Proof.
-  intros found.
-  destruct (ProjectionSubstitution.projection_decomposition _ _ _ _ found)
-    as (before & target & earlier & -> & -> & -> & ->).
-  change (field A R :: before ++ proj target :: carrier :: earlier)
-    with ((field A R :: before) ++ proj target :: carrier :: earlier).
-  rewrite ProjectionSubstitution.projection_at_carrier.
-  cbn [total entry_size]. rewrite wk_add.
-  replace (1 + total entry_size before + 1 - 1) with (1 + (total entry_size before + 1 - 1)) by lia.
-  reflexivity.
-Qed.
-
-Local Lemma projection_targets_carrier es i p B :
-  proj_of es i = Some (p,B) -> carrier_at es i.
-Proof.
-  intros projection.
-  destruct (ProjectionSubstitution.projection_decomposition _ _ _ _ projection)
-    as (before & target & earlier & -> & -> & _ & _).
-  replace (before ++ proj target :: carrier :: earlier) with ((before ++ [proj target]) ++ carrier :: earlier)
-    by now rewrite <- app_assoc.
-  replace (total entry_size before + 1) with (total entry_size (before ++ [proj target]))
-    by (rewrite total_entry_size_app; reflexivity).
-  apply carrier_at_prefix.
-Qed.
+  append_projected_unary_field es (relative_zero_path_type X B p) (relative_zero_path_base X B p).
 
 Theorem append_relative_zero_formed Sigma Gamma es i B p :
   definitions_ok Sigma ->
   first_signature_over Sigma Gamma es ->
   placed FirstOnly [] [] None (Sg First es) ->
-  el_of es i = None ->
   proj_of es i = Some (p, B) ->
-  let X := var i in
-  let E := relative_zero_path_type X B p in
-  let F := sg_ctx es ++ Gamma in
-  derivable Sigma (j_tm F X star) ->
-  derivable Sigma (j_tm F B star) ->
-  derivable Sigma (j_tm F p (mapT X B)) ->
   first_signature_over Sigma Gamma (append_relative_zero es i B p).
 Proof.
-  intros checked formed placed_prefix no_el projection
-    X E F X_type B_type p_type.
-  pose proof (projection_under_field es E [Some (length es)] i B p projection) as shifted_projection.
+  intros checked formed placed_prefix projection.
+  set (X := var i).
+  set (E := relative_zero_path_type X B p).
+  set (F := sg_ctx es ++ Gamma).
+  destruct (ordinary_projected_carrier_typed Sigma Gamma es i p B checked formed projection)
+    as [X_type [B_type p_type]].
+  pose proof (ordinary_projected_carrier_no_el es i p B placed_prefix projection) as no_el.
   pose proof (projection_targets_carrier es i p B projection) as carrier_position.
-  assert (closed_prefix : closed es) by (inversion placed_prefix; subst; assumption).
   assert (X_cov : cov es [] None X).
   { apply cov_carrier, RelativePlaceLookup.carrier_is_place. exact carrier_position. }
   assert (B_cov : cov es [] None B).
@@ -78,29 +45,21 @@ Proof.
   pose proof (RelativeZeroSignature.relative_path_over_formed _ _ _ _ _ _ _ _ _ _ _ checked
     W_type X_type B_type p_type a_type b_type eq_type base_type) as over_type.
   unfold append_relative_zero. fold X E.
-  apply first_signature_append_field_over; try assumption.
-  - apply ok_field; try exact closed_prefix.
-    + exact I.
-    + apply Forall2_cons; [|constructor]. split; [apply Nat.le_refl|].
-      rewrite Nat.sub_diag. eexists. apply wk_zero.
-    + apply between_first; [reflexivity| |exact carrier_position].
-      rewrite app_nil_r. now constructor.
-    + intro impossible. exfalso. exact (impossible no_el).
-  - apply ok_over; [discriminate| |eexists; reflexivity].
-    change (proj_of es i <> None). now rewrite projection.
-  - change (derivable Sigma (j_ctx
-      (part_ty (field E [Some (length es)] :: es) (over (wk 1 (relative_zero_path_base X B p))) 0
-       :: E :: F))).
-    eapply derive; [apply r_ext|constructor; [|constructor]].
-    cbn [part_ty declared].
-    change (derivable Sigma (j_ty (E :: F)
-      (match proj_of (field E [Some (length es)] :: es) (S i) with
-       | Some (q,C) => eqT (ty_of (hom_of (postc (Cel (view (wk_ty 1 E)) (var 0)) C q)))
-           (term (postc (Cel (view (wk_ty 1 E)) (var 0)) C q)) (wk 1 (relative_zero_path_base X B p))
-       | None => star
-       end))).
-    rewrite shifted_projection. unfold E, relative_zero_path_type.
-    rewrite RelativeZeroSignature.wk_eqq.
+  apply (append_projected_unary_field_formed Sigma Gamma es E
+    (pull X X (pull X X B p p) (diagonal X B p) (diagonal X B p)) i B p
+    (relative_zero_path_base X B p)).
+  - exact formed.
+  - exact placed_prefix.
+  - exact no_el.
+  - exact projection.
+  - exact W_cov.
+  - exact I.
+  - reflexivity.
+  - exact eq_type.
+  - change (derivable Sigma (j_ty (E :: F)
+      (eqT (ty_of (hom_of (followed E B p))) (term (followed E B p))
+        (wk 1 (relative_zero_path_base X B p))))).
+    unfold followed, E, relative_zero_path_type. rewrite RelativeZeroSignature.wk_eqq.
     exact over_type.
 Qed.
 
@@ -115,27 +74,14 @@ Local Lemma append_relative_zero_context es i B p :
     comparison_type (var i) B p :: relative_zero_path_type (var i) B p :: sg_ctx es.
 Proof.
   intro projection.
-  pose proof (projection_under_field es (relative_zero_path_type (var i) B p)
-    [Some (length es)] i B p projection) as shifted.
   unfold append_relative_zero, comparison_type.
-  cbn [sg_ctx part_ty declared entry_size map rev seq app].
-  change
-    ((match proj_of (field (relative_zero_path_type (var i) B p) [Some (length es)] :: es) (S i) with
-      | Some (q,C) => let e := postc (Cel (view (wk_ty 1 (relative_zero_path_type (var i) B p))) (var 0)) C q in
-          eqT (ty_of (hom_of e)) (term e) (wk 1 (relative_zero_path_base (var i) B p))
-      | None => star
-      end) :: relative_zero_path_type (var i) B p :: sg_ctx es =
-    comparison_type (var i) B p :: relative_zero_path_type (var i) B p :: sg_ctx es).
-  rewrite shifted.
+  rewrite (append_projected_unary_field_context es (relative_zero_path_type (var i) B p)
+    (pull (var i) (var i) (pull (var i) (var i) B p p) (diagonal (var i) B p) (diagonal (var i) B p))
+    i B p _ I eq_refl projection).
   set (P := frame (var i) B p).
-  set (E := relative_zero_field_type (gen P 0) (var i) B p (gen P 1) (gen P 2) (gen P 3)).
-  change (relative_zero_path_type (var i) B p) with E.
-  change ((let c := postc (Cel (view (wk_ty 1 E)) (var 0)) (wk 1 B) (wk 1 p) in
-      eqT (ty_of (hom_of c)) (term c)
-        (wk 1 (RelativeZeroBaseComparison.relative_zero_base_comparison (gen P 0) (var i) B p
-          (gen P 1) (gen P 2) (gen P 3)))) :: E :: sg_ctx es =
-      comparison_type (var i) B p :: E :: sg_ctx es).
-  unfold E. now rewrite RelativeZeroSignatureArguments.over_type_shape.
+  f_equal.
+  exact (RelativeZeroSignatureArguments.over_type_shape (gen P 0) (var i) B p
+    (gen P 1) (gen P 2) (gen P 3)).
 Qed.
 Local Lemma appended_field_instance rho X B p :
   sub_ty rho (relative_zero_path_type X B p) =
@@ -180,13 +126,13 @@ Theorem append_relative_zero_iff_raw Sigma Gamma es i B p args :
   proj_of es i = Some (p,B) ->
   derivable Sigma (j_args Gamma args (sg_ctx es)) ->
   let X' := sub (at_ args) (var i) in let B' := sub (at_ args) B in let p' := sub (at_ args) p in
-  derivable Sigma (j_tm Gamma X' star) -> derivable Sigma (j_tm Gamma B' star) ->
-  derivable Sigma (j_tm Gamma p' (mapT X' B')) ->
   (exists e o, derivable Sigma (j_args Gamma (o :: e :: args) (sg_ctx (append_relative_zero es i B p)))) <->
   (exists s equations, derivable Sigma (j_tm Gamma s (fst (trunc_over 2 X' B' p'))) /\
     Forall2 (fun t A => derivable Sigma (j_tm Gamma t A)) equations (snd (trunc_over 2 X' B' p') s)).
 Proof.
-  intros checked projection model X' B' p' X_type B_type p_type.
+  intros checked projection model X' B' p'.
+  destruct (ordinary_projected_carrier_argument_images Sigma Gamma es i p B args checked projection model)
+    as [X_type [B_type p_type]].
   rewrite relative_zero_truncation_iff_signature by assumption.
   split.
   - intros (e & o & extended).

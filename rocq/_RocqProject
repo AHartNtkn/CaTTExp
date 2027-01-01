@@ -842,6 +842,10 @@ Facts/RelativeZeroBaseComparison.v
 Facts/RelativeZeroSignature.v
 Facts/CommonStartReflexiveComparison.v
 Facts/RelativeZeroReflexiveFields.v
+Facts/EqualityPointElimination.v
+Facts/PostPathReflexivity.v
+Facts/DiagonalPathSubstitution.v
+Facts/RelativeZeroFieldTransport.v
 Facts/PullbackLiftEndpointCommutation.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v

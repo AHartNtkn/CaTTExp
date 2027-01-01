@@ -341,11 +341,14 @@ Proof.
   now replace (1+2*k-2-2*i) with (1+(2*k-2-2*i)) by lia.
 Qed.
 
-Lemma absolute_cell_entries g k C :
-  entries (cell_sg g k C) =
-  field (absolute_parallel_first_ty g k C) [Some 1] :: entries (parallel_sg g k C).
+Local Definition absolute_cell_template g k :=
+  Sg Last (field (lowered_parallel_level g k (2+2*k)) [Some 1] ::
+    absolute_parallel_template_entries g k).
+
+Local Lemma absolute_cell_template_shape g k C :
+  cell_sg g k C = sub_sg (at_ [C]) (absolute_cell_template g k).
 Proof.
-  unfold cell_sg,parallel_sg,sig,sig_with.
+  unfold cell_sg,sig,sig_with.
   cbn [rev app fold_left]. rewrite fold_left_app, !absolute_parallel_fold.
   pose proof (parallel_next_explicit g k) as same.
   cbv zeta in same. cbn [absolute_parallel_template_entries parallel_next] in same.
@@ -355,7 +358,31 @@ Proof.
   change (record (absolute_parallel_template_entries g k)
     (lower_entry (1+(1+2*k)) (op_ (level_ty g k (var 1) (var 0) (pair_at 0))))) with
     (record (absolute_parallel_template_entries g k) (absolute_parallel_entry g k)).
-  rewrite first.
-  unfold absolute_parallel_first_ty.
+  now rewrite first.
+Qed.
+
+Lemma absolute_cell_entries g k C :
+  entries (cell_sg g k C) =
+  field (absolute_parallel_first_ty g k C) [Some 1] :: entries (parallel_sg g k C).
+Proof.
+  rewrite absolute_cell_template_shape, absolute_parallel_template_shape.
+  unfold absolute_cell_template,absolute_parallel_first_ty.
   cbn [sub_sg tr_sg tr_entry entries]. now rewrite absolute_parallel_template_width.
+Qed.
+
+Local Lemma absolute_cell_template_scoped g k : scoped_sg 1 (absolute_cell_template g k).
+Proof.
+  pose proof (absolute_parallel_template_scoped g (S k)) as scoped.
+  change (scoped_bindings (total entry_size) scoped_entry 1
+    (absolute_parallel_template_entries g (S k))) in scoped.
+  rewrite parallel_next_explicit in scoped. exact (Logic.proj2 scoped).
+Qed.
+
+Lemma absolute_cell_substitution rho g k C :
+  sub_sg rho (cell_sg g k C) = cell_sg g k (sub rho C).
+Proof.
+  rewrite !absolute_cell_template_shape.
+  pose proof (subst_scoped_macro rho (gen (absolute_cell_template g k) 0)
+    [C] (absolute_cell_template_scoped g k)) as image.
+  exact (f_equal (fun t => match t with gen P _ => P | _ => top_sg end) image).
 Qed.

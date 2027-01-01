@@ -1,7 +1,7 @@
 (* Form the exact raw absolute diagonal into the directed parallel telescope. *)
 From Stdlib Require Import List Lia PeanoNat.
 From CaTTExp.Kernel Require Import Judgments Notions.
-From CaTTExp.Facts Require Import AbsoluteParallelSyntax AbsoluteParallelTyping DirectedIdentityTyping
+From CaTTExp.Facts Require Import AbsoluteParallelSyntax AbsoluteParallelTyping DirectedIdentityTyping NamedTermSubstitution PasteSubstitution ConeSubstitution
   LiftCarrierFormation ProductProjectionTyping ResidualFormation EqualityTelescopeFormation Presupposition ConePartsSubstitution RuleWidths JudgmentPresentations PlacesAmbientSyntax ResultTypeFormation
   ReflexivityTemplate SourceSubstitution SubstitutionJudgment TermFormation.
 Import ListNotations.
@@ -283,4 +283,100 @@ Proof.
     + apply maps_formation_iff. now split; [exact formed|split; [exact Pt|constructor]].
     + now apply thenm_typed.
     + now apply object_identity_typed.
+Qed.
+
+Local Lemma absolute_cell_object_substitution rho g k C :
+  sub rho (cell_object g k C) = cell_object g k (sub rho C).
+Proof.
+  destruct k; [reflexivity|]. change (gen (sub_sg rho (cell_sg g (S k) C)) 0 =
+    gen (cell_sg g (S k) (sub rho C)) 0).
+  now rewrite absolute_cell_substitution.
+Qed.
+
+Local Lemma absolute_ends_substitution rho g k C j :
+  let pair := ends g k C j in
+  (sub rho (fst pair),sub rho (snd pair)) = ends g k (sub rho C) j.
+Proof.
+  cbv zeta. unfold ends. cbn [fst snd].
+  repeat change (sub rho (gen ?P ?i)) with (gen (sub_sg rho P) i).
+  now rewrite !absolute_cell_substitution.
+Qed.
+
+Local Lemma absolute_ev_substitution rho g k C :
+  sub_cel rho (ev g k C) = ev g k (sub rho C).
+Proof.
+  destruct k; [now unfold ev,map_cel,sub_cel; cbn [hom_of term]; rewrite subst_identity|].
+  unfold ev. change (Cel
+    (sub_hom rho (view (level_ty g (S k) (cell_object g (S k) C) C (ends g (S k) C))))
+    (gen (sub_sg rho (cell_sg g (S k) C)) (2*S k+1)) =
+      Cel (view (level_ty g (S k) (cell_object g (S k) (sub rho C)) (sub rho C) (ends g (S k) (sub rho C))))
+        (gen (cell_sg g (S k) (sub rho C)) (2*S k+1))).
+  rewrite <- view_substitution, AbsoluteParallelSyntax.level_type_substitution,
+    absolute_cell_object_substitution, absolute_cell_substitution.
+  f_equal. f_equal. apply absolute_parallel_level_ext.
+  intros j inside. apply absolute_ends_substitution.
+Qed.
+
+Local Lemma absolute_idc_substitution rho c :
+  sub_cel rho (idc c) = idc (sub_cel rho c).
+Proof.
+  destruct c as [H x]. unfold idc,sub_cel. cbn [hom_of term].
+  now rewrite subst_hom_with_face, subst_idt.
+Qed.
+
+Theorem absolute_positive_delta_substitution rho g k C :
+  sub rho (delta g (S (S k)) C) = delta g (S (S k)) (sub rho C).
+Proof.
+  unfold delta. replace (S (S k)-2) with k by lia.
+  destruct k as [|k].
+  - cbn [cell_object seq flat_map app rev term].
+    change (sub rho (lft (parallel_sg g 2 C) ?s 0)) with
+      (lft (sub_sg rho (parallel_sg g 2 C)) (sub_args rho s) 0).
+    rewrite absolute_parallel_substitution. cbn [sub_args map].
+    repeat change (sub rho (term ?c)) with (term (sub_cel rho c)).
+    rewrite !absolute_idc_substitution. now rewrite !subst_identity.
+  - set (W := cell_object g (S k) C).
+    set (x := ev g (S k) C).
+    set (P := parallel_sg g (S (S (S k))) C).
+    change (sub rho (lft P ?args 0)) with (lft (sub_sg rho P) (sub_args rho args) 0).
+    unfold P. rewrite absolute_parallel_substitution. f_equal.
+    unfold sub_args. rewrite map_rev.
+    apply (f_equal (@rev tm)).
+    unfold W,x.
+    cbn [map]. rewrite absolute_cell_object_substitution, !map_app. cbn [map].
+    repeat change (sub rho (term ?c)) with (term (sub_cel rho c)).
+    rewrite !absolute_idc_substitution, !absolute_ev_substitution.
+    f_equal.
+    induction (seq 0 (S k)) as [|j tail IH]; [reflexivity|].
+    cbn [flat_map map app].
+    pose proof (absolute_ends_substitution rho g (S k) C j) as images.
+    cbn [fst snd] in images.
+    pose proof (f_equal fst images) as left.
+    pose proof (f_equal snd images) as right.
+    cbn [fst snd] in left,right.
+    now rewrite left,right,IH.
+Qed.
+
+Theorem absolute_positive_truncation_substitution rho g k C s :
+  let n := S (S k) in
+  sub_ty rho (fst (trunc g n C)) = fst (trunc g n (sub rho C)) /\
+  sub_ty rho (snd (trunc g n C) s) = snd (trunc g n (sub rho C)) (sub rho s).
+Proof.
+  intro n. unfold trunc,n. replace (S (S k)-2) with k by lia.
+  cbn [fst snd].
+  assert (apex_action : sub rho (gen (parallel_sg g (S (S k)) C) 0) =
+    gen (parallel_sg g (S (S k)) (sub rho C)) 0).
+  { change (gen (sub_sg rho (parallel_sg g (S (S k)) C)) 0 =
+      gen (parallel_sg g (S (S k)) (sub rho C)) 0).
+    now rewrite absolute_parallel_substitution. }
+  split.
+  - change (maps [sub rho (gen (parallel_sg g (S (S k)) C) 0)]
+      (sub rho (cell_object g k C)) = maps [gen (parallel_sg g (S (S k)) (sub rho C)) 0]
+      (cell_object g k (sub rho C))).
+    now rewrite apex_action, absolute_cell_object_substitution.
+  - rewrite subst_eqT, subst_thenm, subst_identity, absolute_positive_delta_substitution,
+      apex_action, absolute_cell_object_substitution.
+    change (sub_ty rho (maps [gen (parallel_sg g (S (S k)) C) 0] (gen (parallel_sg g (S (S k)) C) 0))) with
+      (maps [sub rho (gen (parallel_sg g (S (S k)) C) 0)] (sub rho (gen (parallel_sg g (S (S k)) C) 0))).
+    now rewrite apex_action.
 Qed.

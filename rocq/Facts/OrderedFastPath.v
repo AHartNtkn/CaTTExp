@@ -1,5 +1,5 @@
 From Stdlib Require Import FMapPositive PArith Lia.
-From CaTTExp.Facts Require Import Presupposition ContextIndex.
+From CaTTExp.Facts Require Import Presupposition ContextIndex ResultTypeFormation.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
 From CaTTExp.Checker Require Import Check.
@@ -1048,22 +1048,12 @@ Proof.
 Qed.
 
 
-(* Check an inferred term, its context and its result type in one cache.
-   The flag records whether the follow-up checks finished successfully. *)
+(* Successful inference supplies the typing derivation used by
+   term_presupposition to establish both formation verdicts. *)
 Definition infer_ordered_stage_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
-  match prepare_ordered_inference Γ t with
-  | None => inr (no_rule (j_tm Γ t star))
-  | Some (A, (codes, (verdict, cache))) =>
-      match verdict with
-      | fine =>
-          let '(verdict, _) :=
-            check_siblings
-              (fun J => check_scheduled_memo_at row context_first_schedule concrete_context_move
-                ordered_fast_depth (J, 0) codes)
-              [j_ctx Γ; j_ty Γ A] cache in
-          inl (A, match verdict with fine => true | _ => false end)
-      | failure => inr failure
-      end
+  match infer_ordered_stage Γ t with
+  | inl A => inl (A, true)
+  | inr failure => inr failure
   end.
 
 Lemma infer_ordered_stage_with_checks_result Γ t :
@@ -1072,10 +1062,8 @@ Lemma infer_ordered_stage_with_checks_result Γ t :
   | inr failure => inr failure
   end) = infer_ordered_stage Γ t.
 Proof.
-  unfold infer_ordered_stage_with_checks, infer_ordered_stage.
-  destruct (prepare_ordered_inference Γ t) as [[A [codes [verdict cache]]]|]; [|reflexivity].
-  destruct verdict; cbn [fst snd]; try reflexivity.
-  now destruct check_siblings.
+  unfold infer_ordered_stage_with_checks.
+  now destruct (infer_ordered_stage Γ t).
 Qed.
 
 Definition infer_ordered_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
@@ -1158,74 +1146,15 @@ Theorem infer_ordered_stage_with_checks_sound Γ t A :
   infer_ordered_stage_with_checks Γ t = inl (A, true) ->
   derivable Σ (j_tm Γ t A) /\ derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
 Proof.
-  unfold infer_ordered_stage_with_checks, prepare_ordered_inference.
-  destruct (shared_rule_tm Σ Γ t) as [[ps B]|] eqn:inferred; [|discriminate].
-  cbn [option_map].
-  assert (computed : row (j_tm Γ t B) = inl ps).
-  { unfold concrete_row, context_first_row, shared_ordered_row. rewrite inferred.
-    now rewrite (Logic.proj2 (eqty_eq B B) eq_refl). }
-  rewrite check_scheduled_precomputed_cache_eq; [|reflexivity|exact computed].
-  cbn [ordered_context fst].
-  pose proof (intern_context_prefix_valid [[]] empty_context_index Γ [] []
-    empty_context_index_valid I) as initialized.
-  cbn [app] in initialized. rewrite app_nil_r in initialized.
-  destruct (intern_context_prefix Γ [] empty_context_index) as [codes index].
-  destruct initialized as (initial & _ & indexed & scope).
-  set (go := fun J => check_scheduled_memo_at row context_first_schedule concrete_context_move
-    ordered_fast_depth (J, 0) codes).
-  set (subjects := [j_tm Γ t B; j_ctx Γ; j_ty Γ B]).
-  assert (steps : forall before J after, subjects = before ++ J :: after ->
-    Forall (derivable Σ) before -> forall cache,
-    cache_extending initial Σ Γ codes cache ->
-    let '(verdict, next) := go J cache in
-    partial_verdict (derivable Σ J) verdict /\ cache_extending initial Σ Γ codes next).
-  { intros before J after order _ cache (book & extends & scoped & memorized).
-    assert (same : ordered_context J = Γ).
-    { assert (listed : In J subjects) by (rewrite order; apply in_or_app; now right; left).
-      destruct listed as [<-|[<-|[<-|[]]]]; reflexivity. }
-    rewrite <- same in scoped, memorized.
-    pose proof (check_scheduled_memo_at_correct Σ row context_first_schedule concrete_context_move
-      (context_first_derivation Σ first_last_b any_b displayed_b first_last_spec any_spec displayed_spec)
-      (context_first_row_fails Σ first_last_b any_b displayed_b)
-      (context_first_schedule_valid Σ first_last_b any_b displayed_b checked)
-      (concrete_context_move_valid Σ first_last_b any_b displayed_b)
-      ordered_fast_depth (J, 0) codes cache book (ordered_cache_empty Σ J) scoped memorized)
-      as outcome.
-    change (let '(verdict, next) := go J cache in
-      partial_verdict (derivable Σ J) verdict /\
-      cache_extending book Σ (ordered_context J) codes next) in outcome.
-    destruct (go J cache) as [verdict next].
-    destruct outcome as [decision (next_book & later & next_scope & next_valid)].
-    split; [exact decision|]. exists next_book. rewrite same in next_scope, next_valid.
-    split; [exact (context_book_extends_trans _ _ _ extends later)|tauto]. }
-  assert (starting : cache_extending initial Σ Γ codes (scoped_empty index)).
-  { apply cache_extending_refl; [exact scope|now apply scoped_empty_valid]. }
-  pose proof (check_siblings_partial (derivable Σ)
-    (cache_extending initial Σ Γ codes) go subjects steps (scoped_empty index) starting) as outcome.
-  change (let '(verdict, next) :=
-    let '(verdict, cache) := go (j_tm Γ t B) (scoped_empty index) in
-    match verdict with
-    | fine => check_siblings go [j_ctx Γ; j_ty Γ B] cache
-    | _ => (verdict, cache)
-    end in
-    partial_verdict (Forall (derivable Σ) subjects) verdict /\
-    cache_extending initial Σ Γ codes next) in outcome.
-  change (check_scheduled_memo_at row context_first_schedule concrete_context_move
-    ordered_fast_depth (j_tm Γ t B, 0) codes (scoped_empty index))
-    with (go (j_tm Γ t B) (scoped_empty index)).
-  intro success.
-  destruct (go (j_tm Γ t B) (scoped_empty index)) as [first cache].
-  destruct first; try discriminate success.
-  change (check_siblings
-    (fun J => check_scheduled_memo_at row context_first_schedule concrete_context_move
-      ordered_fast_depth (J, 0) codes)
-    [j_ctx Γ; j_ty Γ B] cache) with (check_siblings go [j_ctx Γ; j_ty Γ B] cache) in success.
-  destruct (check_siblings go [j_ctx Γ; j_ty Γ B] cache) as [next cached].
-  destruct next; try discriminate success.
-  cbn [partial_verdict] in outcome. destruct outcome as [typed _].
-  unfold subjects in typed. rewrite !Forall_cons_iff in typed.
-  change (@inl (ty * bool) result_ (B, true) = inl (A, true)) in success.
-  assert (same_type : A = B) by congruence. now subst A; intuition.
+  unfold infer_ordered_stage_with_checks.
+  destruct (infer_ordered_stage Γ t) as [B|failure] eqn:staged; [|discriminate].
+  intros accepted. injection accepted as <-.
+  assert (inferred : infer_ordered_fast Γ t = inl B).
+  { unfold infer_ordered_fast. now rewrite staged. }
+  pose proof (infer_ordered_fast_correct Γ t) as correct.
+  rewrite inferred in correct.
+  assert (typed : derivable Σ (j_tm Γ t B)) by (apply (correct B); reflexivity).
+  exact (conj typed (term_presupposition Σ Γ t B checked typed)).
 Qed.
 
 Theorem infer_ordered_with_checks_sound Γ t A :

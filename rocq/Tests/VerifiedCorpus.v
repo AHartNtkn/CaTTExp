@@ -67,7 +67,8 @@ Inductive test_observation :=
 | Inferred_checks (context type : result_)
 | Invalid_inference.
 
-(* The inference flag records whether both formation checks already passed. *)
+(* The inference flag records whether presupposition establishes both
+   formation verdicts from successful staged inference. *)
 Local Definition observe_test_with_checks (check : judgment -> result_)
     (check_point : forall Γ E row suffix i,
       prepared_contraction_rows Γ E row suffix -> result_)

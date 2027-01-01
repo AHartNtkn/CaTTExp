@@ -293,7 +293,7 @@ Proof.
   destruct (chi_right_structure Sigma Gamma variance side E X p V restricted_u restricted_u' restricted_arrow
     registry E_type X_type p_type V_type ru_type ru'_type re_type) as (signed & _).
   assert (shape : Sg Last (firstn 5 (entries H) ++ [carrier]) = H).
-  { destruct variance, side; reflexivity. }
+  { exact (Logic.proj1 (right_cone_carrier_shape variance side E X p V restricted_u restricted_u' restricted_arrow)). }
   assert (generated : gens H = [r; k; m; z; t; W]).
   { destruct (ChiRightRestrictionNaturality.right_cone_widths variance side E X p V restricted_u restricted_u' restricted_arrow) as (width & _).
     change (sg_size H = 6) in width. unfold gens. now rewrite width. }

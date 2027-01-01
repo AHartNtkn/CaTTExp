@@ -1147,6 +1147,9 @@ Soundness/SimplicialProducts.v
 Soundness/SimplicialEndpointPushouts.v
 Soundness/SimplicialProbes.v
 Soundness/SimplicialTrivialMappingFibers.v
+Soundness/SimplicialPresheaves.v
+Soundness/SimplicialPresheafComplexes.v
+Soundness/SimplicialPresheafRepresentables.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v
@@ -1544,6 +1547,7 @@ Facts/AbsoluteParallelPlacement.v
 Facts/AbsoluteParallelTyping.v
 Facts/DirectedIdentityTyping.v
 Facts/AbsolutePositiveDelta.v
+Facts/AbsolutePositiveDiagonalComparison.v
 Facts/AbsoluteParallelAppend.v
 Facts/AbsolutePropositionDelta.v
 Facts/AbsolutePropositionCone.v

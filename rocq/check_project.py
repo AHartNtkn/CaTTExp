@@ -6,7 +6,8 @@
   3. The default build has no Example, no Compute and no Print Assumptions.
   4. No file declares an axiom, leaves a proof unfinished or bypasses kernel checks.
   5. Audit.v supplies a proof and an assumption report for every statement.
-  6. The compiled library has no axioms or disabled kernel checks.
+  6. The compiled library has no disabled kernel checks. Only Parts C and D
+     may use the listed standard-library axioms permitted by Part H.2.
 """
 import argparse
 from pathlib import Path
@@ -69,7 +70,90 @@ def check_coverage(sources, problems):
     return len(names)
 
 
-def check_compiled(library, count):
+# Exact library names used by Parts C and D. Part H.2 permits these
+# principles here. Parts A, B and E must remain axiom-free.
+CD_AXIOMS = {
+    "Stdlib.Logic.ProofIrrelevance.proof_irrelevance",
+    "Stdlib.Logic.FunctionalExtensionality.functional_extensionality_dep",
+}
+
+KERNEL_CHECK_SUMMARY = {
+    "* Theory": [["Set is predicative"], ["Rewrite rules are not allowed"]],
+    "* Constants/Inductives relying on type-in-type": [["<none>"]],
+    "* Constants/Inductives relying on unsafe (co)fixpoints": [["<none>"]],
+    "* Inductives whose positivity is assumed": [["<none>"]],
+}
+AXIOMS_HEADING = "* Axioms"
+INDICES_HEADING = "* Inductives relying on indices not mattering"
+QUALIFIED_NAME = re.compile(r"(?:[A-Za-z_][A-Za-z_0-9']*\.)+[A-Za-z_][A-Za-z_0-9']*")
+
+
+def listed_names(section):
+    if section == [["<none>"]]:
+        return set()
+    if len(section) == 1:
+        inline, *names = section[0]
+        if not inline and names and len(set(names)) == len(names):
+            if all(QUALIFIED_NAME.fullmatch(name) for name in names):
+                return set(names)
+    raise ValueError("unrecognized kernel name list")
+
+
+def checked_axioms(output):
+    """Read the Rocq kernel summary or reject an unrecognized report."""
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    if lines.count("CONTEXT SUMMARY") != 1:
+        raise ValueError("expected one kernel summary")
+    summary = lines[lines.index("CONTEXT SUMMARY") + 1:]
+    if not summary or summary[0] != "===============":
+        raise ValueError("unrecognized kernel summary header")
+    sections = {}
+    current = None
+    for line in summary[1:]:
+        if line.startswith("* "):
+            heading, separator, inline = line.partition(":")
+            if not separator:
+                raise ValueError(f"unrecognized kernel summary heading: {line}")
+            current = [inline.strip()]
+            sections.setdefault(heading, []).append(current)
+        elif current is not None:
+            current.append(line)
+        else:
+            raise ValueError("unexpected text before the kernel summary sections")
+    if sections.keys() != {*KERNEL_CHECK_SUMMARY, AXIOMS_HEADING, INDICES_HEADING}:
+        raise ValueError("unrecognized kernel summary sections")
+    for heading, expected in KERNEL_CHECK_SUMMARY.items():
+        if sections[heading] != expected:
+            raise ValueError(f"unexpected kernel setting for {heading}")
+    listed_names(sections[INDICES_HEADING])
+    return listed_names(sections[AXIOMS_HEADING])
+
+
+def check_modules(load_path, sources, label, allowed_axioms):
+    if not sources:
+        return 0
+    modules = ["CaTTExp." + path.removesuffix(".v").replace("/", ".") for path in sources]
+    checked = subprocess.run(
+        ["rocq", "check", "-silent", "-o", *load_path, *modules],
+        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    )
+    print(checked.stdout, end="", flush=True)
+    if checked.returncode:
+        return checked.returncode
+    try:
+        axioms = checked_axioms(checked.stdout)
+    except ValueError as error:
+        print(f"rocq check ({label}): {error}", file=sys.stderr)
+        return 1
+    unexpected = axioms - allowed_axioms
+    if unexpected:
+        print(f"rocq check ({label}): unexpected axioms: {', '.join(sorted(unexpected))}", file=sys.stderr)
+        return 1
+    print(f"rocq check ({label}): the compiled modules passed the kernel and axiom checks.")
+    return 0
+
+
+def check_compiled(stages, count):
     load_path = ["-Q", ".", "CaTTExp"]
     compiled = subprocess.run(
         ["rocq", "compile", "-q", "-native-compiler", "no", "-w", "-register-all", *load_path, AUDIT],
@@ -83,29 +167,11 @@ def check_compiled(library, count):
         print(f"{AUDIT}: expected one closed assumption report per statement", file=sys.stderr)
         return 1
 
-    modules = ["CaTTExp." + path.removesuffix(".v").replace("/", ".") for path in [*library, AUDIT]]
-    checked = subprocess.run(
-        ["rocq", "check", "-silent", "-o", *load_path, *modules],
-        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-    )
-    print(checked.stdout, end="", flush=True)
-    if checked.returncode:
-        return checked.returncode
-    summary = {line.strip() for line in checked.stdout.splitlines()}
-    expected = {
-        "CONTEXT SUMMARY",
-        "* Theory: Set is predicative",
-        "* Theory: Rewrite rules are not allowed",
-        "* Axioms: <none>",
-        "* Constants/Inductives relying on type-in-type: <none>",
-        "* Constants/Inductives relying on unsafe (co)fixpoints: <none>",
-        "* Inductives whose positivity is assumed: <none>",
-    }
-    if not expected.issubset(summary):
-        print("rocq check: expected a library context with no axioms or disabled kernel checks", file=sys.stderr)
-        return 1
-    print(f"{AUDIT}: rocq check accepted the compiled library without axioms or disabled kernel checks.")
-    return 0
+    pure = [*stages["parts-ab"], *stages["part-e"], AUDIT]
+    result = check_modules(load_path, pure, "Parts A, B and E and Audit.v", set())
+    if result:
+        return result
+    return check_modules(load_path, stages["parts-cd"], "Parts C and D", CD_AXIOMS)
 
 
 def main():
@@ -115,7 +181,8 @@ def main():
 
     project = (ROOT / "_RocqProject").read_text(encoding="utf-8")
     try:
-        library = [source for sources in library_stages(project).values() for source in sources]
+        stages = library_stages(project)
+        library = [source for sources in stages.values() for source in sources]
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
@@ -150,7 +217,7 @@ def main():
     print("\n".join(problems) or f"{len(library)} files in the default build, {len(tests)} test files, 0 problems")
     if problems:
         return 1
-    return check_compiled(library, count) if args.audit else 0
+    return check_compiled(stages, count) if args.audit else 0
 
 
 if __name__ == "__main__":

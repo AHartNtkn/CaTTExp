@@ -17,5 +17,5 @@ Definition exact_el_tensor_group (_ : unit) : list test :=
   [fun _ => Check_corresponding_judgment compact_filler_registry full_el_tensor_exact_judgment
     check_full_el_tensor_exact exact_el_tensor_result].
 
-Definition extracted_fast_groups (_ : unit) : list (bool * (unit -> list test)) :=
+Definition ordinary_groups (_ : unit) : list (bool * (unit -> list test)) :=
   groups tt ++ [(true, exact_el_tensor_group)].

@@ -65,8 +65,8 @@ Definition nested_core_premise_refusals (_ : unit) : list test :=
    contraction_premise_refusal (nested_last true)].
 
 Definition nested_core_contraction_acceptances (_ : unit) : list test :=
-  [pointed_core_placement;
-   contraction_control (nested_first false); contraction_control (nested_last false)].
+  nested_core_signature_tests tt ++
+  [contraction_control (nested_first false); contraction_control (nested_last false)].
 
 Definition nested_core_contraction_refusals (_ : unit) : list test :=
   let first := j_side (s_signature pointed_core_signature) in

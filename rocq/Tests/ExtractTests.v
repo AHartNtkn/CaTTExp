@@ -14,4 +14,4 @@ Extraction Inline
   Def19TensorClosure.c Def19TensorClosure.w Def19TensorClosure.e_prefix Def19TensorClosure.P
   Def19TensorClosure.padded_fixture Def19TensorClosure.padded_outer_context Def19TensorFixtureCheck.e_transport_source
   Def19TensorFixtureCheck.Σ.
-Extraction "kernel.ml" extracted_fast_groups slow_groups verified_test eqty eqtm eqentry.
+Extraction "kernel.ml" ordinary_groups slow_groups verified_test eqty eqtm eqentry.

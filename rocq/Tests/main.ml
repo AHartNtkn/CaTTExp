@@ -5,12 +5,12 @@ open Diagnostics
 let tensor_fixture_name = "exact El_x tensor over the terminal family"
 
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
-  "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
+  "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort and at fun"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
   "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures";
   "result types of (img) and (fill)"; "the image object and applications of operation symbols";
   "accepted targets of family cells"; "refused targets of family cells"; "nested Core lift types and slice formation"; "refused nested Core slice formation";
   "noninvertible family over-value at an arrow"; "noninvertible family over-value at an equality";
-  "pointed-Core signature"; "refused pointed-Core contraction motives";
+  "pointed-Core signature and contractions"; "refused pointed-Core signatures and contractions";
   "circle loop and constant over-value"; "refused circle over-value";
   "terminal comma lifts and contractions over the sort";
   "two globes and the endpoint arrows"; "refused directed two-cell over the sort"; tensor_fixture_name]
@@ -76,7 +76,7 @@ let run_group output limit index name (expected, tests) =
   wrong = 0
 
 let suite slow =
-  if slow then List.combine slow_names (slow_groups ()) else List.combine names (extracted_fast_groups ())
+  if slow then List.combine slow_names (slow_groups ()) else List.combine names (ordinary_groups ())
 
 let limit slow = setting "LIMIT" (if slow then 1500 else 60)
 

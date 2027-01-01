@@ -27,11 +27,11 @@ let describe = function
 let verdict limit expected test =
   try
     let passed, observation = with_time_limit limit (fun () -> verified_test expected test) in
-    (passed, fun () -> describe observation)
+    Ok (passed, fun () -> describe observation)
   with
-  | Timeout -> (false, fun () -> "stopped at the time limit")
-  | Stack_overflow -> (false, fun () -> "checker exhausted the stack")
-  | Out_of_memory -> (false, fun () -> "checker exhausted memory")
+  | Timeout -> Error "stopped at the time limit"
+  | Stack_overflow -> Error "checker exhausted the stack"
+  | Out_of_memory -> Error "checker exhausted memory"
 
 let select what items index =
   match List.nth_opt items (nonnegative what index) with
@@ -40,21 +40,36 @@ let select what items index =
 
 let run_group output limit index name (expected, tests) =
   let started = Unix.gettimeofday () in
-  let tests = tests () in
-  let test_count = List.length tests in
-  let wrong = ref 0 in
-  List.iteri (fun index_in_group test ->
-    let passed, message = verdict limit expected test in
-    if not passed then begin
-      incr wrong;
-      let message = message () in
-      let message = if message = "ok" then "accepted, and it must be refused" else message in
-      Printf.fprintf output "  %d, test %d: %s\n%!" index index_in_group
-        (String.sub message 0 (min 300 (String.length message)))
-    end) tests;
+  let cases = tests () in
+  let test_count = List.length cases in
+  let report_failure index_in_group message =
+    let message = if message = "ok" then "accepted, and it must be refused" else message in
+    Printf.fprintf output "  %d, test %d: %s\n%!" index index_in_group
+      (String.sub message 0 (min 300 (String.length message)))
+  in
+  let rec run_cases index_in_group wrong = function
+    | [] -> wrong
+    | test :: remaining ->
+        let next = index_in_group + 1 in
+        match verdict limit expected test with
+        | Ok (true, _) -> run_cases next wrong remaining
+        | Ok (false, message) ->
+            report_failure index_in_group (message ());
+            run_cases next (wrong + 1) remaining
+        | Error message ->
+            report_failure index_in_group message;
+            (* A delayed checker result can retain the interruption. Rebuild
+               the remaining fixtures so each case gets its own limit. *)
+            let remaining =
+              if remaining = [] then []
+              else List.filteri (fun i _ -> i >= next) (tests ())
+            in
+            run_cases next (wrong + 1) remaining
+  in
+  let wrong = run_cases 0 0 cases in
   Printf.fprintf output "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!"
-    index name test_count !wrong (Unix.gettimeofday () -. started);
-  !wrong = 0
+    index name test_count wrong (Unix.gettimeofday () -. started);
+  wrong = 0
 
 let suite slow =
   if slow then List.combine slow_names (slow_groups ()) else List.combine names (groups ())
@@ -197,9 +212,9 @@ let main args =
   | ["one"; group; index] | ["one"; group; index; _] ->
       (match args with ["one"; _; _; depth] -> pd := nonnegative "depth" depth | _ -> ());
       let _, (expected, tests) = select "group" (suite slow) group in
-      let passed, message = verdict (limit slow) expected (select "test" (tests ()) index) in
-      print_endline (message ());
-      passed
+      (match verdict (limit slow) expected (select "test" (tests ()) index) with
+       | Ok (passed, message) -> print_endline (message ()); passed
+       | Error message -> print_endline message; false)
   | _ -> invalid_arg "usage: Tests/run.sh [slow] [group G | one G I [DEPTH]]"
 
 let () =

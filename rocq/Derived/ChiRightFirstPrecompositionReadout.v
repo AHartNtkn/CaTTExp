@@ -56,7 +56,8 @@ Proof.
   set (args := [comparison;m;z;q;p;l;e;d;c;b;a;E;W]).
   assert (instance : (template variance side)[^args] =
     right_first_precomposition_readout_type variance side W E a b c d e l p q z m).
-  { unfold template, args. destruct variance, side; reflexivity. }
+  { unfold template, args. destruct variance, side;
+    lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end. }
   rewrite <- instance. unfold right_first_precomposition_readout. fold args.
   pose proof (derivable_registry_extension [] Sigma _ (formed variance side)) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|apply coherent|].

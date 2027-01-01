@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From Stdlib Require Import Lia.
 From CaTTExp.Facts Require Import JudgmentPresentations SubstitutionJudgment TermFormation ConeSubstitution ConePartsSubstitution CylinderEvaluationPostcomposition FibrationSubstitution MorphismTelescopeFormation
-  PasteSubstitution PullConeSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
+  PasteSubstitution RuleWidths PullConeSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
   SignatureOverCellPartsSubstitution SelfPullDataSubstitution.
 From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaProjectionPoint.
 Import ListNotations.
@@ -60,6 +60,10 @@ Proof.
   unfold h. reflexivity.
 Qed.
 
+Local Lemma comma_morphism_width variance side V E a :
+  sg_mor (comma_sg variance side V E a) = 4.
+Proof. now destruct variance, side. Qed.
+
 Section Apply.
 Context (variance : sign) (side : side) (V E a W u y g : tm).
 Local Abbreviation J := (comma_sg variance side V E a).
@@ -91,28 +95,25 @@ Proof.
   destruct (Logic.proj1 inputs premises) as (contract & ordinary).
   pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail ordinary)))) as typed_args.
   assert (direction : dir_of J = Last) by (destruct variance, side; reflexivity).
-  assert (context_and_point : telescope K = F /\ point_ K = lifts J args 4).
+  assert (computed_shape :
+    telescope K = F /\ point_ K = lifts J args 4 /\ condition K C = j_side (s_maps C)).
   { cbn [motive_tel contracts_to] in computed.
     rewrite direction in computed.
     destruct (subst_ok Gamma args (sg_ctx (entries J))); [|discriminate].
     injection computed as <-.
     split; [unfold comma_morphism_context; reflexivity|].
+    split; [|reflexivity].
     change (lifts J args (sg_mor J) = lifts J args 4).
-    assert (width : sg_mor J = 4).
-    { destruct variance, side.
-      - reflexivity.
-      - reflexivity.
-      - reflexivity.
-      - reflexivity. }
-    now rewrite width. }
-  destruct context_and_point as (context & lifted).
+    now rewrite comma_morphism_width. }
+  destruct computed_shape as (context & lifted & maps).
   assert (instance : forall hs, length hs = 4 ->
     C[^ hs] = Point.comma_raw_projection_type variance side V E a W u y g hs).
   { intros [|h0 [|h1 [|h2 [|h3 [|extra tail]]]]] width; try discriminate.
     apply comma_projection_motive_instance. }
   assert (actual_width : length h = 4).
   { rewrite (arguments_length _ _ _ _ typed_args), context.
-    destruct variance, side; reflexivity. }
+    unfold F, comma_morphism_context.
+    now rewrite mor_ctx_length, comma_morphism_width. }
   assert (point_width : length (point_ K) = 4).
   { rewrite lifted. unfold lifts. now rewrite length_map, length_rev, length_seq. }
   rewrite <- instance by exact actual_width.
@@ -123,12 +124,8 @@ Proof.
     split; [exact contract|].
     constructor; [now rewrite context|].
     constructor.
-    + cbn [motive_condition].
-      assert (maps : condition K C = j_side (s_maps C)).
-      { cbn [motive_tel contracts_to] in computed.
-        destruct (subst_ok Gamma args (sg_ctx (entries J))); [|discriminate].
-        now injection computed as <-. }
-      rewrite maps. eapply derive; [apply r_side; exact I|constructor].
+    + cbn [motive_condition]. rewrite maps.
+      eapply derive; [apply r_side; exact I|constructor].
     + constructor; [rewrite instance by exact point_width; now rewrite lifted|].
       constructor; [exact typed_args|constructor].
 Qed.

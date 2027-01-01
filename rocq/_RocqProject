@@ -847,6 +847,7 @@ Facts/RelativeZeroReflexiveFields.v
 Facts/EqualityPointElimination.v
 Facts/PostPathReflexivity.v
 Facts/DiagonalPathSubstitution.v
+Facts/CommonStartPostedChange.v
 Facts/RelativeZeroFieldTransport.v
 Facts/PullbackSquareSubstitution.v
 Facts/DiagonalRestrictionSubstitution.v

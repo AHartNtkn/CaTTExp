@@ -1127,15 +1127,20 @@ Proof.
     { intros selected j placement.
       now rewrite lift_component_from_views_exact, preceding_view_exact, preceding_identities_eq. }
     destruct e; cbv beta iota zeta.
-    all: try lazymatch goal with
-    | |- lift_component_from_views _ _ _ _ _ _ _ _ = _ => apply fallback
-    | |- comp_ty _ _ _ _ _ _ _ _ = _ => reflexivity
-    end.
-    all: try now rewrite preceding_identities_eq.
-    destruct (i - total mor_size rest); [|apply fallback].
-    rewrite field_component_eq by (apply shared_gen_C_unfiltered_eq; now apply skip_arguments_correct).
-    cbn [comp_ty cut part_ty part_sources entry_size mor_size skip_arguments argument_terms].
-    now destruct (argument_terms source), tau.
+    + reflexivity.
+    + apply fallback.
+    + reflexivity.
+    + destruct (i - total mor_size rest); [|apply fallback].
+      rewrite field_component_eq by (apply shared_gen_C_unfiltered_eq; now apply skip_arguments_correct).
+      cbn [comp_ty cut part_ty part_sources entry_size mor_size skip_arguments argument_terms].
+      now destruct (argument_terms source), tau.
+    + now rewrite preceding_identities_eq.
+    + apply fallback.
+    + apply fallback.
+    + apply fallback.
+    + apply fallback.
+    + apply fallback.
+    + apply fallback.
   - rewrite skipn_one_mor_entry. apply IH. now apply skip_arguments_correct.
 Qed.
 

@@ -857,6 +857,8 @@ Facts/RelativeZeroInnerTransport.v
 Facts/RelativeZeroSignatureArguments.v
 Facts/RelativeZeroProjectionBeta.v
 Facts/RelativeZeroReverseSquare.v
+Facts/DiagonalReadbackConeMacro.v
+Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v

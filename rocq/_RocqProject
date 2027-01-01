@@ -1009,7 +1009,11 @@ Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v
 Derived/FamilyChiReverseSecondProjection.v
 Derived/ChiLeftRestrictionCoordinateNaturality.v
+Derived/ChiLeftRestrictionCoordinatePostcomposition.v
 Derived/FamilyChiReverseLeftCoordinate.v
+Derived/ChiReverseCoordinatePaste.v
+Derived/ChiPostedCoordinatePaste.v
+Derived/FamilyChiReversePostedLeftCoordinate.v
 Derived/FamilyChiReverseRightPaths.v
 Derived/ChiProjectionCancel.v
 Derived/FamilyChiReverseFirstProjection.v

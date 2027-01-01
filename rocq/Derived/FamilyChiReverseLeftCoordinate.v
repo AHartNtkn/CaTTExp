@@ -3,7 +3,7 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FibrationCommaFormation FibrationPremiseTyping JudgmentPresentations
   LiftCarrierFormation TermFormation.
-From CaTTExp.Derived Require Import ChiLeftRestrictionCoordinateNaturality FamilyChiTriangleArrow
+From CaTTExp.Derived Require Import ChiLeftRestrictionCoordinateNaturality ChiLeftRestrictionCoordinatePostcomposition FamilyChiTriangleArrow
   FamilyChiTriangleCoordinates FibrationCommaTyping.
 Import ListNotations.
 
@@ -27,13 +27,20 @@ Definition family_chi_reverse_left_coordinate :=
 Definition family_chi_reverse_left_coordinate_type :=
   chi_left_restriction_coordinate_naturality_type variance side E T a V h A t_R z w.
 
-Theorem family_chi_reverse_left_coordinate_typed Sigma Gamma :
+Definition family_chi_reverse_left_coordinate_postcomposition :=
+  chi_left_restriction_coordinate_postcomposition variance side E T a V h A t_R z w.
+Definition family_chi_reverse_left_coordinate_postcomposition_type :=
+  chi_left_restriction_coordinate_postcomposition_type variance side E T a V h A t_R z w.
+
+Theorem family_chi_reverse_left_coordinates_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) ->
   derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
-  derivable Sigma (j_tm Gamma family_chi_reverse_left_coordinate family_chi_reverse_left_coordinate_type).
+  derivable Sigma (j_tm Gamma family_chi_reverse_left_coordinate family_chi_reverse_left_coordinate_type) /\
+  derivable Sigma (j_tm Gamma family_chi_reverse_left_coordinate_postcomposition
+    family_chi_reverse_left_coordinate_postcomposition_type).
 Proof.
   intros registry X_type S_type t_type family.
   pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as parts.
@@ -48,7 +55,10 @@ Proof.
   change (derivable Sigma (j_tm Gamma (lft J [w;z;t_R;A] 0) (mapT A W))) in reverse.
   apply term_derivation_iff in reverse as (ps & row & premises).
   destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & fields).
-  exact (chi_left_restriction_coordinate_naturality_typed variance side E T a V h
-    Sigma Gamma A t_R z w registry E_type T_type a_type V_type h_type fields).
+  split.
+  - exact (chi_left_restriction_coordinate_naturality_typed variance side E T a V h
+      Sigma Gamma A t_R z w registry E_type T_type a_type V_type h_type fields).
+  - exact (chi_left_restriction_coordinate_postcomposition_typed variance side E T a V h A t_R z w
+      Sigma Gamma registry E_type T_type a_type V_type h_type fields).
 Qed.
 End Reverse.

@@ -835,6 +835,11 @@ Facts/DiagonalCompositeComparison.v
 Facts/RelativeTruncationImageArguments.v
 Facts/RelativeTruncationNegativeOne.v
 Facts/RelativeTruncationIterated.v
+Facts/DiagonalRestrictedLegs.v
+Facts/DiagonalPathComparison.v
+Facts/PostUnaryEqComparison.v
+Facts/RelativeZeroBaseComparison.v
+Facts/RelativeZeroSignature.v
 Facts/PullbackLiftEndpointCommutation.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v

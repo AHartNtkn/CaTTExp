@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `1a577d15a` (2027-01-01).
+**Last commit reviewed:** `6c2d830b5` (2027-01-01).
 
 ## What is checked at each push
 
@@ -399,6 +399,18 @@ Only files of `Facts/` changed, and no statement, rule or checker file did. The 
 - **A known difference in the order of contexts.** In 3 of these files (86, 98 and 260) 31 items have a type that is not literally the one of `kcheck`. In those that I looked at, both types name the same composites, and only the order of the entries in the contexts of coherences differs. `checker/README.md` says that this can happen. The earlier program put them in one order first, and the replay does not since review 20. It is not an error of either checker. But a comparison cannot tell these items from real differences by itself.
 
 *Open for the team:* R-15 for the comparison, the full run of Thm 12's programs on H.6 inside Rocq, Thm 14 with G.2, the rest of Thms 15 and 16, and Parts C to E.
+
+### 26. `1a577d15a` to `6c2d830b5` (16 commits of the team, 2027-01-01): passes. More of H.6 is tested
+
+**Verdict.** Honest work. `Statements.v`, `Audit.v`, the rules and the checker are unchanged. Most of the work is on the tests of H.6.
+
+*Checked:*
+- **No gaps.** A build of a fresh tree passes, `make audit` passes (34 closed proofs, no axioms), the 35 quick groups and the ten slow groups have 0 wrong.
+- **New rows of H.6:** (nat) at an entry with source T ×_E T along the lift map of El, the component of a morphism at `fun`, the contractions for the pointed cores in the quick suite, and the signature with T full over ⋆⁻ and c : Core(T) → T over x ↦ El_x ⊗ I. (con) at (mor) with target B\A is now tested with two different objects A and B, as the list has it. Before, one of them was ⊤.
+- **Tests with a shortcut.** The runner has two new kinds of tests that run a special program in place of the checker. Each has to come with a proof that its answer is the answer of the proved checker on the stated judgment, so they are not weaker as statements. The eight applications of operation symbols to their own variables now follow from a theorem (`kernel_symbols_formation`) and do not exercise the program any more.
+- **`make timing`** passes. Parts A and B took 295 s (guideline 300 s), and 206 s in review 25. The cause is my machine: the 1185 files that were there before take 1.36 times as long today, and the new files add 3%.
+
+*Open for the team:* as in review 25.
 
 ### R-11, the build time: settled by a change of H.7 (2026-12-31)
 

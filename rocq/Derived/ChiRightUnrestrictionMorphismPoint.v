@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import CheckedSignaturePrefixes ConeSubstitution Fibr
   Presupposition ProductProjectionTyping PullbackMorphismFormation ResultTypeFormation TermFormation
   UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRestrictionEquation
-  ChiRightConeRebase ChiRightConeTyping ChiRightPreWhiskeredEquation ChiRightRestrictionNaturality
+  ChiRightConePrecompositionInput ChiRightPrecomposeDirected ChiRightConeRebase ChiRightConeTyping ChiRightPreWhiskeredEquation ChiRightRestrictionNaturality
   ChiRightRestrictionPoint ChiRightUnrestriction ChiRightUnrestrictionWhiskeredEquation
   ChiRightUpperMorphismReadout ChiTransportedEquationReflexivity LastMorphismUpperArgument.
 
@@ -141,8 +141,14 @@ Proof.
   rewrite <- identity_tail_shape in component.
   change (derivable Sigma (j_tm Gamma one_comparison (eqT A carried raw))) in component.
   assert (type_shape : A = pre_lift_arrow_equation_type variance side W W X Id (on a) (on z) x y).
-  { destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { unfold right_whiskered_equation_type, pre_lift_arrow_equation_type,
+      ChiRightConePrecompositionInput.pulled_base, ChiRightConePrecompositionInput.lifted_m,
+      ChiRightConePrecompositionInput.lifted_composed, ChiRightConePrecompositionInput.post_m,
+      ChiRightConePrecompositionInput.composed, ChiRightConePrecompositionInput.post_prefix,
+      ChiRightConePrecompositionInput.prefix, ChiRightConePrecompositionInput.a,
+      ChiRightConePrecompositionInput.b, ChiRightConePrecompositionInput.base,
+      ChiRightPrecomposeDirected.seq_, ChiRightConeRebase.prefix_compose.
+    reflexivity. }
   unfold right_identity_equation_bridge, right_identity_equation_bridge_type.
   rewrite type_shape in component |- *.
   exact (carried_equation_bridge_typed variance side W W X Id (on a) (on z) x y r carried one_comparison

@@ -16,12 +16,13 @@ Module Cone := ChiRightConePrecomposition.
 Module Input := ChiRightConePrecompositionInput.
 Local Abbreviation v := var.
 
-Local Lemma whiskered_hom_type variance side W U X j a b x y r :
-  ty_of (hom_of (pre W j (Cel (view (eqT (arrv variance side U X a b) x y)) r))) =
-  pre_lift_arrow_equation_type variance side W U X j a b x y.
+Local Lemma directed_equation_boundary Sigma Gamma variance side W X a b x y r s :
+  let A := eqT (arrv variance side W X a b) x y in
+  derivable Sigma (j_ty Gamma (eqT A r s)) ->
+  derivable Sigma (j_tm Gamma r A) /\ derivable Sigma (j_tm Gamma s A).
 Proof.
-  destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+  intros A formed.
+  destruct variance, side; exact (typed_cell_endpoints _ _ _ _ _ _ _ formed).
 Qed.
 
 Section Lift.
@@ -169,38 +170,31 @@ Proof.
   pose proof (pre_whiskered_directed_equation_comparison_typed Sigma Gamma variance side W U X j (base a) (base y)
     post_m composite r_R W_type U_type X_type j_type base_a base_y post_m_type composite_type r_R_type) as whisker_path.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry whisker_path)) as whisker_formed.
-  assert (whiskered_type : derivable Sigma (j_tm Gamma whiskered A) /\ derivable Sigma (j_tm Gamma transported A)).
-  { destruct variance, side; exact (typed_cell_endpoints _ _ _ _ _ _ _ whisker_formed). }
-  destruct whiskered_type as (whiskered_type & transported_type).
+  pose proof (directed_equation_boundary Sigma Gamma variance side W X (on a) (on y)
+    lifted_m lifted_composite whiskered transported whisker_formed) as (whiskered_type & transported_type).
   destruct (right_upper_lift_components_typed variance side E X p T u u' ell W t z m k r Sigma Gamma j_type)
     as [_ raw_comparison].
   unfold right_upper_equation_component_type in raw_comparison.
-  rewrite upper_term_shape, whiskered_hom_type in raw_comparison.
-  assert (component : derivable Sigma (j_tm Gamma (lft R args 5) (eqT A carried whiskered))).
-  { unfold lifts in raw_comparison. exact raw_comparison. }
-  assert (carried_type : derivable Sigma (j_tm Gamma carried A)).
-  { pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry component)) as c_type.
-    destruct variance, side; exact (Logic.proj1 (typed_cell_endpoints _ _ _ _ _ _ _ c_type)). }
+  rewrite upper_term_shape, pre_whiskered_directed_equation_type in raw_comparison.
+  change (derivable Sigma (j_tm Gamma (lft R args 5)
+    (eqT (eqT (arrv variance side W X (on a) (on y)) lifted_m lifted_composite) carried whiskered))) in raw_comparison.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry raw_comparison)) as c_type.
+  pose proof (Logic.proj1 (directed_equation_boundary Sigma Gamma variance side W X (on a) (on y)
+    lifted_m lifted_composite carried whiskered c_type)) as carried_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W U X j (base a) (base y) post_m registry
     W_type U_type X_type j_type base_a base_y post_m_type) as lm_type.
   pose proof (pre_lift_cell_typed Sigma Gamma variance side W U X j (base a) (base y) composite registry
     W_type U_type X_type j_type base_a base_y composite_type) as lc_type.
   pose proof (thenm_typed Sigma Gamma W U X j (base a) W_type U_type X_type j_type base_a) as on_a.
   pose proof (thenm_typed Sigma Gamma W U X j (base y) W_type U_type X_type j_type base_y) as on_y.
-  assert (A_shape : A = eqT (arrv variance side W X (on a) (on y)) lifted_m lifted_composite).
-  { destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
-  unfold pre_whiskered_directed_equation_comparison_type in whisker_path.
-  assert (whisker_A : pre_lift_arrow_equation_type variance side W U X j (base a) (base y) post_m composite =
-     eqT (arrv variance side W X (on a) (on y)) lifted_m lifted_composite).
-  { destruct variance, side; reflexivity. }
-  rewrite whisker_A in whisker_path.
   change (derivable Sigma (j_tm Gamma lifted_m (arrv variance side W X (on a) (on y)))) in lm_type.
   change (derivable Sigma (j_tm Gamma lifted_composite (arrv variance side W X (on a) (on y)))) in lc_type.
-  rewrite A_shape in carried_type, whiskered_type, transported_type, component |- *.
+  unfold right_whiskered_equation_type, Input.pulled_base, Input.lifted_m, Input.lifted_composed,
+    Input.post_m, Input.composed, Input.post_prefix, Input.prefix, Input.a, Input.b, Input.base,
+    ChiRightPrecomposeDirected.seq_, ChiRightConeRebase.prefix_compose.
   exact (ChiTransportedEquationReflexivity.equation_chain_typed Sigma Gamma variance side W X
     (on a) (on y) lifted_m lifted_composite carried whiskered transported (lft R args 5) bridge
-    W_type X_type on_a on_y lm_type lc_type carried_type whiskered_type transported_type component whisker_path).
+    W_type X_type on_a on_y lm_type lc_type carried_type whiskered_type transported_type raw_comparison whisker_path).
 Qed.
 
 

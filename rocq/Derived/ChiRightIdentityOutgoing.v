@@ -94,6 +94,43 @@ Definition identity_outgoing_comparison :=
     (directed_arrow_equality_reverse variance side W X (on f) (on z) raw chosen correction) actor.
 Definition identity_outgoing_comparison_type := eqT (arrv variance side W X (on f) (on z)) chosen desired.
 
+Local Lemma source_route_shape :
+  incoming_identity_source_type W E a b d f alpha back source unit X p =
+  eqq W X (on f) (on a)
+    (ChiRightIdentityTransportAction.source_route W X (on a) (on a0) (on d) (on f) (on f) l2 l3 l4 l5) L.
+Proof.
+  unfold incoming_identity_source_type, ChiRightIdentityGeometry.longer_l,
+    ChiRightIdentityGeometry.l2, ChiRightIdentityGeometry.l3, ChiRightIdentityGeometry.l4,
+    ChiRightIdentityGeometry.l5, ChiRightIdentityGeometry.L, ChiRightIdentityGeometry.post_eq,
+    ChiRightIdentityGeometry.a0, ChiRightIdentityTransportAction.source_route, l2, l3, l4, l5, L, post_eq.
+  reflexivity.
+Qed.
+
+Local Lemma target_route_shape :
+  incoming_identity_target_type W E z X p =
+  eqq W X (on z) (on z)
+    (ChiRightIdentityTransportAction.target_route W X (on z) (on z0) (on z0) (on z0) (on z) r2 r3 r4 r5) R.
+Proof.
+  unfold incoming_identity_target_type, ChiRightIdentityGeometry.longer_r,
+    ChiRightIdentityGeometry.r2, ChiRightIdentityGeometry.r4, ChiRightIdentityGeometry.r3,
+    ChiRightIdentityGeometry.r5, ChiRightIdentityGeometry.R, ChiRightIdentityGeometry.post_eq,
+    ChiRightIdentityGeometry.z0, ChiRightIdentityTransportAction.target_route, r2, r4, r3, r5, R, post_eq.
+  reflexivity.
+Qed.
+
+Local Lemma actor_type_shape :
+  identity_transport_arrow_type variance side W X (on a) (on z)
+    (on a0) (on z0) (on d) (on z0) (on f) (on z0) (on f) (on z)
+    l2 r2 l3 r3 l4 r4 l5 r5 L R k = eqT (arrv variance side W X (on f) (on z)) raw desired.
+Proof.
+  unfold identity_transport_arrow_type, ChiRightIdentityTransportAction.raw,
+    ChiRightIdentityTransportAction.canonical, raw, desired, ChiRightTotalEquationExplicit.k_moved_with_post,
+    incoming_outgoing, k1, k2, k3, ChiRightTotalEquationExplicit.k_source,
+    ChiRightTotalEquationExplicit.k_target, ChiRightTotalEquationExplicit.on,
+    ChiRightTotalEquationExplicit.pB, ChiRightTotalEquationExplicit.pZ, l5, r5, post_eq.
+  reflexivity.
+Qed.
+
 Theorem identity_geometry_action_rules_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
@@ -129,6 +166,8 @@ Proof.
   pose proof (incoming_identity_source_typed Sigma Gamma W E X a b d f p alpha back source unit joined W_type E_type
     X_type a_type b_type d_type f_type p_type alpha_type back_type source_type unit_type joined_type) as source_comp.
   pose proof (incoming_identity_target_typed Sigma Gamma W E X z p W_type E_type X_type z_type p_type) as target_comp.
+  rewrite source_route_shape in source_comp.
+  rewrite target_route_shape in target_comp.
   pose proof (identity_transport_arrow_typed Sigma Gamma variance side W X (on a) (on z)
     (on a0) (on z0) (on d) (on z0) (on f) (on z0) (on f) (on z) l2 r2 l3 r3 l4 r4 l5 r5 L R
     source_eq total_eq k) as transport.
@@ -162,11 +201,11 @@ Proof.
     - exact (post_type f a dst f_type a_type dst_type).
     - exact (post_type z z (fixed z) z_type z_type (refl_type z z_type)).
     - exact k_type.
-    - lazymatch goal with |- ?goal => exact (source_comp <: goal) end.
-    - lazymatch goal with |- ?goal => exact (target_comp <: goal) end.
+    - exact source_comp.
+    - exact target_comp.
   }
   assert (act : derivable Sigma (j_tm Gamma actor (eqT (arrv variance side W X (on f) (on z)) raw desired))).
-  { lazymatch goal with |- ?goal => exact (act_check <: goal) end. }
+  { now rewrite <- actor_type_shape. }
   split; [exact act|].
   intros y e y_type e_type.
   pose proof (identity_transport_equation_typed Sigma Gamma variance side W X (on a) (on z)
@@ -197,8 +236,8 @@ Proof.
   - exact (post_type f a dst f_type a_type dst_type).
   - exact (post_type z z (fixed z) z_type z_type (refl_type z z_type)).
   - exact k_type.
-  - lazymatch goal with |- ?goal => exact (source_comp <: goal) end.
-  - lazymatch goal with |- ?goal => exact (target_comp <: goal) end.
+  - exact source_comp.
+  - exact target_comp.
   - exact y_type.
   - exact e_type.
 Qed.

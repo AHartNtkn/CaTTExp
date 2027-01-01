@@ -1,12 +1,28 @@
 (* Identify the kernel whisker of an equation with the unary comparison used in the right cone. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ConeSubstitution ContractionReflexivityTyping FibrationUnaryWhiskering GenericTemplateInstantiation
-  Presupposition RunSound PasteSubstitution SubstitutionJudgment TermFormation UnaryWhiskeringEquations.
+  Presupposition RunSound PasteSubstitution SimultaneousWhiskDiskSyntax SubstitutionJudgment TermFormation UnaryWhiskeringEquations.
 Import ListNotations.
 Local Abbreviation v := var.
 
 Definition pre_whiskered_directed_equation variance side W U X j a b x y r :=
   term (pre W j (Cel (view (eqT (arrv variance side U X a b) x y)) r)).
+Lemma pre_whiskered_directed_equation_type variance side W U X j a b x y r :
+  ty_of (hom_of (pre W j (Cel (view (eqT (arrv variance side U X a b) x y)) r))) =
+  pre_lift_arrow_equation_type variance side W U X j a b x y.
+Proof.
+  set (H := view (arrv variance side U X a b)).
+  destruct variance, side;
+    change (view (eqT _ x y)) with (with_face H Eq x y).
+  all: unfold pre.
+  all: assert (shape : hom_of (whisk [Some ([W], j)] None (Cel (with_face H Eq x y) r)) =
+      whisk_result_hom [Some ([W], j)] (with_face H Eq x y))
+      by exact (f_equal hom_of (whisk_disk_exact [U] X (gap_of H) (faces (with_face H Eq x y))
+        [Some ([W], j)] r eq_refl)).
+  all: rewrite shape, whisk_result_hom_snoc.
+  all: reflexivity.
+Qed.
+
 Definition pre_whiskered_directed_equation_comparison_type variance side W U X j a b x y r :=
   eqT (pre_lift_arrow_equation_type variance side W U X j a b x y)
     (pre_whiskered_directed_equation variance side W U X j a b x y r)

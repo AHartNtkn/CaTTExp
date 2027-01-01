@@ -432,6 +432,7 @@ Facts/OrderedStateDescent.v
 Facts/OrderedDecision.v
 Facts/ContextIndex.v
 Facts/FieldMorphismComputation.v
+Facts/CarrierConeLiftReadout.v
 Facts/SharedArgumentSubstitution.v
 Facts/SignatureShift.v
 Facts/SharedPullbackSignature.v
@@ -1089,6 +1090,7 @@ Derived/ChiPullbackPrecompositionSquare.v
 Derived/ChiPullbackPrecompositionWitness.v
 Derived/ChiRightUnrestrictionPrecomposition.v
 Derived/ChiRightFirstArrowReadout.v
+Derived/ChiRightUpperLiftComponents.v
 Derived/FamilyChiReverseUnrestrictionComparison.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v

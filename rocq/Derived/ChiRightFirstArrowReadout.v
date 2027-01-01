@@ -1,7 +1,7 @@
 (* Read the first directed entry through a right-cone carrier lift. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeProjectionFormation ConeSubstitution ContractionReflexivityTyping DirectedArrowEquality DirectedEndpointTransportLaws FibrationUnaryWhiskering JudgmentPresentations LaxCommaCellComponent LiftArrowTransformEquations
+From CaTTExp.Facts Require Import CarrierConeLiftReadout ConeProjectionFormation ConeSubstitution ContractionReflexivityTyping DirectedArrowEquality DirectedEndpointTransportLaws FibrationUnaryWhiskering JudgmentPresentations LaxCommaCellComponent LiftArrowTransformEquations
   LaxCommaProjectionTransport LaxCommaTransport LiftRenaming ProductProjectionTyping PullbackLiftTotalArrow PullbackMorphismFormation Presupposition ResultTypeFormation SourceSubstitution
   PullbackSquarePastingLaws SelfPullPasteFormation SelfPullSupportingCoherences SphereBridgeTyping TermFormation UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRightConeTyping ChiRightRestrictionNaturality ChiRightRestrictionPoint ChiSourceChange.
@@ -115,14 +115,8 @@ Local Lemma component_typed Sigma Gamma i : i < 6 ->
   derivable Sigma (j_tm Gamma (lft R args i) (lift_result_type R args i)).
 Proof.
   intros inside typed.
-  apply term_derivation_iff in typed as (ps & computed & premises).
-  pose proof (f_equal (option_map fst) computed) as premises_eq.
-  rewrite LiftRenaming.lift_row in premises_eq.
   destruct (ChiRightRestrictionNaturality.right_cone_widths variance side E X p T u u' ell) as (_ & width).
-  rewrite width in premises_eq. cbn [Nat.ltb option_map fst] in premises_eq.
-  injection premises_eq as <-.
-  eapply derive; [apply r_tm|exact premises].
-  rewrite LiftRenaming.lift_row, width. now rewrite (Logic.proj2 (Nat.ltb_lt _ _) inside).
+  eapply lift_component_from_carrier_typed; [now rewrite width|exact typed].
 Qed.
 
 Definition right_first_arrow_readout_type := eqT (arrv variance side W E start finish) restricted moved.

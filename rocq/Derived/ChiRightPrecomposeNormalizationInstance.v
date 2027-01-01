@@ -82,11 +82,13 @@ Proof.
   assert (inter_m_aligned : derivable Sigma (j_tm Gamma inter_m (eqT (arrv variance side W X (after a) (after z)) m_flat
     (PullbackLiftTotalArrow.move_lift_leg variance side W X (before a) (before z) (after a) (after z)
       (boundary a) (boundary z) m_pre)))).
-  { unfold inter_m, lift_arrow_whiskering_interchange_type in *; destruct variance, side; lazymatch goal with |- ?goal => exact (inter_m_type <: goal) end. }
+  { rewrite lift_arrow_whiskering_interchange_shape in inter_m_type.
+    exact inter_m_type. }
   assert (inter_pref_aligned : derivable Sigma (j_tm Gamma inter_prefix (eqT (arrv variance side W X (after a) (after b)) p_flat
     (PullbackLiftTotalArrow.move_lift_leg variance side W X (before a) (before b) (after a) (after b)
       (boundary a) (boundary b) p_pre)))).
-  { unfold inter_prefix, lift_arrow_whiskering_interchange_type in *; destruct variance, side; lazymatch goal with |- ?goal => exact (inter_pref_type <: goal) end. }
+  { rewrite lift_arrow_whiskering_interchange_shape in inter_pref_type.
+    exact inter_pref_type. }
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (before a) (before z)
     m_pre pair_pre e registry e_type) as (m_pre_type & pair_pre_type).
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (after a) (after z)
@@ -185,7 +187,11 @@ Proof.
     j_type p_type u_type u'_type ell_type s_type z_type m_type k_type r_type) as checked.
   assert (align_checked : derivable Sigma (j_tm Gamma align (Q.moved_prefix_equality variance side W E
     a0 b0 a1 b1 (alpha u) (alpha u') prefix0 prefix1))).
-  { unfold align, Q.precompose_type in *. lazymatch goal with |- ?G => exact (align_type <: G) end. }
+  { assert (shape : Q.precompose_type variance side W U T E j s u u' ell =
+      Q.moved_prefix_equality variance side W E a0 b0 a1 b1 (alpha u) (alpha u') prefix0 prefix1).
+    { unfold Q.precompose_type, Q.pre_cell, alpha, P.pulled_prefix, P.pulled, P.prefix, P.a, P.b.
+      reflexivity. }
+    now rewrite shape in align_type. }
   pose proof (normalized_cone_step_data_typed variance side W E X p a0 b0 z0 a1 b1 z0 (alpha u) (alpha u') fixed
     prefix0 prefix1 align first0 outgoing0 equation0 normalized_x0 normalized_y0 normalized_e0 inter_m right0
     precompose_boundary_normalization Sigma Gamma registry W_type E_type X_type p_type

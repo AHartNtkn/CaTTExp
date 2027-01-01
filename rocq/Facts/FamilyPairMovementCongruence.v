@@ -6,15 +6,15 @@ From CaTTExp.Facts Require Import ContractionReflexivity ContractionReflexivityT
   SourceSubstitution SquareResultCongruence StructurePairInstantiation StructurePairSubstitution Substitution TermFormation TypedRenaming.
 Import ListNotations.
 
-Local Lemma relative_map_equation_congruence_typed Σ Γ W E X Z p z x a b l r body l0 r0 q :
+Local Lemma relative_map_equation_congruence_typed Σ Γ W E X V Z p z x a b l r body l0 r0 q :
   definitions_ok Σ ->
-  let T := eqm W Z a b in
+  let T := eqm V Z a b in
   let B := PullbackPairProjection.family_condition W E X z p in
   let C := B[^ [x]] in
   derivable Σ (j_ty Γ C) ->
   derivable Σ (j_tm (T :: Γ) body (wk_ty 1 C)) ->
   derivable Σ (j_tm Γ l T) -> derivable Σ (j_tm Γ r T) ->
-  derivable Σ (j_tm Γ q (eqq W Z a b l r)) ->
+  derivable Σ (j_tm Γ q (eqq V Z a b l r)) ->
   body[! [l]] = l0 -> body[! [r]] = r0 ->
   derivable Σ (j_tm Γ (projected_congruence T C l body r q) (eqT C l0 r0)).
 Proof.
@@ -84,7 +84,7 @@ Proof.
       checked (shift _ _ x_type) (shift _ _ y_type) (variable_derivable Σ _ 0 T frame eq_refl)
       D_type ltac:(discriminate) seed) as image.
     unfold D in image. now rewrite family_condition_instance in image. }
-  refine (relative_map_equation_congruence_typed Σ Γ W E X E p z y x y h k body _ _ q
+  refine (relative_map_equation_congruence_typed Σ Γ W E X W E p z y x y h k body _ _ q
     checked C_type body_type h_type k_type q_type _ _).
   all: unfold body, A; rewrite substitute_weakened_movement, SourceSubstitution.subst_args_cancel_wk; reflexivity.
 Qed.
@@ -129,7 +129,7 @@ Proof.
     unfold D in image. now rewrite family_condition_instance in image. }
   assert (T_shape : T = eqm W X (thenm W E X x p) z) by (unfold T, B; apply family_condition_instance).
   rewrite T_shape in c_type, d_type, q_type, body_type |- *.
-  refine (relative_map_equation_congruence_typed Σ Γ W E X X p z y (thenm W E X x p) z c d body _ _ q
+  refine (relative_map_equation_congruence_typed Σ Γ W E X W X p z y (thenm W E X x p) z c d body _ _ q
     checked C_type body_type c_type d_type q_type _ _).
   all: unfold body, A; rewrite substitute_weakened_movement, SourceSubstitution.subst_args_cancel_wk; reflexivity.
 Qed.

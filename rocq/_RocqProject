@@ -1115,6 +1115,7 @@ Derived/FullStarCommaCoordinateMotive.v
 Derived/FullStarCommaCoordinateNaturality.v
 Derived/FullStarTransportCoordinate.v
 Derived/FullStarTransportPair.v
+Derived/FullStarFillerComparisonTyping.v
 Derived/ChiForwardNaturality.v
 Derived/ChiLeftRestriction.v
 Derived/ChiRestrictionLast.v
@@ -1265,6 +1266,11 @@ Facts/FullStarFillerPrefix.v
 Facts/FullStarFillerBoundaryFormation.v
 Facts/FullStarFillerClassifierFormation.v
 Facts/FullStarFillerTypeFormation.v
+Facts/FullStarValueSubstitution.v
+Facts/FullStarSourceRecords.v
+Facts/FullStarClassifierCovariance.v
+Facts/FullStarChosenArrowFormation.v
+Facts/FullStarChosenArrowPlacement.v
 Facts/FullStarFillerBoundaryGenerators.v
 Facts/PullbackPairProjection.v
 Facts/TransportSourceSquare.v
@@ -1282,6 +1288,7 @@ Facts/FamilyPairPathComposition.v
 Facts/MovedFamilyComposition.v
 Facts/ProjectedFamilyMapTyping.v
 Facts/FamilyPairProjectionBetaTyping.v
+Facts/SquareChainLastBackwardTyping.v
 Facts/ProjectedFamilyEquationChange.v
 Facts/ProjectedFamilyMapChange.v
 Facts/FamilyPairProjectionComparisonTyping.v
@@ -1295,6 +1302,12 @@ Facts/TransportCoordinateComparison.v
 Facts/TransportSourcePair.v
 Facts/TransportSourcePairTyping.v
 Facts/RestrictedFamilyPairPath.v
+Facts/RestrictedFamilyEquationChange.v
+Facts/RestrictedFamilyMapPathTyping.v
+Facts/RestrictedFamilyPairMotive.v
+Facts/RestrictedFamilyPairPointTyping.v
+Facts/RestrictedFamilyPairTyping.v
+Facts/FullStarFillerComparison.v
 Facts/SharedTermSubstitution.v
 Facts/PreparedOverCellTypes.v
 Facts/Def19FamilyBoundaryActions.v

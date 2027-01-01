@@ -362,9 +362,9 @@ Proof.
     W_type W_type E_type X_type id_type (a_type u u_type) (a_type u' u'_type) orig_prefix_type p_type) as before_type.
   assert (before_exact : derivable Sigma (j_tm Gamma before_prefix
     (eqT (arrv variance side W X (on (a0 u)) (on (a0 u'))) native_pre_prefix pref_flat))).
-  { unfold lift_arrow_whiskering_interchange_type in before_type.
+  { rewrite lift_arrow_whiskering_interchange_shape in before_type.
     unfold before_prefix, P.inter, native_pre_prefix, P.first, pref_flat, pre_prefix.
-    destruct variance, side; lazymatch goal with |- ?G => exact (before_type <: G) end. }
+    exact before_type. }
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (a0 u)) (on (a0 u'))
     _ _ _ registry before_exact) as (pref_native_type & pref_flat_type).
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on (a0 u)) (on z0)
@@ -424,7 +424,7 @@ Proof.
   { exact pf3. }
   pose proof (stage3_rule face3 checked2) as accumulated.
   unfold identity_top_accumulation, identity_top_accumulation_native_type.
-  lazymatch goal with |- ?G => exact (accumulated <: G) end.
+  exact accumulated.
 Qed.
 
 Local Definition direct_pair := seq (on (f u)) (on (f u')) (on z) prefix_point k1.
@@ -509,9 +509,9 @@ Proof.
   - exact (post_type _ _ _ (f_type u u_type) (a_type u u_type) (point_type u u_type)).
   - exact (post_type _ _ _ (f_type u' u'_type) (a_type u' u'_type) (point_type u' u'_type)).
   - exact (post_type z z _ z_type z_type (refl_type z z_type)).
-  - lazymatch goal with |- ?G => exact (source_ready u u_type <: G) end.
-  - lazymatch goal with |- ?G => exact (source_ready u' u'_type <: G) end.
-  - lazymatch goal with |- ?G => exact (target_ready <: G) end.
+  - exact (source_ready u u_type).
+  - exact (source_ready u' u'_type).
+  - exact target_ready.
   - exact image_type.
   - exact k_type.
 Qed.

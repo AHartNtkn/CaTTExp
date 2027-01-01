@@ -1,3 +1,5 @@
+From Stdlib Require Import Lia.
+From CaTTExp.Facts Require Import Substitution.
 (* Collapse consecutive moves after precomposition by an identity. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping CylinderEvaluationPostcomposition
@@ -10,6 +12,16 @@ Import ListNotations.
 Local Strategy 1000 [thenm postc glue].
 
 Local Abbreviation v := var.
+
+Lemma lowered_template_identity n A :
+  (lower_ty (S n) A)[^ids (S n)] = lower_ty (S n) A.
+Proof.
+  unfold lower_ty. rewrite ren_ty_as_sub.
+  apply sub_ty_comp.
+  intro i.
+  change (at_ (ids (S n)) (S n - 1 - i) = var (S n - 1 - i)).
+  apply at_ids. lia.
+Qed.
 
 Section Action.
 Context (variance : sign) (side : side)
@@ -186,6 +198,15 @@ Proof.
   - destruct variance, side; vm_compute; reflexivity.
 Qed.
 
+Local Lemma arrow_template_instantiation variance side
+  W X a b a2 b2 a3 b3 a4 b4 a5 b5 l2 r2 l3 r3 l4 r4 l5 r5 L R pL pR x :
+  (arrow_template variance side)[^[x;pR;pL;R;L;r5;l5;r4;l4;r3;l3;r2;l2;b5;a5;b4;a4;b3;a3;b2;a2;b;a;X;W]] = identity_transport_arrow_type variance side
+    W X a b a2 b2 a3 b3 a4 b4 a5 b5 l2 r2 l3 r3 l4 r4 l5 r5 L R x.
+Proof.
+  destruct variance, side;
+    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
 Local Lemma arrow_formed variance side :
   derivable [] (j_ty (tel_ctx (parameters variance side)) (arrow_template variance side)).
 Proof.
@@ -194,8 +215,9 @@ Proof.
     identity_transport_arrow_type variance side (v 24) (v 23) (v 22) (v 21)
       (v 20) (v 19) (v 18) (v 17) (v 16) (v 15) (v 14) (v 13)
       (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 0)).
-  { destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { transitivity ((arrow_template variance side)[^ids 25]).
+    - symmetry. apply lowered_template_identity.
+    - apply arrow_template_instantiation. }
   rewrite shape.
   apply identity_transport_arrow_type_formed.
   all: first [exact no_definitions |
@@ -234,8 +256,7 @@ Proof.
   set (args := [x;pR;pL;R;L;r5;l5;r4;l4;r3;l3;r2;l2;b5;a5;b4;a4;b3;a3;b2;a2;b;a;X;W]).
   assert (instance : (arrow_template variance side)[^args] = identity_transport_arrow_type variance side
     W X a b a2 b2 a3 b3 a4 b4 a5 b5 l2 r2 l3 r3 l4 r4 l5 r5 L R x).
-  { destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { apply arrow_template_instantiation. }
   rewrite <- instance.
   unfold identity_transport_arrow. fold args.
   pose proof (derivable_registry_extension [] Sigma _ (arrow_formed variance side)) as formed.
@@ -311,6 +332,15 @@ Proof.
   - destruct variance, side; vm_compute; reflexivity.
 Qed.
 
+Local Lemma equation_template_instantiation variance side
+  W X a b a2 b2 a3 b3 a4 b4 a5 b5 l2 r2 l3 r3 l4 r4 l5 r5 L R pL pR x y e :
+  (equation_template variance side)[^[e;y;x;pR;pL;R;L;r5;l5;r4;l4;r3;l3;r2;l2;b5;a5;b4;a4;b3;a3;b2;a2;b;a;X;W]] = identity_transport_equation_type variance side
+    W X a b a2 b2 a3 b3 a4 b4 a5 b5 l2 r2 l3 r3 l4 r4 l5 r5 L R pL pR x y e.
+Proof.
+  destruct variance, side;
+    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
 Local Lemma equation_formed variance side :
   derivable [] (j_ty (tel_ctx (equation_parameters variance side)) (equation_template variance side)).
 Proof.
@@ -320,8 +350,9 @@ Proof.
       (v 22) (v 21) (v 20) (v 19) (v 18) (v 17) (v 16) (v 15)
       (v 14) (v 13) (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5)
       (v 4) (v 3) (v 2) (v 1) (v 0)).
-  { destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { transitivity ((equation_template variance side)[^ids 27]).
+    - symmetry. apply lowered_template_identity.
+    - apply equation_template_instantiation. }
   rewrite shape.
   apply identity_transport_equation_type_formed.
   all: first [exact no_definitions |
@@ -365,8 +396,7 @@ Proof.
   set (args := [e;y;x;pR;pL;R;L;r5;l5;r4;l4;r3;l3;r2;l2;b5;a5;b4;a4;b3;a3;b2;a2;b;a;X;W]).
   assert (instance : (equation_template variance side)[^args] = identity_transport_equation_type variance side
     W X a b a2 b2 a3 b3 a4 b4 a5 b5 l2 r2 l3 r3 l4 r4 l5 r5 L R pL pR x y e).
-  { destruct variance, side;
-    lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { apply equation_template_instantiation. }
   rewrite <- instance.
   unfold identity_transport_equation. fold args.
   pose proof (derivable_registry_extension [] Sigma _ (equation_formed variance side)) as formed.

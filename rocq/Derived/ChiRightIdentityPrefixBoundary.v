@@ -54,6 +54,26 @@ Local Abbreviation arr x y := (arrv variance side W X (on x) (on y)).
 Local Abbreviation ends x y :=
   (LaxCommaProjectionTransport.directed_equality_endpoints Sigma Gamma variance side W X (on x) (on y)).
 
+Local Lemma prefix_source_route_shape c :
+  incoming_identity_source_type W E (a c) (a c) (d c) (f c)
+    (alpha c) (back c) (source c) (unit c) X p =
+  eqq W X (on (f c)) (on (a c))
+    (ChiRightIdentityTransportAction.source_route W X
+      (on (a c)) (on (a0 c)) (on (d c)) (on (f c)) (on (f c))
+      (flat c) (post_eq (d c) (a0 c) (alpha c))
+      (post_eq (f c) (d c) (past c)) (post_eq (f c) (f c) (fixed (f c))))
+    (post_eq (f c) (a c) (target c)).
+Proof.
+  unfold incoming_identity_source_type, ChiRightIdentityGeometry.longer_l,
+    ChiRightIdentityGeometry.l2, ChiRightIdentityGeometry.l3, ChiRightIdentityGeometry.l4,
+    ChiRightIdentityGeometry.l5, ChiRightIdentityGeometry.L, ChiRightIdentityGeometry.on,
+    ChiRightIdentityGeometry.post_eq, ChiRightIdentityGeometry.flat, ChiRightIdentityGeometry.a0,
+    ChiRightIdentityGeometry.pre_obj, ChiRightIdentityGeometry.src, ChiRightIdentityGeometry.dst,
+    ChiRightIdentityGeometry.fixed, ChiRightIdentityTransportAction.source_route,
+    Prefix.on, Prefix.post_eq, Prefix.flat, Prefix.a0, Prefix.past, Prefix.target, Prefix.fixed.
+  reflexivity.
+Qed.
+
 Theorem prefix_boundary_formed :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma T star) ->
@@ -86,8 +106,10 @@ Proof.
     W_type W_type E_type X_type id_type (a_type u u_type) (a_type u' u'_type) prefix_type p_type) as interchange.
   assert (inter_type : derivable Sigma (j_tm Gamma (Prefix.inter variance side W V T E X t h u u' ell p)
     (eqT (arr (a0 u) (a0 u')) first raw))).
-  { unfold lift_arrow_whiskering_interchange_type in interchange.
-    destruct variance, side; lazymatch goal with |- ?G => exact (interchange <: G) end. }
+  { rewrite lift_arrow_whiskering_interchange_shape in interchange.
+    unfold Prefix.inter, Prefix.first, Prefix.image, Prefix.raw, Prefix.flat_move,
+      Prefix.pre_original, Prefix.pre_obj, Prefix.original, Prefix.flat, Prefix.on, Prefix.a0.
+    exact interchange. }
   destruct (ends (a0 u) (a0 u') _ _ _ registry inter_type) as (first_type & raw_type).
   pose proof (directed_arrow_refl_typed Sigma Gamma variance side W X (on (a0 u)) (on (a0 u')) first registry first_type) as first_refl.
   pose proof (LaxCommaProjectionTransport.chain_typed Sigma Gamma variance side W X (on (a0 u)) (on (a0 u'))
@@ -150,15 +172,9 @@ Proof.
     pose proof (cert u' u'_type) as target_cert.
     unfold Prefix.actor.
     eapply actor_check.
-    all: unfold incoming_identity_source_type, ChiRightIdentityGeometry.longer_l,
-      ChiRightIdentityGeometry.l2, ChiRightIdentityGeometry.l3, ChiRightIdentityGeometry.l4,
-      ChiRightIdentityGeometry.l5, ChiRightIdentityGeometry.L, ChiRightIdentityGeometry.on,
-      ChiRightIdentityGeometry.post_eq, ChiRightIdentityGeometry.flat, ChiRightIdentityGeometry.a0,
-      ChiRightIdentityGeometry.pre_obj, ChiRightIdentityGeometry.src, ChiRightIdentityGeometry.dst,
-      ChiRightIdentityGeometry.fixed in source_cert, target_cert.
-    - unfold ChiRightIdentityTransportAction.source_route. lazymatch goal with |- ?G => exact (source_cert <: G) end.
-    - unfold ChiRightIdentityTransportAction.target_route. lazymatch goal with |- ?G => exact (target_cert <: G) end.
-
+    - now rewrite <- prefix_source_route_shape.
+    - change ChiRightIdentityTransportAction.target_route with ChiRightIdentityTransportAction.source_route.
+      now rewrite <- prefix_source_route_shape.
   }
   destruct (ends (f u) (f u') normalized direct _ registry actor_type) as (normalized_type & direct_type).
   destruct (ends (f u) (f u') direct result _ registry face_direct_fixed) as (_ & result_type).
@@ -173,6 +189,50 @@ Proof.
 Qed.
 End Formation.
 
+Local Definition prefix_boundary_instance variance side :=
+  forall W V T E X t h u u' ell p,
+  (Prefix.template variance side)[^[p;ell;u';u;h;t;X;E;T;V;W]] =
+    identity_prefix_boundary_type variance side W V T E X t h u u' ell p.
+
+Local Lemma prefix_boundary_instance_cocart_after :
+  prefix_boundary_instance Cocart After.
+Proof.
+  intros W V T E X t h u u' ell p.
+  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
+Local Lemma prefix_boundary_instance_cocart_before :
+  prefix_boundary_instance Cocart Before.
+Proof.
+  intros W V T E X t h u u' ell p.
+  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
+Local Lemma prefix_boundary_instance_cart_after :
+  prefix_boundary_instance Cart After.
+Proof.
+  intros W V T E X t h u u' ell p.
+  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
+Local Lemma prefix_boundary_instance_cart_before :
+  prefix_boundary_instance Cart Before.
+Proof.
+  intros W V T E X t h u u' ell p.
+  lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
+Local Lemma prefix_boundary_instantiation variance side W V T E X t h u u' ell p :
+  (Prefix.template variance side)[^[p;ell;u';u;h;t;X;E;T;V;W]] =
+    identity_prefix_boundary_type variance side W V T E X t h u u' ell p.
+Proof.
+  destruct variance, side.
+  - apply prefix_boundary_instance_cocart_after.
+  - apply prefix_boundary_instance_cocart_before.
+  - apply prefix_boundary_instance_cart_after.
+  - apply prefix_boundary_instance_cart_before.
+Qed.
+
 Local Lemma prefix_boundary_template_formed variance side :
   derivable [] (j_ty (tel_ctx (Prefix.parameters variance side)) (Prefix.template variance side)).
 Proof.
@@ -182,7 +242,9 @@ Proof.
   { apply (run_sound [] 100 [] _ empty). destruct variance, side; vm_compute; reflexivity. }
   assert (shape : Prefix.template variance side =
     identity_prefix_boundary_type variance side (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
-  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { transitivity ((Prefix.template variance side)[^ids 11]).
+    - symmetry. apply ChiRightIdentityTransportAction.lowered_template_identity.
+    - apply prefix_boundary_instantiation. }
   rewrite shape.
   apply prefix_boundary_formed.
   1: constructor.
@@ -190,12 +252,6 @@ Proof.
     pose proof (variable_derivable [] G i _ formed eq_refl) as located;
     first [exact located | destruct variance, side; exact located]
   end.
-Qed.
-Local Lemma prefix_boundary_instantiation variance side W V T E X t h u u' ell p :
-  (Prefix.template variance side)[^[p;ell;u';u;h;t;X;E;T;V;W]] =
-    identity_prefix_boundary_type variance side W V T E X t h u u' ell p.
-Proof.
-  destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
 Qed.
 
 Theorem identity_prefix_boundary_typed Sigma Gamma variance side W V T E X t h u u' ell p :

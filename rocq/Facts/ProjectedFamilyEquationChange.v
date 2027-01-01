@@ -51,7 +51,7 @@ Proof.
     unfold C, B. rewrite family_condition_instance.
     unfold f, g, U, P, wk_ty. rewrite ren_ty_as_sub, subst_eqm, !subst_thenm, !subst_pull_part, <- !wk_as_sub.
     exact result. }
-  refine (FamilyPairMovementCongruence.relative_map_equation_congruence_typed Σ Γ W E X S_ p g f l z c d body _ _ q
+  refine (FamilyPairMovementCongruence.relative_map_equation_congruence_typed Σ Γ W E X W S_ p g f l z c d body _ _ q
     checked C_type body_type c_type d_type q_type _ _).
   all: unfold body; lazymatch goal with |- _[! [?u]] = _ =>
     pose proof (f_equal snd (projected_family_map_substitution (at_ [u]) (wk 1 E) (wk 1 S_) (wk 1 X) (wk 1 p) (wk 1 a) (wk 1 W) (wk 1 z) (wk 1 m) (var 0))) as instance;

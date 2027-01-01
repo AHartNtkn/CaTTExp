@@ -339,10 +339,13 @@ Qed.
 Lemma direct_demanded_projection_sound previous :
   signature_checks_sound previous -> projection_test_sound (direct_demanded_projection previous).
 Proof.
-  intro sound. unfold direct_demanded_projection.
-  apply demanded_alternatives_sound.
-  - intros hid Z vis S_ p tested. exact (demanded_projection_sound previous hid Z vis S_ p sound tested).
-  - apply demanded_alternatives_sound; [apply demanded_identity_sound|now apply demanded_carrier_or_structure_sound].
+  intros sound hid Z vis S_ p tested.
+  unfold direct_demanded_projection in tested.
+  apply placement_if_or_true in tested as [demanded|other].
+  - exact (demanded_projection_sound previous hid Z vis S_ p sound demanded).
+  - apply placement_if_or_true in other as [identity|structure].
+    + exact (demanded_identity_sound hid Z vis S_ p identity).
+    + exact (demanded_carrier_or_structure_sound previous sound hid Z vis S_ p structure).
 Qed.
 
 Lemma displayed_comma_projection_either_sound source hid Z vis P p :

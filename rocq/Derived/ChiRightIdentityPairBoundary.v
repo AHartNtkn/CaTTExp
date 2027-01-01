@@ -121,7 +121,6 @@ Definition identity_transport_pair variance side W X a b c a2 b2 c2 a3 b3 c3 a4 
 Local Lemma template_coherent variance side : side_holds (s_coherent (tel_ctx (parameters variance side)) (template variance side)).
 Proof. apply (coherent_b_sound 105). destruct variance, side; vm_compute; reflexivity. Qed.
 
-
 Local Lemma advance_pair_typed Sigma Gamma variance side W X a b c A B C l m r prefix outgoing x previous :
   let S a b := arrv variance side W X a b in
   let compose := ChiRightConeRebase.prefix_compose variance side W X in
@@ -263,6 +262,16 @@ Proof.
     (Logic.proj2 (term_presupposition _ _ _ _ registry across_type)) across_type down_type).
 Qed.
 
+Local Lemma pair_template_instantiation variance side W X a b c a2 b2 c2 a3 b3 c3 a4 b4 c4 a5 b5 c5
+  l2 m2 r2 l3 m3 r3 l4 m4 r4 l5 m5 r5 L M R qL qM qR prefix outgoing :
+  (template variance side)[^[outgoing;prefix;qR;qM;qL;R;M;L;r5;m5;l5;r4;m4;l4;r3;m3;l3;r2;m2;l2;
+    c5;b5;a5;c4;b4;a4;c3;b3;a3;c2;b2;a2;c;b;a;X;W]] =
+    identity_transport_pair_type variance side W X a b c a2 b2 c2 a3 b3 c3 a4 b4 c4 a5 b5 c5
+      l2 m2 r2 l3 m3 r3 l4 m4 r4 l5 m5 r5 L M R qL qM qR prefix outgoing.
+Proof.
+  destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+Qed.
+
 Local Lemma pair_template_formed variance side :
   derivable [] (j_ty (tel_ctx (parameters variance side)) (template variance side)).
 Proof.
@@ -274,7 +283,9 @@ Proof.
     (v 36) (v 35) (v 34) (v 33) (v 32) (v 31) (v 30) (v 29) (v 28) (v 27) (v 26)
     (v 25) (v 24) (v 23) (v 22) (v 21) (v 20) (v 19) (v 18) (v 17) (v 16) (v 15) (v 14)
     (v 13) (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
-  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { transitivity ((template variance side)[^ids 37]).
+    - symmetry. apply ChiRightIdentityTransportAction.lowered_template_identity.
+    - apply pair_template_instantiation. }
   rewrite shape.
   apply pair_type_formed.
   1: constructor.
@@ -321,7 +332,7 @@ Proof.
   assert (shape : (template variance side)[^args] =
     identity_transport_pair_type variance side W X a b c a2 b2 c2 a3 b3 c3 a4 b4 c4 a5 b5 c5
       l2 m2 r2 l3 m3 r3 l4 m4 r4 l5 m5 r5 L M R qL qM qR prefix outgoing).
-  { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+  { apply pair_template_instantiation. }
   rewrite <- shape.
   pose proof (derivable_registry_extension [] Sigma _ (pair_template_formed variance side)) as formed.
   apply reflexivity_apply_coherence.

@@ -145,24 +145,25 @@ Proof.
   | Some source_projection =>
       let matches target_projection :=
         let h := followed A C target_projection in
-        eqty written (eqT (ty_of (hom_of h)) (term h) w) &&
-        slice_right_test A C target_projection source_projection w &&
-        target hid Z vis (snd (base_type A)) target_projection in
-      sources hid Z vis (fst (base_type A)) source_projection &&
-      ((match slice_target_candidate A written with
-        | Some target_projection => matches target_projection
-        | None => false
-        end) ||
-       existsb (fun displayed => matches (unwk 1 displayed))
-         (displayed_coherence_args (term c)))
+        if (if eqty written (eqT (ty_of (hom_of h)) (term h) w)
+            then slice_right_test A C target_projection source_projection w else false)
+        then target hid Z vis (snd (base_type A)) target_projection else false in
+      if sources hid Z vis (fst (base_type A)) source_projection then
+        if (match slice_target_candidate A written with
+            | Some target_projection => matches target_projection
+            | None => false
+            end) then true
+        else existsb (fun displayed => matches (unwk 1 displayed))
+               (displayed_coherence_args (term c))
+      else false
   | None => false
   end) = true).
   assert (target_recovered : slice_target_candidate A written = Some q').
   { apply slice_target_candidate_complete. }
   rewrite target_recovered, (slice_source_candidate_complete _ _ _ _ _ right), source.
-  apply orb_true_iff. left.
-  change (eqty written written && slice_right_test A C q' q w &&
-    target hid Z vis (snd (base_type A)) q' = true).
+  apply placement_if_or_true. left.
+  change ((if (if eqty written written then slice_right_test A C q' q w else false)
+           then target hid Z vis (snd (base_type A)) q' else false) = true).
   rewrite (Logic.proj2 (eqty_eq _ _) eq_refl).
   apply slice_right_test_iff in right. now rewrite right, target_ok.
 Qed.
@@ -181,7 +182,7 @@ Proof.
   intros shape carrier target right base source projection.
   apply (first_comparison_b_complete _ hid Z vis es A w [S_] i q q'); try assumption.
   cbn [displayed_list_projection_b]. unfold demanded_projection.
-  apply orb_true_iff. left.
+  apply placement_if_or_true. left.
   apply raw_ambient_projection_iff. now repeat split.
 Qed.
 
@@ -261,12 +262,12 @@ Local Lemma displayed_comma_sides_complete source hid Z vis N Q a x p :
   displayed_comma_sides_b source hid Z vis N Q a x p = true.
 Proof.
   intro permitted. unfold displayed_comma_sides_b.
-  apply orb_true_iff. destruct permitted as [(N_fixed & Q_fixed & a_fixed)|(-> & -> & a_ok)].
-  - left. apply andb_true_iff. split.
-    + apply andb_true_iff. split; now apply over_last_iff.
+  apply placement_if_or_true. destruct permitted as [(N_fixed & Q_fixed & a_fixed)|(-> & -> & a_ok)].
+  - left. apply placement_if_and_true. split.
+    + apply placement_if_and_true. split; now apply over_last_iff.
     + now apply over_last_iff.
-  - right. apply andb_true_iff. split; [|exact a_ok].
-    apply andb_true_iff. split; apply eqtm_eq; reflexivity.
+  - right. apply placement_if_and_true. split; [|exact a_ok].
+    apply placement_if_and_true. split; apply eqtm_eq; reflexivity.
 Qed.
 
 Lemma displayed_comma_projection_complete source hid Z vis flip g N X Q a x p :

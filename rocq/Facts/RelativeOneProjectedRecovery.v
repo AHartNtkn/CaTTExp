@@ -46,12 +46,15 @@ Theorem relative_one_projected_recovery_typed Sigma Gamma c constraint :
   derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a center e0)) ->
   derivable Sigma (j_tm Gamma c (compared lambda)) ->
   derivable Sigma (j_tm Gamma constraint (compared_over lambda c)) ->
-  exists left right reference_first reference_base,
+  exists left right reference_first reference_base first_agreement,
     derivable Sigma (j_tm Gamma chosen (eqq W X a b h k)) /\
     derivable Sigma (j_tm Gamma left (eqT (leg_type true) (leg_move true lambda) (leg_move true posted))) /\
     derivable Sigma (j_tm Gamma right (eqT (leg_type false) (leg_move false lambda) (leg_move false posted))) /\
     derivable Sigma (j_tm Gamma reference_first (compared posted)) /\
     derivable Sigma (j_tm Gamma reference_base (compared_over posted reference_first)) /\
+    derivable Sigma (j_tm Gamma first_agreement
+      (relative_zero_right_change_comparison_type W X B p a b z0 z (fst initial) (fst terminal)
+        lambda posted c reference_first left right)) /\
     derivable Sigma (j_tm Gamma (normalized_pair lambda c constraint) (normalized_comparison lambda c)) /\
     derivable Sigma (j_tm Gamma (normalized_pair posted reference_first reference_base) (normalized_comparison posted reference_first)).
 Proof.
@@ -74,18 +77,18 @@ Proof.
     checked W_type X_type B_type p_type a_type b_type h_type e0_type r0_type)) as initial_first.
   pose proof (Logic.proj1 (relative_zero_seeded_fields_typed W X B p a Sigma Gamma b k e0 r0
     checked W_type X_type B_type p_type a_type b_type k_type e0_type r0_type)) as terminal_first.
-  pose proof (relative_zero_recovers_right_typed W X B p a b z0 z (fst initial) (fst terminal) lambda posted c e_ref
+  destruct (relative_zero_recovers_right_typed W X B p a b z0 z (fst initial) (fst terminal) lambda posted c e_ref
     (diagonal_projected_comparison_posting true W X B p a b h k lambda) Sigma Gamma
     checked W_type X_type B_type p_type a_type b_type z0_type z_type initial_first terminal_first
-    lambda_type posted_type c_type e_type left_type) as right_type.
+    lambda_type posted_type c_type e_type left_type) as [right_type [first_agreement first_agreement_type]].
   pose proof (relative_one_normalized_pair_typed W X B p a b h k lambda e0 r0 Sigma Gamma c constraint
     checked W_type X_type B_type p_type a_type b_type h_type k_type lambda_type e0_type r0_type c_type constraint_type)
     as original_comparison.
   pose proof (relative_one_normalized_pair_typed W X B p a b h k posted e0 r0 Sigma Gamma e_ref r_ref
     checked W_type X_type B_type p_type a_type b_type h_type k_type posted_type e0_type r0_type e_type r_type)
     as reconstructed_comparison.
-  eexists _,_,e_ref,r_ref.
+  eexists _,_,e_ref,r_ref,first_agreement.
   exact (conj chosen_type (conj left_type (conj right_type (conj e_type (conj r_type
-    (conj original_comparison reconstructed_comparison)))))).
+    (conj first_agreement_type (conj original_comparison reconstructed_comparison))))))).
 Qed.
 End Recover.

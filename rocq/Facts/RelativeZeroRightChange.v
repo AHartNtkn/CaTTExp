@@ -1,6 +1,6 @@
 (* Two comparisons of the lower field determine the right change once the left changes agree. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import EqualityEndpointTransportConservativity EqualityPathTransport
+From CaTTExp.Facts Require Import EqualityEndpointTransportCoherentRight EqualityPathTransport
   RelativeZeroFieldTransport RelativeZeroProjectionBeta RelativeZeroTransportNormalization ResultTypeFormation.
 
 Section Recover.
@@ -25,9 +25,16 @@ Local Definition normal_first_to_normal_second :=
       (reflT (Field z) (normal lambda)) (normalizes lambda))
     compare_to_normal.
 Definition relative_zero_recovers_right :=
-  equality_endpoint_transport_recovers_right 1 A (first z0) (second z0) (first z) (second z) field
+  equality_endpoint_transport_coherent_right 1 (mapT W X) a b (first z0) (second z0) (first z) (second z) field
     (induced lambda) (induced mu) (induced_other lambda) (induced_other mu)
     left_agreement normal_first_to_normal_second.
+
+Definition relative_zero_right_change_comparison_type right :=
+  eqT (cell Eq 1 (Field z) (normal lambda) (normal mu))
+    (equality_endpoint_transport_comparison 1 (mapT W X) a b (first z0) (second z0) (first z) (second z) field
+      (induced lambda) (induced mu) (induced_other lambda) (induced_other mu)
+      left_agreement right)
+    normal_first_to_normal_second.
 
 Theorem relative_zero_recovers_right_typed Sigma Gamma :
   definitions_ok Sigma ->
@@ -47,7 +54,8 @@ Theorem relative_zero_recovers_right_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma d (eqT (Field z) (actual mu) final)) ->
   derivable Sigma (j_tm Gamma left_agreement (eqT (cell Eq 1 A (first z) (first z0)) (induced lambda) (induced mu))) ->
   derivable Sigma (j_tm Gamma relative_zero_recovers_right
-    (eqT (cell Eq 1 A (second z) (second z0)) (induced_other lambda) (induced_other mu))).
+    (eqT (cell Eq 1 A (second z) (second z0)) (induced_other lambda) (induced_other mu))) /\
+  exists agreement, derivable Sigma (j_tm Gamma agreement (relative_zero_right_change_comparison_type relative_zero_recovers_right)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type z0_type z_type field_type final_type
     lambda_type mu_type c_type d_type agreement_type.
@@ -55,8 +63,6 @@ Proof.
     derivable Sigma (j_tm Gamma (normalized_projection which W X B p a b q) A)).
   { intros. now apply RelativeZeroProjectionBeta.normalized_projection_typed. }
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked (projected_type true z z_type))) as A_type.
-  assert (A_gap : derivable Sigma (j_side (s_gap Eq 1 A)))
-    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked final_type)) as Field_type.
   assert (Field_gap : derivable Sigma (j_side (s_gap Eq 1 (Field z))))
     by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
@@ -89,9 +95,9 @@ Proof.
   pose proof (equality_path_rebase_typed Sigma Gamma true 1 (Field z) (normal lambda) (actual lambda) (normal mu)
     _ compare_to_normal checked Field_type Field_gap (normal_type _ lambda_type) (actual_type _ lambda_type)
     (normal_type _ mu_type) rev_normalizes step) as normal_eq.
-  exact (equality_endpoint_transport_recovers_right_typed 1 A (first z0) (second z0) (first z) (second z) field
+  exact (equality_endpoint_transport_coherent_right_typed 1 (mapT W X) a b (first z0) (second z0) (first z) (second z) field
     (induced lambda) (induced mu) (induced_other lambda) (induced_other mu) left_agreement normal_first_to_normal_second
-    Sigma Gamma checked A_type A_gap (projected_type true z0 z0_type) (projected_type false z0 z0_type)
+    Sigma Gamma checked A_type (projected_type true z0 z0_type) (projected_type false z0 z0_type)
     (projected_type true z z_type) (projected_type false z z_type) field_type
     (changes_type true _ lambda_type) (changes_type true _ mu_type)
     (changes_type false _ lambda_type) (changes_type false _ mu_type) agreement_type normal_eq).

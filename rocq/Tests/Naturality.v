@@ -1,4 +1,5 @@
 From CaTTExp.Tests Require Import OverStar.
+From CaTTExp.Tests Require Import VerifiedCorpus.
 Import ListNotations.
 
 Local Definition P := Sg First [].
@@ -204,3 +205,47 @@ Example neutral_values_accept_a_chosen_orientation v s :
   natural_b 6 P neutral_equality
     (displayed_families [core top] (Some (v, s)) neutral_value neutral_value) = true.
 Proof. destruct v, s; vm_compute; reflexivity. Qed.
+
+(* The source uses the lift α : T → E from the complete El entry. *)
+Local Definition lift_pullback :=
+  let E := var (fib_size - 1) in
+  let p := var (fib_size - 2) in
+  let X := var fib_size in
+  let α := var (fib_size - 3) in
+  let T := comma Cocart After E X p 0 in
+  pull T T E α α.
+
+Local Definition lift_pullback_signature :=
+  Sg First (field (maps [wk 1 lift_pullback] (var 0)) [Some 2] :: carrier :: hidden_el).
+
+(* Use a generic morphism of the entries before the final field. Its
+   source map is the (nat) term over the recorded prefix (X, El). *)
+Local Definition lift_pullback_source_judgment :=
+  let older := carrier :: hidden_el in
+  let P := Sg First older in
+  let Γ := sg_ctx older in
+  let σ := ids (sg_size P) in
+  match contracts_to Γ (eMor P σ) with
+  | None => j_tm [] (var 0) star
+  | Some K =>
+      let width := sg_size P + sg_mor P in
+      let σ := map (wk width) σ in
+      let τ := vs (sg_mor P) (sg_size P) in
+      let h := ids (sg_mor P) in
+      match part_sources older (hd carrier (entries lift_pullback_signature)) 0 with
+      | [of_ty W record] =>
+          match source_map self_pull First older σ τ h [] (of_ty W record) with
+          | Some (_, f) =>
+              j_tm (telescope K ++ Γ) f (maps [sub (at_ σ) W] (sub (at_ τ) W))
+          | None => j_tm [] (var 0) star
+          end
+      | _ => j_tm [] (var 0) star
+      end
+  end.
+
+Definition lift_pullback_naturality_tests (_ : unit) : list test :=
+  [J (j_tm [] (gen lift_pullback_signature 0) star); J lift_pullback_source_judgment].
+
+Example lift_pullback_naturality_checks :
+  mismatched_groups verified_matches [(true, lift_pullback_naturality_tests)] 0 = [].
+Proof. apply verified_groups_from_stage. vm_compute. reflexivity. Qed.

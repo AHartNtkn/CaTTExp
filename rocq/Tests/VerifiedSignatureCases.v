@@ -23,8 +23,8 @@ Local Definition mixed_carriers :=
   Sg First [el Cart Before; carrier; el Cocart After; carrier].
 
 Example mixed_star_carriers_accepted :
-  check_kernel_b [] (j_side (s_signature mixed_carriers)) = true.
-Proof. lazy. reflexivity. Qed.
+  check_kernel_b [] (j_tm [] (gen mixed_carriers 0) star) = true.
+Proof. apply verified_acceptance_from_stage. vm_compute. reflexivity. Qed.
 
 Local Definition coinductive_target := gen (Sg Last [carrier]) 0.
 

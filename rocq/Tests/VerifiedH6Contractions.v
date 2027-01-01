@@ -14,9 +14,9 @@ Proof.
 Qed.
 
 Local Definition carrier_signature := Sg First [carrier].
-Local Definition residual_context := [maps [top] (resid true (var 0) top); star].
+Local Definition residual_context := [maps [top] (resid true (var 0) (var 1)); star; star].
 Local Definition residual_tel := eMor carrier_signature [var 1].
-Local Definition residual_motive := maps [top] (resid true (var 1) top).
+Local Definition residual_motive := maps [top] (resid true (var 1) (var 4)).
 
 Local Definition contraction_check Γ (M : contraction_motive) C point : option (judgment * judgment) :=
   match contracts_to Γ (motive_tel M) with

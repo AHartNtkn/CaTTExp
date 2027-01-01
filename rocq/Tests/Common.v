@@ -1,15 +1,16 @@
 (* What the tests have in common. A test is a judgment, or a term over a context whose type the table finds *)
 From CaTTExp.Kernel Require Export Notions.
 From CaTTExp.Checker Require Export Check.
-From CaTTExp.Facts Require Import CertifiedContractionPoint MorphismContractionComputation SharedArgumentSubstitution.
+From CaTTExp.Facts Require Import CertifiedContractionPoint CheckedContractionReuse MorphismContractionComputation SharedArgumentSubstitution.
 Abbreviation v := var.
 Inductive test_case :=
 | Check_judgment (subject : judgment)
 | Infer_term (context : list ty) (subject : tm)
 | Check_refusal (subject : judgment) (expected_failure : result_)
-| Check_contraction_point (context : list ty) (shape : tel)
-    (row : nat -> ty) (suffix : nat -> list tm) (index : nat)
-    (prepared : prepared_contraction_rows context shape row suffix).
+| Check_prepared_target (context : list ty) (shape : tel)
+    (premises : list judgment) (width : nat) (types : suspended_telescope)
+    (row : nat -> ty) (suffix : nat -> list tm) (target : option nat)
+    (prepared : prepared_reuse [] context shape premises width types row suffix).
 Definition test := unit -> test_case.
 Definition J (subject : judgment) : test := fun _ => Check_judgment subject.
 Definition T (Γ : list ty) (t : tm) : test := fun _ => Infer_term Γ t.
@@ -29,10 +30,9 @@ Local Definition contraction_tests_from Γ E selected
   match selected as found return prepare_contraction Γ E = found -> list test with
   | None => fun _ => [J (j_tm [] (v 0) star)]
   | Some (ps, width, types, row, suffix) => fun prepared =>
-      let indexed : prepared_contraction_rows Γ E row suffix :=
-        ex_intro _ ps (ex_intro _ width (ex_intro _ types prepared)) in
-      map J ps ++ (fun _ => Check_judgment (j_ctx (force_telescope types ++ Γ))) ::
-      map (fun i _ => Check_contraction_point Γ E row suffix i indexed) (rev (seq 0 width))
+      let reuse := make_prepared_reuse [] Γ E ps width types row suffix no_definitions prepared in
+      let test_target i _ := Check_prepared_target Γ E ps width types row suffix i reuse in
+      map J ps ++ test_target None :: map (fun i => test_target (Some i)) (rev (seq 0 width))
   end prepared.
 
 Definition contraction_ok Γ E := contraction_tests_from Γ E (prepare_contraction Γ E) eq_refl.
@@ -51,7 +51,8 @@ Qed.
 Local Definition materialize_test (t : test) : test :=
   fun u =>
     match t u with
-    | Check_contraction_point Γ _ row suffix i _ => Check_judgment (contraction_point_judgment Γ row suffix i)
+    | Check_prepared_target Γ _ _ _ types row suffix target _ =>
+        Check_judgment (prepared_subject Γ types row suffix target)
     | subject => subject
     end.
 

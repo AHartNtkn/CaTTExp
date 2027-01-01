@@ -441,6 +441,7 @@ Facts/OrderedFastPath.v
 Facts/CertifiedLiftRow.v
 Facts/CertifiedMorphismRow.v
 Facts/CertifiedContractionPoint.v
+Facts/CheckedContractionReuse.v
 Facts/KernelDecidable.v
 Facts/RegistrySound.v
 Facts/StandaloneJudgmentDecision.v

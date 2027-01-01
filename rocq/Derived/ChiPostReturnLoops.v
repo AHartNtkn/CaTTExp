@@ -59,7 +59,9 @@ Proof.
   set (D := tel_ctx ChiRightReturnFields.return_parameters).
   set (C := source_comparison_type (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [l; a; u; s; E; T; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 118 90).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.
@@ -79,7 +81,9 @@ Proof.
   set (D := tel_ctx ChiRightReturnFields.posted_parameters).
   set (C := posted_comparison_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [p; X; l; a; u; s; E; T; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 118 90).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.

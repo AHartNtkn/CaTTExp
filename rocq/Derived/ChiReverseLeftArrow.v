@@ -47,7 +47,9 @@ Proof.
   set (D := tel_ctx parameters).
   set (C := source_type (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [nest; reassoc; coord; ns; rs; t; u; a; E; T; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 64 42).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.
@@ -68,7 +70,9 @@ Proof.
   intros W_type E_type z_type.
   set (D := tel_ctx [star; star; mapT (v 0) (v 1)]).
   set (C := target_type (v 2) (v 1) (v 0)).
-  change (derivable Sigma (j_tm Gamma (coh D C [z; E; W]) (C[^ [z; E; W]]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C [z; E; W]) (C[^ [z; E; W]]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C [z; E; W] 38 26).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.

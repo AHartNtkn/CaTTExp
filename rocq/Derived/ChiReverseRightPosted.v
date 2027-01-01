@@ -72,12 +72,16 @@ Definition chi_reverse_right_posted A W B H V T b f e q h chi j z beta chi_beta 
 Local Lemma posted_source_instance A W B H V T b f e q h chi j z beta chi_beta b_beta :
   (posted_source (v 16) (v 15) (v 14) (v 13) (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))[! [b_beta;chi_beta;beta;z;j;chi;h;q;e;f;b;T;V;H;B;W;A]] =
   posted_source A W B H V T b f e q h chi j z beta chi_beta b_beta.
-Proof. reflexivity. Qed.
+Proof.
+  lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end.
+Qed.
 
 Local Lemma posted_target_instance A W B H V T b f e q h chi j z beta chi_beta b_beta :
   (posted_target (v 16) (v 15) (v 14) (v 13) (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))[! [b_beta;chi_beta;beta;z;j;chi;h;q;e;f;b;T;V;H;B;W;A]] =
   posted_target A W B H V T b f e q h chi j z beta chi_beta b_beta.
-Proof. reflexivity. Qed.
+Proof.
+  lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end.
+Qed.
 
 Local Lemma template_instance A W B H V T b f e q h chi j z beta chi_beta b_beta :
   template[^ [b_beta;chi_beta;beta;z;j;chi;h;q;e;f;b;T;V;H;B;W;A]] = chi_reverse_right_posted_type A W B H V T b f e q h chi j z beta chi_beta b_beta.
@@ -105,7 +109,9 @@ Proof.
     beta_type chi_beta_type b_beta_type.
   rewrite <- (template_instance A W B H V T b f e q h chi j z beta chi_beta b_beta).
   set (args := [b_beta;chi_beta;beta;z;j;chi;h;q;e;f;b;T;V;H;B;W;A]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx parameters) template args) (template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx parameters) template args) (template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].

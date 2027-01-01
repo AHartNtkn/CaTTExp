@@ -33,7 +33,9 @@ Proof.
   set (D := tel_ctx point_parameters).
   set (C := projected_reflexive_point_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 0)).
   set (args := [beta; computation; proof; x; p; center; V; U; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 80 70).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.

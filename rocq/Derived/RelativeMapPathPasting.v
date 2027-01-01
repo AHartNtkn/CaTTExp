@@ -45,7 +45,9 @@ Proof.
   { change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
     assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
     apply (run_sound [] 54 [] _ empty). vm_compute. reflexivity. }
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 34). vm_compute. reflexivity.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].

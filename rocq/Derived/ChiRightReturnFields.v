@@ -66,7 +66,9 @@ Proof.
   set (D := tel_ctx return_parameters).
   set (C := source_loop_type (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [eta; b; p; a; E; T; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 70 42).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.
@@ -86,7 +88,9 @@ Proof.
   set (D := tel_ctx posted_parameters).
   set (C := posted_loop_type (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [q; X; eta; b; p; a; E; T; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 82 50).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.
@@ -113,7 +117,9 @@ Proof.
   intros W_type E_type z_type.
   set (D := tel_ctx [star; star; mapT (v 0) (v 1)]).
   set (C := loop_unit_type (v 2) (v 1) (v 0) (reflT (mapT (v 2) (v 1)) (v 0))).
-  change (derivable Sigma (j_tm Gamma (coh D C [z; E; W]) (C[^ [z; E; W]]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C [z; E; W]) (C[^ [z; E; W]]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C [z; E; W] 42 30).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.
@@ -131,7 +137,9 @@ Proof.
   set (D := tel_ctx [star; star; star; mapT (v 1) (v 2); mapT (v 0) (v 1)]).
   set (C := posted_unit_type (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [z; p; X; E; W]).
-  change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) <: result)
+  end.
   apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma D C args 56 34).
   - vm_compute. reflexivity.
   - vm_compute. reflexivity.

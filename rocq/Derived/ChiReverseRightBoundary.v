@@ -49,11 +49,15 @@ Local Lemma first_face_formed : derivable [] (j_ty (tel_ctx first_params) first_
 Proof. apply (run_sound [] 85 _ _ first_face_context). vm_compute. reflexivity. Qed.
 Local Lemma first_face_left_instance W A H R T F e r pi u beta :
   (left (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))[! [beta;u;pi;r;e;F;T;R;H;A;W]] = left W A H R T F e r pi u beta.
-Proof. reflexivity. Qed.
+Proof.
+  lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end.
+Qed.
 
 Local Lemma first_face_right_instance W A H R T F e r pi u beta :
   (right (v 10) (v 9) (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))[! [beta;u;pi;r;e;F;T;R;H;A;W]] = right W A H R T F e r pi u beta.
-Proof. reflexivity. Qed.
+Proof.
+  lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end.
+Qed.
 
 Local Lemma first_face_instance W A H R T F e r pi u beta :
   first_face_template[^ [beta;u;pi;r;e;F;T;R;H;A;W]] = first_type W A H R T F e r pi u beta.
@@ -79,7 +83,9 @@ Proof.
   intros W_type A_type H_type R_type T_type F_type e_type r_type pi_type u_type beta_type.
   rewrite <- (first_face_instance W A H R T F e r pi u beta).
   set (args := [beta;u;pi;r;e;F;T;R;H;A;W]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx first_params) first_face_template args) (first_face_template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx first_params) first_face_template args) (first_face_template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ first_face_formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact first_face_coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].
@@ -123,11 +129,15 @@ Local Lemma last_face_formed : derivable [] (j_ty (tel_ctx last_params) last_fac
 Proof. apply (run_sound [] 85 _ _ last_face_context). vm_compute. reflexivity. Qed.
 Local Lemma last_face_left_instance W A H V T F e q h :
   (last_left (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))[! [h;q;e;F;T;V;H;A;W]] = last_left W A H V T F e q h.
-Proof. reflexivity. Qed.
+Proof.
+  lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end.
+Qed.
 
 Local Lemma last_face_right_instance W A H V T F e q h :
   (last_right (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))[! [h;q;e;F;T;V;H;A;W]] = last_right W A H V T F e q h.
-Proof. reflexivity. Qed.
+Proof.
+  lazymatch goal with |- ?left = ?right => exact (eq_refl right <: left = right) end.
+Qed.
 
 Local Lemma last_face_instance W A H V T F e q h :
   last_face_template[^ [h;q;e;F;T;V;H;A;W]] = last_type W A H V T F e q h.
@@ -151,7 +161,9 @@ Proof.
   intros W_type A_type H_type V_type T_type F_type e_type q_type h_type.
   rewrite <- (last_face_instance W A H V T F e q h).
   set (args := [h;q;e;F;T;V;H;A;W]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx last_params) last_face_template args) (last_face_template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx last_params) last_face_template args) (last_face_template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ last_face_formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact last_face_coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].
@@ -198,7 +210,9 @@ Local Lemma peel_typed Sigma Gamma W A T F outer nested a b c d e0 e1 f0 f1 f2 :
 Proof.
   intros W_type A_type T_type F_type outer_type nested_type a_type b_type c_type d_type e0_type e1_type f0_type f1_type f2_type.
   set (args := [f2;f1;f0;e1;e0;d;c;b;a;nested;outer;F;T;A;W]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx ChiRightEndpointReturn.association_parameters) peel_template args) (peel_template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx ChiRightEndpointReturn.association_parameters) peel_template args) (peel_template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ peel_formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact peel_coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].
@@ -245,7 +259,9 @@ Local Lemma join_faces_typed Sigma Gamma W T a b c d e f p q r s t :
 Proof.
   intros W_type T_type a_type b_type c_type d_type e_type f_type p_type q_type r_type s_type t_type.
   set (args := [t;s;r;q;p;f;e;d;c;b;a;T;W]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx join_params) join_faces_template args) (join_faces_template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx join_params) join_faces_template args) (join_faces_template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ join_faces_formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact join_faces_coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].
@@ -289,7 +305,9 @@ Local Lemma regroup_faces_typed Sigma Gamma W T a b c d e p q r s :
 Proof.
   intros W_type T_type a_type b_type c_type d_type e_type p_type q_type r_type s_type.
   set (args := [s;r;q;p;e;d;c;b;a;T;W]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx regroup_params) regroup_faces_template args) (regroup_faces_template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx regroup_params) regroup_faces_template args) (regroup_faces_template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ regroup_faces_formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact regroup_faces_coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].

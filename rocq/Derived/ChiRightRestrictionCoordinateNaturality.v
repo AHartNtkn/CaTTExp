@@ -35,17 +35,15 @@ Proof. unfold Q, restricted_chi_right. apply ChiRightRestrictionNaturality.right
 
 Local Lemma point_equation_typed Sigma Gamma :
   definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
-  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma a (mapT T E)) ->
-  derivable Sigma (j_tm Gamma ell (arrv variance side T E u a)) ->
-  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_tm Gamma T star) -> derivable Sigma (j_tm Gamma V star) ->
+  derivable Sigma (j_tm Gamma h (mapT V T)) ->
   derivable Sigma (j_ctx (frame ++ Gamma)) ->
+  derivable Sigma (j_tm (frame ++ Gamma) body (mapT (v 5) (wk 6 (gen R 0)))) ->
   derivable Sigma (j_tm (frame ++ Gamma) coordinate (mapT (v 5) (wk 6 T))) /\
   derivable Sigma (j_tm (frame ++ Gamma) body_equation
     (eqm (v 5) (wk 6 T) (thenm (v 5) (wk 6 (gen R 0)) (wk 6 T) body (wk 6 (gen R 1))) coordinate)).
 Proof.
-  intros registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type context.
+  intros registry T_type V_type h_type context lifted.
   pose proof (fun t A typed => weaken_typed_term_aligned Sigma Gamma frame t A registry context typed) as weaken.
   assert (width : length frame = 6) by (unfold frame; rewrite sg_ctx_length; exact (Logic.proj1 Q_widths)).
   rewrite width in weaken.
@@ -54,18 +52,15 @@ Proof.
   pose proof (weaken _ _ h_type) as h_frame.
   pose proof (ChiRightCoordinate.coordinate_frame_typed variance side E X p V (thenm V T E h u) (thenm V T E h a)
     (pre_lift_cell variance side V T E h u a ell) Sigma Gamma context) as first.
-  pose proof (term_context _ _ _ _ first) as first_context.
   assert (carrier : derivable Sigma (j_tm (frame ++ Gamma) (v 5) star)).
   { change (derivable Sigma (j_tm (frame ++ Gamma) (v 5) (wk_ty 6 star))).
-    apply TypedRenaming.variable_derivable; [exact first_context|].
+    apply TypedRenaming.variable_derivable; [exact context|].
     unfold frame, Q, restricted_chi_right.
     rewrite right_cone_context_shape, ChiSourceChange.left_chi_shape. reflexivity. }
   split.
   - exact (thenm_typed Sigma (frame ++ Gamma) (v 5) (wk 6 V) (wk 6 T) (v 4) (wk 6 h)
       carrier V_frame T_frame first h_frame).
-  - pose proof (ChiRightRestrictionNaturality.body_typed variance side E X p T u a ell V h Sigma Gamma
-      registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type context) as lifted.
-    set (Rw := Rsg variance side (wk 6 E) (wk 6 X) (wk 6 p) (wk 6 T) (wk 6 u) (wk 6 a) (wk 6 ell)).
+  - set (Rw := Rsg variance side (wk 6 E) (wk 6 X) (wk 6 p) (wk 6 T) (wk 6 u) (wk 6 a) (wk 6 ell)).
     assert (image : wk_sg 6 R = Rw).
     { unfold R, Rw. rewrite ConeSubstitution.wk_sg_as_sub, rsg_substitution.
       now rewrite <- !SourceSubstitution.wk_as_sub. }
@@ -141,8 +136,10 @@ Proof.
   destruct (read_left_cone Sigma Gamma variance side E V (thenm V T E h u) W t z m left_fields)
     as (W_type & t_type & _).
   pose proof (thenm_typed Sigma Gamma W V T t h W_type V_type T_type t_type h_type) as source_coordinate.
-  destruct (point_equation_typed Sigma Gamma registry E_type X_type p_type T_type
-    u_type a_type ell_type V_type h_type context) as (coordinate_type & equation_type).
+  pose proof (ChiRightRestrictionNaturality.body_typed variance side E X p T u a ell V h Sigma Gamma
+    registry E_type X_type p_type T_type u_type a_type ell_type V_type h_type context) as lifted.
+  destruct (point_equation_typed Sigma Gamma registry T_type V_type h_type context lifted)
+    as (coordinate_type & equation_type).
   set (later := firstn 5 (entries Q)).
   destruct (right_cone_carrier_shape variance side E X p V (thenm V T E h u) (thenm V T E h a)
     (pre_lift_cell variance side V T E h u a ell)) as (shape & _).
@@ -157,8 +154,7 @@ Proof.
     by now rewrite coordinate_at.
   pose proof (naturality (right_cone_operations variance side E X p V (thenm V T E h u) (thenm V T E h a)
     (pre_lift_cell variance side V T E h u a ell)) Q_signed fields R_type T_type projection source_F source_G
-    (ChiRightRestrictionNaturality.body_typed variance side E X p T u a ell V h Sigma Gamma registry
-      E_type X_type p_type T_type u_type a_type ell_type V_type h_type context) coordinate_type equation_type) as comparison.
+    lifted coordinate_type equation_type) as comparison.
   assert (generators : gens Q = [gen Q 5; gen Q 4; gen Q 3; gen Q 2; gen Q 1; gen Q 0]) by (unfold gens; now rewrite width).
   assert (F_source : body[! [r; k; m; z; t; W]] =
     right_restriction_at_cone variance side E X p T u a ell V h W t z m k r)

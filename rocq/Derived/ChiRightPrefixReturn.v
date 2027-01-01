@@ -42,14 +42,17 @@ Local Definition result_formation variance side := j_ty (frame variance side) (r
 Local Lemma empty_context : derivable [] (j_ctx []).
 Proof. eapply derive; [apply r_empty|constructor]. Qed.
 
+Local Lemma frame_formed variance side : derivable [] (j_ctx (frame variance side)).
+Proof. destruct variance, side; apply (run_sound [] 108 [] _ empty_context); vm_compute; reflexivity. Qed.
+
 Local Lemma formed_cocart_after : derivable [] (result_formation Cocart After).
-Proof. apply (run_sound [] 108 [] _ empty_context). vm_compute. reflexivity. Qed.
+Proof. apply (run_sound [] 108 _ _ (frame_formed Cocart After)). vm_compute. reflexivity. Qed.
 Local Lemma formed_cocart_before : derivable [] (result_formation Cocart Before).
-Proof. apply (run_sound [] 108 [] _ empty_context). vm_compute. reflexivity. Qed.
+Proof. apply (run_sound [] 108 _ _ (frame_formed Cocart Before)). vm_compute. reflexivity. Qed.
 Local Lemma formed_cart_after : derivable [] (result_formation Cart After).
-Proof. apply (run_sound [] 108 [] _ empty_context). vm_compute. reflexivity. Qed.
+Proof. apply (run_sound [] 108 _ _ (frame_formed Cart After)). vm_compute. reflexivity. Qed.
 Local Lemma formed_cart_before : derivable [] (result_formation Cart Before).
-Proof. apply (run_sound [] 108 [] _ empty_context). vm_compute. reflexivity. Qed.
+Proof. apply (run_sound [] 108 _ _ (frame_formed Cart Before)). vm_compute. reflexivity. Qed.
 
 Local Lemma prefix_result_formed variance side : derivable [] (result_formation variance side).
 Proof.

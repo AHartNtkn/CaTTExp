@@ -75,7 +75,9 @@ Theorem chi_reverse_left_whiskered_return_typed Sigma Gamma A W B L T b f d r j 
 Proof.
   intros A_type W_type B_type L_type T_type b_type f_type d_type r_type j_type s_type z_type beta_type point_type tail_type.
   set (args := [tail;point;beta;z;s;j;r;d;f;b;T;L;B;W;A]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx parameters) template args) (template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx parameters) template args) (template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].
@@ -112,7 +114,9 @@ Proof.
   destruct (ChiPostMapTriple.triple_inputs Sigma Gamma false W T a b c d p q r path)
     as (a_type & b_type & c_type & d_type & p_type & q_type & r_type).
   set (args := [r;q;p;d;c;b;a;T;W]).
-  change (derivable Sigma (j_tm Gamma (coh (tel_ctx split_parameters) split_template args) (split_template[^ args]))).
+  lazymatch goal with |- ?result =>
+    refine ((_ : derivable Sigma (j_tm Gamma (coh (tel_ctx split_parameters) split_template args) (split_template[^ args]))) <: result)
+  end.
   pose proof (derivable_registry_extension [] Sigma _ split_formed) as typed_template.
   apply reflexivity_apply_coherence; [exact typed_template|exact split_coherent|].
   apply substitution_iff. split; [exact (type_context _ _ _ typed_template)|].

@@ -2,8 +2,8 @@
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping CommonStartReflexiveComparison DiagonalIdentityComparison DiagonalPathComparison ConeSubstitution CoherenceSound RunSound TermFormation DiagonalPathSubstitution
   DiagonalRestrictedLegs EqualityPointElimination EqualityTelescopeFormation PasteSubstitution
-  Presupposition PostPathReflexivity ProductProjectionTyping SphereBridgeTyping PullbackFormation RelativeZeroBaseComparison RelativeZeroFieldTransport
-  RenamingSound RenamingSubstitution ResultTypeFormation SourceSubstitution SubstitutionJudgment TypedRenaming.
+  Presupposition PostPathReflexivity ProductProjectionTyping SphereBridgeTyping PullbackFormation PullConeSubstitution RelativeZeroBaseComparison RelativeZeroFieldTransport
+  RenamingSound RenamingSubstitution ResultTypeFormation SourceSubstitution SubstitutionContractions SubstitutionJudgment TypedRenaming.
 Import ListNotations.
 Local Opaque thenm postc glue pull_sg cone_beta.
 
@@ -62,6 +62,9 @@ Local Definition family :=
 Definition normalized_projection_transport z' z e base :=
   con (ordinary_motive (ePt true 1 A z')) family base [e;z].
 
+Definition normalized_projection_transport_beta z' base :=
+  conb (ordinary_motive (ePt true 1 A z')) family base.
+
 Local Lemma specialize_field e z :
   family[^ [e;z]] = Q z.
 Proof.
@@ -70,7 +73,7 @@ Proof.
   now rewrite !(SourceSubstitution.subst_args_cancel_wk [e;z]).
 Qed.
 
-Theorem normalized_projection_transport_typed Sigma Gamma z' z e base :
+Theorem normalized_projection_transport_with_beta_typed Sigma Gamma z' z e base :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -83,7 +86,9 @@ Theorem normalized_projection_transport_typed Sigma Gamma z' z e base :
   derivable Sigma (j_tm Gamma e (eqT A z' z)) ->
   derivable Sigma (j_tm Gamma base (Q z')) ->
   derivable Sigma (j_tm Gamma (normalized_projection_transport z' z e base)
-    (Q z)).
+    (Q z)) /\
+  derivable Sigma (j_tm Gamma (normalized_projection_transport_beta z' base)
+    (eqT (Q z') (normalized_projection_transport z' z' (reflT A z') base) base)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type k_type z'_type z_type e_type base_type.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked z'_type)) as A_type.
@@ -123,12 +128,55 @@ Proof.
     - exact (Logic.proj2 (term_presupposition _ _ _ _ checked path)).
     - exact path.
     - exact k'. }
-  unfold normalized_projection_transport. rewrite <- (specialize_field e z).
-  apply equality_point_elimination_typed; try assumption.
-  - eapply derive; [apply r_side|constructor]. discriminate.
-  - unfold eq_point_data. now rewrite specialize_field.
+  assert (guard : derivable Sigma (j_side (s_cells family)))
+    by (eapply derive; [apply r_side|constructor]; discriminate).
+  assert (base_at : derivable Sigma (j_tm Gamma base (family[^ eq_point_data 1 A z']))).
+  { unfold eq_point_data. rewrite specialize_field. exact base_type. }
+  split.
+  - rewrite <- (specialize_field e z). unfold normalized_projection_transport.
+    exact (equality_point_elimination_typed Sigma Gamma true 1 A z' z e family base
+      A_type z'_type gap family_type guard base_at z_type e_type).
+  - pose proof (equality_point_elimination_beta_typed Sigma Gamma true 1 A z' family base
+      A_type z'_type gap family_type guard base_at) as beta.
+    unfold eq_point_data in beta. rewrite specialize_field in beta. exact beta.
 Qed.
+
+Theorem normalized_projection_transport_typed Sigma Gamma z' z e base :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma k (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma z' A) -> derivable Sigma (j_tm Gamma z A) ->
+  derivable Sigma (j_tm Gamma e (eqT A z' z)) ->
+  derivable Sigma (j_tm Gamma base (Q z')) ->
+  derivable Sigma (j_tm Gamma (normalized_projection_transport z' z e base)
+    (Q z)).
+Proof.
+  intros checked W_type X_type B_type p_type a_type b_type k_type z'_type z_type e_type base_type.
+  exact (Logic.proj1 (normalized_projection_transport_with_beta_typed Sigma Gamma z' z e base
+    checked W_type X_type B_type p_type a_type b_type k_type z'_type z_type e_type base_type)).
+Qed.
+
 End Transport.
+
+Lemma normalized_projection_transport_substitution rho first W X B p a b k z' z e t :
+  sub rho (normalized_projection_transport first W X B p a b k z' z e t) =
+  normalized_projection_transport first (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+    (sub rho a) (sub rho b) (sub rho k) (sub rho z') (sub rho z) (sub rho e) (sub rho t).
+Proof.
+  unfold normalized_projection_transport.
+  rewrite SubstitutionContractions.substitute_con_syntax.
+  cbn [motive_tel tel_size sub_args map sub_motive sub_tel].
+  unfold family,A,D,d.
+  rewrite subst_eqq, normalized_projection_substitution, !sub_wk_ambient.
+  cbn [up_sub].
+  unfold sub_motive, sub_tel. cbn [tr_motive tr_tel].
+  now rewrite subst_eqm, !subst_thenm, !diagonal_substitution, !pull_substitution.
+Qed.
 
 Section Posted.
 Context (first : bool) (W X B p a : tm).
@@ -153,7 +201,24 @@ Proof.
   now rewrite !(SourceSubstitution.subst_args_cancel_wk [h;b]).
 Qed.
 
-Theorem normalized_projection_of_posted_path Sigma Gamma b h :
+Local Definition posted_reflexive := pm W X D' a a d' (reflT Bpath a).
+Local Definition reflexive_post := reflT (mapT W D') start.
+Local Definition normalized_projection_loop :=
+  let P := pull_sg X X B p p in
+  if first
+  then common_start_to_reflexivity W X (thenm W D' X start (gen P 1)) a
+    (diagonal_restricted_first X B p W a start reflexive_post)
+  else common_start_to_reflexivity W X (thenm W D' X start (gen P 2)) a
+    (diagonal_restricted_second X B p W a start reflexive_post).
+Local Definition normalized_projection_posted_base :=
+  let reflected := post_path_reflexivity W X D' a d' in
+  let reversed := reverse_path_comparison W D' start start posted_reflexive reflexive_post reflected in
+  normalized_projection_transport first W X B p a a (reflT Bpath a)
+    reflexive_post posted_reflexive reversed normalized_projection_loop.
+Definition normalized_projection_posted_beta b h :=
+  con (ordinary_motive (ePt true 1 Bpath a)) motive normalized_projection_posted_base [h;b].
+
+Theorem normalized_projection_posted_beta_typed Sigma Gamma b h :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -162,7 +227,7 @@ Theorem normalized_projection_of_posted_path Sigma Gamma b h :
   derivable Sigma (j_tm Gamma a (mapT W X)) ->
   derivable Sigma (j_tm Gamma b (mapT W X)) ->
   derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
-  exists beta, derivable Sigma (j_tm Gamma beta
+  derivable Sigma (j_tm Gamma (normalized_projection_posted_beta b h)
     (eqq W X a b (normalized_projection first W X B p a b (pm W X D' a b d' h)) h)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type h_type.
@@ -186,12 +251,15 @@ Proof.
     checked X_type X_type B_type p_type p_type) as [q1_type _].
   pose proof (thenm_typed _ _ _ _ _ _ _ W_type D_type X_type start_type q0_type) as l_source.
   pose proof (thenm_typed _ _ _ _ _ _ _ W_type D_type X_type start_type q1_type) as r_source.
-  assert (loop : exists e, derivable Sigma (j_tm Gamma e
-    (eqq W X a a (normalized_projection first W X B p a a (reflT (mapT W D') start)) (reflT Bpath a)))).
-  { destruct first; eexists; [apply common_start_to_reflexivity_typed|apply common_start_to_reflexivity_typed]; eassumption. }
-  destruct loop as [e0 e0_type].
-  pose proof (normalized_projection_transport_typed first W X B p a a (reflT Bpath a) Sigma Gamma _ _ _ _
-    checked W_type X_type B_type p_type a_type a_type ha_type za_type post_reflected reversed e0_type) as base.
+  assert (loop : derivable Sigma (j_tm Gamma normalized_projection_loop
+    (eqq W X a a (normalized_projection first W X B p a a reflexive_post) (reflT Bpath a)))).
+  { unfold normalized_projection_loop, reflexive_post. destruct first; cbn;
+      apply common_start_to_reflexivity_typed; eassumption. }
+  assert (base : derivable Sigma (j_tm Gamma normalized_projection_posted_base
+    (eqq W X a a (normalized_projection first W X B p a a posted_reflexive) (reflT Bpath a)))).
+  { unfold normalized_projection_posted_base.
+    exact (normalized_projection_transport_typed first W X B p a a (reflT Bpath a) Sigma Gamma _ _ _ _
+      checked W_type X_type B_type p_type a_type a_type ha_type za_type post_reflected reversed loop). }
   assert (gap : derivable Sigma (j_side (s_gap Eq 1 Bpath))).
   { eapply derive; [apply r_side|constructor]. split; [discriminate|apply Nat.le_refl]. }
   assert (contracted : telescope_contracts Sigma Gamma (ePt true 1 Bpath a)
@@ -238,10 +306,25 @@ Proof.
     - exact path.
     - exact h'. }
   rewrite <- (specialize_posted h b).
-  eexists.
+  unfold normalized_projection_posted_beta.
   apply (equality_point_elimination_typed Sigma Gamma true 1 Bpath a b h motive); try assumption.
   - eapply derive; [apply r_side|constructor]. discriminate.
   - unfold eq_point_data. rewrite specialize_posted. exact base.
+Qed.
+Theorem normalized_projection_of_posted_path Sigma Gamma b h :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
+  exists beta, derivable Sigma (j_tm Gamma beta
+    (eqq W X a b (normalized_projection first W X B p a b (pm W X D' a b d' h)) h)).
+Proof.
+  intros. exists (normalized_projection_posted_beta b h).
+  now apply normalized_projection_posted_beta_typed.
 Qed.
 End Posted.
 
@@ -260,33 +343,51 @@ Proof.
   destruct first; assumption.
 Qed.
 
-Theorem relative_zero_reconstructed_path_projections Sigma Gamma W X B p a b z e :
-  definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma W star) ->
-  derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma B star) ->
-  derivable Sigma (j_tm Gamma p (mapT X B)) ->
-  derivable Sigma (j_tm Gamma a (mapT W X)) ->
-  derivable Sigma (j_tm Gamma b (mapT W X)) ->
-  let D := pull X X B p p in let d := diagonal X B p in
-  derivable Sigma (j_tm Gamma z (eqm W D (thenm W X D a d) (thenm W X D b d))) ->
-  let h := normalized_projection true W X B p a b z in
-  derivable Sigma (j_tm Gamma e (eqq W X a b h (normalized_projection false W X B p a b z))) ->
-  let k := DiagonalRetractionPasting.post W X D a b d h in
-  forall first, exists beta, derivable Sigma (j_tm Gamma beta
-    (eqq W X a b (normalized_projection first W X B p a b k)
-      (normalized_projection first W X B p a b z))).
+Lemma normalized_projection_transport_beta_substitution rho first W X B p a b k z' t :
+  sub rho (normalized_projection_transport_beta first W X B p a b k z' t) =
+  normalized_projection_transport_beta first (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+    (sub rho a) (sub rho b) (sub rho k) (sub rho z') (sub rho t).
 Proof.
-  intros checked W_type X_type B_type p_type a_type b_type D d z_type h e_type k first.
-  pose proof (normalized_projection_typed _ _ true _ _ _ _ _ _ _
-    checked W_type X_type B_type p_type a_type b_type z_type) as h_type.
-  pose proof (normalized_projection_of_posted_path first W X B p a Sigma Gamma b h checked
-    W_type X_type B_type p_type a_type b_type h_type) as [beta beta_type].
-  destruct first; [now exists beta|].
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _
-    (Logic.proj2 (term_presupposition _ _ _ _ checked beta_type))) as [k_type _].
-  pose proof (normalized_projection_typed _ _ false _ _ _ _ _ _ _
-    checked W_type X_type B_type p_type a_type b_type z_type) as z'_type.
-  eexists. exact (PullbackConeComparison.square_chain_typed _ _ _ _ _ _ _ _ _ _ _
-    W_type X_type a_type b_type k_type h_type z'_type beta_type e_type).
+  unfold normalized_projection_transport_beta.
+  rewrite SubstitutionContractions.substitute_conb_syntax.
+  cbn [motive_tel tel_size sub_args map sub_motive sub_tel].
+  unfold family,A,D,d.
+  rewrite subst_eqq, normalized_projection_substitution, !sub_wk_ambient.
+  cbn [up_sub].
+  unfold sub_motive, sub_tel. cbn [tr_motive tr_tel].
+  now rewrite subst_eqm, !subst_thenm, !diagonal_substitution, !pull_substitution.
+Qed.
+
+Lemma normalized_projection_posted_beta_substitution rho first W X B p a b h :
+  sub rho (normalized_projection_posted_beta first W X B p a b h) =
+  normalized_projection_posted_beta first (sub rho W) (sub rho X) (sub rho B) (sub rho p)
+    (sub rho a) (sub rho b) (sub rho h).
+Proof.
+  unfold normalized_projection_posted_beta.
+  rewrite SubstitutionContractions.substitute_con_syntax.
+  change (sub_motive rho (ordinary_motive (ePt true 1 (Bpath W X) a))) with
+    (ordinary_motive (ePt true 1 (sub_ty rho (Bpath W X)) (sub rho a))).
+  cbn [motive_tel tel_size sub_args map sub_motive sub_tel].
+  unfold motive,Bpath,pm.
+  rewrite subst_eqq, normalized_projection_substitution.
+  unfold DiagonalRetractionPasting.post at 1.
+  rewrite DiagonalPathSubstitution.post_equation_substitution.
+  rewrite pull_substitution, diagonal_substitution, !sub_wk_ambient.
+  unfold normalized_projection_posted_base.
+  rewrite normalized_projection_transport_substitution.
+  unfold posted_reflexive,reflexive_post,start,D',d',pm,Bpath.
+  change (sub rho (reverse_path_comparison ?w ?x ?a ?b ?h ?k ?e))
+    with (reverse_path_comparison (sub rho w) (sub rho x) (sub rho a) (sub rho b) (sub rho h) (sub rho k) (sub rho e)).
+  change (sub rho (post_path_reflexivity ?w ?x ?b ?a ?p))
+    with (post_path_reflexivity (sub rho w) (sub rho x) (sub rho b) (sub rho a) (sub rho p)).
+  unfold DiagonalRetractionPasting.post at 1.
+  rewrite DiagonalPathSubstitution.post_equation_substitution.
+  assert (map_action : forall x y, sub_ty rho (mapT x y) = mapT (sub rho x) (sub rho y)) by reflexivity.
+  unfold normalized_projection_loop, DiagonalRetractionPasting.post.
+  rewrite DiagonalPathSubstitution.post_equation_substitution.
+  destruct first; change (sub rho (common_start_to_reflexivity ?w ?x ?u ?a ?l))
+    with (common_start_to_reflexivity (sub rho w) (sub rho x) (sub rho u) (sub rho a) (sub rho l));
+  unfold reflexive_post,start,D',d';
+  rewrite ?diagonal_restricted_first_substitution, ?diagonal_restricted_second_substitution;
+  now rewrite !subst_reflT, !map_action, !subst_thenm, !diagonal_substitution, !pull_substitution, !subst_pull_part.
 Qed.

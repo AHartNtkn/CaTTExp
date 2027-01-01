@@ -12,7 +12,7 @@ Local Definition point_parameters v s :=
    eqT (maps [i 0] (i 2)) (i 4) (thenm (i 0) (i 1) (i 2) (i 3) (i 5));
    oriented_map_cell To v s (i 1) (i 2) (i 5) (i 6)].
 
-Local Definition point_arrow v s P S_ X z ep u w c r :=
+Definition full_star_comma_point_arrow v s P S_ X z ep u w c r :=
   let i := var in
   gencoh (point_parameters v s)
     (arrv v s (i 0) (i 2) (i 4) (thenm (i 0) (i 1) (i 2) (i 3) (i 6)))
@@ -23,7 +23,7 @@ Local Definition point_arrow v s P S_ X z ep u w c r :=
 Definition full_star_comma_point v s E X p S_ u w r : list tm :=
   let B := pull_sg E S_ X p u in
   let P := gen B 0 in let e := gen B 1 in let z := gen B 2 in
-  let phi := point_arrow v s P S_ X z (thenm P E X e p) u w (gen B 3) r in
+  let phi := full_star_comma_point_arrow v s P S_ X z (thenm P E X e p) u w (gen B 3) r in
   [phi; thenm P S_ X z w; e; P].
 
 Lemma full_star_comma_point_transport v s G S_ X u w r :
@@ -41,7 +41,7 @@ Local Lemma point_arrow_typed Σ Γ v s P S_ X z ep u w c r :
   derivable Σ (j_tm Γ w (maps [S_] X)) ->
   derivable Σ (j_tm Γ c (eqm P X ep (thenm P S_ X z u))) ->
   derivable Σ (j_tm Γ r (oriented_map_cell To v s S_ X u w)) ->
-  derivable Σ (j_tm Γ (point_arrow v s P S_ X z ep u w c r)
+  derivable Σ (j_tm Γ (full_star_comma_point_arrow v s P S_ X z ep u w c r)
     (arrv v s P X ep (thenm P S_ X z w))).
 Proof.
   intros P_type S_type X_type z_type ep_type u_type w_type c_type r_type.

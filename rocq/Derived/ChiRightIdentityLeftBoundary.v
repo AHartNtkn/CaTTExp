@@ -259,7 +259,9 @@ Proof.
     unfold lhs.
     apply incoming_lhs_paste_typed; [exact form|exact m2_img|exact m2_img|exact ret_img|exact old_type|exact new_type
       |exact post_refl|exact post_lower|exact third_path|].
-    lazymatch goal with |- ?G => exact (core <: G) end.
+    unfold ChiRightIdentityOutgoing.actor, ChiRightIdentityOutgoing.raw, ChiRightIdentityOutgoing.desired in core.
+    unfold middle, old, new.
+    exact core.
   }
   exact (equality_type_formation_at_last_gap Sigma Gamma _ _ _ path_formed path direct).
 Qed.

@@ -1059,6 +1059,10 @@ Derived/ChiRightUnrestriction.v
 Derived/ChiRightReturnFields.v
 Derived/ChiRightPrefixReturn.v
 Derived/ChiRightUnrestrictionCongruence.v
+Derived/ChiRightPrecomposeDirected.v
+Derived/ChiRightConePrecomposition.v
+Derived/ChiRightUnrestrictionCoordinateCongruence.v
+Derived/ChiRightUnrestrictionOfMap.v
 Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v
 Derived/ChiTransportedEquationReturn.v

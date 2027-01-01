@@ -1008,6 +1008,8 @@ Derived/ChiRightReturnRebase.v
 Derived/ChiTransportedEquationReflexivity.v
 Derived/ChiTransportedEquationReturn.v
 Derived/ChiRightReturnedEquationCore.v
+Derived/ChiPostReturnLoops.v
+Derived/ChiRightReturnedPost.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

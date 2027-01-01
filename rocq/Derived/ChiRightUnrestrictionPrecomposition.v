@@ -3,8 +3,8 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition ContractionReflexivityTyping
   CylinderEvaluationPostcomposition Presupposition ProductProjectionTyping PullbackConeComparison PullbackConeReadout
   PullbackEndpointProjectionPasting PullbackFormation PullbackSquareProjectionRestriction ResidualFormation
-  ResultTypeFormation SphereBridgeTyping TermFormation UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiConeStructures ChiPullbackPrecompositionWitness ChiRestrictionCoordinates ChiRestrictionEquation
+  ResultTypeFormation SelfPullCellCoherences SelfPullProjectionCoherences SelfPullSupportingCoherences SphereBridgeTyping TermFormation UnaryArrowTransport.
+From CaTTExp.Derived Require Import ChiConeStructures ChiLeftInverse ChiPullbackPrecompositionWitness ChiRestrictionCoordinates ChiRestrictionEquation
   ChiRightCoordinatePathTransport ChiRightRestriction ChiRightUnrestrictionBoundary ChiRightUnrestrictionOfMap ChiRightUnrestrictionPathCongruence
   ChiRightUnrestrictionPullback ChiRightUnrestrictionPullbackUnit.
 Import ListNotations.
@@ -132,4 +132,57 @@ Proof.
   exact (cylinder_endpoint_chain_typed Sigma Gamma W H0 initial via (unrestrict new_t new_j new_coord) _ _
     W_type H_type initial_type via_type new_type back_comparison tail).
 Qed.
+
+Section Recovery.
+Context (section_path : tm).
+Local Abbreviation composite := (thenm H0 D0 H0 i map_back).
+Local Abbreviation associated := (thenm W H0 H0 k composite).
+Local Abbreviation with_unit := (thenm W H0 H0 k (id_ob H0)).
+Definition right_unrestriction_section_type := eqm H0 H0 composite (id_ob H0).
+Definition right_unrestriction_from_section :=
+  chain W H0 (unrestrict new_t new_j new_coord) initial k
+    (reverse_map_equality W H0 initial (unrestrict new_t new_j new_coord) right_unrestriction_precomposition)
+    (chain_three_maps W H0 initial associated with_unit k
+      (assoc3 W H0 D0 H0 k i map_back)
+      (wh W H0 H0 k composite (id_ob H0) section_path)
+      (unit_r W H0 k)).
+Definition right_unrestriction_from_section_type := eqm W H0 (unrestrict new_t new_j new_coord) k.
+
+Theorem right_unrestriction_from_section_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma E star) -> derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma T star) ->
+  derivable Sigma (j_tm Gamma u (mapT T E)) -> derivable Sigma (j_tm Gamma u' (mapT T E)) ->
+  derivable Sigma (j_tm Gamma ell (arrv variance side T E u u')) ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma h (mapT V T)) ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma k (mapT W H0)) ->
+  derivable Sigma (j_tm Gamma section_path right_unrestriction_section_type) ->
+  derivable Sigma (j_tm Gamma right_unrestriction_from_section right_unrestriction_from_section_type).
+Proof.
+  intros registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type W_type k_type section_type.
+  destruct (right_unrestriction_pullback_section_data_typed variance side E X p T u u' ell V h Sigma Gamma
+    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type)
+    as (H_type & D_type & i_type & back_type & _).
+  pose proof (right_unrestriction_precomposition_typed Sigma Gamma registry E_type X_type p_type
+    T_type u_type u'_type ell_type V_type h_type W_type k_type) as precomposed.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry precomposed)) as formed.
+  destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ formed) as (_ & initial_type & unrestrict_type & _).
+  pose proof (thenm_typed Sigma Gamma H0 D0 H0 i map_back H_type D_type H_type i_type back_type) as composite_type.
+  pose proof (object_identity_typed Sigma Gamma H0 H_type) as id_type.
+  pose proof (thenm_typed Sigma Gamma W H0 H0 k composite W_type H_type H_type k_type composite_type)
+    as associated_type.
+  pose proof (thenm_typed Sigma Gamma W H0 H0 k (id_ob H0) W_type H_type H_type k_type id_type) as with_unit_type.
+  pose proof (assoc3_typed Sigma Gamma W H0 D0 H0 k i map_back W_type H_type D_type H_type k_type i_type back_type)
+    as associate_type.
+  pose proof (wh_typed Sigma Gamma W H0 H0 k composite (id_ob H0) section_path registry W_type H_type H_type
+    k_type composite_type id_type section_type) as whisker_type.
+  pose proof (unit_r_typed Sigma Gamma W H0 k W_type H_type k_type) as unit_type.
+  pose proof (chain_three_maps_typed Sigma Gamma W H0 initial associated with_unit k _ _ _
+    W_type H_type initial_type associated_type with_unit_type k_type associate_type whisker_type unit_type) as tail.
+  pose proof (reverse_map_equality_typed Sigma Gamma W H0 initial _ _ W_type H_type initial_type
+    unrestrict_type precomposed) as reverse_type.
+  exact (cylinder_endpoint_chain_typed Sigma Gamma W H0 _ initial k _ _
+    W_type H_type unrestrict_type initial_type k_type reverse_type tail).
+Qed.
+End Recovery.
 End Precompose.

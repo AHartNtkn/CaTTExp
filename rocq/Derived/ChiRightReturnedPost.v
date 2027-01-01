@@ -1,10 +1,11 @@
 (* Postcomposition commutes with the two endpoint transports of the χ right return. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CoherenceSound ContractionReflexivityTyping EqualityTelescopeFormation DirectedArrowEquality FibrationUnaryWhiskering LiftArrowTransformEquations
+From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CoherenceSound ConeSubstitution ContractionReflexivityTyping EqualityTelescopeFormation
+  NamedTermSubstitution PasteSubstitution PullbackConeBaseNaturality DirectedArrowEquality FibrationUnaryWhiskering LiftArrowTransformEquations
   Presupposition
   SubstitutionJudgment ProductProjectionTyping ResultTypeFormation RunSound SelfPullSupportingCoherences SphereBridgeTyping TermFormation TypedRenaming
   PullbackEndpointProjectionPasting PullbackLiftTotalArrow PullbackConeCenterComputation CylinderEvaluationPostcomposition UnaryArrowTransport UnaryWhiskeringEquations UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiPostReturnLoops ChiRightReturnFields
+From CaTTExp.Derived Require Import ChiPostReturnLoops ChiRestrictionTermSubstitution ChiRightReturnFields
   ChiTriangleTransportCancellation.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -57,6 +58,35 @@ Local Definition abstract_return variance side W E X p A a l d e source_cancel s
   coh (tel_ctx (parameters variance side))
     (post_return_type variance side (v 14) (v 13) (v 7) (v 6) (v 12) (v 11) (v 10) (v 9) (v 5) (v 3) (v 1) (v 0))
     [m; z; posted_compare; posted_cancel; source_compare; source_cancel; p; X; e; d; l; a; A; E; W].
+
+Local Lemma post_return_type_substitution f variance side W E X p A a l d source_cancel posted_cancel z m :
+  sub_ty f (post_return_type variance side W E X p A a l d source_cancel posted_cancel z m) =
+  post_return_type variance side (sub f W) (sub f E) (sub f X) (sub f p) (sub f A) (sub f a)
+    (sub f l) (sub f d) (sub f source_cancel) (sub f posted_cancel) (sub f z) (sub f m).
+Proof.
+  unfold post_return_type. cbv zeta.
+  rewrite !subst_eqT, !FibrationUnaryWhiskering.whisker_type_substitution, !arrow_chain_substitution.
+  unfold post_lift_arrow_equation. rewrite !subst_gencoh. cbn [sub_args map].
+  rewrite !ChiRightReturnFields.inverse_readout_substitution, !equation_transport_substitution,
+    !moved_arrow_post_substitution, !UnaryWhiskeringEquations.post_lift_cell_substitution,
+    !move_arrow_substitution, !subst_reflT, !FibrationUnaryWhiskering.whisker_type_substitution.
+  unfold ChiRightReturnFields.posted_unit, ChiRightReturnFields.direct_unit.
+  rewrite !subst_gencoh. cbn [sub_args map].
+  unfold ChiPostReturnLoops.back, cylinder_endpoint_chain, PullbackEndpointProjectionPasting.post_path.
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_glue, !subst_mH.
+  cbn [sub_args map].
+  rewrite !reverse_map_equality_substitution, !SelfPullSubstitution.subst_mapT, !subst_thenm.
+  repeat first [progress rewrite move_arrow_substitution
+    | progress rewrite UnaryWhiskeringEquations.post_lift_cell_substitution
+    | progress rewrite PullbackConeBaseNaturality.unary_post_path_substitution
+    | progress rewrite subst_reflT
+    | progress rewrite SelfPullSubstitution.subst_mapT
+    | progress rewrite subst_thenm
+    | progress rewrite subst_glue
+    | progress rewrite subst_mH
+    | progress cbn [sub_args map]].
+  reflexivity.
+Qed.
 
 Local Lemma post_return_type_formed Sigma Gamma variance side W E X p A a l d source_cancel posted_cancel z m :
   definitions_ok Sigma ->
@@ -167,7 +197,7 @@ Proof.
   set (C := template variance side).
   set (args := [m; z; posted_compare; posted_cancel; source_compare; source_cancel; p; X; e; d; l; a; A; E; W]).
   assert (instance : C[^ args] = post_return_type variance side W E X p A a l d source_cancel posted_cancel z m).
-  { destruct variance, side; lazy; reflexivity. }
+  { unfold C, template. rewrite post_return_type_substitution. reflexivity. }
   rewrite <- instance.
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   assert (formed : derivable Sigma (j_ty D C)).

@@ -1,4 +1,5 @@
-(* The source of an iterated relative diagonal is covariant in a signature. *)
+(* The codomain of an iterated relative diagonal is covariant in a signature.
+   It is the domain of the raw section. *)
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import LastCommaCovariance RelativePlacementTransport
   RelativeTruncationIterated.

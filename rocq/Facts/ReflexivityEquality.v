@@ -130,6 +130,70 @@ Proof.
   - cbn [contraction_dimension]. lia.
 Qed.
 
+Lemma equality_identification_survives D first final i j :
+  steps D first final -> kappa first i = kappa first j -> kappa final i = kappa final j.
+Proof.
+  induction 1 as [st|st next last first more IH]; intro same; [exact same|].
+  apply IH. inversion first; subst. cbn [kappa]. now rewrite same.
+Qed.
+
+Lemma remove_top_equality P C T g f :
+  let o := length P in
+  let D := cell Eq g (wk_ty 2 T) (var 1) (var 0) :: wk_ty 1 T :: C in
+  let initial := State f (seq o (length D)) in
+  (forall i, o <= i -> f i = var i) ->
+  now (P ++ D) initial o = cell Eq g (wk_ty (S (S (S o))) T) (var (S (S o))) (var (S o)) ->
+  (forall i, In i (rest initial) -> is_eq (now (P ++ D) initial i) ->
+    contraction_dimension (now (P ++ D) initial i) <= contraction_dimension (now (P ++ D) initial o)) ->
+  exists next, step (P ++ D) initial next /\
+    rest next = seq (o+2) (length C) /\
+    (forall i, o+2 <= i -> kappa next i = var i) /\
+    kappa next (S o) = var (S (S o)) /\ solves_equality (P ++ D) (kappa next) o.
+Proof.
+  intros o D initial fixed top maximum.
+  set (B := wk_ty (S (S (S o))) T).
+  set (replace := contraction_update o (S o) g B (var (S (S o)))).
+  exists (State (fun i => sub replace (f i)) (without o (S o) (seq o (length D)))).
+  split.
+  - change (step (P ++ D) (State f (seq o (length D)))
+      (State (fun i => sub replace (kappa (State f (seq o (length D))) i))
+        (without o (S o) (rest (State f (seq o (length D))))))).
+    unfold replace, contraction_update.
+    apply (step_at _ _ o (S o) (var (S (S o))) g B (var (S (S o))) (var (S o))).
+    + cbn [rest]. apply in_seq. unfold D. cbn [length]. lia.
+    + cbn [rest]. apply in_seq. unfold D. cbn [length]. lia.
+    + exact top.
+    + now left.
+    + exists (var (S o)). unfold skip. cbn [ren tr_tm]. now rewrite Nat.ltb_irrefl.
+    + intros x inside eq. apply maximum; assumption.
+    + intros z same. inversion same. lia.
+  - split.
+    + cbn [rest]. unfold D. cbn [length]. apply without_first_two.
+    + assert (preserved : forall i, o+2 <= i -> sub replace (f i) = var i).
+      { intros i inside. rewrite fixed by lia.
+        unfold replace, contraction_update. cbn [sub tr_tm].
+        destruct (Nat.eqb_spec i (S o)); [lia|].
+        destruct (Nat.eqb_spec i o); [lia|reflexivity]. }
+      split; [exact preserved|]. split.
+      * change (sub replace (f (S o)) = var (S (S o))).
+        rewrite fixed by lia. unfold replace, contraction_update.
+        cbn [sub tr_tm]. now rewrite Nat.eqb_refl.
+      * change (solves_equality (P ++ D) (compose_sub f replace) o).
+        unfold replace.
+        apply (contraction_step_solves (P ++ D) (State f (seq o (length D)))
+          o (S o) g B (var (S (S o))) (var (S o)) (var (S (S o)))).
+        -- cbn [kappa]. apply fixed. lia.
+        -- lia.
+        -- exact top.
+        -- now left.
+        -- change (sub replace (var (S (S o))) = var (S (S o))).
+           rewrite <- (fixed (S (S o))) at 1 by lia. apply preserved. lia.
+        -- change (sub_ty replace B = B). unfold B.
+           apply substitute_fixed_above. intros i inside.
+           change (sub replace (var i) = var i).
+           rewrite <- (fixed i) at 1 by lia. apply preserved. lia.
+Qed.
+
 Lemma reflexivity_remove_top_eq P H t u f :
   let D := reflexivity_context (with_face H Eq t u) in
   let o := length P in
@@ -143,53 +207,21 @@ Lemma reflexivity_remove_top_eq P H t u f :
     (forall i, length prefix <= i -> kappa next i = var i) /\
     solves_equality (P ++ D) (kappa next) o.
 Proof.
-  cbn zeta. intros fixed.
-  set (o := length P).
-  set (g := gap_of H).
-  set (B := wk_ty (S (S (S o))) (reflexivity_shape_type H)).
-  set (D := reflexivity_context (with_face H Eq t u)).
-  set (replace := contraction_update o (S o) g B (var (S (S o)))).
-  assert (new_length :
-    length (P ++ [reflexivity_shape_type (with_face H Eq t u); wk_ty 1 (reflexivity_shape_type H)]) =
-    o+2) by (rewrite length_app; reflexivity).
-  exists (State (fun i => sub replace (f i)) (without o (S o) (seq o (length D)))).
-  split.
-  - change (step (P ++ D) (State f (seq o (length D)))
-      (State (fun i => sub replace (kappa (State f (seq o (length D))) i))
-        (without o (S o) (rest (State f (seq o (length D))))))).
-    unfold replace, contraction_update.
-    apply (step_at _ _ o (S o) (var (S (S o))) g B (var (S (S o))) (var (S o))).
-    + cbn [rest]. apply in_seq. unfold D. rewrite reflexivity_context_add_face. cbn [length]. lia.
-    + cbn [rest]. apply in_seq. unfold D. rewrite reflexivity_context_add_face. cbn [length]. lia.
-    + exact (reflexivity_eq_current_top P H t u f fixed).
-    + now left.
-    + exists (var (S o)). unfold skip. cbn [ren tr_tm]. now rewrite Nat.ltb_irrefl.
-    + intros x inside _. exact (reflexivity_top_highest P H t u f x fixed inside).
-    + intros z same. inversion same. lia.
-  - split.
-    + unfold D. rewrite <- app_assoc, reflexivity_context_add_face, reflexivity_shape_type_add_face. reflexivity.
-    + rewrite new_length. split.
-      * cbn [rest]. unfold D. rewrite reflexivity_context_add_face. cbn [length]. apply without_first_two.
-      * assert (preserved : forall i, o+2 <= i -> sub replace (f i) = var i).
-        { intros i inside. rewrite fixed by lia.
-          unfold replace, contraction_update. cbn [sub tr_tm].
-          destruct (Nat.eqb_spec i (S o)); [lia|].
-          destruct (Nat.eqb_spec i o); [lia|reflexivity]. }
-        split; [exact preserved|].
-        change (solves_equality (P ++ D) (compose_sub f replace) o).
-        unfold replace.
-        apply (contraction_step_solves (P ++ D) (State f (seq o (length D)))
-          o (S o) g B (var (S (S o))) (var (S o)) (var (S (S o)))).
-        -- cbn [kappa]. apply fixed. lia.
-        -- lia.
-        -- exact (reflexivity_eq_current_top P H t u f fixed).
-        -- now left.
-        -- change (sub replace (var (S (S o))) = var (S (S o))).
-           rewrite <- (fixed (S (S o))) at 1 by lia. apply preserved. lia.
-        -- change (sub_ty replace B = B). unfold B.
-           apply substitute_fixed_above. intros i inside.
-           change (sub replace (var i) = var i).
-           rewrite <- (fixed i) at 1 by lia. apply preserved. lia.
+  cbn zeta. intro fixed.
+  pose proof (reflexivity_eq_current_top P H t u f fixed) as top.
+  pose proof (fun x inside => reflexivity_top_highest P H t u f x fixed inside) as highest.
+  assert (shape : reflexivity_context (with_face H Eq t u) =
+    cell Eq (gap_of H) (wk_ty 2 (reflexivity_shape_type H)) (var 1) (var 0) ::
+      wk_ty 1 (reflexivity_shape_type H) :: reflexivity_context H).
+  { now rewrite reflexivity_context_add_face. }
+  rewrite shape in top, highest |- *.
+  destruct (remove_top_equality P (reflexivity_context H) (reflexivity_shape_type H)
+    (gap_of H) f fixed top (fun x inside _ => highest x inside)) as (next & one & remaining & preserved & _ & solved).
+  rewrite reflexivity_shape_type_add_face.
+  rewrite length_app. change (length [_; _]) with 2.
+  exists next. split; [exact one|]. split.
+  - now rewrite <- app_assoc.
+  - exact (conj remaining (conj preserved solved)).
 Qed.
 
 (* Arguments of the reflexivity term on the shorter template. *)
@@ -241,6 +273,14 @@ Proof.
     rewrite reflexivity_type_add_face. cbn [view gap_of] in *.
     destruct (view (ty_of L)) as [base' g' [|f more]]; cbn [base_of faces set_gap] in *;
       inversion IH; subst; reflexivity.
+Qed.
+
+Lemma positive_view_ty_of H : 0 < dim H -> view (ty_of H) = H.
+Proof.
+  intros positive. pose proof (reflexivity_view_of H) as same.
+  destruct (faces (view (ty_of H))) as [|f fs] eqn:shape; [|exact same].
+  rewrite <- same in positive. unfold dim in positive. cbn [set_gap faces] in positive.
+  rewrite shape in positive. cbn [length] in positive. lia.
 Qed.
 
 Local Lemma reflexivity_reverse_variables o n :

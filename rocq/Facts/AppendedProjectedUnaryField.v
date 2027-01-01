@@ -1,7 +1,7 @@
 (* Append an ordinary unary field and its prescribed comparison over a projection. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution FirstSignatureFieldAppend PartSourceArity
+From CaTTExp.Facts Require Import BasedOverFormation ConeSubstitution FirstSignatureFieldAppend OrdinaryProjectedCarrier PartSourceArity
   PlacesAmbientSyntax ProjectionSubstitution RelativePlaceLookup RenamingSyntax SourceSubstitution.
 Import ListNotations.
 
@@ -36,6 +36,20 @@ Proof.
   apply carrier_at_prefix.
 Qed.
 
+Lemma projected_unary_carrier_covariance es i B p :
+  placed FirstOnly [] [] None (Sg First es) ->
+  proj_of es i = Some (p, B) ->
+  cov es [] None (var i) /\ cov es [] None B.
+Proof.
+  intros placement projection. split.
+  - apply cov_carrier, RelativePlaceLookup.carrier_is_place.
+    exact (projection_targets_carrier es i p B projection).
+  - apply cov_fixed, fixed_over. rewrite app_nil_r.
+    inversion placement; subst.
+    eapply (BasedOverFormation.declared_projection_target_ambient FirstOnly None es i p B);
+      [assumption|exact projection].
+Qed.
+
 Local Lemma unary_field_target A W i :
   of_maps A -> base_type A = ([W], var i) -> target_of A = i.
 Proof. unfold target_of, output. intros maps shape. now rewrite map_type_base, shape by exact maps. Qed.
@@ -63,7 +77,6 @@ Qed.
 Theorem append_projected_unary_field_formed Sigma Gamma es A W i B p w :
   first_signature_over Sigma Gamma es ->
   placed FirstOnly [] [] None (Sg First es) ->
-  el_of es i = None ->
   proj_of es i = Some (p,B) ->
   cov es [] None W ->
   of_maps A -> base_type A = ([W], var i) ->
@@ -73,7 +86,8 @@ Theorem append_projected_unary_field_formed Sigma Gamma es A W i B p w :
   derivable Sigma (j_ty (A :: F) (eqT (ty_of (hom_of posted)) (term posted) (wk 1 w))) ->
   first_signature_over Sigma Gamma (append_projected_unary_field es A w).
 Proof.
-  intros formed placed_prefix no_el projection source maps shape F posted A_type over_type.
+  intros formed placed_prefix projection source maps shape F posted A_type over_type.
+  pose proof (ordinary_projected_carrier_no_el es i p B placed_prefix projection) as no_el.
   assert (closed_prefix : closed es) by (inversion placed_prefix; subst; assumption).
   assert (target : target_of A = i) by exact (unary_field_target A W i maps shape).
   unfold append_projected_unary_field. apply first_signature_append_field_over; try assumption.

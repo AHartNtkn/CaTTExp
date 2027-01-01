@@ -24,14 +24,7 @@ Proof.
   set (F := sg_ctx es ++ Gamma).
   destruct (ordinary_projected_carrier_typed Sigma Gamma es i p B checked formed projection)
     as [X_type [B_type p_type]].
-  pose proof (ordinary_projected_carrier_no_el es i p B placed_prefix projection) as no_el.
-  pose proof (projection_targets_carrier es i p B projection) as carrier_position.
-  assert (X_cov : cov es [] None X).
-  { apply cov_carrier, RelativePlaceLookup.carrier_is_place. exact carrier_position. }
-  assert (B_cov : cov es [] None B).
-  { apply cov_fixed, fixed_over. rewrite app_nil_r.
-    inversion placed_prefix; subst.
-    eapply (BasedOverFormation.declared_projection_target_ambient FirstOnly None es i p B); [assumption|exact projection]. }
+  destruct (projected_unary_carrier_covariance es i B p placed_prefix projection) as [X_cov B_cov].
   pose proof (iterated_diagonal_source_covariant 2 es X B p X_cov B_cov) as W_cov.
   cbn [diagonals fst] in W_cov.
   destruct (RelativeZeroSignature.relative_zero_boundaries_typed _ _ _ _ _ checked X_type B_type p_type)
@@ -50,7 +43,6 @@ Proof.
     (relative_zero_path_base X B p)).
   - exact formed.
   - exact placed_prefix.
-  - exact no_el.
   - exact projection.
   - exact W_cov.
   - exact I.

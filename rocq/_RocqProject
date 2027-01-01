@@ -885,6 +885,16 @@ Facts/RelativeTruncationSourceCovariance.v
 Facts/OrdinaryProjectedCarrier.v
 Facts/AppendedProjectedUnaryField.v
 Facts/RelativeZeroSignatureAppend.v
+Facts/EqualityLadderContraction.v
+Facts/EqualityLadderFormation.v
+Facts/UnaryPostWhiskSyntax.v
+Facts/UnaryPostWhiskTemplate.v
+Facts/UnaryPostWhiskResult.v
+Facts/UnaryPostWhiskCoherence.v
+Facts/UnaryPostWhiskResultTyping.v
+Facts/UnaryPostWhiskTyping.v
+Facts/UnaryEqualityOverFormation.v
+Facts/RelativeTruncationProjectedFields.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
 Facts/PullbackLiftEndpointCommutation.v

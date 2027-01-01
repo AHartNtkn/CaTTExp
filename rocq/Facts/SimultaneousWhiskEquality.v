@@ -140,13 +140,6 @@ Proof.
     intros j _. apply lookup.
 Qed.
 
-Local Lemma disk_identification_survives D first final i j :
-  steps D first final -> kappa first i = kappa first j -> kappa final i = kappa final j.
-Proof.
-  induction 1 as [st|st next last first more IH]; intro same; [exact same|].
-  apply IH. inversion first; subst. cbn [kappa]. now rewrite same.
-Qed.
-
 Lemma whisk_disk_reduce_equalities Xs Z g fs eqs ps :
   length ps <= length Xs -> g <= length Xs ->
   Forall (fun face : kind * tm * tm => fst (fst face) = To) fs ->
@@ -197,7 +190,7 @@ Proof.
     rewrite initial, <- shape in run.
     assert (ends_next : kappa next (S (length P)) = kappa next (S (S (length P)))).
     { rewrite ends. symmetry. apply fixed_next. lia. }
-    pose proof (disk_identification_survives _ _ _ _ _ run ends_next) as ends_finish.
+    pose proof (equality_identification_survives _ _ _ _ _ run ends_next) as ends_finish.
     exists finish. split; [exact (steps_one _ _ _ _ step run)|].
     assert (count : length prefix + 2 * length eqs = length P + 2 * length (eqs ++ [(Eq,x,y)])).
     { rewrite prefix_length, length_app. cbn [length]. lia. }

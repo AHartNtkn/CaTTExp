@@ -100,24 +100,16 @@ Proof.
     now repeat constructor.
 Qed.
 
-Local Lemma arrow_positive_view H : 0 < dim H -> view (ty_of H) = H.
-Proof.
-  intros positive. pose proof (ReflexivityEquality.reflexivity_view_of H) as same.
-  destruct (faces (view (ty_of H))) as [|f fs] eqn:shape; [|exact same].
-  rewrite <- same in positive. unfold dim in positive. cbn [set_gap faces] in positive.
-  rewrite shape in positive. cbn [length] in positive. lia.
-Qed.
-
 Local Lemma arrow_positive_eqT H u v : 0 < dim H -> eqT (ty_of H) u v = eq_ H u v.
 Proof.
-  intros positive. unfold eqT. rewrite arrow_positive_view by exact positive.
+  intros positive. unfold eqT. rewrite positive_view_ty_of by exact positive.
   unfold last_gap, dim in *. destruct (faces H); [cbn [length] in positive; lia|reflexivity].
 Qed.
 
 Local Lemma arrow_positive_hom_side H : 0 < dim H ->
   ty_of H <> star /\ side_holds (s_gap Eq (gap_of H) (ty_of H)).
 Proof.
-  intros positive. pose proof (arrow_positive_view H positive) as same.
+  intros positive. pose proof (positive_view_ty_of H positive) as same.
   destruct (ty_of H) as [|Xs Z|k g B u v] eqn:shape.
   - rewrite <- same in positive. unfold dim in positive. cbn [view faces length] in positive. lia.
   - rewrite <- same in positive. unfold dim in positive. cbn [view faces length] in positive. lia.
@@ -139,7 +131,7 @@ Proof.
   replace 2 with (length σ) by exact width.
   pose proof (reflexivity_substitute_outer (ty_of H) σ []) as unshift.
   rewrite app_nil_r, arrow_empty_arguments_type in unshift.
-  now rewrite unshift, arrow_positive_view.
+  now rewrite unshift, positive_view_ty_of.
 Qed.
 
 Local Lemma arrow_positive_dimension Xs Ys Z bs :
@@ -154,7 +146,7 @@ Local Lemma arrow_move_shifted_view n Xs Ys Z bs :
   arr_hom (wks n Xs) (wks n Ys) (wk n Z) (wkp n bs).
 Proof.
   intros nonempty. unfold wk_ty.
-  rewrite ren_ty_as_sub, view_substitution, arrow_positive_view by now apply arrow_positive_dimension.
+  rewrite ren_ty_as_sub, view_substitution, positive_view_ty_of by now apply arrow_positive_dimension.
   rewrite arr_hom_substitution.
   destruct (ArrowTelescopeContext.arrow_weakening_arguments n) as [inputs faces].
   now rewrite !inputs, faces, <- wk_as_sub.

@@ -28,20 +28,26 @@ Definition relative_two_projected_hom := diagonal_compared_cube_hom W X B p a b 
 Definition relative_two_projected_type := ty_of relative_two_projected_hom.
 Definition relative_two_projected_base := diagonal_compared_cube_base W X B p a b h k m n cube.
 
-Theorem relative_two_projected_fields_typed Sigma Gamma :
+Theorem relative_two_boundary_data_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma B star) ->
   derivable Sigma (j_tm Gamma p (mapT X B)) ->
-  derivable Sigma (j_ty Gamma relative_two_projected_type) /\
-  derivable Sigma (j_tm Gamma relative_two_projected_base
-    (ty_of (unary_post_result_hom B p relative_two_projected_hom))).
+  derivable Sigma (j_tm Gamma W star) /\
+  derivable Sigma (j_tm Gamma a (mapT W X)) /\
+  derivable Sigma (j_tm Gamma b (mapT W X)) /\
+  derivable Sigma (j_tm Gamma h (eqm W X a b)) /\
+  derivable Sigma (j_tm Gamma k (eqm W X a b)) /\
+  derivable Sigma (j_tm Gamma m (eqq W X a b h k)) /\
+  derivable Sigma (j_tm Gamma n (eqq W X a b h k)) /\
+  derivable Sigma (j_tm Gamma cube (eqT (DiagonalComparedCubes.A W X B p a b h k)
+    (DiagonalComparedCubes.image W X B p a b h k m) (DiagonalComparedCubes.image W X B p a b h k n))).
 Proof.
   intros checked Xt Bt pt.
   pose proof (pull_typed _ _ _ _ _ _ _ checked Xt Xt Bt pt pt) as D1t.
   pose proof (diagonal_typed _ _ _ _ _ checked Xt Bt pt) as d1t.
-  pose proof (iterated_diagonal_typed Sigma Gamma 3 X B p checked Xt Bt pt) as third;
-    change (derivable Sigma (j_tm Gamma (fst (diagonals 3 X B p)) star) /\
+  pose proof (iterated_diagonal_typed Sigma Gamma 3 X B p checked Xt Bt pt) as third.
+  change (derivable Sigma (j_tm Gamma (fst (diagonals 3 X B p)) star) /\
       derivable Sigma (j_tm Gamma (snd (diagonals 3 X B p)) (mapT X (fst (diagonals 3 X B p))))) in third.
   destruct third as [D3t d3t].
   pose proof (pull_typed _ _ _ _ _ _ _ checked Xt Xt D3t d3t d3t) as Wt.
@@ -58,6 +64,21 @@ Proof.
   rewrite unary_post_result_type_snoc in base_type.
   change (derivable Sigma (j_tm Gamma cube (eqT (DiagonalComparedCubes.A W X B p a b h k)
     (DiagonalComparedCubes.image W X B p a b h k m) (DiagonalComparedCubes.image W X B p a b h k n)))) in base_type.
+  exact (conj Wt (conj at' (conj bt (conj ht (conj kt (conj mt (conj nt base_type))))))).
+Qed.
+
+Theorem relative_two_projected_fields_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_ty Gamma relative_two_projected_type) /\
+  derivable Sigma (j_tm Gamma relative_two_projected_base
+    (ty_of (unary_post_result_hom B p relative_two_projected_hom))).
+Proof.
+  intros checked Xt Bt pt.
+  destruct (relative_two_boundary_data_typed Sigma Gamma checked Xt Bt pt)
+    as (Wt & at' & bt & ht & kt & mt & nt & base_type).
   exact (diagonal_compared_cube_fields_typed W X B p a b h k m n cube Sigma Gamma
     checked Wt Xt Bt pt at' bt ht kt mt nt base_type).
 Qed.

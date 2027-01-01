@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import ContractionReflexivityTyping FamilyPullbackCom
 From CaTTExp.Derived Require Import ChiConeStructures ChiLeftInverse ChiProjectionCancel ChiPullbackMapComparison ChiPullbackObjectEquality ChiPullbackSection ChiRightUnrestrictionOfMap ChiRightUnrestrictionPrecomposition
   FamilyChiRestriction FamilyChiRestrictionCone FamilyChiReverseRightPaths
   FamilyChiReverseSecondProjection FamilyChiReverseImageBoundaryReturn FamilyChiReverseUnrestrictionComparison FamilyChiTriangleArrow FamilyChiTriangleCoordinates.
-From CaTTExp.Derived Require Import ChiRightUnrestrictionSection.
+From CaTTExp.Derived Require Import ChiRightUnrestrictionSection ChiRightUnrestrictionUniversalContraction.
 Import ListNotations.
 Module Comparison := FamilyChiReverseUnrestrictionComparison.
 
@@ -156,7 +156,7 @@ Qed.
 End Triangle.
 
 Section UniversalComparison.
-Context (variance : sign) (side : side) (S X t : tm) (G : list tm) (path : tm).
+Context (variance : sign) (side : side) (S X t : tm) (G : list tm).
 Local Abbreviation E := (part_of G 0).
 Local Abbreviation p := (part_of G 1).
 Local Abbreviation u' := (part_of G 2).
@@ -167,17 +167,17 @@ Local Abbreviation V := (FamilyChiTriangleCoordinates.V variance side S X t G).
 Local Abbreviation T := (FamilyChiTriangleCoordinates.T variance side X G).
 Local Abbreviation h := (FamilyChiTriangleCoordinates.h variance side S X t G).
 Local Abbreviation m := (family_chi_reverse_then_forward variance side S X t G).
+Local Abbreviation path := (right_unrestriction_universal_return variance side E X p T u u' ell V h).
 Local Definition section_comparison := right_unrestriction_section_from_universal variance side E X p T u u' ell V h path.
-Definition family_chi_reverse_triangle_from_universal :=
+Definition family_chi_reverse_triangle :=
   family_chi_reverse_triangle_from_section variance side S X t G section_comparison.
-Theorem family_chi_reverse_triangle_from_universal_typed Sigma Gamma :
+Theorem family_chi_reverse_triangle_typed Sigma Gamma :
   definitions_ok Sigma -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma S star) -> derivable Sigma (j_tm Gamma t (mapT S X)) ->
   Forall (derivable Sigma) (families_ok Gamma [Fibration X variance side G]) ->
-  derivable Sigma (j_tm Gamma path (right_unrestriction_universal_comparison_type variance side E X p T u u' ell V h)) ->
-  derivable Sigma (j_tm Gamma family_chi_reverse_triangle_from_universal (eqm A A m (id_ob A))).
+  derivable Sigma (j_tm Gamma family_chi_reverse_triangle (eqm A A m (id_ob A))).
 Proof.
-  intros registry X_type S_type t_type family path_type.
+  intros registry X_type S_type t_type family.
   pose proof (fun i => fibration_part_typed Sigma Gamma X variance side G i family) as field.
   pose proof (field 0 ltac:(cbv; lia)) as E_type.
   pose proof (field 1 ltac:(cbv; lia)) as p_type.
@@ -187,6 +187,8 @@ Proof.
     as (T_type & u_type & _ & _).
   destruct (family_pullback_comma_typed Sigma Gamma variance side E S X p t registry
     E_type S_type X_type p_type t_type) as (V_type & _ & _ & _ & h_type & _).
+  pose proof (right_unrestriction_universal_return_typed variance side E X p T u u' ell V h Sigma Gamma
+    registry E_type X_type p_type T_type u_type u'_type ell_type V_type h_type) as path_type.
   exact (family_chi_reverse_triangle_from_section_typed variance side S X t G section_comparison Sigma Gamma
     registry X_type S_type t_type family
     (right_unrestriction_section_from_universal_typed variance side E X p T u u' ell V h Sigma Gamma path

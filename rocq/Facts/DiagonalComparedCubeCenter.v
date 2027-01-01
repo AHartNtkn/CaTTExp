@@ -70,7 +70,11 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem diagonal_compared_cube_reflexive_inhabited Sigma Gamma :
+Definition diagonal_compared_cube_reflexive_over :=
+  unary_compared_fields_center W X B p prefix lower_first lower_second prescribed
+    first e second r diagonal_compared_cube_reflexive_witness over_beta.
+
+Theorem diagonal_compared_cube_reflexive_pair_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -87,7 +91,7 @@ Theorem diagonal_compared_cube_reflexive_inhabited Sigma Gamma :
   let H' := diagonal_compared_seeded_cube_hom W X B p a b h k m m id e0 r0 in
   let base' := diagonal_compared_seeded_cube_base W X B p a b h k m m id e0 r0 in
   derivable Sigma (j_tm Gamma diagonal_compared_cube_reflexive_witness (ty_of H')) /\
-  exists over, derivable Sigma (j_tm Gamma over
+  derivable Sigma (j_tm Gamma diagonal_compared_cube_reflexive_over
     (diagonal_compared_over B p H' base' diagonal_compared_cube_reflexive_witness)).
 Proof.
   intros checked Wt Xt Bt pt at' bt ht kt mt center e0t r0t H' base'.
@@ -141,9 +145,34 @@ Proof.
   rewrite center_shape in gamma_t.
   split.
   - exact beta_t.
-  - pose proof (unary_compared_fields_center_inhabited W X B p prefix lower_first lower_second
+  - pose proof (unary_compared_fields_center_typed W X B p prefix lower_first lower_second
       prescribed first e second r diagonal_compared_cube_reflexive_witness over_beta Sigma Gamma
       checked ltac:(repeat constructor) Wt Xt Bt pt prescribed_t first_t et second_t rt beta_t gamma_t) as result.
     exact result.
+Qed.
+Theorem diagonal_compared_cube_reflexive_inhabited Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma k (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma m (eqq W X a b h k)) ->
+  let center := DiagonalRetractionPasting.post W X D a a d (reflT (mapT W X) a) in
+  derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a a center)) ->
+  derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a center e0)) ->
+  let H' := diagonal_compared_seeded_cube_hom W X B p a b h k m m id e0 r0 in
+  let base' := diagonal_compared_seeded_cube_base W X B p a b h k m m id e0 r0 in
+  derivable Sigma (j_tm Gamma diagonal_compared_cube_reflexive_witness (ty_of H')) /\
+  exists over, derivable Sigma (j_tm Gamma over
+    (diagonal_compared_over B p H' base' diagonal_compared_cube_reflexive_witness)).
+Proof.
+  intros checked Wt Xt Bt pt at' bt ht kt mt center e0t r0t H' base'.
+  destruct (diagonal_compared_cube_reflexive_pair_typed Sigma Gamma checked Wt Xt Bt pt at' bt ht kt mt e0t r0t)
+    as [first_t over_t].
+  split; [exact first_t|]. now exists diagonal_compared_cube_reflexive_over.
 Qed.
 End Center.

@@ -33,7 +33,16 @@ Local Definition ap := square_result_congruence 1 A Q F e f beta.
 Local Definition ap_move := target_transport 1 Q (image e) (image f) prescribed ap rf.
 Local Definition native_move := target_transport 1 Q (image e) (image f) prescribed posted rf.
 
-Theorem unary_compared_over_transport_inhabited Sigma Gamma :
+Local Definition native_action :=
+  unary_post_congruence W X B p (fs ++ [(Eq,l,r)]) e f beta.
+Local Definition transport_agreement :=
+  prescribed_over_transport_agrees false 1 A0 B0 l r L R F f prescribed rf e beta.
+Local Definition move_change :=
+  target_transport_path_change 1 Q (image e) (image f) prescribed rf posted ap native_action.
+Definition unary_compared_over_transport :=
+  equality_path_rebase false 1 Qe transported ap_move native_move transport_agreement move_change.
+
+Theorem unary_compared_over_transport_typed Sigma Gamma :
   definitions_ok Sigma ->
   Forall (fun face : kind * tm * tm => fst (fst face) = Eq) fs ->
   derivable Sigma (j_tm Gamma W star) ->
@@ -47,7 +56,7 @@ Theorem unary_compared_over_transport_inhabited Sigma Gamma :
   derivable Sigma (j_tm Gamma rf Qf) ->
   derivable Sigma (j_tm Gamma beta (cell Eq 1 A e f)) ->
   derivable Sigma (j_tm Gamma posted (cell Eq 1 Q (image e) (image f))) /\
-  exists path, derivable Sigma (j_tm Gamma path (eqT Qe transported native_move)).
+  derivable Sigma (j_tm Gamma unary_compared_over_transport (eqT Qe transported native_move)).
 Proof.
   intros checked equalities Wt Xt Bt pt prescribed_t et ft ret rft bt.
   assert (all : Forall (fun face : kind * tm * tm => fst (fst face) = Eq) (fs ++ [(Eq,l,r)])).
@@ -118,7 +127,78 @@ Proof.
     (Logic.proj2 (term_presupposition _ _ _ _ checked agree))) as [transported_t _].
   pose proof (equality_path_rebase_typed Sigma Gamma false 1 Qe transported ap_move native_move _ _
     checked Qe_type Qe_gap transported_t ap_move_t native_move_t agree move_change) as normalized.
-  split; [exact posted_t|]. eexists. rewrite <- shape in normalized. exact normalized.
+  split; [exact posted_t|]. rewrite <- shape in normalized. exact normalized.
+Qed.
+
+Local Definition base_step :=
+  equality_path_rebase true 1 Qe re transported native_move gamma unary_compared_over_transport.
+Definition unary_compared_fields_center :=
+  prescribed_comparison_center 1 B0 L R (image e) (image f) prescribed posted re rf base_step.
+
+Theorem unary_compared_fields_center_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  Forall (fun face : kind * tm * tm => fst (fst face) = Eq) fs ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma prescribed Q) ->
+  derivable Sigma (j_tm Gamma e A) ->
+  derivable Sigma (j_tm Gamma f A) ->
+  derivable Sigma (j_tm Gamma re Qe) ->
+  derivable Sigma (j_tm Gamma rf Qf) ->
+  derivable Sigma (j_tm Gamma beta (cell Eq 1 A e f)) ->
+  derivable Sigma (j_tm Gamma gamma (eqT Qe re transported)) ->
+  derivable Sigma (j_tm Gamma unary_compared_fields_center
+    (diagonal_compared_over B p (relative_comparison_hom H e f)
+      (relative_comparison_base B p H prescribed e f re rf) beta)).
+Proof.
+  intros checked equalities Wt Xt Bt pt prescribed_t et ft ret rft bt gt.
+  destruct (unary_compared_over_transport_typed Sigma Gamma checked equalities Wt Xt Bt pt prescribed_t
+    et ft ret rft bt) as [posted_t normal_t].
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked prescribed_t)) as Q_type.
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ checked ret))) as [image_et _].
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ checked rft))) as [image_ft _].
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked ret)) as Qe_type.
+  assert (Qe_gap : derivable Sigma (j_side (s_gap Eq 1 Qe)))
+    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
+  assert (shape : forall u v, eqT Qe u v = cell Eq 1 Qe u v).
+  { intros u v. exact (formed_higher_equality_type _ _ _ _ _ _ _ _ Qe_type). }
+  rewrite shape in gt, normal_t.
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ checked normal_t))) as [transported_t native_move_t].
+  pose proof (equality_path_rebase_typed Sigma Gamma true 1 Qe re transported native_move gamma unary_compared_over_transport
+    checked Qe_type Qe_gap ret transported_t native_move_t gt normal_t) as base_step.
+  rewrite <- shape in base_step.
+  pose proof (prescribed_comparison_center_typed 1 B0 L R (image e) (image f) prescribed posted re rf _
+    Sigma Gamma checked Q_type image_et image_ft prescribed_t posted_t ret rft base_step) as result.
+  assert (posted_shape : ty_of (unary_post_result_hom B p H) = Q)
+    by (unfold H,Q,B0,L,R; rewrite unary_post_result_type_snoc; reflexivity).
+  unfold diagonal_compared_over, relative_comparison_hom, relative_comparison_base.
+  rewrite unary_post_result_type_snoc, posted_shape.
+  exact result.
+Qed.
+Theorem unary_compared_over_transport_inhabited Sigma Gamma :
+  definitions_ok Sigma ->
+  Forall (fun face : kind * tm * tm => fst (fst face) = Eq) fs ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma prescribed Q) ->
+  derivable Sigma (j_tm Gamma e A) ->
+  derivable Sigma (j_tm Gamma f A) ->
+  derivable Sigma (j_tm Gamma re Qe) ->
+  derivable Sigma (j_tm Gamma rf Qf) ->
+  derivable Sigma (j_tm Gamma beta (cell Eq 1 A e f)) ->
+  derivable Sigma (j_tm Gamma posted (cell Eq 1 Q (image e) (image f))) /\
+  exists path, derivable Sigma (j_tm Gamma path (eqT Qe transported native_move)).
+Proof.
+  intros checked all Wt Xt Bt pt prescribed_t et ft ret rft bt.
+  destruct (unary_compared_over_transport_typed Sigma Gamma checked all Wt Xt Bt pt prescribed_t et ft ret rft bt) as [posted_t transport_t].
+  split; [exact posted_t|]. now exists unary_compared_over_transport.
 Qed.
 
 Theorem unary_compared_fields_center_inhabited Sigma Gamma :
@@ -139,31 +219,9 @@ Theorem unary_compared_fields_center_inhabited Sigma Gamma :
     (diagonal_compared_over B p (relative_comparison_hom H e f)
       (relative_comparison_base B p H prescribed e f re rf) beta)).
 Proof.
-  intros checked equalities Wt Xt Bt pt prescribed_t et ft ret rft bt gt.
-  destruct (unary_compared_over_transport_inhabited Sigma Gamma checked equalities Wt Xt Bt pt prescribed_t
-    et ft ret rft bt) as [posted_t [normal normal_t]].
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked prescribed_t)) as Q_type.
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _
-    (Logic.proj2 (term_presupposition _ _ _ _ checked ret))) as [image_et _].
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _
-    (Logic.proj2 (term_presupposition _ _ _ _ checked rft))) as [image_ft _].
-  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked ret)) as Qe_type.
-  assert (Qe_gap : derivable Sigma (j_side (s_gap Eq 1 Qe)))
-    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
-  assert (shape : forall u v, eqT Qe u v = cell Eq 1 Qe u v).
-  { intros u v. exact (formed_higher_equality_type _ _ _ _ _ _ _ _ Qe_type). }
-  rewrite shape in gt, normal_t.
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _
-    (Logic.proj2 (term_presupposition _ _ _ _ checked normal_t))) as [transported_t native_move_t].
-  pose proof (equality_path_rebase_typed Sigma Gamma true 1 Qe re transported native_move gamma normal
-    checked Qe_type Qe_gap ret transported_t native_move_t gt normal_t) as base_step.
-  rewrite <- shape in base_step.
-  pose proof (prescribed_comparison_center_typed 1 B0 L R (image e) (image f) prescribed posted re rf _
-    Sigma Gamma checked Q_type image_et image_ft prescribed_t posted_t ret rft base_step) as result.
-  assert (posted_shape : ty_of (unary_post_result_hom B p H) = Q)
-    by (unfold H,Q,B0,L,R; rewrite unary_post_result_type_snoc; reflexivity).
-  unfold diagonal_compared_over, relative_comparison_hom, relative_comparison_base.
-  rewrite unary_post_result_type_snoc, posted_shape.
-  eexists. exact result.
+  intros checked all Wt Xt Bt pt prescribed_t et ft ret rft bt gt.
+  exists unary_compared_fields_center.
+  exact (unary_compared_fields_center_typed Sigma Gamma checked all Wt Xt Bt pt prescribed_t et ft ret rft bt gt).
 Qed.
+
 End Center.

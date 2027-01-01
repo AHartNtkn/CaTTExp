@@ -776,6 +776,8 @@ Facts/CylinderMovePostcomposition.v
 Facts/CylinderEvaluationPostcomposition.v
 Facts/UnaryCanonicalCylinder.v
 Facts/CanonicalCylinderPostcomposition.v
+Facts/PushoutRecursor.v
+Facts/DescentEquivalenceMap.v
 Facts/CanonicalCylinderEndpointMove.v
 Facts/CanonicalCylinderAgreement.v
 Facts/PullbackLiftProjectedArrowAgreement.v
@@ -1426,3 +1428,8 @@ Facts/DiagonalComparedCubeOverReadback.v
 Facts/DiagonalComparedCubeEtaComparison.v
 Facts/DiagonalComparedCubeReflection.v
 Facts/RelativeTwoReverse.v
+Facts/ProjectedSuccessorFields.v
+Facts/ProjectedSuccessorOpen.v
+Facts/DiagonalComparedCubeSuccessor.v
+Facts/RelativeThreeProjectedBoundary.v
+Facts/RelativeThreeProjectedType.v

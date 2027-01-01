@@ -121,3 +121,34 @@ Proof.
   exact rb.
 Qed.
 End Pair.
+
+Lemma dependent_point_pair_substitution rho g A C R x e r y p :
+  let pair := dependent_point_pair g A C R x e r y p in
+  (sub rho (fst pair), sub rho (snd pair)) =
+  dependent_point_pair g (sub_ty rho A) (sub_ty (up_sub 1 rho) C) (sub_ty (up_sub 2 rho) R)
+    (sub rho x) (sub rho e) (sub rho r) (sub rho y) (sub rho p).
+Proof.
+  unfold dependent_point_pair. cbv zeta.
+  rewrite equality_point_pair_substitution.
+  unfold DependentPointPair.lifted_C, DependentPointPair.lifted_R, DependentPointPair.shift.
+  assert (first :
+    sub_ty (up_sub 2 rho) (wk_ty 1 C) = wk_ty 1 (sub_ty (up_sub 1 rho) C)).
+  { unfold wk_ty. rewrite !ren_ty_as_sub.
+    transitivity (sub_ty (fun i => wk 1 (up_sub 1 rho i)) C).
+    - apply sub_ty_comp. intros [|i]; [reflexivity|].
+      change (up_sub 2 rho (2+i) = wk 1 (up_sub 1 rho (1+i))).
+      rewrite !up_sub_shift, wk_add. reflexivity.
+    - symmetry. apply sub_ty_comp. intros i. now rewrite wk_as_sub. }
+  rewrite first. f_equal.
+  transitivity (sub_ty (fun i => sub (up_sub 1 (fun j => var (1+j))) (up_sub 2 rho i)) R).
+  - apply sub_ty_comp. intros [|[|i]]; [reflexivity|reflexivity|].
+    change (up_sub 1 (up_sub 2 rho) (3+i) =
+      sub (up_sub 1 (fun j => var (1+j))) (up_sub 2 rho (2+i))).
+    change (up_sub 1 (up_sub 2 rho) (1+(2+i)) = sub (up_sub 1 (fun j => var (1+j))) (up_sub 2 rho (2+i))).
+    rewrite !up_sub_shift.
+    change (wk 1 (wk 2 (rho i)) = sub (up_sub 1 (fun j => var (1+j))) (wk 2 (rho i))).
+    change (wk 1 (wk 2 (rho i)) = sub (up_sub 1 (fun j => var (1+j))) (wk (1+1) (rho i))).
+    rewrite <- (wk_add 1 1 (rho i)), sub_wk_ambient, <- wk_as_sub.
+    now rewrite !wk_add.
+  - symmetry. apply sub_ty_comp. reflexivity.
+Qed.

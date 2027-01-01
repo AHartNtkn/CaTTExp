@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import ConeSubstitution DiagonalComparedCubeCenter Di
   DiagonalComparedCubePairTransport DiagonalComparedCubeSubstitution DiagonalComparedFields
   EqualityPathTransport EqualityPointElimination EqualityTelescopeFormation PasteSubstitution.
 From CaTTExp.Facts Require Import PostCubeReflexivity PostUnaryCube PostUnaryEqComparison Presupposition ProjectedComparisonPairAction
-  PullbackFormation RelativeOnePairSubstitution RelativeZeroFieldTransport RelativeZeroInnerTransport
+  PullbackFormation RelativeOnePairSubstitution RelativeOnePairTransport RelativeZeroFieldTransport RelativeZeroInnerTransport
   RelativeZeroOverTransport RenamingSound RenamingSyntax ResultTypeFormation SourceSubstitution TypedRenaming.
 Import ListNotations.
 Local Opaque thenm postc glue pull_sg cone_beta.
@@ -28,6 +28,15 @@ Local Definition reflexive := reflT L m.
 Local Definition reflexive_cube := posted m reflexive.
 Local Definition identity_cube := reflT C (image m).
 
+Local Definition seed := carrier_fields_base W X B p a.
+Local Definition center_first :=
+  diagonal_compared_cube_reflexive_witness W X B p a b h k m (fst seed) (snd seed).
+Local Definition center_over :=
+  diagonal_compared_cube_reflexive_over W X B p a b h k m (fst seed) (snd seed).
+Local Definition native_identity_pair :=
+  diagonal_compared_cube_pair_transport false W X B p a b h k m m identity_cube reflexive_cube
+    (post_cube_reflexivity W X D d a b h k m) center_first center_over.
+
 Section Typed.
 Context (Sigma : list opaque) (Gamma : list ty).
 Hypothesis checked : definitions_ok Sigma.
@@ -41,9 +50,9 @@ Hypothesis ht : derivable Sigma (j_tm Gamma h (eqm W X a b)).
 Hypothesis kt : derivable Sigma (j_tm Gamma k (eqm W X a b)).
 Hypothesis mt : derivable Sigma (j_tm Gamma m L).
 
-Local Lemma native_identity_pair :
-  exists e r, derivable Sigma (j_tm Gamma e (ty_of (H m reflexive_cube))) /\
-    derivable Sigma (j_tm Gamma r (over m reflexive_cube e)).
+Local Lemma native_identity_pair_typed :
+  derivable Sigma (j_tm Gamma (fst native_identity_pair) (ty_of (H m reflexive_cube))) /\
+  derivable Sigma (j_tm Gamma (snd native_identity_pair) (over m reflexive_cube (fst native_identity_pair))).
 Proof.
   pose proof (pull_typed _ _ _ _ _ _ _ checked Xt Xt Bt pt pt) as Dt.
   pose proof (diagonal_typed _ _ _ _ _ checked Xt Bt pt) as dt.
@@ -54,23 +63,30 @@ Proof.
     (eqT (eqT C (image m) (image m)) reflexive_cube identity_cube))) in comparison.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _
     (Logic.proj2 (term_presupposition _ _ _ _ checked comparison))) as [native_type id_type].
-  pose proof (carrier_fields_base_typed W X B p a Sigma Gamma checked Wt Xt Bt pt at') as seed.
-  assert (source_pair : exists e r, derivable Sigma (j_tm Gamma e (ty_of (H m identity_cube))) /\
-    derivable Sigma (j_tm Gamma r (over m identity_cube e))).
-  { unfold over,H,base,diagonal_compared_cube_hom,diagonal_compared_cube_base.
-    destruct (carrier_fields_base W X B p a) as [e0 r0]; destruct seed as [e0t r0t].
-    destruct (diagonal_compared_cube_reflexive_inhabited W X B p a b h k m e0 r0 Sigma Gamma
-      checked Wt Xt Bt pt at' bt ht kt mt e0t r0t) as [first [r rt]].
-    exists (diagonal_compared_cube_reflexive_witness W X B p a b h k m e0 r0), r.
-    exact (conj first rt). }
-  destruct source_pair as (e & r & et & rt).
+  pose proof (carrier_fields_base_typed W X B p a Sigma Gamma checked Wt Xt Bt pt at') as seed_t.
+  change (let (e0,r0) := seed in
+    derivable Sigma (j_tm Gamma e0 (relative_zero_field_type W X B p a a
+      (RelativeOnePairTransport.open_center W X B p a))) /\
+    derivable Sigma (j_tm Gamma r0 (relative_zero_over_type W X B p a a
+      (RelativeOnePairTransport.open_center W X B p a) e0))) in seed_t.
+  assert (seed_both :
+    derivable Sigma (j_tm Gamma (fst seed) (relative_zero_field_type W X B p a a
+      (RelativeOnePairTransport.open_center W X B p a))) /\
+    derivable Sigma (j_tm Gamma (snd seed) (relative_zero_over_type W X B p a a
+      (RelativeOnePairTransport.open_center W X B p a) (fst seed)))).
+  { destruct seed; exact seed_t. }
+  destruct seed_both as [e0t r0t].
+  destruct (diagonal_compared_cube_reflexive_pair_typed W X B p a b h k m (fst seed) (snd seed) Sigma Gamma
+    checked Wt Xt Bt pt at' bt ht kt mt e0t r0t) as [et rt].
+  change (derivable Sigma (j_tm Gamma center_first (ty_of (H m identity_cube)))) in et.
+  change (derivable Sigma (j_tm Gamma center_over (over m identity_cube center_first))) in rt.
   pose proof (diagonal_compared_cube_pair_transport_typed false W X B p a b h k m m
-    identity_cube reflexive_cube Sigma Gamma _ e r checked Wt Xt Bt pt at' bt ht kt mt mt
+    identity_cube reflexive_cube Sigma Gamma _ _ _ checked Wt Xt Bt pt at' bt ht kt mt mt
     id_type native_type comparison et rt) as result.
   cbn zeta in result.
-  destruct (diagonal_compared_cube_pair_transport false W X B p a b h k m m identity_cube reflexive_cube
-    (post_cube_reflexivity W X D d a b h k m) e r) as [f s].
-  now exists f,s.
+  fold native_identity_pair in result.
+  destruct native_identity_pair.
+  exact result.
 Qed.
 End Typed.
 
@@ -115,7 +131,11 @@ Proof.
   now rewrite !(SourceSubstitution.subst_args_cancel_wk [t;v]).
 Qed.
 
-Theorem diagonal_compared_posted_cube_pair_inhabited Sigma Gamma n cube :
+Definition diagonal_compared_posted_cube_pair n cube :=
+  projected_comparison_pair_action true L m (wk 2 W) (wk 2 X) (wk 2 B) (wk 2 p)
+    (faces M) P (fst native_identity_pair) (snd native_identity_pair) n cube.
+
+Theorem diagonal_compared_posted_cube_pair_typed Sigma Gamma n cube :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -128,8 +148,9 @@ Theorem diagonal_compared_posted_cube_pair_inhabited Sigma Gamma n cube :
   derivable Sigma (j_tm Gamma m L) ->
   derivable Sigma (j_tm Gamma n L) ->
   derivable Sigma (j_tm Gamma cube (eqT L m n)) ->
-  exists e r, derivable Sigma (j_tm Gamma e (ty_of (H n (posted n cube)))) /\
-    derivable Sigma (j_tm Gamma r (over n (posted n cube) e)).
+  let pair := diagonal_compared_posted_cube_pair n cube in
+  derivable Sigma (j_tm Gamma (fst pair) (ty_of (H n (posted n cube)))) /\
+  derivable Sigma (j_tm Gamma (snd pair) (over n (posted n cube) (fst pair))).
 Proof.
   intros checked Wt Xt Bt pt at' bt ht kt mt nt ct.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked mt)) as L_type.
@@ -170,7 +191,11 @@ Proof.
     (wk 2 a) (wk 2 b) (wk 2 h) (wk 2 k) (wk 2 m) (var 1) moving Sigma (E ++ Gamma)
     checked (shifted _ _ Wt) (shifted _ _ Xt) (shifted _ _ Bt) p' a' b' h' k' m' n' posted_type)
     as [Mt Pt].
-  destruct (native_identity_pair Sigma Gamma checked Wt Xt Bt pt at' bt ht kt mt) as (e & r & et & rt).
+  cbv zeta.
+  destruct (native_identity_pair_typed Sigma Gamma checked Wt Xt Bt pt at' bt ht kt mt) as [et rt].
+  set (e := fst native_identity_pair) in *.
+  set (r := snd native_identity_pair) in *.
+  unfold diagonal_compared_posted_cube_pair. fold e r.
   assert (e' : derivable Sigma (j_tm Gamma e ((ty_of M)[^ eq_point_data 1 L m]))).
   { unfold eq_point_data. rewrite first_at. exact et. }
   assert (r' : derivable Sigma (j_tm Gamma r (R[^ e :: eq_point_data 1 L m]))).
@@ -182,6 +207,26 @@ Proof.
     (faces M) P e r n cube) as [f s].
   change (derivable Sigma (j_tm Gamma f ((ty_of M)[^ [cube;n]])) /\
     derivable Sigma (j_tm Gamma s (R[^ [f;cube;n]]))) in result.
-  rewrite first_at, over_at in result. now exists f,s.
+  rewrite first_at, over_at in result. exact result.
+Qed.
+Theorem diagonal_compared_posted_cube_pair_inhabited Sigma Gamma n cube :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma a (mapT W X)) ->
+  derivable Sigma (j_tm Gamma b (mapT W X)) ->
+  derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma k (eqm W X a b)) ->
+  derivable Sigma (j_tm Gamma m L) ->
+  derivable Sigma (j_tm Gamma n L) ->
+  derivable Sigma (j_tm Gamma cube (eqT L m n)) ->
+  exists e r, derivable Sigma (j_tm Gamma e (ty_of (H n (posted n cube)))) /\
+    derivable Sigma (j_tm Gamma r (over n (posted n cube) e)).
+Proof.
+  intros checked Wt Xt Bt pt at' bt ht kt mt nt ct.
+  exists (fst (diagonal_compared_posted_cube_pair n cube)), (snd (diagonal_compared_posted_cube_pair n cube)).
+  exact (diagonal_compared_posted_cube_pair_typed Sigma Gamma n cube checked Wt Xt Bt pt at' bt ht kt mt nt ct).
 Qed.
 End Posted.

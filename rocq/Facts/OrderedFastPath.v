@@ -1048,47 +1048,6 @@ Proof.
 Qed.
 
 
-(* Successful inference supplies the typing derivation used by
-   term_presupposition to establish both formation verdicts. *)
-Definition infer_ordered_stage_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
-  match infer_ordered_stage Γ t with
-  | inl A => inl (A, true)
-  | inr failure => inr failure
-  end.
-
-Lemma infer_ordered_stage_with_checks_result Γ t :
-  (match infer_ordered_stage_with_checks Γ t with
-  | inl (A, _) => inl A
-  | inr failure => inr failure
-  end) = infer_ordered_stage Γ t.
-Proof.
-  unfold infer_ordered_stage_with_checks.
-  now destruct (infer_ordered_stage Γ t).
-Qed.
-
-Definition infer_ordered_with_checks (Γ : list ty) (t : tm) : (ty * bool) + result_ :=
-  match infer_ordered_stage_with_checks Γ t with
-  | inr out_of_fuel =>
-      match infer_ordered Σ first_last_b any_b displayed_b Γ t with
-      | inl A => inl (A, false)
-      | inr failure => inr failure
-      end
-  | definitive => definitive
-  end.
-
-Lemma infer_ordered_with_checks_result Γ t :
-  (match infer_ordered_with_checks Γ t with
-  | inl (A, _) => inl A
-  | inr failure => inr failure
-  end) = infer_ordered_fast Γ t.
-Proof.
-  unfold infer_ordered_with_checks, infer_ordered_fast.
-  rewrite <- infer_ordered_stage_with_checks_result.
-  destruct (infer_ordered_stage_with_checks Γ t) as [[A passed]|failure]; [reflexivity|].
-  destruct failure; try reflexivity.
-  now destruct infer_ordered.
-Qed.
-
 Context (first_last_spec : forall P, first_last_b P = true <-> first_or_last P).
 Context (any_spec : forall P, any_b P = true <-> any_signature P).
 Context (displayed_spec : forall P C D, displayed_b P C D = true <-> displayed_natural P C D).
@@ -1142,30 +1101,15 @@ Proof.
 Qed.
 
 
-Theorem infer_ordered_stage_with_checks_sound Γ t A :
-  infer_ordered_stage_with_checks Γ t = inl (A, true) ->
-  derivable Σ (j_tm Γ t A) /\ derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
+Theorem infer_ordered_fast_presupposition Γ t A :
+  infer_ordered_fast Γ t = inl A ->
+  derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
 Proof.
-  unfold infer_ordered_stage_with_checks.
-  destruct (infer_ordered_stage Γ t) as [B|failure] eqn:staged; [|discriminate].
-  intros accepted. injection accepted as <-.
-  assert (inferred : infer_ordered_fast Γ t = inl B).
-  { unfold infer_ordered_fast. now rewrite staged. }
+  intro inferred.
   pose proof (infer_ordered_fast_correct Γ t) as correct.
   rewrite inferred in correct.
-  assert (typed : derivable Σ (j_tm Γ t B)) by (apply (correct B); reflexivity).
-  exact (conj typed (term_presupposition Σ Γ t B checked typed)).
-Qed.
-
-Theorem infer_ordered_with_checks_sound Γ t A :
-  infer_ordered_with_checks Γ t = inl (A, true) ->
-  derivable Σ (j_tm Γ t A) /\ derivable Σ (j_ctx Γ) /\ derivable Σ (j_ty Γ A).
-Proof.
-  unfold infer_ordered_with_checks.
-  destruct (infer_ordered_stage_with_checks Γ t) as [[B passed]|failure] eqn:outcome.
-  - intro accepted. apply (infer_ordered_stage_with_checks_sound Γ t A). now rewrite outcome.
-  - destruct failure; try discriminate.
-    destruct (infer_ordered Σ first_last_b any_b displayed_b Γ t); discriminate.
+  apply (term_presupposition Σ Γ t A checked).
+  apply (correct A). reflexivity.
 Qed.
 
 End ConcreteFastPath.

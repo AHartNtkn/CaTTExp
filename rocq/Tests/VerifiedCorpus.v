@@ -67,12 +67,11 @@ Inductive test_observation :=
 | Inferred_checks (context type : result_)
 | Invalid_inference.
 
-(* The inference flag records whether presupposition establishes both
-   formation verdicts from successful staged inference. *)
-Local Definition observe_test_with_checks (check : judgment -> result_)
+Local Definition observe (check : judgment -> result_)
     (check_target : forall Γ E ps width types row suffix, option nat ->
       prepared_reuse [] Γ E ps width types row suffix -> result_)
-    (infer : list ty -> tm -> (ty * bool) + result_) (t : test) : test_observation :=
+    (infer : list ty -> tm -> ty + result_)
+    (on_inferred : list ty -> ty -> test_observation) (t : test) : test_observation :=
   match t tt with
   | Check_judgment J => Test_verdict (check J)
   | Check_refusal J wanted => Refusal_verdict wanted (check J)
@@ -80,8 +79,7 @@ Local Definition observe_test_with_checks (check : judgment -> result_)
       Test_verdict (check_target Γ E ps width types row suffix target reuse)
   | Infer_term Γ term =>
       match infer Γ term with
-      | inl (_, true) => Inferred_checks fine fine
-      | inl (A, false) => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ A))
+      | inl A => on_inferred Γ A
       | inr fine => Invalid_inference
       | inr failure => Test_verdict failure
       end
@@ -89,12 +87,9 @@ Local Definition observe_test_with_checks (check : judgment -> result_)
 
 Definition observe_test (check : judgment -> result_)
     (infer : list ty -> tm -> ty + result_) (t : test) : test_observation :=
-  observe_test_with_checks check
-    (fun Γ _ _ _ types row suffix target _ => check (prepared_subject Γ types row suffix target)) (fun Γ term =>
-    match infer Γ term with
-    | inl A => inl (A, false)
-    | inr failure => inr failure
-    end) t.
+  observe check
+    (fun Γ _ _ _ types row suffix target _ => check (prepared_subject Γ types row suffix target)) infer
+    (fun Γ A => Inferred_checks (check (j_ctx Γ)) (check (j_ty Γ A))) t.
 
 Definition observation_matches (expected : bool) (observed : test_observation) : bool :=
   match observed with
@@ -132,9 +127,19 @@ Qed.
 
 Definition verified_matches := matches (check_kernel []) (infer_kernel_result []).
 
+(* Successful kernel inference establishes both formation verdicts by presupposition. *)
 Local Definition verified_observation :=
-  observe_test_with_checks (check_kernel []) verified_check_target
-    (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b).
+  observe (check_kernel []) verified_check_target (infer_kernel_result [])
+    (fun _ _ => Inferred_checks fine fine).
+
+Local Lemma inferred_formation Γ t A :
+  infer_kernel_result [] Γ t = inl A ->
+  derivable [] (j_ctx Γ) /\ derivable [] (j_ty Γ A).
+Proof.
+  apply (infer_ordered_fast_presupposition [] first_or_last_depth_b any_signature_depth_b
+    displayed_natural_depth_b first_or_last_depth_b_spec any_signature_depth_b_spec
+    displayed_natural_depth_b_spec no_definitions).
+Qed.
 
 Local Lemma kernel_check_fine J : derivable [] J -> check_kernel [] J = fine.
 Proof.
@@ -146,17 +151,10 @@ Local Lemma verified_observation_eq t :
   verified_observation t =
   observe_test (check_kernel []) (infer_kernel_result []) t.
 Proof.
-  unfold verified_observation, observe_test, observe_test_with_checks.
+  unfold verified_observation, observe_test, observe.
   destruct (t tt) as [J|Γ term|J failure|Γ E ps width types row suffix target reuse]; try reflexivity.
-  - pose proof (infer_ordered_with_checks_result [] first_or_last_depth_b any_signature_depth_b
-      displayed_natural_depth_b Γ term) as agrees.
-    fold (infer_kernel_result [] Γ term) in agrees.
-    destruct (infer_ordered_with_checks [] first_or_last_depth_b any_signature_depth_b
-      displayed_natural_depth_b Γ term) as [[A [|]]|failure] eqn:inferred;
-      rewrite <- agrees; try solve [reflexivity | now destruct failure].
-    apply (infer_ordered_with_checks_sound [] first_or_last_depth_b any_signature_depth_b
-      displayed_natural_depth_b first_or_last_depth_b_spec any_signature_depth_b_spec
-      displayed_natural_depth_b_spec no_definitions) in inferred as (_ & context & result).
+  - destruct (infer_kernel_result [] Γ term) as [A|failure] eqn:inferred; [|reflexivity].
+    apply inferred_formation in inferred as [context result].
     now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
   - now rewrite verified_check_target_exact.
 Qed.
@@ -168,7 +166,7 @@ Definition verified_test (expected : bool) (t : test) : bool * test_observation 
 Lemma verified_test_materialized expected t :
   verified_test expected t = verified_test expected (Common.materialize_test t).
 Proof.
-  unfold verified_test, verified_observation, observe_test_with_checks, Common.materialize_test.
+  unfold verified_test, verified_observation, observe, Common.materialize_test.
   destruct (t tt); try reflexivity.
   now rewrite verified_check_target_exact.
 Qed.
@@ -214,17 +212,6 @@ Definition stage_check (Σ : list opaque) (J : judgment) :=
 Local Definition stage_infer :=
   infer_ordered_stage [] first_or_last_depth_b any_signature_depth_b displayed_natural_depth_b.
 
-Local Definition stage_infer_with_checks :=
-  infer_ordered_stage_with_checks [] first_or_last_depth_b any_signature_depth_b
-    displayed_natural_depth_b.
-
-Local Lemma stage_infer_with_checks_result Γ t :
-  (match stage_infer_with_checks Γ t with
-  | inl (A, _) => inl A
-  | inr failure => inr failure
-  end) = stage_infer Γ t.
-Proof. apply infer_ordered_stage_with_checks_result. Qed.
-
 Local Definition stage_check_target Γ E ps width types row suffix target
     (reuse : prepared_reuse [] Γ E ps width types row suffix) :=
   match target with
@@ -245,12 +232,13 @@ Qed.
 
 Definition stage_matches expected t :=
   observation_matches expected
-    (observe_test_with_checks (stage_check []) stage_check_target stage_infer_with_checks t).
+    (observe (stage_check []) stage_check_target stage_infer
+      (fun _ _ => Inferred_checks fine fine) t).
 
 Lemma stage_matches_materialized expected t :
   stage_matches expected t = stage_matches expected (Common.materialize_test t).
 Proof.
-  unfold stage_matches, observe_test_with_checks, Common.materialize_test.
+  unfold stage_matches, observe, Common.materialize_test.
   destruct (t tt); try reflexivity.
   now rewrite stage_check_target_exact.
 Qed.
@@ -265,7 +253,8 @@ Local Definition stage_check_reusing_target Γ E ps width types row suffix targe
 
 Definition stage_matches_reusing expected t :=
   observation_matches expected
-    (observe_test_with_checks (stage_check []) stage_check_reusing_target stage_infer_with_checks t).
+    (observe (stage_check []) stage_check_reusing_target stage_infer
+      (fun _ _ => Inferred_checks fine fine) t).
 
 Local Lemma stage_check_definitive Σ J :
   stage_check Σ J <> out_of_fuel -> check_kernel Σ J = stage_check Σ J.
@@ -293,30 +282,20 @@ Qed.
 Local Lemma matches_definitive expected t :
   stage_matches_reusing expected t = true -> verified_matches expected t = true.
 Proof.
-  unfold stage_matches_reusing, verified_matches, matches, observe_test, observe_test_with_checks,
+  unfold stage_matches_reusing, verified_matches, matches, observe_test, observe,
     observation_matches.
   destruct (t tt) as [J | Γ term | J premise | Γ E ps width types row suffix target reuse].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
-  - pose proof (stage_infer_with_checks_result Γ term) as agrees.
-    intro passes. rewrite stage_infer_definitive; [rewrite <- agrees|].
-    + destruct (stage_infer_with_checks Γ term) as [[A [|]]|failure] eqn:checked;
-        cbn in passes |- *; try exact passes.
-      * apply (infer_ordered_stage_with_checks_sound [] first_or_last_depth_b
-          any_signature_depth_b displayed_natural_depth_b first_or_last_depth_b_spec
-          any_signature_depth_b_spec displayed_natural_depth_b_spec no_definitions) in checked
-          as (_ & context & type).
-        now rewrite (kernel_check_fine _ context), (kernel_check_fine _ type).
-      * destruct expected; [|discriminate].
-        repeat rewrite andb_true_iff in passes.
-        destruct passes as [[_ context] type].
-        rewrite !stage_check_definitive.
-        -- now rewrite context, type.
-        -- intro exhausted. rewrite exhausted in type. discriminate.
-        -- intro exhausted. rewrite exhausted in context. discriminate.
-    + intro exhausted. rewrite <- agrees in exhausted.
-      destruct (stage_infer_with_checks Γ term) as [[A [|]]|failure]; try discriminate.
-      injection exhausted as ->. discriminate.
+  - intro passes.
+    assert (definitive : stage_infer Γ term <> inr out_of_fuel).
+    { intro exhausted. now rewrite exhausted in passes. }
+    rewrite stage_infer_definitive by exact definitive.
+    destruct (stage_infer Γ term) as [A|failure] eqn:inferred; [|exact passes].
+    assert (accepted : infer_kernel_result [] Γ term = inl A).
+    { rewrite stage_infer_definitive; rewrite inferred; congruence. }
+    apply inferred_formation in accepted as [context result].
+    now rewrite (kernel_check_fine _ context), (kernel_check_fine _ result).
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     apply andb_true_iff in passes as [_ refusal].
     apply exact_refusal_sound in refusal as [<- definitive]. exact definitive.

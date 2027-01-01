@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AppendedProjectedUnaryField ConeSubstitution DiagonalComparedFields OrdinaryProjectedCarrier
-  RelativeOneForward RelativeOneProjectedType RelativeTruncationProjectedFields ReflexivityEquality RenamingSubstitution RenamingSyntax
+  RelativeOneForward RelativeOneProjectedType RelativeOneReverse RelativeTruncationProjectedFields ReflexivityEquality RenamingSubstitution RenamingSyntax
   SourceSubstitution SubstitutionJudgment UnaryPostWhiskSyntax.
 Import ListNotations.
 Local Opaque thenm postc glue pull_sg cone_beta.
@@ -109,4 +109,23 @@ Proof.
     X_type B_type p_type s_type equations_type) as (e & r & e_type & r_type).
   exists e,r. apply (append_relative_one_arguments_iff _ _ _ _ _ _ _ _ _ projection).
   exact (conj model (conj e_type r_type)).
+Qed.
+
+Theorem append_relative_one_truncation_iff Sigma Gamma es i B p args :
+  definitions_ok Sigma ->
+  proj_of es i = Some (p,B) ->
+  derivable Sigma (j_args Gamma args (sg_ctx es)) ->
+  let X' := sub (at_ args) (var i) in let B' := sub (at_ args) B in let p' := sub (at_ args) p in
+  (exists s equations, derivable Sigma (j_tm Gamma s (fst (trunc_over 3 X' B' p'))) /\
+    Forall2 (fun t A => derivable Sigma (j_tm Gamma t A)) equations (snd (trunc_over 3 X' B' p') s)) <->
+  (exists e r, derivable Sigma (j_args Gamma (r :: e :: args) (sg_ctx (append_relative_one es i B p)))).
+Proof.
+  intros checked projection model X' B' p'. split.
+  - exact (append_relative_one_from_raw Sigma Gamma es i B p args checked projection model).
+  - intros (e & r & extended).
+    destruct (ordinary_projected_carrier_argument_images Sigma Gamma es i p B args checked projection model)
+      as [X_type [B_type p_type]].
+    apply (append_relative_one_arguments_iff _ _ _ _ _ _ _ _ _ projection) in extended.
+    destruct extended as [_ [e_type r_type]].
+    exact (relative_one_fields_to_raw Sigma Gamma X' B' p' e r checked X_type B_type p_type e_type r_type).
 Qed.

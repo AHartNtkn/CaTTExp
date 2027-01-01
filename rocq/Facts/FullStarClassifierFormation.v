@@ -32,24 +32,24 @@ Proof.
   - constructor; [exact (variable_derivable _ _ 1 star two eq_refl)|constructor].
 Qed.
 
-Local Lemma arrow_family_parameter_weakening Σ Γ X v s G :
+Lemma full_star_family_weakening Σ Γ Δ X v s G :
   definitions_ok Σ -> length G = fib_size ->
-  derivable Σ (j_ctx (arrow_context X ++ Γ)) ->
+  derivable Σ (j_ctx (Δ ++ Γ)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
-  Forall (derivable Σ) (families_ok (arrow_context X ++ Γ)
-    [Fibration (wk 3 X) v s (map (wk 3) G)]).
+  Forall (derivable Σ) (families_ok (Δ ++ Γ)
+    [Fibration (wk (length Δ) X) v s (map (wk (length Δ)) G)]).
 Proof.
   intros checked width context family.
   unfold families_ok at 1. cbn [flat_map]. rewrite app_nil_r, Forall_map, Forall_forall.
   intros i inside. apply in_seq in inside as [_ inside].
   cbn [variance its_side base data].
   pose proof (fibration_part_typed Σ Γ X v s G i family inside) as typed.
-  pose proof (weaken_typed_term_aligned Σ Γ (arrow_context X) _ _ checked context typed) as weaker.
-  change (derivable Σ (j_tm (arrow_context X ++ Γ) (wk 3 (part_of G i))
-    (wk_ty 3 (fib_ty_at v s X G i)))) in weaker.
+  pose proof (weaken_typed_term_aligned Σ Γ Δ _ _ checked context typed) as weaker.
+  change (derivable Σ (j_tm (Δ ++ Γ) (wk (length Δ) (part_of G i))
+    (wk_ty (length Δ) (fib_ty_at v s X G i)))) in weaker.
   unfold wk_ty in weaker. rewrite ren_ty_as_sub, fib_ty_at_substitution in weaker by exact width.
-  rewrite <- (wk_as_sub 3 X) in weaker.
-  assert (data_map : sub_args (fun n => var (3 + n)) G = map (wk 3) G).
+  rewrite <- (wk_as_sub (length Δ) X) in weaker.
+  assert (data_map : sub_args (fun n => var (length Δ + n)) G = map (wk (length Δ)) G).
   { unfold sub_args. apply map_ext. intro t. symmetry. apply wk_as_sub. }
   rewrite data_map in weaker.
   rewrite <- data_map, SourceSubstitution.subst_part_of by (unfold fib_size in *; lia).
@@ -128,7 +128,7 @@ Proof.
   constructor.
   { eapply derive; [apply r_side; exact (full_star_classifier_placed X v s G width)|constructor]. }
   pose proof (arrow_context_formed Σ Γ X checked X_type) as prefix.
-  pose proof (arrow_family_parameter_weakening Σ Γ X v s G checked width prefix family) as weakened.
+  pose proof (full_star_family_weakening Σ Γ (arrow_context X) X v s G checked width prefix family) as weakened.
   assert (E_type := fibration_part_typed _ _ _ _ _ _ 0 weakened ltac:(unfold fib_size; lia)).
   assert (p_type := fibration_part_typed _ _ _ _ _ _ 1 weakened ltac:(unfold fib_size; lia)).
   assert (W_type := variable_derivable Σ _ 2 star prefix eq_refl).

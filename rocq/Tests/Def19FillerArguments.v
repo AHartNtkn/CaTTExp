@@ -1,7 +1,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Facts Require Import Def19FamilyBoundaryActions Def19FamilyBoundaryShape.
 From CaTTExp.Tests Require Import OverStar Def19TensorShape Def19RestrictedFullnessClassifier Def19FillerClassifier Def19FillerParameters Def19FillerRegistry Def19FullnessValueWeakening.
-From CaTTExp.Facts Require Import TransportFamilyRestriction FullStarFillers.
+From CaTTExp.Facts Require Import TransportFamilyRestriction FullStarFillers StructurePairInstantiation.
 From CaTTExp.Facts Require Import SourceSubstitution ConeSubstitution Substitution
   StructurePairSubstitution GeneratorRenaming UnaryArrowTransport PasteSubstitution.
 Import ListNotations.
@@ -59,29 +59,6 @@ Proof.
   rewrite sub_wk_ambient, SourceSubstitution.subst_args_cancel_wk. symmetry. apply wk_as_sub.
 Qed.
 
-Local Lemma filler_cons_weakened_pair z args p :
-  sub_pair (at_ (z :: args)) (wk_pair 1 p) = sub_pair (at_ args) p.
-Proof.
-  unfold sub_pair, wk_pair. cbn [pT pS fst_ snd_]. f_equal.
-  - unfold wk_ty. rewrite ren_ty_as_sub. apply sub_ty_comp.
-    intro i. reflexivity.
-  - rewrite ren_ty_as_sub. apply sub_ty_comp.
-    intros [|i]; [reflexivity|].
-    unfold wk_in, up_ren. cbn [Nat.ltb Nat.leb Nat.add Nat.sub]. rewrite Nat.sub_0_r.
-    change (up_sub 1 (at_ (z :: args)) (1 + S i) = up_sub 1 (at_ args) (1 + i)).
-    rewrite !up_sub_shift.
-    reflexivity.
-  - rewrite wk_as_sub. apply sub_tm_comp. intro i. reflexivity.
-  - rewrite wk_as_sub. apply sub_tm_comp. intro i. reflexivity.
-Qed.
-
-Local Lemma filler_cons_eq_snd z args left right :
-  sub_ty (at_ (z :: args)) (eq_snd_over left right) =
-  eq_snd (sub_pair (at_ args) left) (sub_pair (at_ args) right) z.
-Proof.
-  unfold eq_snd_over. rewrite eq_snd_substitution, !filler_cons_weakened_pair. reflexivity.
-Qed.
-
 Local Definition base_left :=
   let H := gen (wk_sg 3 fullness_arrows) in
   let d := d_value_at 3 in
@@ -98,7 +75,7 @@ Local Definition base_entry :=
   let a := thenm (var 2) (H 0) X (var 1) (H 1) in
   let b := thenm (var 2) (H 0) X (var 1) (H 2) in
   let d := d_value_at 3 in
-  filler_boundary_entry Before (vs 3 8) (var 2) X a b
+  filler_boundary_entry Cart Before (vs 3 8) (var 2) X a b
     (filler_left F (var 2) (H 0) X (var 1) (H 1) (H 2) (fst d) (snd d))
     (filler_right F (var 2) (H 0) X (var 1) (H 1) (H 2) (var 0)).
 
@@ -125,9 +102,9 @@ Proof.
   match goal with
   | |- (sub_ty f (part_ty ?es ?e 0), sub_ty (up_sub 1 f) (part_ty ?es ?e 1)) = _ =>
     lazymatch e with
-    | filler_boundary_entry ?s ?G ?W ?X ?a ?b ?L ?R =>
+    | filler_boundary_entry ?v ?s ?G ?W ?X ?a ?b ?L ?R =>
       let types := fresh in
-      pose proof (filler_boundary_parts es s G W X a b L R eq_refl) as types;
+      pose proof (filler_boundary_parts es v s G W X a b L R eq_refl) as types;
       cbn zeta in types; pose proof (f_equal fst types) as first;
       pose proof (f_equal snd types) as second; cbn [fst snd] in first, second; rewrite first, second
     end
@@ -236,7 +213,7 @@ Proof.
   pose proof (base_entry_types base_shift (sub_entry base_shift base_entry :: tail)) as exact_shape.
   pose proof (f_equal fst exact_shape) as first.
   pose proof (f_equal snd exact_shape) as second. cbn [fst snd] in first, second.
-  rewrite first, second, eq_fst_substitution, filler_cons_eq_snd, !filler_sub_pair_comp.
+  rewrite first, second, eq_fst_substitution, instantiate_eq_snd_over, !filler_sub_pair_comp.
   fold base_action. split.
   - exact (f_equal2 eq_fst base_action_on_left base_action_on_right).
   - exact (f_equal2 (fun l r => eq_snd l r (fixture_Q 3)) base_action_on_left base_action_on_right).

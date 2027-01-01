@@ -59,78 +59,89 @@ Proof.
   rewrite total, map_, !wk_as_sub. symmetry. apply subst_pull_part.
 Qed.
 
-Lemma filler_star_boundary_pair s G W X a b left right :
+Lemma filler_star_boundary_pair variance s G W X a b left right :
   length G = fib_size ->
-  let F := Fam Cart s G in
+  let F := Fam variance s G in
   let '(fl, cl) := family_map_into_pull F W X a b left in
   let '(fr, cr) := family_map_into_pull F W X a b right in
-  star_types (pulled W a X F) (pulled W b X F) [(fl,cl); (fr,cr)] =
+  let from := pulled W b X F in let to := pulled W a X F in
+  let '(L,R) := match variance with Cart => (to,from) | Cocart => (from,to) end in
+  star_types L R [(fl,cl); (fr,cr)] =
   (eq_fst (filler_lift_pair F W X a b left) (filler_lift_pair F W X a b right),
    eq_snd_over (filler_lift_pair F W X a b left) (filler_lift_pair F W X a b right)).
 Proof.
   intros width. cbn zeta.
   unfold filler_lift_pair. cbn zeta.
-  destruct (family_map_into_pull (Fam Cart s G) W X a b left) as [fl cl].
-  destruct (family_map_into_pull (Fam Cart s G) W X a b right) as [fr cr].
-  unfold star_types, star_ends, star_sign.
-  cbn [value_sign family_sign star_boundary_types fst snd].
-  change (wkv 1 (pulled W a X (Fam Cart s G))) with
-    (pulled (wk 1 W) (wk 1 a) (wk 1 X) (wk_fam 1 (Fam Cart s G))).
-  change (wkv 1 (pulled W b X (Fam Cart s G))) with
-    (pulled (wk 1 W) (wk 1 b) (wk 1 X) (wk_fam 1 (Fam Cart s G))).
-  cbn [val_total val_map val_source]. unfold pull.
-  rewrite !filler_weakened_pull_project by exact width. reflexivity.
+  destruct (family_map_into_pull (Fam variance s G) W X a b left) as [fl cl].
+  destruct (family_map_into_pull (Fam variance s G) W X a b right) as [fr cr].
+  destruct variance; unfold star_types, star_ends, star_sign;
+    cbn [value_sign family_sign star_boundary_types fst snd].
+  - change (wkv 1 (pulled W a X (Fam Cocart s G))) with
+      (pulled (wk 1 W) (wk 1 a) (wk 1 X) (wk_fam 1 (Fam Cocart s G))).
+    change (wkv 1 (pulled W b X (Fam Cocart s G))) with
+      (pulled (wk 1 W) (wk 1 b) (wk 1 X) (wk_fam 1 (Fam Cocart s G))).
+    cbn [val_total val_map val_source]. unfold pull.
+    now rewrite !filler_weakened_pull_project by exact width.
+  - change (wkv 1 (pulled W a X (Fam Cart s G))) with
+      (pulled (wk 1 W) (wk 1 a) (wk 1 X) (wk_fam 1 (Fam Cart s G))).
+    change (wkv 1 (pulled W b X (Fam Cart s G))) with
+      (pulled (wk 1 W) (wk 1 b) (wk 1 X) (wk_fam 1 (Fam Cart s G))).
+    cbn [val_total val_map val_source]. unfold pull.
+    now rewrite !filler_weakened_pull_project by exact width.
 Qed.
 
-Definition filler_boundary_entry s G W X a b left right :=
-  let F := Fam Cart s G in
-  star_cell Eq (pulled W a X F) (pulled W b X F) (Some 3)
+Definition filler_boundary_entry variance s G W X a b left right :=
+  let F := Fam variance s G in
+  let from := pulled W b X F in let to := pulled W a X F in
+  let '(L,R) := match variance with Cart => (to,from) | Cocart => (from,to) end in
+  star_cell Eq L R (Some 3)
     [family_map_into_pull F W X a b left; family_map_into_pull F W X a b right].
 
-Lemma filler_boundary_entry_substitution f s G W X a b left right :
+Lemma filler_boundary_entry_substitution f variance s G W X a b left right :
   length G = fib_size ->
-  sub_entry f (filler_boundary_entry s G W X a b left right) =
-  filler_boundary_entry s (sub_args f G) (sub f W) (sub f X) (sub f a) (sub f b)
+  sub_entry f (filler_boundary_entry variance s G W X a b left right) =
+  filler_boundary_entry variance s (sub_args f G) (sub f W) (sub f X) (sub f a) (sub f b)
     (sub_pair f left) (sub_pair f right).
 Proof.
   intro width.
-  pose proof (filler_into_pull_substitution f Cart s G W X a b left width) as left_terms.
-  pose proof (filler_into_pull_substitution f Cart s G W X a b right width) as right_terms.
+  pose proof (filler_into_pull_substitution f variance s G W X a b left width) as left_terms.
+  pose proof (filler_into_pull_substitution f variance s G W X a b right width) as right_terms.
   cbn zeta in left_terms, right_terms.
   unfold filler_boundary_entry.
-  destruct (family_map_into_pull (Fam Cart s G) W X a b left) as [fl cl].
-  destruct (family_map_into_pull (Fam Cart s G) W X a b right) as [fr cr].
-  unfold sub_entry. cbn [tr_entry tr_value map fst snd].
-  fold sub sub_fam.
-  change (Fam Cart s (sub_args f G)) with (sub_fam f (Fam Cart s G)).
-  now rewrite <- left_terms, <- right_terms.
+  destruct (family_map_into_pull (Fam variance s G) W X a b left) as [fl cl].
+  destruct (family_map_into_pull (Fam variance s G) W X a b right) as [fr cr].
+  destruct variance; unfold sub_entry; cbn [tr_entry tr_value map fst snd]; fold sub sub_fam.
+  - change (Fam Cocart s (sub_args f G)) with (sub_fam f (Fam Cocart s G)).
+    now rewrite <- left_terms, <- right_terms.
+  - change (Fam Cart s (sub_args f G)) with (sub_fam f (Fam Cart s G)).
+    now rewrite <- left_terms, <- right_terms.
 Qed.
 
-Lemma filler_boundary_parts es s G W X a b left right :
+Lemma filler_boundary_parts es variance s G W X a b left right :
   length G = fib_size ->
-  let e := filler_boundary_entry s G W X a b left right in
-  let F := Fam Cart s G in
+  let e := filler_boundary_entry variance s G W X a b left right in
+  let F := Fam variance s G in
   (part_ty es e 0, part_ty es e 1) =
   (eq_fst (filler_lift_pair F W X a b left) (filler_lift_pair F W X a b right),
    eq_snd_over (filler_lift_pair F W X a b left) (filler_lift_pair F W X a b right)).
 Proof.
   intro width. cbn zeta.
-  pose proof (filler_star_boundary_pair s G W X a b left right width) as shape.
+  pose proof (filler_star_boundary_pair variance s G W X a b left right width) as shape.
   cbn zeta in shape.
   unfold filler_boundary_entry.
-  destruct (family_map_into_pull (Fam Cart s G) W X a b left) as [fl cl].
-  destruct (family_map_into_pull (Fam Cart s G) W X a b right) as [fr cr].
-  cbn [part_ty]. rewrite shape. reflexivity.
+  destruct (family_map_into_pull (Fam variance s G) W X a b left) as [fl cl].
+  destruct (family_map_into_pull (Fam variance s G) W X a b right) as [fr cr].
+  destruct variance; cbn [part_ty]; rewrite shape; reflexivity.
 Qed.
 
-Lemma filler_boundary_parts_substitution f es es' s G W X a b left right :
+Lemma filler_boundary_parts_substitution f es es' variance s G W X a b left right :
   length G = fib_size ->
-  let e := filler_boundary_entry s G W X a b left right in
+  let e := filler_boundary_entry variance s G W X a b left right in
   (part_ty es' (sub_entry f e) 0, part_ty es' (sub_entry f e) 1) =
   (sub_ty f (part_ty es e 0), sub_ty (up_sub 1 f) (part_ty es e 1)).
 Proof.
   intros width. cbn zeta.
-  pose proof (filler_boundary_parts es s G W X a b left right width) as original.
+  pose proof (filler_boundary_parts es variance s G W X a b left right width) as original.
   cbn zeta in original.
   rewrite filler_boundary_entry_substitution by exact width.
   rewrite filler_boundary_parts by (unfold sub_args; now rewrite length_map).

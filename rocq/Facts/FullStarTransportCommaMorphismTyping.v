@@ -7,7 +7,7 @@ From CaTTExp.Facts Require Import FullStarCommaLowerComponents FullStarCommaPoin
   FullStarCoordinateComparison FullStarDirectedMotionTyping FullStarSourceChangeTyping FullStarTransportSourcePathTyping
   LaxCommaTransport ContractionReflexivityTyping DirectedArrowEquality
   Presupposition ProductProjectionTyping PullbackFormation ResultTypeFormation TransportSourceCommaMorphism
-  TransportSourcePullback TransportSourceArrowPath TransportSourceSquare.
+  TransportSourcePullback TransportSourceArrowPath TransportSourceEndpoint TransportSourceSquare.
 Import ListNotations.
 Local Opaque thenm pull_sg move_oriented full_star_comma_point_arrow glue.
 
@@ -50,7 +50,7 @@ Proof.
       old_type new_type h_type hq_type hp_type).
 Qed.
 
-Theorem full_star_transport_comma_morphism_typed Σ Γ v s E X p S_ a b r W h :
+Theorem full_star_transport_comma_morphism_checked Σ Γ v s E X p S_ a b r W h :
   definitions_ok Σ -> derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ S_ star) -> derivable Σ (j_tm Γ W star) ->
   derivable Σ (j_tm Γ p (mapT E X)) ->
@@ -63,10 +63,20 @@ Theorem full_star_transport_comma_morphism_typed Σ Γ v s E X p S_ a b r W h :
   let τ := full_star_comma_point v s E X p S_ b a r in
   let m := transport_source_comma_morphism v s E X p S_ a b r W h in
   let ones := one_mor Last (entries J) σ in
+  let N := nth 3 σ (var 0) in let M := nth 3 τ (var 0) in
+  let k := nth 3 m (var 0) in let i := nth 2 m (var 0) in let j := nth 1 m (var 0) in
+  let part := part_at J σ 2 in let inputs := [i;k;nth 2 τ (var 0);M] in
+  let c := carried_ part inputs in let drop := drop_ part inputs in
+  let y := thenm N M X k (nth 1 τ (var 0)) in let x := nth 1 σ (var 0) in
+  let last := source_change_last_endpoint E X p S_ a b W h in
   Forall (derivable Σ) (map (fun n => j_tm Γ (nth (3 - n) m (var 0))
-    (mor_ty Last (entries J) n σ τ (skipn (4 - n) m) ones)) [0;1;2;3]).
+    (mor_ty Last (entries J) n σ τ (skipn (4 - n) m) ones)) [0;1;2;3]) /\
+  derivable Σ (j_tm Γ (TransportSourceCommaMorphism.coordinate_span_check N X c y x drop last)
+    (eqq N X y x (span (mH N X) c y x j drop) last)).
+
 Proof.
   intros checked E_type X_type S_type W_type p_type a_type b_type h_type r_type J ah bh rho σ τ m ones.
+  cbv zeta.
   set (P := gen (pull_sg E S_ X p b)).
   set (Q := gen (pull_sg E W X p bh)).
   set (M := P 0). set (N := Q 0).
@@ -161,6 +171,7 @@ Proof.
   destruct vertices as [carried_type moved_type].
   pose proof (directed_arrow_equality_chain_typed Σ Γ v s N X (thenm N M X k z) (thenm N M X k a0)
     carried moved old _ _ checked N_type X_type old_l_type old_r_type carried_type moved_type old_type upper lower) as comparison.
+  split; [|exact hx].
   cbn [map nth skipn Nat.sub].
   repeat (apply Forall_cons; [|try apply Forall_nil]).
   - exact k_type.

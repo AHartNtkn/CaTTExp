@@ -21,13 +21,9 @@ Local Definition d' := equality_path_rebase false g B (image u) (image w) (image
 Local Definition prefix := target_transport_cancel_prefix g A u v w s d r (equality_difference_readback g A u v w h s).
 Local Definition image_prefix := constant_result_path_change g A B u v F d r prefix.
 Local Definition diff_image := constant_result_congruence_difference g A0 B0 a a' b b' F u w h v s.
-Local Definition reverse_prefix := equality_path_rebase false g U
-  (ap u v r) (ap u v r) (ap u v d) (reflT U (ap u v r)) image_prefix.
-Local Definition image_difference := equality_path_rebase true g U
-  (ap u v r) (ap u v d) d' reverse_prefix diff_image.
-
 Definition constant_result_congruence_transport :=
-  transport_from_difference g B (image u) (image v) (image w) (ap u w h) (ap v w s) (ap u v r) image_difference.
+  target_transport_from_two_differences g B (image u) (image v) (image w)
+    (ap u v r) (ap v w s) (ap u w h) (ap u v d) image_prefix diff_image.
 
 Lemma constant_result_congruence_transport_typed Sigma Gamma :
   definitions_ok Sigma ->
@@ -72,8 +68,6 @@ Proof.
   pose proof (ap_typed _ _ _ u_type v_type d_type) as image_d_type.
   pose proof (ap_typed _ _ _ u_type w_type h_type) as image_h_type.
   pose proof (ap_typed _ _ _ v_type w_type s_type) as image_s_type.
-  pose proof (equality_path_rebase_typed Sigma Gamma false g B (image u) (image w) (image v)
-    (ap u w h) (ap v w s) checked B_type B_gap iu iw iv image_h_type image_s_type) as d'_type.
   pose proof (equality_difference_readback_typed Sigma Gamma g A u v w h s
     checked A_type A_gap u_type v_type w_type h_type s_type) as readback.
   pose proof (target_transport_cancel_prefix_typed g A u v w s d r _ Sigma Gamma
@@ -89,22 +83,8 @@ Proof.
   change (derivable Sigma (j_tm Gamma image_prefix (eqT (eqT B (image u) (image v)) (ap u v d) (ap u v r)))) in prefix_image_type.
   change (derivable Sigma (j_tm Gamma diff_image (eqT (eqT B (image u) (image v)) (ap u v d) d'))) in diff_image_type.
   rewrite B_shape in prefix_image_type,diff_image_type.
-  assert (U_shape : forall x y, eqT U x y = cell Eq g U x y)
-    by (intros; exact (formed_higher_equality_type Sigma Gamma g B (image u) (image v) _ _ U_type)).
-  change (derivable Sigma (j_tm Gamma image_prefix (eqT U (ap u v d) (ap u v r)))) in prefix_image_type.
-  change (derivable Sigma (j_tm Gamma diff_image (eqT U (ap u v d) d'))) in diff_image_type.
-  rewrite U_shape in prefix_image_type,diff_image_type.
-  assert (U_gap : derivable Sigma (j_side (s_gap Eq g U)))
-    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
-  pose proof (formed_higher_reflexivity_typed _ _ _ _ _ _ _ U_type image_r_type) as id_type.
-  change (derivable Sigma (j_tm Gamma (reflT U (ap u v r)) (eqT U (ap u v r) (ap u v r)))) in id_type.
-  rewrite U_shape in id_type.
-  pose proof (equality_path_rebase_typed Sigma Gamma false g U (ap u v r) (ap u v r) (ap u v d)
-    (reflT U (ap u v r)) image_prefix checked U_type U_gap image_r_type image_r_type image_d_type id_type prefix_image_type) as reversed.
-  pose proof (equality_path_rebase_typed Sigma Gamma true g U (ap u v r) (ap u v d) d' reverse_prefix diff_image
-    checked U_type U_gap image_r_type image_d_type d'_type reversed diff_image_type) as output.
-  rewrite <- U_shape in output.
-  exact (transport_from_difference_typed g B (image u) (image v) (image w) (ap u w h) (ap v w s) Sigma Gamma
-    (ap u v r) image_difference checked B_type B_gap iu iv iw image_h_type image_s_type image_r_type output).
+  exact (target_transport_from_two_differences_typed g B (image u) (image v) (image w)
+    (ap u v r) (ap v w s) (ap u w h) (ap u v d) image_prefix diff_image Sigma Gamma
+    checked B_type B_gap iu iv iw image_r_type image_s_type image_h_type image_d_type prefix_image_type diff_image_type).
 Qed.
 End Transport.

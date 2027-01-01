@@ -3,7 +3,7 @@ From CaTTExp.Facts Require Import PreparedOverCellTypes SharedTermSubstitution.
 From CaTTExp.Facts Require Import Def19FamilyBoundaryActions.
 From CaTTExp.Tests Require Import OverStar Def19TensorShape Def19FillerClassifier Def19RestrictedFullnessClassifier Def19FillerParameters Def19FillerRegistry Def19RecordedTensor Def19FillerContextStages Def19GenericFillerComparison Def19GenericFirstComparisonExact Def19FillerArguments Def19PlanarTargetTyping.
 From CaTTExp.Facts Require Import TransportFamilyRestriction.
-From CaTTExp.Facts Require Import ConeSubstitution PasteSubstitution StructurePairSubstitution
+From CaTTExp.Facts Require Import ConeSubstitution PasteSubstitution StructurePairSubstitution StructurePairInstantiation
   UnaryArrowTransport DisplaySignatureFields SharedPullbackSignature RenamingSound
   GenericTemplateInstantiation ReflexivityTemplate.
 From CaTTExp.Facts Require Import SourceSubstitution Substitution SubstitutionJudgment TypedRenaming.
@@ -279,7 +279,7 @@ Proof.
     rewrite transport_two_equation_boundary.
     fold concrete_arrow.
     change (at_ [w]) with (at_ (w :: [])).
-    rewrite Def19FillerArguments.filler_cons_eq_snd.
+    rewrite StructurePairInstantiation.instantiate_eq_snd_over.
     unfold concrete_body.
     exact (f_equal2 (fun l r => eq_snd l r w) (empty_sub_pair _) (empty_sub_pair _)).
   }

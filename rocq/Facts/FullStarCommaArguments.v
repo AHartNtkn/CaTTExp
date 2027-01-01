@@ -45,8 +45,8 @@ Proof.
     try assumption; try reflexivity.
   - exact (term_context _ _ _ _ E_type).
   - intros i index.
-    pose proof (full_star_transport_comma_morphism_typed Σ Γ v s E X p S_ a b r W h checked
-      E_type X_type S_type W_type p_type a_type b_type h_type r_type) as components.
+    destruct (full_star_transport_comma_morphism_checked Σ Γ v s E X p S_ a b r W h checked
+      E_type X_type S_type W_type p_type a_type b_type h_type r_type) as [components _].
     cbv zeta in components. fold J ah bh rho σ τ m in components.
     rewrite Forall_map in components.
     replace (4 - S i) with (3 - i) by lia.

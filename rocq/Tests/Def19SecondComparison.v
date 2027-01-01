@@ -1,7 +1,7 @@
 From Stdlib Require Import Bool List.
 From CaTTExp.Checker Require Import Registry.
 From CaTTExp.Tests Require Import OverStar Def19TransportParameters Def19FillerParameters Def19FillerRegistry Def19FillerContextStages Def19FillerTargetTyping Def19FillerArguments Def19PlanarTargetTyping Def19StageVerdicts Def19DependentTargetTyping Def19DependentSourceTyping.
-From CaTTExp.Facts Require Import KernelDecidable EqualityTelescopeFormation
+From CaTTExp.Facts Require Import KernelDecidable EqualityTelescopeFormation StructurePairInstantiation
   ResultTypeFormation DisplaySignatureFields Presupposition TermFormation.
 Import ListNotations.
 
@@ -22,7 +22,7 @@ Proof.
   unfold Def19DependentTargetTyping.concrete_arrow at 1.
   rewrite Def19DependentTargetTyping.transport_two_equation_boundary.
   fold Def19DependentTargetTyping.concrete_arrow.
-  rewrite Def19FillerArguments.filler_cons_eq_snd.
+  rewrite StructurePairInstantiation.instantiate_eq_snd_over.
   unfold Def19DependentTargetTyping.concrete_body.
   exact (f_equal2 (fun l r => eq_snd l r Def19DependentTargetTyping.w)
     (Def19DependentTargetTyping.empty_sub_pair _) (Def19DependentTargetTyping.empty_sub_pair _)).

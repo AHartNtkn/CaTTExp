@@ -38,7 +38,7 @@ Local Definition family_condition W U S_ z leg :=
   eqT (maps [wk 1 W] (wk 1 S_))
     (thenm (wk 1 W) (wk 1 U) (wk 1 S_) (var 0) (wk 1 leg)) (wk 1 z).
 
-Definition projected_family_map_change E S_ X p a W z m c n k :=
+Local Definition projected_family_map_change_point E S_ X p a W z m c :=
   let P := gen (pull_sg E S_ X p a) in
   let U := P 0 in let l := P 1 in let r := P 2 in
   let A := maps [W] U in let A' := maps [W] E in
@@ -61,13 +61,27 @@ Definition projected_family_map_change E S_ X p a W z m c n k :=
     (snd (projected_family_map (wk 1 E) (wk 1 S_) (wk 1 X) (wk 1 p) (wk 1 a)
       (wk 1 W) (wk 1 z) (wk 1 m) (var 0)))
     c (beta_moved A B m c) in
-  let center := glue (view b_type) [b0; b1; b; b2]
-    [(0, 1, trans_post); (1, 2, beta_moved A' B' f b); (3, 2, trans_back)] 0 3 in
+  glue (view b_type) [b0; b1; b; b2]
+    [(0, 1, trans_post); (1, 2, beta_moved A' B' f b); (3, 2, trans_back)] 0 3.
+
+Local Definition projected_family_map_change_motive E S_ X p a W z m c :=
+  let P := gen (pull_sg E S_ X p a) in
+  let U := P 0 in let l := P 1 in let r := P 2 in
+  let A := maps [W] U in let A' := maps [W] E in
+  let B := family_condition W U S_ z r in
+  let g := thenm W S_ X z a in
+  let B' := family_condition W E X g p in
+  let '(f, b) := projected_family_map E S_ X p a W z m c in
   let w := wk 2 in let wt := wk_ty 2 in let wt' := ren_ty (wk_in 1 2) in
   let n' := var 1 in let k' := var 0 in
   let nf := thenm (w W) (w U) (w E) n' (w l) in
   let nk := pair_projection_post (w W) (w U) (w E) (w l) (w m) n' k' in
   let nc := moved (wt A) (wt' B) (w m) (w c) n' k' in
   let out := snd (projected_family_map (w E) (w S_) (w X) (w p) (w a) (w W) (w z) n' nc) in
-  let C := eqT ((wt' B')[^ [nf]]) (moved (wt A') (wt' B') (w f) (w b) nf nk) out in
-  con (path_from A m) C center [k; n].
+  eqT ((wt' B')[^ [nf]]) (moved (wt A') (wt' B') (w f) (w b) nf nk) out.
+
+Definition projected_family_map_change E S_ X p a W z m c n k :=
+  let A := mapT W (gen (pull_sg E S_ X p a) 0) in
+  con (path_from A m)
+    (projected_family_map_change_motive E S_ X p a W z m c)
+    (projected_family_map_change_point E S_ X p a W z m c) [k;n].

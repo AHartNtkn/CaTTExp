@@ -1,6 +1,15 @@
 (* The filler classifier of a full carrier over ⋆ (Def 19, §8). *)
 From CaTTExp.Kernel Require Import FullStar.
-From CaTTExp.Facts Require Import TransportFamilyRestriction.
+From CaTTExp.Facts Require Import Def19FamilyBoundaryShape TransportFamilyRestriction.
+
+Definition full_star_filler_prefix X v s G :=
+  let F := Fam v s G in
+  let C := full_star_arrows X F in
+  let H := gen (wk_sg 2 C) in let W := var 1 in let h := var 0 in
+  let a := thenm W (H 0) (wk 2 X) h (H 1) in
+  let b := thenm W (H 0) (wk 2 X) h (H 2) in
+  [field (cell To (gap_at s) (mapT W (wk 2 X)) a b) [Some 1];
+   field (mapT (var 0) (gen (wk_sg 1 C) 0)) [Some 1]; carrier].
 
 (* A point is a map h to the arrow classifier, an arrow r between
    the two endpoints pulled back along h, and a cell comparing their
@@ -8,13 +17,7 @@ From CaTTExp.Facts Require Import TransportFamilyRestriction.
 Definition full_star_fillers (v : sign) (s : side) (X : tm) (G : list tm) : sg :=
   let F := Fam v s G in
   let P := full_star_arrows X F in
-  let H := gen (wk_sg 2 P) in
-  let W := var 1 in let h := var 0 in
-  let endpoint i := thenm W (H 0) (wk 2 X) h (H i) in
   let gap := gap_at s in
-  let r_type := cell To gap (maps [W] (wk 2 X)) (endpoint 1) (endpoint 2) in
-  let prefix := [field r_type [Some 1];
-                 field (maps [var 0] (gen (wk_sg 1 P) 0)) [Some 1]; carrier] in
   let H := gen (wk_sg 3 P) in
   let W := var 2 in let h := var 1 in
   let X' := wk 3 X in let F' := wk_fam 3 F in
@@ -26,10 +29,7 @@ Definition full_star_fillers (v : sign) (s : side) (X : tm) (G : list tm) : sg :
   let restricted := restricted_family_map F' W (H 0) X' h target source
     (Pair star star g c) in
   let transported := transport 1 F' (view (cell To gap (maps [W] X') ha hb)) (var 0) in
-  let left := family_map_into_pull F' W X' new_target new_source restricted in
-  let right := family_map_into_pull F' W X' new_target new_source transported in
-  Sg Last (star_cell Eq (pulled W ha X' F') (pulled W hb X' F') (Some 3)
-    [left; right] :: prefix).
+  Sg Last (filler_boundary_entry v s (map (wk 3) G) W X' new_target new_source restricted transported :: full_star_filler_prefix X v s G).
 
 (* [k] is the number of variables added after the original prefix.
    [d] is the chosen arrow in the enlarged context. *)

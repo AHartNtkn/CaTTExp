@@ -1,6 +1,6 @@
 (* Build only the first component of the full arrow-path comparison. *)
 From CaTTExp.Facts Require Import FullStarCommaPoint TransportSourcePullback PullbackPairProjection DependentPairPaths FamilyPairEqualityReadback.
-From CaTTExp.Facts Require Import Def19SourceComparison TransportCommaNaturality Def19CompactTransportPair.
+From CaTTExp.Facts Require Import Def19SourceComparison TransportCommaNaturality.
 From CaTTExp.Tests Require Import OverStar Def19RestrictedFullnessClassifier Def19GenericFillerComparison Def19FillerParameters.
 From CaTTExp.Facts Require Import TransportFamilyRestriction.
 From CaTTExp.Facts Require Import UnaryArrowTransport.

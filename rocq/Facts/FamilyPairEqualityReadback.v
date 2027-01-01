@@ -68,19 +68,10 @@ Local Definition posted_reversal W E X p f e ε :=
     (posted (v 0) (v 1) (v 2) (v 3) (v 5) (v 4) back)
     (reverse_map_equality (v 0) (v 2) l r forward)) [W; E; X; p; f; e; ε].
 
-Definition family_pair_projection_beta (reverse : bool) E S_ X p a W z e c :=
-  let Q := gen (pull_sg E S_ X p a) in let U := Q 0 in
-  let m := into_pull E S_ X p a W e z c in
-  let args := [c; z; e; W] in
-  let ε := cone_beta (pull_sg E S_ X p a) args 1 in
-  let μ := cone_beta (pull_sg E S_ X p a) args 2 in
-  let '(f, q) := projected_family_map E S_ X p a W z m μ in
-  let A := maps [W] E in let g := thenm W S_ X z a in
-  let B := eqm (wk 1 W) (wk 1 X)
-    (thenm (wk 1 W) (wk 1 E) (wk 1 X) (var 0) (wk 1 p)) (wk 1 g) in
+(* Turn the two compatible projected paths into a dependent pair comparison. *)
+Definition family_pair_from_posted_square (reverse : bool) (A B : ty) W E X p g f e q c ε square :=
   let l := thenm W E X f p in let r := thenm W E X e p in
   let pε := posted W E X p f e ε in
-  let square := PullbackSquareProjectionCompatibility.pullback_square_projection_compatibility E S_ X p a W e z c in
   if reverse then
     let ε' := reverse_map_equality W E f e ε in
     let T := eqm W X l g in
@@ -100,8 +91,20 @@ Definition family_pair_projection_beta (reverse : bool) E S_ X p a W z e c :=
       [(0, 1, moved_square_projection W E X p g f e q ε);
        (1, 2, beta_square_cancel false W X l r g pε c q square)] 0 2).
 
+Definition family_pair_projection_beta (reverse : bool) E S_ X p a W z e c :=
+  let Q := gen (pull_sg E S_ X p a) in let U := Q 0 in
+  let m := into_pull E S_ X p a W e z c in
+  let args := [c; z; e; W] in
+  let ε := cone_beta (pull_sg E S_ X p a) args 1 in
+  let μ := cone_beta (pull_sg E S_ X p a) args 2 in
+  let '(f, q) := projected_family_map E S_ X p a W z m μ in
+  let g := thenm W S_ X z a in
+  let square := PullbackSquareProjectionCompatibility.pullback_square_projection_compatibility E S_ X p a W e z c in
+  let A := mapT W E in
+  let B := PullbackPairProjection.family_condition W E X g p in
+  family_pair_from_posted_square reverse A B W E X p g f e q c ε square.
+
 Definition family_pair_complete_readback E S_ X p a W z m0 c0 m1 c1 k κ :=
-  let Q := gen (pull_sg E S_ X p a) in
   let M0 := into_pull E S_ X p a W m0 z c0 in
   let M1 := into_pull E S_ X p a W m1 z c1 in
   let C0 := cone_beta (pull_sg E S_ X p a) [c0; z; m0; W] 2 in

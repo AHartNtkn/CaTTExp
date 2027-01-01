@@ -42,13 +42,13 @@ Local Definition moved_original := normal_move initial_post z lambda.
 Local Definition moved_base := normal_move (base z0) z lambda.
 Local Definition move_base_witness := target_transport 1 (square_type z)
   moved_original moved_base (base z) cube_3 cube_4.
-Local Definition move_normalized_witness := target_transport 1 (square_type z)
+Definition normalized_over_tail := target_transport 1 (square_type z)
   (post_field z normalized) moved_original (base z) cube_2 move_base_witness.
 Definition normalized_over_transport :=
   target_transport 1 (square_type z) (post_field z actual) (post_field z normalized) (base z)
-    cube_1 move_normalized_witness.
+    cube_1 normalized_over_tail.
 
-Theorem normalized_over_transport_typed Sigma Gamma :
+Theorem normalized_over_components_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -61,6 +61,7 @@ Theorem normalized_over_transport_typed Sigma Gamma :
   derivable Sigma (j_tm Gamma lambda (eqT T z0 z)) ->
   derivable Sigma (j_tm Gamma field (relative_zero_field_type W X B p a b z0)) ->
   derivable Sigma (j_tm Gamma over (relative_zero_over_type W X B p a b z0 field)) ->
+  derivable Sigma (j_tm Gamma normalized_over_tail (relative_zero_over_type W X B p a b z normalized)) /\
   derivable Sigma (j_tm Gamma normalized_over_transport (relative_zero_over_type W X B p a b z actual)).
 Proof.
   intros checked W_type X_type B_type p_type a_type b_type z0_type z_type lambda_type field_type over_type.
@@ -135,12 +136,18 @@ Proof.
     (post_field z normalized) moved_original (base z) cube_2 move_base_witness checked S_type S_gap
     (post_types z normalized z_type norm_type) (move_type initial_post (post_types z0 field z0_type field_type))
     base_type second tail) as middle.
-  unfold relative_zero_over_type. cbn zeta. rewrite post_unary_eq_comparison_type.
+  unfold relative_zero_over_type. cbn zeta. rewrite !post_unary_eq_comparison_type.
+  split; [exact middle|].
   exact (target_transport_typed Sigma Gamma 1 (square_type z)
-    (post_field z actual) (post_field z normalized) (base z) cube_1 move_normalized_witness
+    (post_field z actual) (post_field z normalized) (base z) cube_1 normalized_over_tail
     checked S_type S_gap (post_types z actual z_type actual_type) (post_types z normalized z_type norm_type)
     base_type first middle).
 Qed.
+
+Definition normalized_over_transport_typed Sigma Gamma checked W_type X_type B_type p_type a_type b_type
+    z0_type z_type lambda_type field_type over_type :=
+  Logic.proj2 (normalized_over_components_typed Sigma Gamma checked W_type X_type B_type p_type a_type b_type
+    z0_type z_type lambda_type field_type over_type).
 End Over.
 
 Section AtReflexivity.
@@ -198,7 +205,7 @@ Local Definition middle_beta :=
 Definition normalized_over_transport_center :=
   target_transport_replace_difference 1 square (posting first) (posting second) (posting field) base0
     (cube first second c) (cube first field e) (cube second field f) over
-    (move_normalized_witness W X B p a b z0 field over z0 reflexive) first_beta middle_beta.
+    (normalized_over_tail W X B p a b z0 field over z0 reflexive) first_beta middle_beta.
 
 Lemma normalized_over_transport_center_typed Sigma Gamma :
   definitions_ok Sigma ->
@@ -354,7 +361,7 @@ Proof.
     checked square_ty square_gap post_second moved_type base_type C2_type tail_type) as middle_type.
   exact (target_transport_replace_difference_typed 1 square (posting first) (posting second) (posting field) base0
     (cube first second c) (cube first field e) (cube second field f) over
-    (move_normalized_witness W X B p a b z0 field over z0 reflexive) first_beta middle_beta Sigma Gamma
+    (normalized_over_tail W X B p a b z0 field over z0 reflexive) first_beta middle_beta Sigma Gamma
     checked square_ty square_gap post_first post_second post_field_type base_type post_c post_e post_f
     over_shape middle_type first_beta_type middle_beta_type).
 Qed.
@@ -365,7 +372,7 @@ Lemma normalized_over_transport_substitution rho W X B p a b z0 field over z lam
   normalized_over_transport (sub rho W) (sub rho X) (sub rho B) (sub rho p) (sub rho a) (sub rho b)
     (sub rho z0) (sub rho field) (sub rho over) (sub rho z) (sub rho lambda).
 Proof.
-  unfold normalized_over_transport, move_normalized_witness, move_base_witness.
+  unfold normalized_over_transport, normalized_over_tail, move_base_witness.
   rewrite !target_transport_substitution.
   unfold cube_1,cube_2,cube_3,cube_4,moved_original,moved_base,normal_move,initial_post,actual,normalized.
   rewrite normalized_posted_field_substitution, normalized_base_cube_substitution,

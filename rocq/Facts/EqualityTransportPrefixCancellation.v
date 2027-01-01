@@ -61,3 +61,49 @@ Proof.
     checked A_type gap v_type w_type u_type s_type f_type h_type comparison).
 Qed.
 End Cancellation.
+
+Section MapDifference.
+Context (g : nat) (A : ty) (u v w r s h mapped_difference agrees_r agrees_difference : tm).
+Local Definition span := cell Eq g A u v.
+Local Definition range := cell Eq g A u w.
+Local Definition difference := equality_path_rebase false g A u w v h s.
+Local Definition rev := equality_path_rebase false g span r r mapped_difference (reflT span r) agrees_r.
+Local Definition comparison := equality_path_rebase true g span r mapped_difference difference rev agrees_difference.
+Definition target_transport_from_two_differences :=
+  transport_from_difference g A u v w h s r comparison.
+
+Lemma target_transport_from_two_differences_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma A) ->
+  derivable Sigma (j_side (s_gap Eq g A)) ->
+  derivable Sigma (j_tm Gamma u A) ->
+  derivable Sigma (j_tm Gamma v A) ->
+  derivable Sigma (j_tm Gamma w A) ->
+  derivable Sigma (j_tm Gamma r span) ->
+  derivable Sigma (j_tm Gamma s (cell Eq g A v w)) ->
+  derivable Sigma (j_tm Gamma h range) ->
+  derivable Sigma (j_tm Gamma mapped_difference span) ->
+  derivable Sigma (j_tm Gamma agrees_r (eqT span mapped_difference r)) ->
+  derivable Sigma (j_tm Gamma agrees_difference (eqT span mapped_difference difference)) ->
+  derivable Sigma (j_tm Gamma target_transport_from_two_differences
+    (eqT range (target_transport g A u v w r s) h)).
+Proof.
+  intros checked A_type gap u_type v_type w_type r_type s_type h_type mapped_type r_cap diff_cap.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked r_type)) as span_type.
+  assert (span_gap : derivable Sigma (j_side (s_gap Eq g span)))
+    by (eapply derive; [apply r_side|constructor]; split; [discriminate|reflexivity]).
+  assert (shape : forall x y, eqT span x y = cell Eq g span x y)
+    by (intros; exact (formed_higher_equality_type _ _ _ _ _ _ _ _ span_type)).
+  pose proof (formed_higher_reflexivity_typed _ _ _ _ _ _ _ span_type r_type) as id_type.
+  pose proof (equality_path_rebase_typed Sigma Gamma false g A u w v h s
+    checked A_type gap u_type w_type v_type h_type s_type) as diff_type.
+  rewrite shape in id_type,r_cap,diff_cap.
+  pose proof (equality_path_rebase_typed Sigma Gamma false g span r r mapped_difference (reflT span r) agrees_r
+    checked span_type span_gap r_type r_type mapped_type id_type r_cap) as rev_type.
+  pose proof (equality_path_rebase_typed Sigma Gamma true g span r mapped_difference difference rev agrees_difference
+    checked span_type span_gap r_type mapped_type diff_type rev_type diff_cap) as comparison_type.
+  rewrite <- shape in comparison_type.
+  exact (transport_from_difference_typed g A u v w h s Sigma Gamma r comparison
+    checked A_type gap u_type v_type w_type h_type s_type r_type comparison_type).
+Qed.
+End MapDifference.

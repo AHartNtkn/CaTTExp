@@ -106,6 +106,22 @@ Proof.
 Qed.
 End Open.
 
+Lemma projected_hom_substitute_weakened args H :
+  sub_hom (at_ args) (sub_hom (fun i => var (length args + i)) H) = H.
+Proof.
+  transitivity (sub_hom var H).
+  - apply RelativeOnePairSubstitution.sub_hom_comp. intro i.
+    exact (SourceSubstitution.subst_args_cancel_wk args (var i)).
+  - destruct H as [[[inputs output]|] gap chain].
+    all: assert (same : forall chain : list (kind * tm * tm),
+      map (fun '(k,u,v) => (k,sub var u,sub var v)) chain = chain).
+    all: try (intro fs; induction fs as [|[[k u] v] rest IH]; [reflexivity|];
+      cbn [map]; rewrite IH,!sub_tm_identity by (intro i; reflexivity); reflexivity).
+    all: unfold sub_hom; cbn [base_of gap_of faces option_map]; rewrite same.
+    + rewrite sub_args_identity,sub_tm_identity by (intro i; reflexivity). reflexivity.
+    + reflexivity.
+Qed.
+
 Section Instantiate.
 Context (W X B p : tm) (fs : list (kind * tm * tm)) (base : tm).
 Context (A C R : ty) (x y e0 r0 e1 r1 : tm).
@@ -131,13 +147,7 @@ Proof.
 Qed.
 
 Local Lemma drop_hom q : sub_hom (at_ [q]) H' = H.
-Proof.
-  unfold H'. transitivity (sub_hom var H).
-  - apply RelativeOnePairSubstitution.sub_hom_comp. intro i. exact (SourceSubstitution.subst_args_cancel_wk [q] (var i)).
-  - unfold H,sub_hom. cbn. rewrite (sub_tm_identity W var), (sub_tm_identity X var) by (intro j; reflexivity). f_equal.
-    induction fs as [|[[k e] f] tail IH]; [reflexivity|].
-    cbn. rewrite IH, !sub_tm_identity by (intro j; reflexivity). reflexivity.
-Qed.
+Proof. exact (projected_hom_substitute_weakened [q] H). Qed.
 
 Theorem projected_successor_open_at q :
   fs <> [] ->

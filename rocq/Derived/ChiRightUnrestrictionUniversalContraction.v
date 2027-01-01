@@ -1,8 +1,8 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightEquationTransport ChiRightIdentityActualCone
   ChiRightPrefixTransportTyping ChiConeStructures ChiForwardNaturality ChiOutgoingTransportReturn
   ChiRightIdentityPairBoundary ChiRightIdentityPrefixBoundarySyntax ChiRightIdentityPrefixBoundary
-  ChiRightOutgoingFinish ChiRightNormalizedPairAccumulation
-  ChiRightPrecomposeDirected ChiRightPrecomposeNormalization
+  ChiRightOutgoingFinish ChiRightNormalizedPairAccumulation ChiRightPrecomposeNormalization
   ChiRightPrecomposeNormalizationInstance ChiRightConeNormalizationStep ChiRightConeLiftEquality
   ChiRightConeRebase ChiDirectedEquationRebase ChiRightIdentityConeNormalization ChiRightIdentityGeometry
   ChiRightRestrictionPoint LastMapNaturality ChiRightIdentityJoin ChiRightIdentityLeftBoundary
@@ -940,7 +940,7 @@ Proof.
     - unfold ChiRightUnrestrictionMorphismPoint.explicit, ChiRightConePrecompositionInput.original_whiskered,
         ChiRightConePrecompositionInput.post_m, ChiRightConePrecompositionInput.composed, ChiRightConePrecompositionInput.post_prefix,
         ChiRightConePrecompositionInput.prefix, ChiRightConePrecompositionInput.a, ChiRightConePrecompositionInput.b,
-        ChiRightConePrecompositionInput.base, ChiRightConeRebase.prefix_compose, ChiRightPrecomposeDirected.seq_.
+        ChiRightConePrecompositionInput.base, ChiRightConeRebase.prefix_compose, DirectedArrowPrecomposition.seq_.
       reflexivity.
   }
   pose proof (right_identity_unrestriction_point_typed variance side E X p T u u' ell V h W t z m k r

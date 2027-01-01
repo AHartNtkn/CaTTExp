@@ -52,7 +52,20 @@ Proof.
   apply sub_tm_comp, up_sub_comp. intros [|i]; reflexivity.
 Qed.
 
-Theorem dependent_point_pair_naturality_inhabited Sigma Gamma y p :
+Local Definition first_beta := dependent_point_pair_beta g A C x e.
+Local Definition over_beta := dependent_point_pair_over_beta g A C R x e r.
+Local Definition back := dependent_point_pair_over_at_center g A C R x e r.
+Local Definition over_eq :=
+  equality_path_rebase false g (Rx[^ [first_center]]) back back over_center
+    (reflT (Rx[^ [first_center]]) back) over_beta.
+Local Definition center_eval :=
+  dependent_pair_comparison g Cx Rx K eta_x e r first_center first_beta over_center over_eq.
+Local Definition central :=
+  point_motive_naturality_center g A0 a b M x eta0 eta_E center_eval.
+Definition dependent_point_pair_naturality y p :=
+  point_motive_naturality_with_center g A0 a b M x eta0 eta_E y p central.
+
+Theorem dependent_point_pair_naturality_typed Sigma Gamma y p :
   definitions_ok Sigma ->
   derivable Sigma (j_ty Gamma A) ->
   derivable Sigma (j_ty (A :: Gamma) C) ->
@@ -79,7 +92,8 @@ Theorem dependent_point_pair_naturality_inhabited Sigma Gamma y p :
   (forall u v, eqT (Rx[^ [first_center]]) u v = cell Eq g (Rx[^ [first_center]]) u v) ->
   (forall t, derivable Sigma (j_tm Gamma t (Rx[^ [first_center]])) ->
     derivable Sigma (j_tm Gamma (reflT (Rx[^ [first_center]]) t) (eqT (Rx[^ [first_center]]) t t))) ->
-  exists result, derivable Sigma (j_tm Gamma result (point_motive_naturality_type g A0 a b M x eta0 eta_E y p)).
+  derivable Sigma (j_tm Gamma (dependent_point_pair_naturality y p)
+    (point_motive_naturality_type g A0 a b M x eta0 eta_E y p)).
 Proof.
   intros checked At Ct Rt Mt eta_t xt et rt yt pt oe or' oe_at or_at A_gap C_gap C_cells R_cells
     R_gap1 R_gap2 C_shape R_shape1 R_shape2 R_refl.
@@ -115,7 +129,6 @@ Proof.
   fold pair first_center over_center Cx in eb,rb.
   rewrite <- dependent_pair_over_at_point_type in rf,rb. fold Rx in rf,rb.
   rewrite C_shape in eb. rewrite R_shape2 in rb.
-  set (back := dependent_point_pair_over_at_center g A C R x e r).
   fold back in rb.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked rf)) as Rx_t.
   assert (R_guard : derivable Sigma (j_side (s_cells (wk_ty 1 Rx)))).
@@ -135,21 +148,56 @@ Proof.
   rewrite R_shape2 in back_id.
   pose proof (equality_path_rebase_typed Sigma Gamma false g (Rx[^ [first_center]]) back back over_center
     (reflT (Rx[^ [first_center]]) back) _ checked Rx_t R_gap2 back_t back_t rf back_id rb) as over_eq.
-  destruct (dependent_pair_comparison_inhabited g Cx Rx K eta_x e r Sigma Gamma first_center
+  pose proof (dependent_pair_comparison_typed g Cx Rx K eta_x e r Sigma Gamma first_center
     (dependent_point_pair_beta g A C x e) over_center _ checked Cx_t Rx_open Kt
     eta_x_t et rt' ef rf eb over_eq C_gap R_guard R_gap1 R_gap2 K_gap R_shape1 K_shape
-    (fun t => formed_higher_reflexivity_typed _ _ _ _ _ _ t Kt)) as [center center_t].
+    (fun t => formed_higher_reflexivity_typed _ _ _ _ _ _ t Kt)) as center_t.
   unfold DependentPairPathApplication.fixed, eta_x in center_t.
   rewrite !dependent_pair_at_point_term in center_t. fold at_point eta0 in center_t.
   assert (eta_E_at : forall t q, eta_E[! [q;t]] = at_point t (fst (pair t q)) (snd (pair t q))).
   { intros t q. unfold eta_E. rewrite subst_instantiated_source. cbn [sub_args map length].
     rewrite lifted_eta_sub, oe_at, or_at, dependent_pair_at_point_term. reflexivity. }
-  assert (center_same : derivable Sigma (j_tm Gamma center
+  assert (center_same : derivable Sigma (j_tm Gamma center_eval
     (eqT K (eta_E[! [id;x]]) eta0))).
   { rewrite eta_E_at. exact center_t. }
-  destruct (point_motive_naturality_center_inhabited g A0 a b M x eta0 eta_E Sigma Gamma center
-    checked At xt Mt eta0_t center_same) as [central central_t].
-  exact (point_motive_naturality_with_center_typed g A0 a b M x eta0 eta_E Sigma Gamma y p central
+  pose proof (point_motive_naturality_center_typed g A0 a b M x eta0 eta_E Sigma Gamma center_eval
+    checked At xt Mt eta0_t center_same) as central_t.
+  exact (point_motive_naturality_application_typed g A0 a b M x eta0 eta_E Sigma Gamma y p central
     checked At xt yt pt Mt eta0_t eta_E_t central_t).
+Qed.
+Theorem dependent_point_pair_naturality_inhabited Sigma Gamma y p :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma A) ->
+  derivable Sigma (j_ty (A :: Gamma) C) ->
+  derivable Sigma (j_ty (C :: A :: Gamma) R) ->
+  derivable Sigma (j_tm (A :: Gamma) M (wk_ty 1 A)) ->
+  derivable Sigma (j_tm (R :: C :: A :: Gamma) eta (wk_ty 2 V)) ->
+  derivable Sigma (j_tm Gamma x A) ->
+  derivable Sigma (j_tm Gamma e Cx) ->
+  derivable Sigma (j_tm Gamma r (R[^ [e;x]])) ->
+  derivable Sigma (j_tm Gamma y A) ->
+  derivable Sigma (j_tm Gamma p (cell Eq g A x y)) ->
+  derivable Sigma (j_tm (E ++ Gamma) e_open (wk_ty 1 C)) ->
+  derivable Sigma (j_tm (E ++ Gamma) r_open ((sub_ty (up_sub 1 shift) R)[^ [e_open]])) ->
+  (forall t q, e_open[! [q;t]] = fst (pair t q)) ->
+  (forall t q, r_open[! [q;t]] = snd (pair t q)) ->
+  derivable Sigma (j_side (s_gap Eq g A)) ->
+  derivable Sigma (j_side (s_gap Eq g Cx)) ->
+  C <> star ->
+  R <> star ->
+  derivable Sigma (j_side (s_gap Eq g (Rx[^ [e]]))) ->
+  derivable Sigma (j_side (s_gap Eq g (Rx[^ [first_center]]))) ->
+  (forall u v, eqT Cx u v = cell Eq g Cx u v) ->
+  (forall u v, eqT (Rx[^ [e]]) u v = cell Eq g (Rx[^ [e]]) u v) ->
+  (forall u v, eqT (Rx[^ [first_center]]) u v = cell Eq g (Rx[^ [first_center]]) u v) ->
+  (forall t, derivable Sigma (j_tm Gamma t (Rx[^ [first_center]])) ->
+    derivable Sigma (j_tm Gamma (reflT (Rx[^ [first_center]]) t) (eqT (Rx[^ [first_center]]) t t))) ->
+  exists result, derivable Sigma (j_tm Gamma result (point_motive_naturality_type g A0 a b M x eta0 eta_E y p)).
+Proof.
+  intros checked At Ct Rt Mt eta_t xt et rt yt pt oe or' oe_at or_at A_gap C_gap C_cells R_cells
+    R_gap1 R_gap2 C_shape R_shape1 R_shape2 R_refl.
+  exists (dependent_point_pair_naturality y p).
+  exact (dependent_point_pair_naturality_typed Sigma Gamma y p checked At Ct Rt Mt eta_t xt et rt yt pt
+    oe or' oe_at or_at A_gap C_gap C_cells R_cells R_gap1 R_gap2 C_shape R_shape1 R_shape2 R_refl).
 Qed.
 End Natural.

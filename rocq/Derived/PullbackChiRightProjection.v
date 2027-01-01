@@ -4,11 +4,12 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DirectedArrowEquality DirectedPostcompositionPair
   FamilyPullbackCommaTyping FamilyPullbackDirectedLift FamilyPullbackLifts
   FibrationPremiseTyping FibrationUnaryWhiskering ProductProjectionTyping
-  LiftCarrierFormation TermFormation Presupposition PullbackFormation PullbackLiftTotalArrow PullbackRebasedArrowProjection RestrictedLiftProjection
-  UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations LaxCommaProjectionTransport.
-From CaTTExp.Derived Require Import ChiRightConeTyping ChiSourceChange ChiRightEquationTransport ChiRightPrecomposeDirected PullbackChiPrefixProjection ChiConeStructures FibrationCommaTyping PullbackChiLeftProjection PullbackChiRightFields.
+  PullbackChiFrame PullbackChiPrefixProjection LiftCarrierFormation TermFormation Presupposition PullbackFormation PullbackLiftTotalArrow PullbackRebasedArrowProjection RestrictedLiftProjection
+  DirectedArrowPrecomposition UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations LaxCommaProjectionTransport.
+From CaTTExp.Derived Require Import ChiRightConeTyping ChiSourceChange ChiRightEquationTransport ChiConeStructures FibrationCommaTyping PullbackChiLeftProjection PullbackChiRightFields.
 Import ListNotations.
 
+Local Opaque thenm postc pre glue reverse_map_equality.
 Section RightProjection.
 Context (v : sign) (s : side) (S X t : tm) (G : list tm).
 Local Definition E := part_of G 0.
@@ -123,7 +124,7 @@ Proof.
   cbv [ChiRightEquationTransport.old_equation_type ChiRightEquationTransport.old_prefix
     ChiRightConeRebase.right_cone_equation ChiRightConeRebase.image ChiRightConeRebase.composite
     ChiRightConeRebase.on ChiRightConeRebase.prefix_compose ChiRestrictionEquation.seq_
-    ChiRightPrecomposeDirected.precompose_directed_transport_type ChiRightPrecomposeDirected.seq_
+    DirectedArrowPrecomposition.precompose_directed_transport_type DirectedArrowPrecomposition.seq_
     pullback_chi_right_projected_base
     good_m good_prefix zE huE haE onE onS onU start midpoint finish refl_Z kX post_t new_prefix].
   reflexivity.
@@ -188,7 +189,7 @@ Local Lemma rebased_m_type_shape :
       (onE huE) (onE zE) start finish mX).
 Proof. unfold_rebased_projection. reflexivity. Qed.
 
-Local Definition projected_right_signature := Rsg v s E X p V uE aE ellE.
+Local Definition projected_right_signature := pulled_chi_restricted_right v s S X t G.
 Local Definition projected_right_args := [pullback_chi_right_projected_equation;
   pullback_chi_right_projected_base; pullback_chi_right_projected_arrow; zE; h; W].
 Definition pullback_chi_right_projection := lft projected_right_signature projected_right_args 0.

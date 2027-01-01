@@ -1,7 +1,7 @@
 (* Read the right cone of the actual pullback lift. *)
 From Stdlib Require Import Lia List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackDirectedLift
+From CaTTExp.Facts Require Import PullbackChiFrame FamilyPullbackCommaTyping FamilyPullbackDirectedLift
   FamilyPullbackLifts FibrationPremiseTyping ResidualFormation TermFormation.
 From CaTTExp.Derived Require Import ChiForwardNaturality ChiConeStructures ChiRightRestrictionNaturality
   ChiRightRestrictionPoint FibrationCommaTyping.
@@ -22,7 +22,7 @@ Local Definition V := comma v s U S q 0.
 Local Definition u := comma v s U S q 1.
 Local Definition a' := pullback_lift_target v s E S X p t a o.
 Local Definition ell' := family_pullback_directed_lift v s E S X p t a o ell c.
-Local Definition H := Rsg v s U S q V u a' ell'.
+Local Definition H := pulled_chi_right v s S X t G.
 Local Definition W := gen H 0.
 Local Definition h := gen H 1.
 Local Definition z := gen H 2.

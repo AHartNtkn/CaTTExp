@@ -1,3 +1,4 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Precompose all six fields of a checked right cone. *)
 From CaTTExp.Kernel Require Import Judgments.
@@ -5,7 +6,7 @@ From CaTTExp.Facts Require Import DirectedArrowEquality FibrationUnaryWhiskering
   LaxCommaProjectionTransport LiftArrowTransformEquations LiftCarrierFormation ProductProjectionTyping
   PullbackLiftTotalArrow SelfPullSupportingCoherences TermFormation UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction
-  ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport ChiRightConeTyping ChiRightPrecomposeDirected ChiRightRestriction
+  ChiRestrictionEquation ChiRightConeRebase ChiRightEquationTransport ChiRightConeTyping ChiRightRestriction
   ChiRightRestrictionPoint ChiRightUnrestriction ChiSourceChange.
 From CaTTExp.Derived Require ChiRightConePrecomposition.
 From CaTTExp.Facts Require Import SourceSubstitution ContractionReflexivityTyping SubstitutionJudgment.
@@ -15,7 +16,7 @@ Section Cone.
 Context (variance : sign) (side : side) (W U E X T j p u u' ell s z m k r : tm).
 Local Abbreviation pre := (pre_lift_cell variance side W U).
 Local Abbreviation post := (post_lift_cell variance side).
-Local Abbreviation compose := (ChiRightPrecomposeDirected.seq_ variance side).
+Local Abbreviation compose := (DirectedArrowPrecomposition.seq_ variance side).
 Local Definition a := thenm U T E s u.
 Local Definition b := thenm U T E s u'.
 Local Definition base x := thenm U E X x p.

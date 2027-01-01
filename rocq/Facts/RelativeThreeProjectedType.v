@@ -1,4 +1,4 @@
-(* Form the level-three fields over the original projection. *)
+(* Exercise the projected successor above the existing level-two fields. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AppendedProjectedUnaryField ConeSubstitution DependentPairEvaluation DiagonalComparedCubeSuccessor DiagonalComparedCubes DiagonalComparedFields
@@ -60,20 +60,9 @@ Proof.
   - rewrite fibre_hom,fibre_base.
     rewrite diagonal_compared_over_substitution.
     + rewrite !(SourceSubstitution.subst_args_cancel_wk [r]).
-      set (M := diagonal_compared_cube_hom W X B p a b h k m n z).
-      assert (drop : sub_hom (at_ [r]) (sub_hom (fun i => var (1+i)) M) = M).
-      { transitivity (sub_hom var M).
-        - apply RelativeOnePairSubstitution.sub_hom_comp. intro i.
-          exact (SourceSubstitution.subst_args_cancel_wk [r] (var i)).
-        - assert (faces_same : forall chain : list (kind * tm * tm), map (fun '(k,u,v) => (k,sub var u,sub var v)) chain = chain).
-          { induction chain as [|[[k u] v] rest IH]; [reflexivity|].
-            cbn [map]. rewrite IH, !sub_tm_identity by (intro i; reflexivity). reflexivity. }
-          destruct M as [[[inputs output]|] gap chain].
-          + unfold sub_hom. cbn [base_of gap_of faces option_map].
-            rewrite faces_same, sub_args_identity, sub_tm_identity by (intro i; reflexivity). reflexivity.
-          + unfold sub_hom. cbn [base_of gap_of faces option_map]. now rewrite faces_same. }
       unfold ProjectedSuccessorOpen.shift.
-      now rewrite drop.
+      rewrite (projected_hom_substitute_weakened [r]).
+      reflexivity.
     + unfold diagonal_compared_cube_hom,diagonal_compared_seeded_cube_hom,relative_comparison_hom,
         diagonal_compared_seeded_hom. discriminate.
     + unfold diagonal_compared_cube_hom,diagonal_compared_seeded_cube_hom,relative_comparison_hom,

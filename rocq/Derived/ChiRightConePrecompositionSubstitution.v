@@ -1,9 +1,10 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 (* Ambient substitutions commute with precomposition of right cone fields. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution DirectedArrowEquality FibrationUnaryWhiskering LiftArrowTransformEquations LaxCommaProjectionTransport
   PasteSubstitution SelfPullDataSubstitution PullbackLiftTotalArrow UnaryArrowTransport UnaryWhiskeringEquations UnaryWhiskeringInterchange.
 From CaTTExp.Derived Require Import ChiLeftRestriction ChiRestrictionTermSubstitution
-  ChiRightConePrecomposition ChiRightConeRebase ChiRightPrecomposeDirected.
+  ChiRightConePrecomposition ChiRightConeRebase.
 Import ListNotations.
 Module Cone := ChiRightConePrecomposition.
 
@@ -62,7 +63,7 @@ Proof.
     FibrationUnaryWhiskering.whisker_type_substitution.
   unfold Cone.lifted_m, Cone.lifted_composed, Cone.paired, Cone.composed, Cone.lifted_prefix, Cone.nested_k,
     Cone.pulled_base, Cone.base, Cone.a, Cone.b, Cone.post_m, Cone.post_prefix, Cone.prefix.
-  change ChiRightPrecomposeDirected.seq_ with ChiRightConeRebase.prefix_compose.
+  change DirectedArrowPrecomposition.seq_ with ChiRightConeRebase.prefix_compose.
   rewrite !UnaryWhiskeringEquations.pre_lift_cell_substitution, !ChiRightConeRebase.prefix_compose_substitution.
   rewrite !UnaryWhiskeringEquations.post_lift_cell_substitution,
     !UnaryWhiskeringEquations.pre_lift_cell_substitution, !subst_thenm.

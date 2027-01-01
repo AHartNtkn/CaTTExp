@@ -3,39 +3,10 @@ From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts FibrationPremiseTyping
   FibrationUnaryWhiskering PullbackFormation PullbackLiftTotalArrow ProductProjectionTyping
+  PullbackChiFrame PullbackChiPrefixProjection FamilyPullbackLiftFields
   SelfPullCellCoherences SelfPullSupportingCoherences UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiLeftRestriction ChiSourceChange FibrationCommaTyping.
+From CaTTExp.Derived Require Import ChiIdentityMaps ChiLeftRestriction ChiSourceChange FibrationCommaTyping.
 Import ListNotations.
-
-Definition pullback_chi_source_change W V U E u f g e comparison :=
-  let flat := thenm W V E u (thenm V U E f e) in
-  let restricted := thenm W V E u g in
-  let projected := thenm W U E (thenm W V U u f) e in
-  unary_map_span W E flat restricted projected
-    (wh W V E u (thenm V U E f e) g comparison)
-    (reverse_map_equality W E projected flat (assoc3 W V U E u f e)).
-
-Lemma pullback_chi_source_change_typed Σ Γ W V U E u f g e comparison :
-  definitions_ok Σ ->
-  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ V star) ->
-  derivable Σ (j_tm Γ U star) -> derivable Σ (j_tm Γ E star) ->
-  derivable Σ (j_tm Γ u (mapT W V)) -> derivable Σ (j_tm Γ f (mapT V U)) ->
-  derivable Σ (j_tm Γ g (mapT V E)) -> derivable Σ (j_tm Γ e (mapT U E)) ->
-  derivable Σ (j_tm Γ comparison (eqm V E (thenm V U E f e) g)) ->
-  derivable Σ (j_tm Γ (pullback_chi_source_change W V U E u f g e comparison)
-    (eqm W E (thenm W V E u g) (thenm W U E (thenm W V U u f) e))).
-Proof.
-  intros checked Wt Vt Ut Et ut ft gt et comparison_type.
-  pose proof (thenm_typed Σ Γ W V U u f Wt Vt Ut ut ft) as atype.
-  pose proof (thenm_typed Σ Γ W U E (thenm W V U u f) e Wt Ut Et atype et) as projected.
-  pose proof (thenm_typed Σ Γ V U E f e Vt Ut Et ft et) as fa.
-  pose proof (thenm_typed Σ Γ W V E u (thenm V U E f e) Wt Vt Et ut fa) as flat_type.
-  pose proof (thenm_typed Σ Γ W V E u g Wt Vt Et ut gt) as restricted_type.
-  pose proof (wh_typed Σ Γ W V E u _ _ comparison checked Wt Vt Et ut fa gt comparison_type) as whiskered.
-  pose proof (assoc3_typed Σ Γ W V U E u f e Wt Vt Ut Et ut ft et) as association.
-  pose proof (reverse_map_equality_typed Σ Γ W E _ _ _ Wt Et projected flat_type association) as unassociate.
-  unfold pullback_chi_source_change. cbv zeta. now apply unary_map_span_typed.
-Qed.
 
 Local Strategy 1 [pre_lift_cell post_lift_cell pullback_chi_source_change].
 Section LeftProjection.
@@ -53,8 +24,8 @@ Local Definition T := comma v s E X p 0.
 Local Definition h := pullback_comma_map v s E S X p t.
 Local Definition a' := pullback_lift_target v s E S X p t a o.
 Local Definition comparison := pullback_lift_target_to_total v s E S X p t a o.
-Local Definition L := Lsg v s V U a'.
-Local Definition M := restricted_chi_left v s E T a V h.
+Local Definition L := pulled_chi_left v s S X t G.
+Local Definition M := pulled_chi_restricted_left v s S X t G.
 Local Definition W := gen L 0.
 Local Definition u := gen L 1.
 Local Definition y := gen L 2.
@@ -105,3 +76,26 @@ Proof.
     checked Et Vt ra Wt ut yEt moved).
 Qed.
 End LeftProjection.
+
+Theorem pulled_chi_forward_typed Σ Γ variance s S X t G :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X variance s G]) ->
+  derivable Σ (j_tm Γ (pulled_chi_forward variance s S X t G)
+    (mapT (gen (pulled_chi_left variance s S X t G) 0) (gen (pulled_chi_right variance s S X t G) 0))).
+Proof.
+  intros checked St Xt tt family.
+  destruct (family_pullback_lift_fields_and_comparison_typed variance s S X t G Σ Γ
+    checked Xt St tt family) as [fields _].
+  pose proof (Forall_inv fields) as Ut.
+  pose proof (Forall_inv (Forall_inv_tail fields)) as qt.
+  pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail fields))) as target_type.
+  pose proof (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail fields))))) as lift_type.
+  destruct (lax_comma_generators_typed Σ Γ variance s (PullbackChiFrame.U S X t G) S (PullbackChiFrame.q S X t G)
+    checked Ut St qt) as (Vt & ut & _).
+  exact (chi_map_typed Σ Γ variance s (PullbackChiFrame.U S X t G) S (PullbackChiFrame.q S X t G)
+    (PullbackChiFrame.V variance s S X t G) (PullbackChiFrame.u variance s S X t G)
+    (PullbackChiFrame.target variance s S X t G) (PullbackChiFrame.lift variance s S X t G)
+    checked Ut St qt Vt ut target_type lift_type).
+Qed.

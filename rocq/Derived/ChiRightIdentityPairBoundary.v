@@ -1,3 +1,4 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* The second endpoint of identity transport distributes over a directed pair. *)
 From CaTTExp.Kernel Require Import Judgments.
@@ -5,8 +6,7 @@ From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflex
   CylinderEvaluationPostcomposition DirectedArrowEquality LiftArrowTransformEquations PullbackLiftTotalArrow
   EqualityTelescopeFormation LaxCommaProjectionTransport ProductProjectionTyping ResultTypeFormation RunSound
   PullbackSquarePastingLaws Presupposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase ChiRightIdentityTransportAction
-  ChiRightPrecomposeDirected.
+From CaTTExp.Derived Require Import ChiRestrictionEquation ChiRightConeRebase ChiRightIdentityTransportAction.
 Import ListNotations.
 (* Prefer the local comparison definitions when checking the instantiated template. *)
 Local Strategy 1000 [thenm postc glue].

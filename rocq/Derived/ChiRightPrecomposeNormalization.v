@@ -1,10 +1,11 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping.
 (* Separate the precomposed equation from the two boundary corrections. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import TypedRenaming CoherenceSound ContractionReflexivityTyping DirectedArrowEquality FibrationUnaryWhiskering
   LiftArrowTransformEquations PullbackLiftTotalArrow PullbackSquarePastingLaws EqualityTelescopeFormation LaxCommaProjectionTransport Presupposition ResultTypeFormation RunSound
   SubstitutionJudgment TermFormation.
-From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiRestrictionEquation ChiRightPrecomposeDirected.
+From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiRestrictionEquation.
 Import ListNotations.
 (* Prefer the local comparison definitions when checking the instantiated template. *)
 Local Strategy 1000 [thenm postc glue].
@@ -15,7 +16,7 @@ Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 Section Normalize.
 Context (variance : sign) (side : side)
   (W X a b c A B C l q r x y prefix outgoing m p e pair moved_m moved_p : tm).
-Local Abbreviation compose := (ChiRightPrecomposeDirected.seq_ variance side W X).
+Local Abbreviation compose := (DirectedArrowPrecomposition.seq_ variance side W X).
 Local Abbreviation arr a b := (arrv variance side W X a b).
 Local Abbreviation act := (lift_transport_arrow_equation variance side W X a c A C l r).
 Local Definition x0 := move variance side W X a c A C l r x.
@@ -50,7 +51,7 @@ Local Definition parameters variance side :=
    eqm (v 0) (v 1) (v 5) (v 2);eqm (v 0) (v 1) (v 6) (v 3);eqm (v 0) (v 1) (v 7) (v 4);
    S 2 4; S 2 4; S 2 3; S 3 4; S 5 7; S 5 6;
    eqT (S 2 4) (v 11) (v 12);
-   eqT (S 2 4) (v 12) (ChiRightPrecomposeDirected.seq_ variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 13) (v 14));
+   eqT (S 2 4) (v 12) (DirectedArrowPrecomposition.seq_ variance side (v 0) (v 1) (v 2) (v 3) (v 4) (v 13) (v 14));
    eqT (S 5 7) (v 15) (move 2 4 5 7 8 10 11);
    eqT (S 5 6) (v 16) (move 2 3 5 6 8 9 13)].
 Local Definition template variance side := lower_ty 21
@@ -80,7 +81,7 @@ Local Lemma precompose_normalized_formed Sigma Gamma variance side W X a b c A B
   derivable Sigma (j_tm Gamma outgoing (arrv variance side W X b c)) ->
   derivable Sigma (j_tm Gamma m T) -> derivable Sigma (j_tm Gamma p U) ->
   derivable Sigma (j_tm Gamma e (eqT S x y)) ->
-  derivable Sigma (j_tm Gamma pair (eqT S y (ChiRightPrecomposeDirected.seq_ variance side W X a b c prefix outgoing))) ->
+  derivable Sigma (j_tm Gamma pair (eqT S y (DirectedArrowPrecomposition.seq_ variance side W X a b c prefix outgoing))) ->
   derivable Sigma (j_tm Gamma moved_m (eqT T m (move variance side W X a c A C l r x))) ->
   derivable Sigma (j_tm Gamma moved_p (eqT U p (move variance side W X a b A B l q prefix))) ->
   derivable Sigma (j_ty Gamma
@@ -168,7 +169,7 @@ Theorem precompose_normalized_typed Sigma Gamma variance side W X a b c A B C l 
   derivable Sigma (j_tm Gamma outgoing (arrv variance side W X b c)) ->
   derivable Sigma (j_tm Gamma m T) -> derivable Sigma (j_tm Gamma p U) ->
   derivable Sigma (j_tm Gamma e (eqT S x y)) ->
-  derivable Sigma (j_tm Gamma pair (eqT S y (ChiRightPrecomposeDirected.seq_ variance side W X a b c prefix outgoing))) ->
+  derivable Sigma (j_tm Gamma pair (eqT S y (DirectedArrowPrecomposition.seq_ variance side W X a b c prefix outgoing))) ->
   derivable Sigma (j_tm Gamma moved_m (eqT T m (move variance side W X a c A C l r x))) ->
   derivable Sigma (j_tm Gamma moved_p (eqT U p (move variance side W X a b A B l q prefix))) ->
   derivable Sigma (j_tm Gamma (precompose_normalized variance side W X a b c A B C l q r x y prefix outgoing m p e pair moved_m moved_p)

@@ -1,3 +1,4 @@
+From CaTTExp.Facts Require DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Replace the pre-whiskered right-cone equation by the equation carried along its prefix. *)
 From CaTTExp.Kernel Require Import Judgments.
@@ -92,7 +93,7 @@ Proof.
   { replace transported with (Input.original_whiskered variance side W U E X T j p u u' ell s y m_R k_R r_R).
     - exact (Input.precomposed_right_equation_from_whiskered_original variance side W U E X T j p u u' ell s y m_R k_R r_R).
     - unfold Input.original_whiskered, Input.post_m, Input.composed, Input.post_prefix, Input.prefix, Input.a, Input.b, Input.base,
-        ChiRightConeRebase.prefix_compose, ChiRightPrecomposeDirected.seq_. reflexivity. }
+        ChiRightConeRebase.prefix_compose, DirectedArrowPrecomposition.seq_. reflexivity. }
   set (builder := fun last =>
     right_unrestriction_at_cone variance side W E X p T u u' ell V h tV (thenm W U T j s) coord
       (Cone.precomposed_right_total W U E j y)
@@ -191,7 +192,7 @@ Proof.
   change (derivable Sigma (j_tm Gamma lifted_composite (arrv variance side W X (on a) (on y)))) in lc_type.
   unfold right_whiskered_equation_type, Input.pulled_base, Input.lifted_m, Input.lifted_composed,
     Input.post_m, Input.composed, Input.post_prefix, Input.prefix, Input.a, Input.b, Input.base,
-    ChiRightPrecomposeDirected.seq_, ChiRightConeRebase.prefix_compose.
+    DirectedArrowPrecomposition.seq_, ChiRightConeRebase.prefix_compose.
   exact (ChiTransportedEquationReflexivity.equation_chain_typed Sigma Gamma variance side W X
     (on a) (on y) lifted_m lifted_composite carried whiskered transported (lft R args 5) bridge
     W_type X_type on_a on_y lm_type lc_type carried_type whiskered_type transported_type raw_comparison whisker_path).

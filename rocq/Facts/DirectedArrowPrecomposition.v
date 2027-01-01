@@ -1,4 +1,4 @@
-(* Precompose a directed pair and transfer its equation across endpoint associators. *)
+(* Precompose directed arrows and transfer a factoring equation along endpoint equalities. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering Presupposition
   PullbackLiftTotalArrow RunSound SubstitutionJudgment TermFormation.

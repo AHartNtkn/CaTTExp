@@ -1,9 +1,9 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 (* Instantiate the normalized boundary of the first precomposition step. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping FibrationUnaryWhiskering PullbackLiftTotalArrow UnaryMapEquations LaxCommaProjectionTransport LiftArrowTransformEquations
   ProductProjectionTyping SelfPullSupportingCoherences UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiConeStructures ChiRightConePrecomposition ChiRightConeRebase
-  ChiRightPrecomposeDirected ChiRightPrecomposeNormalization ChiRightConeNormalizationStep ChiRightPrefixTransportTyping.
+From CaTTExp.Derived Require Import ChiConeStructures ChiRightConePrecomposition ChiRightConeRebase ChiRightPrecomposeNormalization ChiRightConeNormalizationStep ChiRightPrefixTransportTyping.
 Import ListNotations.
 (* Prefer unfolding the local comparison over a shared map or pasting operation. *)
 Local Strategy 1000 [thenm postc glue].

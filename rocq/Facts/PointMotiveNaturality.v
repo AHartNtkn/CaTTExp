@@ -48,7 +48,10 @@ Proof.
   cbn [length] in drop. rewrite !drop. reflexivity.
 Qed.
 
-Theorem point_motive_naturality_with_center_typed Sigma Gamma y p center :
+Definition point_motive_naturality_with_center y p center :=
+  con (ordinary_motive (ePt true g A x)) motive center [p;y].
+
+Theorem point_motive_naturality_application_typed Sigma Gamma y p center :
   definitions_ok Sigma ->
   derivable Sigma (j_ty Gamma A) ->
   derivable Sigma (j_tm Gamma x A) ->
@@ -58,7 +61,7 @@ Theorem point_motive_naturality_with_center_typed Sigma Gamma y p center :
   derivable Sigma (j_tm Gamma eta0 (cell Eq g A x (image x))) ->
   derivable Sigma (j_tm (E ++ Gamma) eta opened) ->
   derivable Sigma (j_tm Gamma center (point_motive_naturality_type x id)) ->
-  exists result, derivable Sigma (j_tm Gamma result (point_motive_naturality_type y p)).
+  derivable Sigma (j_tm Gamma (point_motive_naturality_with_center y p center) (point_motive_naturality_type y p)).
 Proof.
   intros checked At xt yt pt Mt eta0t et center_t.
   assert (gap : derivable Sigma (j_side (s_gap Eq g A)))
@@ -113,18 +116,49 @@ Proof.
     by (eapply derive; [apply r_side|constructor]; discriminate).
   assert (seed : derivable Sigma (j_tm Gamma center (motive[^ eq_point_data g A x]))).
   { unfold eq_point_data. rewrite motive_at. exact center_t. }
-  exists (con (ordinary_motive (ePt true g A x)) motive center [p;y]).
+  unfold point_motive_naturality_with_center.
   rewrite <- motive_at.
   exact (equality_point_elimination_typed Sigma Gamma true g A x y p motive center At xt gap M_type guard seed yt pt).
 Qed.
-Theorem point_motive_naturality_center_inhabited Sigma Gamma beta :
+Theorem point_motive_naturality_with_center_typed Sigma Gamma y p center :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma A) ->
+  derivable Sigma (j_tm Gamma x A) ->
+  derivable Sigma (j_tm Gamma y A) ->
+  derivable Sigma (j_tm Gamma p (cell Eq g A x y)) ->
+  derivable Sigma (j_tm (A :: Gamma) M (wk_ty 1 A)) ->
+  derivable Sigma (j_tm Gamma eta0 (cell Eq g A x (image x))) ->
+  derivable Sigma (j_tm (E ++ Gamma) eta opened) ->
+  derivable Sigma (j_tm Gamma center (point_motive_naturality_type x id)) ->
+  exists result, derivable Sigma (j_tm Gamma result (point_motive_naturality_type y p)).
+Proof.
+  intros checked At xt yt pt Mt eta0t et center_t.
+  exists (point_motive_naturality_with_center y p center).
+  exact (point_motive_naturality_application_typed Sigma Gamma y p center checked At xt yt pt Mt eta0t et center_t).
+Qed.
+
+Local Definition image_id := refl (inverse_hom g A) (image x).
+Local Definition center_span := cell Eq g A x (image x).
+Local Definition center_mid := target_transport g A x (image x) (image x) eta0 image_id.
+Local Definition center_left beta :=
+  equality_path_rebase true g center_span (left x id) (at_point x id) eta0
+    (target_transport_reflexivity g A x (image x) (at_point x id)) beta.
+Local Definition center_right :=
+  equality_path_rebase true g center_span (right x id) center_mid eta0
+    (target_transport_witness_change g A x (image x) (image x) eta0 (action x id) image_id
+      (constant_result_congruence_beta g A A M x))
+    (target_transport_right_identity g A (image x) x eta0).
+Definition point_motive_naturality_center beta :=
+  equality_path_rebase false g center_span (left x id) eta0 (right x id) (center_left beta) center_right.
+
+Theorem point_motive_naturality_center_typed Sigma Gamma beta :
   definitions_ok Sigma ->
   derivable Sigma (j_ty Gamma A) ->
   derivable Sigma (j_tm Gamma x A) ->
   derivable Sigma (j_tm (A :: Gamma) M (wk_ty 1 A)) ->
   derivable Sigma (j_tm Gamma eta0 (cell Eq g A x (image x))) ->
   derivable Sigma (j_tm Gamma beta (eqT (cell Eq g A x (image x)) (at_point x id) eta0)) ->
-  exists center, derivable Sigma (j_tm Gamma center (point_motive_naturality_type x id)).
+  derivable Sigma (j_tm Gamma (point_motive_naturality_center beta) (point_motive_naturality_type x id)).
 Proof.
   intros checked At xt Mt eta0t beta_t.
   set (span := cell Eq g A x (image x)).
@@ -179,7 +213,20 @@ Proof.
     checked span_t span_gap right_t mid_t eta0t right_beta step) as rg.
   pose proof (equality_path_rebase_typed Sigma Gamma false g span (left x id) eta0 (right x id) _ _
     checked span_t span_gap left_t eta0t right_t lf rg) as out.
-  rewrite <- shape in out. eexists. exact out.
+  rewrite <- shape in out. exact out.
+Qed.
+Theorem point_motive_naturality_center_inhabited Sigma Gamma beta :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma A) ->
+  derivable Sigma (j_tm Gamma x A) ->
+  derivable Sigma (j_tm (A :: Gamma) M (wk_ty 1 A)) ->
+  derivable Sigma (j_tm Gamma eta0 (cell Eq g A x (image x))) ->
+  derivable Sigma (j_tm Gamma beta (eqT (cell Eq g A x (image x)) (at_point x id) eta0)) ->
+  exists center, derivable Sigma (j_tm Gamma center (point_motive_naturality_type x id)).
+Proof.
+  intros checked At xt Mt eta0t beta_t.
+  exists (point_motive_naturality_center beta).
+  exact (point_motive_naturality_center_typed Sigma Gamma beta checked At xt Mt eta0t beta_t).
 Qed.
 Section Compare.
 Context (y p q c d left_nat right_nat : tm).

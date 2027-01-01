@@ -1,3 +1,4 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 (* Vary the pre-whiskered equation while keeping the lower right-cone fields fixed. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping DirectedArrowEquality
@@ -9,7 +10,7 @@ From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping 
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiLeftRestriction
   ChiRestrictionBoundary ChiRestrictionEquation ChiRestrictionTermSubstitution ChiRightConePrecomposition
   ChiRightConePrecompositionInput ChiRightConePrecompositionSubstitution ChiRightConeRebase
-  ChiRightConeTopChange ChiRightConeTyping ChiRightPrecomposeDirected ChiRightUnrestriction
+  ChiRightConeTopChange ChiRightConeTyping ChiRightUnrestriction
   ChiRightUnrestrictionCoordinateCongruence ChiRightUnrestrictionOfMapSubstitution ChiSourceChange
   EqualityMapCongruence.
 
@@ -43,7 +44,7 @@ Proof.
     FibrationUnaryWhiskering.whisker_type_substitution.
   unfold Cone.lifted_m, Cone.lifted_composed, Cone.paired, Cone.composed, Cone.lifted_prefix, Cone.nested_k,
     Cone.pulled_base, Cone.base, Cone.a, Cone.b, Cone.post_m, Cone.post_prefix, Cone.prefix.
-  change ChiRightPrecomposeDirected.seq_ with ChiRightConeRebase.prefix_compose.
+  change DirectedArrowPrecomposition.seq_ with ChiRightConeRebase.prefix_compose.
   rewrite !UnaryWhiskeringEquations.pre_lift_cell_substitution, !ChiRightConeRebase.prefix_compose_substitution.
   rewrite !UnaryWhiskeringEquations.post_lift_cell_substitution,
     !UnaryWhiskeringEquations.pre_lift_cell_substitution, !subst_thenm.
@@ -148,7 +149,7 @@ Local Lemma right_whiskered_equation_type_substitution f variance side W U E X T
 Proof.
   unfold right_whiskered_equation_type, Input.lifted_m, Input.lifted_composed, Input.pulled_base, Input.base,
     Input.a, Input.b, Input.post_m, Input.composed, Input.post_prefix, Input.prefix.
-  change ChiRightPrecomposeDirected.seq_ with ChiRightConeRebase.prefix_compose.
+  change DirectedArrowPrecomposition.seq_ with ChiRightConeRebase.prefix_compose.
   now rewrite subst_eqT, FibrationUnaryWhiskering.whisker_type_substitution,
     !UnaryWhiskeringEquations.pre_lift_cell_substitution, !ChiRightConeRebase.prefix_compose_substitution,
     !UnaryWhiskeringEquations.post_lift_cell_substitution, !UnaryWhiskeringEquations.pre_lift_cell_substitution,

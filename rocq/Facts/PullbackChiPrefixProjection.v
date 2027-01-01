@@ -2,8 +2,38 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import DirectedArrowEquality DirectedEndpointSpanCancellation
   FibrationUnaryWhiskering LiftArrowTransformEquations MovedArrowPrecomposition ProductProjectionTyping RestrictedLiftProjection
-  PullbackLiftTotalArrow SelfPullCellCoherences SelfPullSupportingCoherences UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import PullbackChiLeftProjection.
+  PullbackLiftTotalArrow SelfPullCellCoherences SelfPullSupportingCoherences UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
+
+
+Definition pullback_chi_source_change W V U E u f g e comparison :=
+  let flat := thenm W V E u (thenm V U E f e) in
+  let restricted := thenm W V E u g in
+  let projected := thenm W U E (thenm W V U u f) e in
+  unary_map_span W E flat restricted projected
+    (wh W V E u (thenm V U E f e) g comparison)
+    (reverse_map_equality W E projected flat (assoc3 W V U E u f e)).
+
+Lemma pullback_chi_source_change_typed Σ Γ W V U E u f g e comparison :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ V star) ->
+  derivable Σ (j_tm Γ U star) -> derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ u (mapT W V)) -> derivable Σ (j_tm Γ f (mapT V U)) ->
+  derivable Σ (j_tm Γ g (mapT V E)) -> derivable Σ (j_tm Γ e (mapT U E)) ->
+  derivable Σ (j_tm Γ comparison (eqm V E (thenm V U E f e) g)) ->
+  derivable Σ (j_tm Γ (pullback_chi_source_change W V U E u f g e comparison)
+    (eqm W E (thenm W V E u g) (thenm W U E (thenm W V U u f) e))).
+Proof.
+  intros checked Wt Vt Ut Et ut ft gt et comparison_type.
+  pose proof (thenm_typed Σ Γ W V U u f Wt Vt Ut ut ft) as atype.
+  pose proof (thenm_typed Σ Γ W U E (thenm W V U u f) e Wt Ut Et atype et) as projected.
+  pose proof (thenm_typed Σ Γ V U E f e Vt Ut Et ft et) as fa.
+  pose proof (thenm_typed Σ Γ W V E u (thenm V U E f e) Wt Vt Et ut fa) as flat_type.
+  pose proof (thenm_typed Σ Γ W V E u g Wt Vt Et ut gt) as restricted_type.
+  pose proof (wh_typed Σ Γ W V E u _ _ comparison checked Wt Vt Et ut fa gt comparison_type) as whiskered.
+  pose proof (assoc3_typed Σ Γ W V U E u f e Wt Vt Ut Et ut ft et) as association.
+  pose proof (reverse_map_equality_typed Σ Γ W E _ _ _ Wt Et projected flat_type association) as unassociate.
+  unfold pullback_chi_source_change. cbv zeta. now apply unary_map_span_typed.
+Qed.
 
 Section Prefix.
 Context (v : sign) (s : side) (W V U E h e a b A B l r z Z comparison : tm).

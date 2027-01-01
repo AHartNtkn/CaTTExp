@@ -1,9 +1,10 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* The equation component of an ordinary morphism of right cones. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CarrierConeLiftReadout FieldMorphismComputation FibrationUnaryWhiskering ConeSubstitution MorphismPrefixFormation
   PullbackMorphismFormation SourceSubstitution UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiConeStructures ChiRightConePrecompositionInput ChiRightPrecomposeDirected ChiRightConeRebase ChiRightPreWhiskeredEquation
+From CaTTExp.Derived Require Import ChiConeStructures ChiRightConePrecompositionInput ChiRightConeRebase ChiRightPreWhiskeredEquation
   ChiRightUpperLiftComponents ChiRightUnrestriction ChiRightUnrestrictionWhiskeredEquation ChiSourceChange.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -63,7 +64,7 @@ Proof.
   unfold equation_type, right_whiskered_equation_type, pre_lift_arrow_equation_type,
     ChiRightConePrecompositionInput.pulled_base, ChiRightConePrecompositionInput.lifted_m, ChiRightConePrecompositionInput.lifted_composed,
     ChiRightConePrecompositionInput.post_m, ChiRightConePrecompositionInput.composed, ChiRightConePrecompositionInput.post_prefix, ChiRightConePrecompositionInput.prefix, ChiRightConePrecompositionInput.a, ChiRightConePrecompositionInput.b, ChiRightConePrecompositionInput.base,
-    ChiRightPrecomposeDirected.seq_, ChiRightConeRebase.prefix_compose.
+    DirectedArrowPrecomposition.seq_, ChiRightConeRebase.prefix_compose.
   reflexivity.
 Qed.
 End Top.

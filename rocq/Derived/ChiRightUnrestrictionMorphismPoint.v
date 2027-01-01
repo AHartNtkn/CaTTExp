@@ -1,3 +1,4 @@
+From CaTTExp.Facts Require Import DirectedArrowPrecomposition.
 From CaTTExp.Derived Require Import ChiRightEquationTransport.
 (* Replace the carried equation at the identity morphism by its explicit pre-whiskering. *)
 From Stdlib Require Import Lia.
@@ -7,7 +8,7 @@ From CaTTExp.Facts Require Import CheckedSignaturePrefixes ConeSubstitution Fibr
   Presupposition ProductProjectionTyping PullbackMorphismFormation ResultTypeFormation TermFormation
   UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRestrictionEquation
-  ChiRightConePrecompositionInput ChiRightPrecomposeDirected ChiRightConeRebase ChiRightConeTyping ChiRightPreWhiskeredEquation ChiRightRestrictionNaturality
+  ChiRightConePrecompositionInput ChiRightConeRebase ChiRightConeTyping ChiRightPreWhiskeredEquation ChiRightRestrictionNaturality
   ChiRightRestrictionPoint ChiRightUnrestriction ChiRightUnrestrictionWhiskeredEquation
   ChiRightUpperMorphismReadout ChiTransportedEquationReflexivity LastMorphismUpperArgument.
 
@@ -147,7 +148,7 @@ Proof.
       ChiRightConePrecompositionInput.composed, ChiRightConePrecompositionInput.post_prefix,
       ChiRightConePrecompositionInput.prefix, ChiRightConePrecompositionInput.a,
       ChiRightConePrecompositionInput.b, ChiRightConePrecompositionInput.base,
-      ChiRightPrecomposeDirected.seq_, ChiRightConeRebase.prefix_compose.
+      DirectedArrowPrecomposition.seq_, ChiRightConeRebase.prefix_compose.
     reflexivity. }
   unfold right_identity_equation_bridge, right_identity_equation_bridge_type.
   rewrite type_shape in component |- *.

@@ -45,7 +45,10 @@ Proof.
   rewrite up_sub_shift. exact (SourceSubstitution.subst_args_cancel_wk [var 1] (var (2+i))).
 Qed.
 
-Theorem dependent_pair_first_transport_inhabited Sigma Gamma e c :
+Definition dependent_pair_first_transport e c :=
+  result e c (dependent_pair_last_congruence g R K F f (moved f center_edge) s center_beta).
+
+Theorem dependent_pair_first_transport_typed Sigma Gamma e c :
   definitions_ok Sigma ->
   derivable Sigma (j_ty Gamma C) ->
   derivable Sigma (j_ty (C :: Gamma) R) ->
@@ -60,7 +63,7 @@ Theorem dependent_pair_first_transport_inhabited Sigma Gamma e c :
   derivable Sigma (j_side (s_gap Eq g (R[^ [f]]))) ->
   (forall t u, eqT (R[^ [f]]) t u = cell Eq g (R[^ [f]]) t u) ->
   (forall t, derivable Sigma (j_tm Gamma t K) -> derivable Sigma (j_tm Gamma (reflT K t) (eqT K t t))) ->
-  exists path, derivable Sigma (j_tm Gamma path (path_type e c)).
+  derivable Sigma (j_tm Gamma (dependent_pair_first_transport e c) (path_type e c)).
 Proof.
   intros checked Ct Rt Kt Ft ft st et ct C_gap R_guard R_gap R_shape K_refl.
   destruct (equality_point_argument_action Sigma Gamma false g C f e c checked Ct ft C_gap et ct)
@@ -90,7 +93,8 @@ Proof.
       (Logic.proj2 (term_presupposition _ _ _ _ checked live)) live fixed_open). }
   assert (guard : derivable Sigma (j_side (s_cells motive))).
   { unfold motive, eqT. eapply derive; [apply r_side|constructor]; discriminate. }
-  assert (seed : exists center, derivable Sigma (j_tm Gamma center (motive[^ eq_point_data g C f]))).
+  set (center := dependent_pair_last_congruence g R K F f (moved f center_edge) s center_beta).
+  assert (seed : derivable Sigma (j_tm Gamma center (motive[^ eq_point_data g C f]))).
   { pose proof (equality_point_transport_beta_typed Sigma Gamma false g C f R s
       checked Ct ft C_gap Rt R_guard st) as beta_t.
     fold center_beta moved center_edge in beta_t.
@@ -99,11 +103,84 @@ Proof.
       as [transport_t _].
     pose proof (dependent_pair_last_congruence_typed g C R K F f Sigma Gamma (moved f center_edge) s center_beta
       checked Kt Ft ft transport_t st beta_t R_gap K_refl) as id_t.
-    unfold eq_point_data. rewrite motive_at. eexists. exact id_t. }
-  destruct seed as [center center_t].
-  exists (result e c center). unfold result. rewrite <- motive_at.
+    unfold eq_point_data. rewrite motive_at. exact id_t. }
+  unfold dependent_pair_first_transport,result. fold center. rewrite <- motive_at.
   exact (equality_point_elimination_typed Sigma Gamma false g C f e c motive center
-    Ct ft C_gap motive_t guard center_t et ct).
+    Ct ft C_gap motive_t guard seed et ct).
+Qed.
+Theorem dependent_pair_first_transport_inhabited Sigma Gamma e c :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma C) ->
+  derivable Sigma (j_ty (C :: Gamma) R) ->
+  derivable Sigma (j_ty Gamma K) ->
+  derivable Sigma (j_tm (R :: C :: Gamma) F (wk_ty 2 K)) ->
+  derivable Sigma (j_tm Gamma f C) ->
+  derivable Sigma (j_tm Gamma s (R[^ [f]])) ->
+  derivable Sigma (j_tm Gamma e C) ->
+  derivable Sigma (j_tm Gamma c (cell Eq g C e f)) ->
+  derivable Sigma (j_side (s_gap Eq g C)) ->
+  derivable Sigma (j_side (s_cells input)) ->
+  derivable Sigma (j_side (s_gap Eq g (R[^ [f]]))) ->
+  (forall t u, eqT (R[^ [f]]) t u = cell Eq g (R[^ [f]]) t u) ->
+  (forall t, derivable Sigma (j_tm Gamma t K) -> derivable Sigma (j_tm Gamma (reflT K t) (eqT K t t))) ->
+  exists path, derivable Sigma (j_tm Gamma path (path_type e c)).
+Proof.
+  intros checked Ct Rt Kt Ft ft st et ct C_gap R_guard R_gap R_shape K_refl.
+  exists (dependent_pair_first_transport e c).
+  exact (dependent_pair_first_transport_typed Sigma Gamma e c checked Ct Rt Kt Ft ft st et ct
+    C_gap R_guard R_gap R_shape K_refl).
+Qed.
+
+Local Definition over_congruence e c r cap :=
+  dependent_pair_last_congruence g R K F e (moved e c) r cap.
+Local Definition over_comparison e c r cap :=
+  equality_path_rebase false g K (F[! [r;e]]) (F[! [r;e]]) (F[! [moved e c;e]])
+    (reflT K (F[! [r;e]])) (over_congruence e c r cap).
+Definition dependent_pair_comparison e c r cap :=
+  equality_path_rebase true g K (F[! [r;e]]) (F[! [moved e c;e]]) fixed
+    (over_comparison e c r cap) (dependent_pair_first_transport e c).
+
+Theorem dependent_pair_comparison_typed Sigma Gamma e c r cap :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma C) ->
+  derivable Sigma (j_ty (C :: Gamma) R) ->
+  derivable Sigma (j_ty Gamma K) ->
+  derivable Sigma (j_tm (R :: C :: Gamma) F (wk_ty 2 K)) ->
+  derivable Sigma (j_tm Gamma f C) ->
+  derivable Sigma (j_tm Gamma s (R[^ [f]])) ->
+  derivable Sigma (j_tm Gamma e C) ->
+  derivable Sigma (j_tm Gamma r (R[^ [e]])) ->
+  derivable Sigma (j_tm Gamma c (cell Eq g C e f)) ->
+  derivable Sigma (j_tm Gamma cap (cell Eq g (R[^ [e]]) (moved e c) r)) ->
+  derivable Sigma (j_side (s_gap Eq g C)) ->
+  derivable Sigma (j_side (s_cells input)) ->
+  derivable Sigma (j_side (s_gap Eq g (R[^ [f]]))) ->
+  derivable Sigma (j_side (s_gap Eq g (R[^ [e]]))) ->
+  derivable Sigma (j_side (s_gap Eq g K)) ->
+  (forall t u, eqT (R[^ [f]]) t u = cell Eq g (R[^ [f]]) t u) ->
+  (forall t u, eqT K t u = cell Eq g K t u) ->
+  (forall t, derivable Sigma (j_tm Gamma t K) -> derivable Sigma (j_tm Gamma (reflT K t) (eqT K t t))) ->
+  derivable Sigma (j_tm Gamma (dependent_pair_comparison e c r cap) (eqT K (F[! [r;e]]) fixed)).
+Proof.
+  intros checked Ct Rt Kt Ft ft st et rt ct cap_t C_gap R_guard R_gf R_ge K_gap R_shape K_shape K_refl.
+  pose proof (dependent_pair_first_transport_typed Sigma Gamma e c checked Ct Rt Kt Ft ft st et ct
+    C_gap R_guard R_gf R_shape K_refl) as path_t.
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ checked cap_t)))
+    as [moved_t _].
+  pose proof (dependent_pair_last_congruence_typed g C R K F e Sigma Gamma (moved e c) r cap
+    checked Kt Ft et moved_t rt cap_t R_ge K_refl) as cap_action.
+  unfold path_type in path_t. rewrite K_shape in path_t, cap_action.
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ checked path_t)))
+    as [moved_value result_value].
+  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ checked cap_action)))
+    as [_ value].
+  pose proof (K_refl _ value) as identity. rewrite K_shape in identity.
+  pose proof (equality_path_rebase_typed Sigma Gamma false g K (F[! [r;e]]) (F[! [r;e]]) (F[! [moved e c;e]])
+    (reflT K (F[! [r;e]])) (dependent_pair_last_congruence g R K F e (moved e c) r cap)
+    checked Kt K_gap value value moved_value identity cap_action) as back.
+  pose proof (equality_path_rebase_typed Sigma Gamma true g K (F[! [r;e]]) (F[! [moved e c;e]]) fixed
+    _ (dependent_pair_first_transport e c) checked Kt K_gap value moved_value result_value back path_t) as result_t.
+  rewrite <- K_shape in result_t. exact result_t.
 Qed.
 Theorem dependent_pair_comparison_inhabited Sigma Gamma e c r cap :
   definitions_ok Sigma ->
@@ -128,23 +205,8 @@ Theorem dependent_pair_comparison_inhabited Sigma Gamma e c r cap :
   exists path, derivable Sigma (j_tm Gamma path (eqT K (F[! [r;e]]) fixed)).
 Proof.
   intros checked Ct Rt Kt Ft ft st et rt ct cap_t C_gap R_guard R_gf R_ge K_gap R_shape K_shape K_refl.
-  destruct (dependent_pair_first_transport_inhabited Sigma Gamma e c checked Ct Rt Kt Ft ft st et ct
-    C_gap R_guard R_gf R_shape K_refl) as [path path_t].
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ checked cap_t)))
-    as [moved_t _].
-  pose proof (dependent_pair_last_congruence_typed g C R K F e Sigma Gamma (moved e c) r cap
-    checked Kt Ft et moved_t rt cap_t R_ge K_refl) as cap_action.
-  unfold path_type in path_t. rewrite K_shape in path_t, cap_action.
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ checked path_t)))
-    as [moved_value result_value].
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ checked cap_action)))
-    as [_ value].
-  pose proof (K_refl _ value) as identity. rewrite K_shape in identity.
-  pose proof (equality_path_rebase_typed Sigma Gamma false g K (F[! [r;e]]) (F[! [r;e]]) (F[! [moved e c;e]])
-    (reflT K (F[! [r;e]])) (dependent_pair_last_congruence g R K F e (moved e c) r cap)
-    checked Kt K_gap value value moved_value identity cap_action) as back.
-  pose proof (equality_path_rebase_typed Sigma Gamma true g K (F[! [r;e]]) (F[! [moved e c;e]]) fixed
-    _ path checked Kt K_gap value moved_value result_value back path_t) as result_t.
-  rewrite <- K_shape in result_t. eexists. exact result_t.
+  exists (dependent_pair_comparison e c r cap).
+  exact (dependent_pair_comparison_typed Sigma Gamma e c r cap checked Ct Rt Kt Ft ft st et rt ct cap_t
+    C_gap R_guard R_gf R_ge K_gap R_shape K_shape K_refl).
 Qed.
 End Change.

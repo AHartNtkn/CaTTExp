@@ -132,52 +132,55 @@ Proof.
     beta_r_type d_r_type rho_r_type ass_r_type compat_type square_type compat_eq_type square_eq_type).
 Qed.
 
-Module Actual.
+Module ArrowSquare.
 Module P := BundledPostBetaEndpoint.
 Module B := BundledPostBetaEndpointCancellation.BundledBeta.
 Module N := BundledPullbackSquareEndpointNormalization.Square.
-Module R := PullbackLiftEndpointCompatibilityReadout.Readout.
+Module R := PullbackLiftEndpointCompatibilityReadout.ArrowReadout.
 Module L := PullbackLiftCylinderAgreement.
 Module G := LiftCylinderCompatibilityEndpoint.
 
 Section Lift.
-Context (variance : sign) (side : side) (E S X p t a o old_lift old_equation : tm) (which : bool).
-Local Definition W := L.W variance side E S X p t.
-Local Definition m := pullback_lift_total_cylinder_part variance side E S X p t a o old_lift 0.
-Local Definition n := pullback_lift_base_cylinder_part variance side E S X p t a o 0.
-Local Definition agreement := pullback_lift_cylinder_agreement variance side E S X p t a o old_lift old_equation.
+Context (variance : sign) (side : side) (W E S X p t a b z w h : tm) (which : bool).
+Local Definition g_E := R.g_E W E S X p t a.
+Local Definition t_E := R.t_E W E S X p t b.
+Local Definition g_S := R.g_S W E S X p t a.
+Local Definition t_S := R.t_S W E S X p t b.
+Local Definition m := G.m variance side W E g_E t_E z.
+Local Definition n := G.n variance side W S g_S t_S w.
+Local Definition agreement := R.compat variance side W E S X p t a b z w h.
 Local Definition left := B.G side W E X m p which.
 Local Definition left_assoc := B.H side W E X m p which.
-Local Definition left_image := R.left_origin variance side E S X p t a o old_lift which.
+Local Definition left_image := R.left_origin variance side W E S X p t a b z which.
 Local Definition left_cast := B.d_c side W E X m p which.
-Local Definition left_eval := R.left_stop variance side E S X p t a o which.
-Local Definition left_eval_beta := G.l_beta variance side W E X (L.g_E variance side E S X p t)
-  (L.t_E variance side E S X p t a o) (L.z variance side E S X p t a o old_lift) p which.
+Local Definition left_eval := R.left_stop variance W E S X p t a b which.
+Local Definition left_eval_beta := G.l_beta variance side W E X g_E
+  t_E z p which.
 Local Definition left_post := B.C side W E X m p which.
 Local Definition left_rho := B.postevaluated side W E X m p which.
 Local Definition left_assoc_path := B.associa side W E X m p which.
 Local Definition right := B.G side W S X n t which.
 Local Definition right_assoc := B.H side W S X n t which.
-Local Definition right_image := R.right_origin variance side E S X p t a o which.
+Local Definition right_image := R.right_origin variance side W E S X p t a b w which.
 Local Definition right_cast := B.d_c side W S X n t which.
-Local Definition right_eval := R.right_stop variance side E S X p t a o which.
-Local Definition right_eval_beta := G.r_beta variance side W S X (L.g_S variance side E S X p t)
-  (L.t_S variance side E S X p t a o) (L.w variance side E S X p t a o) t which.
+Local Definition right_eval := R.right_stop variance W E S X p t a b which.
+Local Definition right_eval_beta := G.r_beta variance side W S X g_S
+  t_S w t which.
 Local Definition right_post := B.C side W S X n t which.
 Local Definition right_rho := B.postevaluated side W S X n t which.
 Local Definition right_assoc_path := B.associa side W S X n t which.
-Local Definition chosen := R.readout variance side E S X p t a o which.
+Local Definition chosen := R.readout variance W E S X p t a b which.
 Local Definition compat := CylinderEndpointProjection.evaluated_equation side W I_ X
   (CylinderEndpointProjection.binary_post side W E X m p) (CylinderEndpointProjection.binary_post side W S X n t)
   agreement (Iend which).
 Local Definition square := N.square_end W E S X p t m n agreement side which.
-Local Definition compat_eq := R.pullback_lift_endpoint_compatibility_readout variance side E S X p t a o old_lift old_equation which.
+Local Definition compat_eq := R.pullback_arrow_endpoint_compatibility_readout variance side W E S X p t a b z w h which.
 Local Definition square_eq := N.bundled_pullback_square_endpoint_normalization W E S X p t m n agreement side which.
 
-Definition bundled_lift_square_endpoint_cancellation :=
+Definition bundled_arrow_square_endpoint_cancellation :=
   cancellation W X left left_assoc left_post left_image left_eval right_eval right_image right_post right_assoc right
     left_assoc_path left_rho left_cast left_eval_beta chosen right_eval_beta right_cast right_rho right_assoc_path compat square compat_eq square_eq.
-Definition bundled_lift_square_endpoint_cancellation_type :=
+Definition bundled_arrow_square_endpoint_cancellation_type :=
   normalized_restriction_type W X left left_assoc left_post left_eval right_eval right_post right_assoc right
     left_assoc_path left_rho left_eval_beta chosen right_eval_beta right_rho right_assoc_path square.
 
@@ -221,8 +224,8 @@ Proof.
 Qed.
 
 Local Lemma left_post_shape :
-  G.l_X variance side W E X (L.g_E variance side E S X p t) (L.t_E variance side E S X p t a o)
-    (L.z variance side E S X p t a o old_lift) p which = left_post.
+  G.l_X variance side W E X g_E t_E
+    z p which = left_post.
 Proof.
   unfold G.l_X, G.ev, left_post, B.C, B.M, B.ev, B.I, B.at_end.
   rewrite CanonicalCylinderPostcomposition.interval_eval_shape.
@@ -230,33 +233,33 @@ Proof.
 Qed.
 
 Local Lemma right_post_shape :
-  G.r_X variance side W S X (L.g_S variance side E S X p t) (L.t_S variance side E S X p t a o)
-    (L.w variance side E S X p t a o) t which = right_post.
+  G.r_X variance side W S X g_S t_S
+    w t which = right_post.
 Proof.
   unfold G.r_X, G.ev, right_post, B.C, B.M, B.ev, B.I, B.at_end.
   rewrite CanonicalCylinderPostcomposition.interval_eval_shape.
   reflexivity.
 Qed.
 
-Local Lemma readout_actual_shape : R.actual variance side E S X p t a o old_lift old_equation which = compat.
+Local Lemma readout_actual_shape : R.actual variance side W E S X p t a b z w h which = compat.
 Proof.
-  unfold R.actual, G.compat_at, G.m_post, G.n_post, G.compat, compat, agreement, pullback_lift_cylinder_agreement,
-    m, n, pullback_lift_total_cylinder_part, pullback_lift_base_cylinder_part, G.m, G.n,
-    R.W, R.g_E, R.t_E, R.z, R.g_S, R.t_S, R.w, R.l, R.r, R.h.
-  unfold W, L.W, L.g_E, L.t_E, L.g_S, L.t_S, L.z, L.w.
+  unfold R.actual, G.compat_at, G.m_post, G.n_post, G.compat, compat, agreement, m, n.
   reflexivity.
 Qed.
 
 Local Lemma compatibility_readout_type_shape :
-  R.pullback_lift_endpoint_compatibility_readout_type variance side E S X p t a o old_lift old_equation which =
+  R.pullback_arrow_endpoint_compatibility_readout_type variance side W E S X p t a b z w h which =
   eqq W X left_image right_image compat
     (compat_word W X left_image left_post left_eval right_eval right_post right_image left_cast right_cast left_eval_beta right_eval_beta chosen).
 Proof.
-  unfold R.pullback_lift_endpoint_compatibility_readout_type, R.pullback_lift_endpoint_compatibility_readout_word,
+  unfold R.pullback_arrow_endpoint_compatibility_readout_type, R.pullback_arrow_endpoint_compatibility_readout_word,
     R.left_branch, R.right_branch.
-  change (R.W variance side E S X p t) with W.
-  unfold R.g_E, R.t_E, R.z, R.g_S, R.t_S, R.w.
+  change (R.g_E W E S X p t a) with g_E.
+  change (R.t_E W E S X p t b) with t_E.
+  change (R.g_S W E S X p t a) with g_S.
+  change (R.t_S W E S X p t b) with t_S.
   rewrite readout_actual_shape, left_post_shape, right_post_shape.
+
   unfold compat_word, left_image, right_image, left_eval, right_eval, chosen, chain,
     left_cast, right_cast, left_eval_beta, right_eval_beta,
     B.d_c, B.I, B.at_end, G.l_postcast, G.r_postcast.
@@ -264,27 +267,27 @@ Proof.
 Qed.
 
 Local Opaque cancellation cylinder_endpoint_chain thenm eqq.
-Theorem bundled_lift_square_endpoint_cancellation_typed Sigma Gamma :
+Theorem bundled_arrow_square_endpoint_cancellation_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
   derivable Sigma (j_tm Gamma S star) -> derivable Sigma (j_tm Gamma X star) ->
   derivable Sigma (j_tm Gamma p (mapT E X)) -> derivable Sigma (j_tm Gamma t (mapT S X)) ->
   derivable Sigma (j_tm Gamma m (maps (P.inputs side W) E)) -> derivable Sigma (j_tm Gamma n (maps (P.inputs side W) S)) ->
-  derivable Sigma (j_tm Gamma agreement (pullback_lift_cylinder_compatibility_type variance side E S X p t a o old_lift)) ->
+  derivable Sigma (j_tm Gamma agreement (PullbackLiftCylinderAgreement.agrees variance side W E S X g_E t_E g_S t_S z w p t)) ->
   derivable Sigma (j_tm Gamma (N.R.square W E S X p t m n agreement side)
     (eqm (N.R.tensor W side) X (N.R.left W E X p m side) (N.R.right W S X t n side))) ->
-  derivable Sigma (j_tm Gamma bundled_lift_square_endpoint_cancellation bundled_lift_square_endpoint_cancellation_type).
+  derivable Sigma (j_tm Gamma bundled_arrow_square_endpoint_cancellation bundled_arrow_square_endpoint_cancellation_type).
 Proof.
   intros registry W_type E_type S_type X_type p_type t_type m_type n_type agreement_type square_type.
   assert (binary_type : derivable Sigma (j_tm Gamma agreement (eqT (maps (P.inputs side W) X)
     (P.right side W E X m p) (P.right side W S X n t)))).
-  { unfold P.right, P.post, P.inputs, pullback_lift_cylinder_compatibility_type in *.
+  { unfold P.right, P.post, P.inputs, PullbackLiftCylinderAgreement.agrees in *.
     rewrite !CanonicalCylinderPostcomposition.interval_post_shape.
-    unfold W, m, n, L.W in *.
+    unfold m, n.
     destruct side; exact agreement_type. }
   pose proof (N.bundled_pullback_square_endpoint_normalization_typed W E S X p t m n agreement side which Sigma Gamma
     registry W_type E_type S_type X_type m_type n_type p_type t_type binary_type square_type) as h_square.
-  pose proof (R.pullback_lift_endpoint_compatibility_readout_typed variance side E S X p t a o old_lift old_equation which Sigma Gamma
+  pose proof (R.pullback_arrow_endpoint_compatibility_readout_typed variance side W E S X p t a b z w h which Sigma Gamma
     registry W_type X_type agreement_type) as h_compat.
   rewrite square_normalization_type_shape in h_square.
   rewrite compatibility_readout_type_shape in h_compat.
@@ -293,4 +296,4 @@ Proof.
     square compat_eq square_eq registry W_type X_type h_compat h_square).
 Qed.
 End Lift.
-End Actual.
+End ArrowSquare.

@@ -1014,7 +1014,10 @@ Facts/RelativeOneReverse.v
 Facts/RelativeOneSignature.v
 Facts/DiagonalReadbackConeMacro.v
 Facts/DiagonalPathReadback.v
+Facts/PullbackArrowCylinder.v
+Facts/PullbackArrowEndpointCommutation.v
 Facts/PullbackLiftEndpointCommutation.v
+Facts/PullbackArrowFromLegs.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v
 Facts/OrderedTensorOuterGaps.v
@@ -1120,6 +1123,9 @@ Soundness/ShapeSections.v
 Soundness/ShapeMatchingPaths.v
 Soundness/ShapeRelativeMatching.v
 Soundness/ShapeMappingHorn.v
+Soundness/ShapeCellIdentification.v
+Soundness/ShapeDirectMatching.v
+Soundness/ShapeIdentifiedSection.v
 Soundness/ShapeMappingEndpoints.v
 Soundness/ShapeSelectedPaths.v
 Soundness/ShapeMappingTower.v
@@ -1140,11 +1146,11 @@ Soundness/SimplicialMappingFibers.v
 Soundness/SimplicialProducts.v
 Soundness/SimplicialEndpointPushouts.v
 Soundness/SimplicialProbes.v
+Soundness/SimplicialTrivialMappingFibers.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v
 Facts/PullbackArrowEndpointCancellation.v
-Facts/PullbackArrowCylinder.v
 Facts/DirectedFourEndpointRegrouping.v
 Facts/ChiInverseLeftArrowRegrouping.v
 Facts/ChiInverseSourceEndpointAlgebra.v
@@ -1333,7 +1339,7 @@ Derived/PullbackChiInverseRightNormalization.v
 Derived/PullbackChiInverseSourceAlignment.v
 Derived/PullbackChiInverseTargetAlignment.v
 Derived/PullbackChiInverseArrowAgreement.v
-Derived/PullbackChiInverseCylinder.v
+Derived/PullbackChiInverse.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
@@ -1548,3 +1554,16 @@ Facts/AbsoluteZeroAssociativity.v
 Facts/AbsoluteZeroPrecompose.v
 Facts/AbsoluteZeroTopReadback.v
 Facts/AbsoluteZeroForward.v
+Facts/AbsoluteParallelConeEta.v
+Facts/AbsoluteZeroConeDirected.v
+Facts/AbsoluteZeroMoveReflection.v
+Facts/AbsoluteZeroConeSample.v
+Facts/AbsoluteZeroGlue.v
+Facts/AbsoluteZeroSectionArrow.v
+Facts/AbsoluteZeroSectionMorphism.v
+Facts/AbsoluteZeroSectionMorphismFirst.v
+Facts/AbsoluteZeroSectionMorphismPrefix.v
+Facts/AbsoluteZeroSectionMorphismSecondAfter.v
+Facts/AbsoluteZeroSectionMorphismSecondBefore.v
+Facts/AbsoluteZeroSectionMorphismApply.v
+Facts/AbsoluteZeroReverse.v

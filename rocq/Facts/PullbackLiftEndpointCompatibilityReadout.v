@@ -1,6 +1,6 @@
-(* The binary compatibility restricts to the two supplied endpoint β paths and the chosen cone square. *)
+(* The pullback cylinder compatibility reads back to the canonical square at either endpoint. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CanonicalCylinderEndpointCancellation CoherenceSound ContractionReflexivityTyping
+From CaTTExp.Facts Require Import CanonicalCylinderEndpointCancellation PullbackSquareAt CoherenceSound ContractionReflexivityTyping
   CylinderEndpointProjection CylinderEndpointPostcompositionCoherences CylinderEvaluationPostcomposition
   DirectedPullbackCylinder LiftCylinderCompatibilityEndpoint Presupposition PullbackConeComparison PullbackConeReadout PullbackLiftBaseNormalization PullbackLiftCylinderAgreement
   PullbackLiftCylinderEndpointPaths PullbackLiftCylinderEndpointProjections PullbackLiftCylinderLegs ResultTypeFormation RunSound
@@ -44,24 +44,27 @@ Proof.
   apply arguments_empty_iff; exact (@term_context _ _ _ _ W_type).
 Qed.
 
-Module Readout.
+Module ArrowReadout.
 Module G := LiftCylinderCompatibilityEndpoint.
-Module L := PullbackLiftCylinderAgreement.
-Module C := PullbackLiftCylinderEndpointPaths.
-Section Lift.
-Context (variance : sign) (side : side) (E S X p t a o old_lift old_equation : tm) (which : bool).
-
-Local Definition W := L.W variance side E S X p t.
-Local Definition g_E := L.g_E variance side E S X p t.
-Local Definition g_S := L.g_S variance side E S X p t.
-Local Definition t_E := L.t_E variance side E S X p t a o.
-Local Definition t_S := L.t_S variance side E S X p t a o.
-Local Definition l := L.source_inv variance side E S X p t.
-Local Definition r := L.target_inv variance side E S X p t a o.
-Local Definition z := L.z variance side E S X p t a o old_lift.
-Local Definition w := L.w variance side E S X p t a o.
-Local Definition h := L.same variance side E S X p t a o old_lift old_equation.
-Local Definition compat := pullback_lift_cylinder_agreement variance side E S X p t a o old_lift old_equation.
+Section Boundary.
+Context (variance : sign) (side : side) (W E S X p t a b z w h : tm) (which : bool).
+Local Definition P := pull_sg E S X p t.
+Local Definition U := gen P 0.
+Local Definition e := gen P 1.
+Local Definition q := gen P 2.
+Local Definition total x := thenm W U E x e.
+Local Definition base x := thenm W U S x q.
+Local Definition over_E x := thenm W E X (total x) p.
+Local Definition over_S x := thenm W S X (base x) t.
+Local Definition square x := pullback_square_at W U E S X x e q p t (gen P 3).
+Local Definition square_reverse x := reverse W X (over_E x) (over_S x) (square x).
+Local Definition g_E := total a.
+Local Definition t_E := total b.
+Local Definition g_S := base a.
+Local Definition t_S := base b.
+Local Definition l := square_reverse a.
+Local Definition r := square_reverse b.
+Local Definition compat := lift_cylinder_agreement variance side W E S X g_E t_E g_S t_S z w p t l r h.
 Local Definition left_post := G.m_post variance side W E X g_E t_E z p.
 Local Definition right_post := G.n_post variance side W S X g_S t_S w t.
 Local Definition left_origin := pullback_cylinder_end side W X left_post which.
@@ -72,28 +75,36 @@ Local Definition left_branch := chain W X left_origin (G.l_X variance side W E X
   (G.l_postcast variance side W E X g_E t_E z p which) (G.l_beta variance side W E X g_E t_E z p which).
 Local Definition right_branch := chain W X right_origin (G.r_X variance side W S X g_S t_S w t which) right_stop
   (G.r_postcast variance side W S X g_S t_S w t which) (G.r_beta variance side W S X g_S t_S w t which).
-Local Definition readout := C.square variance side E S X p t a o which.
+Local Definition stop := G.at_endpoint variance which a b.
+Local Definition readout := square stop.
 Local Definition actual := G.compat_at variance side W E S X g_E t_E g_S t_S z w p t l r h which.
 Local Definition original_word := lift_cylinder_compatibility_endpoint_word variance side W E S X g_E t_E g_S t_S z w p t l r which.
 Local Definition original := lift_cylinder_compatibility_endpoint_computation variance side W E S X g_E t_E g_S t_S z w p t l r h which.
 Local Definition turned := turn_square W X left_origin right_origin left_stop right_stop left_branch right_branch readout.
 
-Definition pullback_lift_endpoint_compatibility_readout_word :=
+Definition pullback_arrow_endpoint_compatibility_readout_word :=
   chosen_word W X left_origin right_origin left_stop right_stop left_branch right_branch readout.
-Definition pullback_lift_endpoint_compatibility_readout :=
-  PullbackConeComparison.square_chain W X left_origin right_origin actual original_word pullback_lift_endpoint_compatibility_readout_word original turned.
-Definition pullback_lift_endpoint_compatibility_readout_type :=
-  eqq W X left_origin right_origin actual pullback_lift_endpoint_compatibility_readout_word.
+Definition pullback_arrow_endpoint_compatibility_readout :=
+  PullbackConeComparison.square_chain W X left_origin right_origin actual original_word pullback_arrow_endpoint_compatibility_readout_word original turned.
+Definition pullback_arrow_endpoint_compatibility_readout_type :=
+  eqq W X left_origin right_origin actual pullback_arrow_endpoint_compatibility_readout_word.
 
 Local Opaque cylinder_endpoint_chain reverse_map_equality eqq thenm.
+Local Lemma left_stop_shape : left_stop = over_E stop.
+Proof.
+  unfold left_stop, over_E, total, stop, G.l_stop, G.m_stop, g_E, t_E.
+  destruct variance, which; reflexivity.
+Qed.
+Local Lemma right_stop_shape : right_stop = over_S stop.
+Proof.
+  unfold right_stop, over_S, base, stop, G.r_stop, G.n_stop, g_S, t_S.
+  destruct variance, which; reflexivity.
+Qed.
 Local Lemma chosen_square_shape :
   G.delta variance l r which = reverse W X left_stop right_stop readout.
 Proof.
-  unfold readout. rewrite <- C.readout_square_shape.
-  unfold G.delta, G.at_endpoint, G.start, G.finish, l, r, left_stop, right_stop, G.l_stop, G.r_stop, L.source_inv, L.target_inv,
-    L.src_E, L.src_S, L.dst_E, L.dst_S, L.source_square, L.target_square, C.stop, W, g_E, g_S, t_E, t_S.
-  cbv beta iota zeta delta [PullbackLiftCylinderEndpointProjections.chosen PullbackLiftCylinderEndpointPaths.chosen
-    G.m_stop G.n_stop G.at_endpoint G.start G.finish PullbackLiftCylinderAgreement.start PullbackLiftCylinderAgreement.finish].
+  rewrite left_stop_shape, right_stop_shape.
+  unfold readout, stop, l, r, square_reverse.
   destruct variance, which; reflexivity.
 Qed.
 
@@ -107,14 +118,13 @@ Proof.
 Qed.
 
 Local Opaque turn_square PullbackConeComparison.square_chain.
-Theorem pullback_lift_endpoint_compatibility_readout_typed Sigma Gamma :
+Theorem pullback_arrow_endpoint_compatibility_readout_typed Sigma Gamma :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma compat (PullbackLiftCylinderLegs.pullback_lift_cylinder_compatibility_type variance side E S X p t a o old_lift)) ->
-  derivable Sigma (j_tm Gamma pullback_lift_endpoint_compatibility_readout pullback_lift_endpoint_compatibility_readout_type).
+  derivable Sigma (j_tm Gamma compat (PullbackLiftCylinderAgreement.agrees variance side W E S X g_E t_E g_S t_S z w p t)) ->
+  derivable Sigma (j_tm Gamma pullback_arrow_endpoint_compatibility_readout pullback_arrow_endpoint_compatibility_readout_type).
 Proof.
   intros registry W_type X_type checked.
-  rewrite <- L.cylinder_agreement_type_shape in checked.
   pose proof (lift_cylinder_compatibility_endpoint_computation_typed variance side W E S X g_E t_E g_S t_S z w p t l r h which
     Sigma Gamma registry W_type X_type checked) as original_type.
   change (derivable Sigma (j_tm Gamma original (eqq W X left_origin right_origin actual original_word))) in original_type.
@@ -140,8 +150,8 @@ Proof.
   unfold turn_type in turned_type. rewrite <- original_word_shape in turned_type.
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ (Logic.proj2 (term_presupposition _ _ _ _ registry turned_type))) as [old_type new_type].
   exact (PullbackConeComparison.square_chain_typed Sigma Gamma W X left_origin right_origin actual original_word
-    pullback_lift_endpoint_compatibility_readout_word original turned W_type X_type left_origin_type right_origin_type actual_type old_type
+    pullback_arrow_endpoint_compatibility_readout_word original turned W_type X_type left_origin_type right_origin_type actual_type old_type
     new_type original_type turned_type).
 Qed.
-End Lift.
-End Readout.
+End Boundary.
+End ArrowReadout.

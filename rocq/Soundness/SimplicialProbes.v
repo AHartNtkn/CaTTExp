@@ -1,7 +1,7 @@
 (* The concrete probes used by ShapeMappingBoundary: the simplicial
    point, the empty simplicial set, and the cartesian interval. *)
 From CaTTExp.Soundness Require Import ShapeMappingHorn ShapeMappingBoundary
-  ShapeMappingFiberKan SimplicialSets SimplicialHorns SimplicialProducts SimplicialEndpointPushouts.
+  ShapeMappingFiberKan SimplicialSets SimplicialSubsets SimplicialHorns SimplicialProducts SimplicialEndpointPushouts.
 
 Definition simplicial_empty : SimplicialSet.
 Proof.
@@ -73,4 +73,10 @@ Proof.
         simplicial_at e m (simplicial_at (if b then standard_interval_end else standard_interval_start) m x)).
       now rewrite identity. }
     now rewrite !first.
+Qed.
+
+Theorem simplicial_standard_horn_cofibration n (i : SimplexVertex (S n)) :
+  simplicial_cofibration (standard_horn_inclusion i).
+Proof.
+  intros m x y equal. apply simplicial_subset_element_ext. exact equal.
 Qed.

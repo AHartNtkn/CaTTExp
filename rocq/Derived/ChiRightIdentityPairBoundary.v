@@ -119,7 +119,13 @@ Definition identity_transport_pair variance side W X a b c a2 b2 c2 a3 b3 c3 a4 
      c5;b5;a5;c4;b4;a4;c3;b3;a3;c2;b2;a2;c;b;a;X;W].
 
 Local Lemma template_coherent variance side : side_holds (s_coherent (tel_ctx (parameters variance side)) (template variance side)).
-Proof. apply (coherent_b_sound 105). destruct variance, side; vm_compute; reflexivity. Qed.
+Proof.
+  apply (coherent_b_sound 105). destruct variance, side.
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+  - abstract (vm_compute; reflexivity).
+Qed.
 
 Local Lemma advance_pair_typed Sigma Gamma variance side W X a b c A B C l m r prefix outgoing x previous :
   let S a b := arrv variance side W X a b in
@@ -269,7 +275,11 @@ Local Lemma pair_template_instantiation variance side W X a b c a2 b2 c2 a3 b3 c
     identity_transport_pair_type variance side W X a b c a2 b2 c2 a3 b3 c3 a4 b4 c4 a5 b5 c5
       l2 m2 r2 l3 m3 r3 l4 m4 r4 l5 m5 r5 L M R qL qM qR prefix outgoing.
 Proof.
-  destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end.
+  destruct variance, side.
+  - abstract (lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end).
+  - abstract (lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end).
+  - abstract (lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end).
+  - abstract (lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end).
 Qed.
 
 Local Lemma pair_template_formed variance side :
@@ -340,9 +350,10 @@ Proof.
   - apply template_coherent.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
     unfold args, parameters.
-    destruct variance, side;
-      let take H := (apply arguments_ext_iff; split; [|lazymatch goal with |- ?G => exact (H <: G) end]) in
-      take out_type; take pref_type; take qR_type; take qM_type; take qL_type; take R_type; take M_type; take L_type;
+    apply arguments_ext_iff; split; [|destruct variance, side; exact out_type].
+    apply arguments_ext_iff; split; [|destruct variance, side; exact pref_type].
+    let take H := (apply arguments_ext_iff; split; [|lazymatch goal with |- ?G => exact (H <: G) end]) in
+      take qR_type; take qM_type; take qL_type; take R_type; take M_type; take L_type;
       take r5_type; take m5_type; take l5_type; take r4_type; take m4_type; take l4_type;
       take r3_type; take m3_type; take l3_type; take r2_type; take m2_type; take l2_type;
       take c5_type; take b5_type; take a5_type; take c4_type; take b4_type; take a4_type;

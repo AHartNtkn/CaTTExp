@@ -1508,3 +1508,8 @@ Facts/AbsoluteParallelSyntax.v
 Facts/AbsoluteParallelPlacement.v
 Facts/AbsoluteParallelTyping.v
 Facts/AbsoluteParallelAppend.v
+Facts/AbsolutePropositionDelta.v
+Facts/AbsolutePropositionCone.v
+Facts/AbsolutePropositionReadback.v
+Facts/AbsolutePropositionReassembly.v
+Facts/AbsolutePropositionAppend.v

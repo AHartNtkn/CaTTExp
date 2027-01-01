@@ -1,5 +1,6 @@
 From Stdlib Require Import FMapPositive PArith Lia.
-From CaTTExp.Facts Require Import Presupposition ContextIndex ResultTypeFormation.
+From CaTTExp.Facts Require Import Presupposition ContextIndex ResultTypeFormation
+  ContractionReflexivity ContractionReflexivityTyping SideChecks.
 (* A call-depth traversal can finish without evaluating the termination rank.
    It keeps the ordered schedule and reuses premises checked during this run. *)
 From CaTTExp.Checker Require Import Check.
@@ -979,8 +980,43 @@ Context (displayed_b : sg -> ty -> natural_data -> bool).
 Local Abbreviation row := (concrete_row Σ first_last_b any_b displayed_b).
 Local Abbreviation slow := (check_ordered Σ first_last_b any_b displayed_b).
 
-Definition check_ordered_stage fuel J :=
+Local Definition check_ordered_row_stage fuel J :=
   check_scheduled_fast_at row context_first_schedule concrete_context_move fuel (J, 0).
+
+(* Reflexivity can use the checked endpoint and gap in place of checking the
+   expanded generic coherence. Preserve the ordinary diagnostic on failure. *)
+Local Definition reflexivity_stage_b fuel J :=
+  match fuel, J with
+  | S _, j_tm Γ (coh _ (cell Eq _ _ (var i) (var j)) _ as t) (cell Eq g B x y) =>
+      if i =? j then
+        if eqtm x y then
+          if eqtm t (refl_at g B x) then
+            if side_b_at 0 (s_gap Eq g B) then
+              match check_ordered_row_stage fuel (j_tm Γ x B) with fine => true | _ => false end
+            else false
+          else false
+        else false
+      else false
+  | _, _ => false
+  end.
+
+Definition check_ordered_stage fuel J :=
+  if reflexivity_stage_b fuel J then fine else check_ordered_row_stage fuel J.
+
+Definition check_ordered_precomputed_stage fuel Γ t A ps :=
+  if reflexivity_stage_b fuel (j_tm Γ t A) then fine
+  else fst (snd (check_scheduled_precomputed_at row context_first_schedule concrete_context_move
+    fuel (j_tm Γ t A, 0) ps)).
+
+Lemma check_ordered_precomputed_stage_eq fuel Γ t A ps :
+  row (j_tm Γ t A) = inl ps ->
+  check_ordered_precomputed_stage fuel Γ t A ps = check_ordered_stage fuel (j_tm Γ t A).
+Proof.
+  intro computed.
+  unfold check_ordered_precomputed_stage, check_ordered_stage, check_ordered_row_stage.
+  destruct reflexivity_stage_b; [reflexivity|].
+  now apply check_scheduled_precomputed_eq.
+Qed.
 
 Definition check_ordered_with_fast_depth (fuel : nat) (J : judgment) : result_ :=
   match check_ordered_stage fuel J with
@@ -993,14 +1029,13 @@ Definition check_ordered_fast := check_ordered_with_fast_depth ordered_fast_dept
 
 Local Definition prepare_ordered_inference Γ t :=
   option_map (fun '(ps, A) =>
-    (A, check_scheduled_precomputed_at row context_first_schedule concrete_context_move
-      ordered_fast_depth (j_tm Γ t A, 0) ps)) (shared_rule_tm Σ Γ t).
+    (A, check_ordered_precomputed_stage ordered_fast_depth Γ t A ps)) (shared_rule_tm Σ Γ t).
 
 Definition infer_ordered_stage (Γ : list ty) (t : tm) : ty + result_ :=
   match prepare_ordered_inference Γ t with
   | None => inr (no_rule (j_tm Γ t star))
   | Some (A, checked) =>
-      match fst (snd checked) with
+      match checked with
       | fine => inl A
       | failure => inr failure
       end
@@ -1017,9 +1052,9 @@ Local Lemma infer_ordered_stage_eq Γ t :
       end
     end.
 Proof.
-  unfold infer_ordered_stage, prepare_ordered_inference, check_ordered_stage.
+  unfold infer_ordered_stage, prepare_ordered_inference.
   rewrite shared_rule_tm_eq. destruct (rule_tm Σ Γ t) as [[ps A]|] eqn:computed; [|reflexivity].
-  cbn [option_map]. rewrite check_scheduled_precomputed_eq; try reflexivity.
+  cbn [option_map]. rewrite check_ordered_precomputed_stage_eq; [now destruct check_ordered_stage|].
   cbn [fst]. rewrite concrete_row_eq.
   unfold context_first_row, ordered_row, checker_row. rewrite computed.
   now rewrite (Logic.proj2 (eqty_eq A A) eq_refl).
@@ -1054,6 +1089,43 @@ Context (displayed_spec : forall P C D, displayed_b P C D = true <-> displayed_n
 Context (checked : definitions_ok Σ).
 
 
+Local Lemma check_ordered_row_stage_correct fuel J :
+  partial_verdict (derivable Σ J) (check_ordered_row_stage fuel J).
+Proof.
+  apply (check_scheduled_fast_at_correct Σ row context_first_schedule concrete_context_move
+    (context_first_derivation Σ first_last_b any_b displayed_b first_last_spec any_spec displayed_spec)
+    (context_first_row_fails Σ first_last_b any_b displayed_b)
+    (context_first_schedule_valid Σ first_last_b any_b displayed_b checked)
+    (concrete_context_move_valid Σ first_last_b any_b displayed_b)
+    fuel (J, 0) (ordered_cache_empty Σ J)).
+Qed.
+
+Local Lemma reflexivity_stage_sound fuel J :
+  reflexivity_stage_b fuel J = true -> derivable Σ J.
+Proof.
+  destruct fuel; [discriminate|].
+  destruct J as [| |Γ t A| | | |]; try discriminate.
+  destruct t as [|Δ C args| | | | | | | | ]; try discriminate.
+  destruct C as [| |k' g' C u v]; try discriminate. destruct k'; try discriminate.
+  destruct u as [i| | | | | | | | | ], v as [j| | | | | | | | | ]; try discriminate.
+  destruct A as [| |k g B x y]; try discriminate. destruct k; try discriminate.
+  cbn [reflexivity_stage_b].
+  destruct (i =? j); [|discriminate].
+  destruct (eqtm x y) eqn:same; [|discriminate].
+  destruct (eqtm (coh Δ (cell Eq g' C (var i) (var j)) args) (refl_at g B x))
+    eqn:reflexive; [|discriminate].
+  destruct (side_b_at 0 (s_gap Eq g B)) eqn:gap; [|discriminate].
+  pose proof (check_ordered_row_stage_correct (S fuel) (j_tm Γ x B)) as typed.
+  destruct (check_ordered_row_stage (S fuel) (j_tm Γ x B)); try discriminate.
+  intros _. cbn [partial_verdict] in typed.
+  apply eqtm_eq in same, reflexive. subst y. rewrite reflexive.
+  apply (refl_at_typed Σ Γ g B x x), reflexivity_cell_formation.
+  - exact (Logic.proj2 (term_presupposition Σ Γ x B checked typed)).
+  - exact typed.
+  - exact typed.
+  - exact (side_b_at_sound _ _ gap).
+Qed.
+
 Theorem check_ordered_with_fast_depth_correct fuel J :
   match check_ordered_with_fast_depth fuel J with
   | fine => derivable Σ J
@@ -1061,15 +1133,10 @@ Theorem check_ordered_with_fast_depth_correct fuel J :
   | rank_blocked _ _ | out_of_fuel => False
   end.
 Proof.
-  pose proof (check_scheduled_fast_at_correct Σ row context_first_schedule concrete_context_move
-    (context_first_derivation Σ first_last_b any_b displayed_b first_last_spec any_spec displayed_spec)
-    (context_first_row_fails Σ first_last_b any_b displayed_b)
-    (context_first_schedule_valid Σ first_last_b any_b displayed_b checked)
-    (concrete_context_move_valid Σ first_last_b any_b displayed_b)
-    fuel (J, 0) (ordered_cache_empty Σ J)) as fast.
   unfold check_ordered_with_fast_depth, check_ordered_stage.
-  destruct (check_scheduled_fast_at row context_first_schedule concrete_context_move fuel (J, 0));
-    cbn [partial_verdict fst] in fast; try exact fast.
+  destruct (reflexivity_stage_b fuel J) eqn:reflexive; [exact (reflexivity_stage_sound fuel J reflexive)|].
+  pose proof (check_ordered_row_stage_correct fuel J) as fast.
+  destruct (check_ordered_row_stage fuel J); cbn [partial_verdict] in fast; try exact fast.
   exact (check_ordered_correct Σ first_last_b any_b displayed_b first_last_spec any_spec displayed_spec checked J).
 Qed.
 

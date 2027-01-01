@@ -28,10 +28,7 @@ Definition check_contraction_point_stage Σ first_last_b any_b displayed_b fuel 
     OrderedFastPath.check_ordered_stage Σ first_last_b any_b displayed_b fuel
       (contraction_point_judgment Γ row suffix j) in
   let run t ps inferred :=
-    let rule_row := OrderedFastPath.concrete_row Σ first_last_b any_b displayed_b in
-    fst (snd (OrderedFastPath.check_scheduled_precomputed_at rule_row
-      OrderedFastPath.context_first_schedule OrderedFastPath.concrete_context_move
-      fuel (j_tm Γ t inferred, 0) ps)) in
+    OrderedFastPath.check_ordered_precomputed_stage Σ first_last_b any_b displayed_b fuel Γ t inferred ps in
   match fuel with
   | 0 => out_of_fuel
   | S _ =>
@@ -64,7 +61,8 @@ Theorem check_contraction_point_stage_exact Σ first_last_b any_b displayed_b fu
 Proof.
   destruct prepared as (previous & width & types & prepared).
   destruct fuel as [|fuel].
-  - unfold OrderedFastPath.check_ordered_stage, OrderedFastPath.check_scheduled_fast_at.
+  - unfold OrderedFastPath.check_ordered_stage, OrderedFastPath.reflexivity_stage_b,
+      OrderedFastPath.check_ordered_row_stage, OrderedFastPath.check_scheduled_fast_at.
     now destruct intern_context_prefix.
   - destruct E as [|P s|[d es] s| |]; try reflexivity.
     + cbn [check_contraction_point_stage].
@@ -79,8 +77,7 @@ Proof.
         as [[ps inferred]|] eqn:actual; [|reflexivity].
       rewrite selected. cbn [hd tl]. rewrite wanted.
       rewrite <- (checked_lift_infers _ _ _ _ _ _ _ actual).
-      unfold OrderedFastPath.check_ordered_stage.
-      apply OrderedFastPath.check_scheduled_precomputed_eq; [reflexivity|].
+      apply OrderedFastPath.check_ordered_precomputed_stage_eq.
       cbn [fst]. unfold OrderedFastPath.concrete_row, OrderedFastPath.context_first_row,
         OrderedFastPath.shared_ordered_row.
       now rewrite actual, (Logic.proj2 (eqty_eq inferred inferred) eq_refl).
@@ -96,8 +93,7 @@ Proof.
         (ex_intro _ previous (ex_intro _ width (ex_intro _ types prepared)))
         placement bound selected) as [actual wanted].
       unfold contraction_point_judgment. rewrite <- wanted.
-      unfold OrderedFastPath.check_ordered_stage.
-      apply OrderedFastPath.check_scheduled_precomputed_eq; [reflexivity|].
+      apply OrderedFastPath.check_ordered_precomputed_stage_eq.
       cbn [fst]. unfold OrderedFastPath.concrete_row, OrderedFastPath.context_first_row,
         OrderedFastPath.shared_ordered_row.
       now rewrite OrderedFastPath.shared_rule_tm_eq, actual, (Logic.proj2 (eqty_eq inferred inferred) eq_refl).

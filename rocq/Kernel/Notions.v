@@ -60,11 +60,16 @@ Definition trunc (g m : nat) (C : tm) : ty * (tm -> ty) :=
   let W := cell_object g (m - 2) C in let P := match m with 0 => top | _ => gen (parallel_sg g m C) 0 end in
   (maps [P] W, fun s => match m with 0 => eqT (maps [C] C) (thenm C top C (bang C) s) (id_ob C)
                                   | _ => eqT (maps [P] P) (thenm P W P s (delta g m C)) (id_ob P) end).
-(* over a base, for f : X → Y: a section of the m-fold iterated diagonal of f, and an inverse at m = 0 *)
+(* spec/kernel-summary.md §9: "a section of it, and at n = −2 an inverse."
+   The level m is n + 2. At m = 0 the inverse satisfies both equations. *)
 Fixpoint diagonals (m : nat) (X Y f : tm) : tm * tm := match m with 0 => (Y, f) | S m => diagonals m X (pull X X Y f f) (diagonal X Y f) end.
-Definition trunc_over (m : nat) (X Y f : tm) : ty * (tm -> ty) :=
+Definition trunc_over (m : nat) (X Y f : tm) : ty * (tm -> list ty) :=
   let '(Z, d) := diagonals m X Y f in
-  (maps [Z] X, fun s => match m with 0 => eqT (maps [X] X) (thenm X Z X d s) (id_ob X) | _ => eqT (maps [Z] Z) (thenm Z X Z s d) (id_ob Z) end).
+  (maps [Z] X, fun s => match m with
+   | 0 => [eqT (maps [X] X) (thenm X Z X d s) (id_ob X);
+           eqT (maps [Z] Z) (thenm Z X Z s d) (id_ob Z)]
+   | S _ => [eqT (maps [Z] Z) (thenm Z X Z s d) (id_ob Z)]
+   end).
 
 (* ** The free groupoid |W|: μ(X; η : W → X; c : src ≡ tgt, |c| ≡ ev) *)
 Definition free_groupoid_sg (W : tm) : sg :=

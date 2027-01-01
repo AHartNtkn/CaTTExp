@@ -3,11 +3,33 @@ From CaTTExp.Derived Require Import ChiRightPrefixTransportTyping ChiPostReturnL
   ChiOutgoingTransportReturn ChiRightPrefixReturn ChiTriangleTransportCancellation.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ConeSubstitution FibrationUnaryWhiskering GenericTemplateInstantiation
-  Presupposition ProductProjectionTyping PullbackEndpointProjectionPasting PullbackConeCenterComputation
+  Presupposition UnaryArrowTransport NamedTermSubstitution CylinderEvaluationPostcomposition ContractionReflexivityTyping Substitution PasteSubstitution PullbackConeBaseNaturality ProductProjectionTyping PullbackEndpointProjectionPasting PullbackConeCenterComputation
   SelfPullSupportingCoherences SphereBridgeTyping SubstitutionJudgment UnaryMapEquations.
 
 (* The inverse prefix and outgoing-composition boundary in the right χ return. *)
 Import ListNotations.
+
+Local Lemma posted_type_substitution f W E A a l d X p :
+  sub_ty f (ChiPostReturnLoops.posted_type W E A a l d X p) =
+  ChiPostReturnLoops.posted_type (sub f W) (sub f E) (sub f A) (sub f a)
+    (sub f l) (sub f d) (sub f X) (sub f p).
+Proof.
+  unfold ChiPostReturnLoops.posted_type. cbv zeta.
+  rewrite subst_eqq, subst_reflT, SelfPullSubstitution.subst_mapT.
+  unfold cylinder_endpoint_chain at 1 2.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  unfold PullbackEndpointProjectionPasting.post_path.
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_thenm.
+  unfold ChiPostReturnLoops.back, cylinder_endpoint_chain.
+  rewrite subst_glue, subst_mH. cbn [sub_args map].
+  now rewrite reverse_map_equality_substitution.
+Qed.
+
+Local Lemma posted_loop_substitution f W E A a l d e X p :
+  sub f (ChiPostReturnLoops.posted_loop W E A a l d e X p) =
+  ChiPostReturnLoops.posted_loop (sub f W) (sub f E) (sub f A) (sub f a)
+    (sub f l) (sub f d) (sub f e) (sub f X) (sub f p).
+Proof. unfold ChiPostReturnLoops.posted_loop. rewrite subst_gencoh. reflexivity. Qed.
 
 Section Return.
 Context (variance : sign) (side : side) (W E X p T u u' ell V h t : tm).
@@ -113,10 +135,17 @@ Proof.
   repeat (apply arguments_ext_iff; split; [|shelve]).
   apply arguments_empty_iff. exact (term_context _ _ _ _ W_type).
   Unshelve.
-  1: with_strategy opaque [thenm postc] exact (compare_post_cancel_type u' u'_type).
-  1: with_strategy opaque [thenm postc] exact (posted_cancel_type u' u'_type).
-  1: with_strategy opaque [thenm postc] exact (compare_post_cancel_type u u_type).
-  1: with_strategy opaque [thenm postc] exact (posted_cancel_type u u_type).
+  1-4: cbn [tel_ctx ChiPostPrefixInverseFormation.parameters tel_ctx_from ChiPostReturnLoops.path_parameters app];
+    lazymatch goal with |- derivable _ (j_tm _ _ ((lower_ty ?n ?A)[^ ?args])) =>
+      let f := constr:(fun i => at_ args (n - 1 - i)) in
+      unfold lower_ty; rewrite ren_ty_as_sub, (sub_ty_comp A _ _ f) by reflexivity
+    end;
+    rewrite ?subst_eqT, posted_type_substitution, ?posted_loop_substitution;
+    cbn [sub tr_tm at_ nth Nat.sub].
+  1: exact (compare_post_cancel_type u' u'_type).
+  1: exact (posted_cancel_type u' u'_type).
+  1: exact (compare_post_cancel_type u u_type).
+  1: exact (posted_cancel_type u u_type).
   1: exact (source_compare_type u' u'_type).
   1: exact (source_cancel_type u' u'_type).
   1: exact (source_compare_type u u_type).

@@ -32,23 +32,21 @@ Local Lemma right_morphism_point_instance :
   M[^at_point] = right_identity_unrestriction_point_type variance side E X p T u u' ell V h W t z m k r.
 Proof.
   unfold right_unrestriction_morphism_motive. rewrite subst_eqm.
-  assert (point : at_point =
-    let ones := one_mor Last (entries R) args in
-    [nth 0 ones (v 0);nth 1 ones (v 0);nth 2 ones (v 0);nth 3 ones (v 0);
-     carried_one (ChiLeftCoordinateIdentity.part T W s);id_ob W;r;k;m;z;s;W]).
-  {
-    unfold morphism_point. change (dir_of R) with Last.
-    set (ones := one_mor Last (entries R) args).
-    assert (tail : skipn 4 ones =
-      [carried_one (ChiLeftCoordinateIdentity.part T W s); id_ob W]).
-    { unfold ones. rewrite right_cone_shape, ChiSourceChange.left_chi_shape. reflexivity. }
-    destruct ones as [|b5 [|b4 [|b3 [|b2 tail_ones]]]]; try discriminate tail.
-    now cbn [skipn] in tail; rewrite tail.
-  }
-  cbv zeta in point. rewrite point, !SourceSubstitution.subst_args_cancel_wk,
+  unfold morphism_point. change (dir_of R) with Last.
+  set (ones := one_mor Last (entries R) args).
+  assert (tail : skipn 4 ones =
+    [carried_one (ChiLeftCoordinateIdentity.part T W s); id_ob W]).
+  { unfold ones. rewrite right_cone_shape, ChiSourceChange.left_chi_shape. reflexivity. }
+  unfold right_identity_unrestriction_point_type, ChiRightUnrestrictionMorphismPoint.carried.
+  fold ones.
+  destruct ones as [|b5 [|b4 [|b3 [|b2 tail_ones]]]]; try discriminate tail.
+  cbn [skipn] in tail. rewrite tail.
+  cbn [app skipn].
+  rewrite !SourceSubstitution.subst_args_cancel_wk,
     ChiRightUnrestrictionMorphismFrame.right_unrestriction_morphism_frame_instance.
-  unfold right_identity_unrestriction_point_type.
-  unfold ChiRightUnrestrictionMorphismPointAssembly.returned, returned.
+  unfold ChiRightUnrestrictionMorphismPointAssembly.returned, returned, ChiLeftCoordinateIdentity.canonical,
+    ChiLeftCoordinateIdentity.carried, ChiLeftCoordinateIdentity.comparison,
+    ChiLeftCoordinateIdentity.appearing, ChiLeftCoordinateIdentity.center.
   reflexivity.
 Qed.
 

@@ -339,16 +339,55 @@ Proof.
       right_unrestriction_at_cone, right_unrestriction_at_prefix.
     cbn [nth]. unfold incoming_identity_field_type, ChiRightIdentityGeometry.m2, ChiRightIdentityGeometry.m1,
       ChiRightIdentityGeometry.m0, ChiRightIdentityGeometry.result in first.
-    lazymatch goal with |- ?goal => exact (first <: goal) end.
+    cbv beta iota zeta delta [right_total_first_moved ChiRightUnrestriction.m_at_t ChiRightUnrestriction.original
+      ChiRightUnrestriction.indexed ChiRightUnrestriction.restricted ChiRightUnrestriction.transport ChiRightUnrestriction.back
+      ChiRightUnrestriction.flat ChiRightUnrestriction.middle ChiRightUnrestriction.constant
+      ChiRightIdentityGeometry.m1 ChiRightIdentityGeometry.m0 ChiRightIdentityGeometry.raw
+      ChiRightIdentityGeometry.src ChiRightIdentityGeometry.dst ChiRightIdentityGeometry.fixed ChiRightIdentityGeometry.z_back
+      ChiRightIdentityGeometry.a0 ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.pre_obj
+      ChiRightConePrecomposition.precomposed_right_first ChiRightConePrecomposition.pulled_m
+      ChiRightConePrecomposition.pulled ChiRightConePrecomposition.a ChiRestrictionEquation.restrict_m
+      ChiRestrictionEquation.source ChiRestrictionEquation.target ChiRestrictionEquation.reassociate
+      ChiRestrictionEquation.restrict ChiRestrictionEquation.tt_
+      ChiRightIdentityActualCone.a ChiRightIdentityActualCone.d ChiRightIdentityActualCone.f
+      ChiRightIdentityActualCone.back ChiRightIdentityActualCone.source ChiRightIdentityActualCone.unit
+      chirightunrestrictionidentityatcone_a d f back source unit] in first |- *.
+    exact first.
   - assert (incoming_shape :
       incoming_outgoing variance side W E X (chirightunrestrictionidentityatcone_a u') z (chirightunrestrictionidentityatcone_a u') (d u') (f u') p
         (ChiRightIdentityJoin.alpha W T E s u') (back u') (source u') k = k0).
     { unfold ChiRightIdentityActualCone.actual_fields, ChiRightIdentityActualCone.explicit_precomposed_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
-      cbn [nth]. lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+      cbn [nth].
+      cbv beta iota zeta delta [ChiRightUnrestriction.k_at_t ChiRightUnrestriction.original
+        ChiRightUnrestriction.indexed ChiRightUnrestriction.restricted ChiRightUnrestriction.transport ChiRightUnrestriction.back
+        ChiRightUnrestriction.flat ChiRightUnrestriction.middle ChiRightUnrestriction.constant
+        ChiRightEquationTransport.moved_k ChiRightEquationTransport.on
+        ChiRightIdentityOutgoing.incoming_outgoing ChiRightIdentityOutgoing.k3 ChiRightIdentityOutgoing.k2
+        ChiRightIdentityOutgoing.k1 ChiRightIdentityOutgoing.l4 ChiRightIdentityOutgoing.r4 ChiRightIdentityOutgoing.l3
+        ChiRightIdentityOutgoing.r3 ChiRightIdentityOutgoing.l2 ChiRightIdentityOutgoing.r2 ChiRightIdentityOutgoing.post_eq
+        ChiRightIdentityGeometry.src ChiRightIdentityGeometry.fixed ChiRightIdentityGeometry.flat ChiRightIdentityGeometry.on
+        ChiRightIdentityGeometry.a0 ChiRightIdentityGeometry.z0 ChiRightIdentityGeometry.pre_obj
+        ChiRightConePrecomposition.precomposed_right_second ChiRightConePrecomposition.pulled_k
+        ChiRightConePrecomposition.pulled_base ChiRightConePrecomposition.flat_base ChiRightConePrecomposition.nested_k
+        ChiRightConePrecomposition.base ChiRightConePrecomposition.boundary ChiRightConePrecomposition.pulled ChiRightConePrecomposition.b
+        ChiRestrictionEquation.restrict_k ChiRestrictionEquation.posted_reassociate ChiRestrictionEquation.final_path
+        ChiRestrictionEquation.post_path ChiRestrictionEquation.projected
+        ChiRestrictionEquation.source ChiRestrictionEquation.target ChiRestrictionEquation.reassociate
+        ChiRestrictionEquation.restrict ChiRestrictionEquation.tt_
+        chirightunrestrictionidentityatcone_a d f back source].
+      reflexivity. }
     assert (returned_shape :
       ChiRightIdentityOutgoing.desired variance side W E X (chirightunrestrictionidentityatcone_a u') z (chirightunrestrictionidentityatcone_a u') (f u') p (source u') (unit u') k = k1).
     { unfold ChiRightIdentityActualCone.returned_fields, ChiRightIdentityActualCone.pointwise_return, right_unrestriction_at_cone, right_unrestriction_at_prefix.
-      cbn [nth]. lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
+      cbn [nth].
+      cbv beta iota zeta delta [ChiRightUnrestriction.k_at_t ChiRightUnrestriction.original
+        ChiRightUnrestriction.indexed ChiRightUnrestriction.restricted ChiRightUnrestriction.transport ChiRightUnrestriction.back
+        ChiRightUnrestriction.flat ChiRightUnrestriction.middle ChiRightUnrestriction.constant
+        ChiRightEquationTransport.moved_k ChiRightEquationTransport.on
+        ChiRightIdentityOutgoing.desired ChiRightIdentityOutgoing.L ChiRightIdentityOutgoing.R ChiRightIdentityOutgoing.post_eq
+        ChiRightIdentityGeometry.dst ChiRightIdentityGeometry.fixed ChiRightIdentityGeometry.on
+        chirightunrestrictionidentityatcone_a f source unit].
+      reflexivity. }
     unfold identity_outgoing_comparison_type, ChiRightIdentityOutgoing.chosen in second.
     rewrite incoming_shape, returned_shape in second.
     unfold right_cone_base_type.

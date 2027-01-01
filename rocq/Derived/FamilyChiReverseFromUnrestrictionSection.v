@@ -143,6 +143,10 @@ Local Definition first_bound := chi_reverse_right_boundary_at_composite A A H0 R
 Local Definition prefix := chi_reverse_right_posted_prefix A W A H0 V T b f e q h.
 Local Definition middle := chi_reverse_right_posted_middle A W A H0 V T b f e q h chi j
   (Right.target variance side S X t G) beta chi_beta b_beta.
+Local Definition forward_middle := ChiReverseForwardWhisker.chi_reverse_forward_whisker_target A W A T b f
+  (Inverse.right_coordinate variance side S X t G) (Forward.endpoint variance side S X t G)
+  (Pair.endpoint variance side S X t G) (Forward.return_right variance side S X t G)
+  (Pair.canonical_eta variance side S X t G).
 Local Definition normalized_left := ChiReverseForwardWhisker.tail_left A W A T b f
   (Inverse.left_coordinate variance side S X t G) (Forward.endpoint variance side S X t G)
   (Pair.endpoint variance side S X t G) (Forward.family_chi_left_forward_coordinate_return variance side S X t G)
@@ -198,6 +202,10 @@ Proof.
     triple_type) as (_ & a1_type & a2_type & _ & right_type & coord_type & left_type).
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry left_match)) as left_formed.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ left_formed) as (_ & _ & normalized_left_type & _).
+  assert (middle_shape : forward_middle = middle).
+  { unfold forward_middle, middle. reflexivity. }
+  unfold family_chi_reverse_forward_whisker_type, ChiReverseForwardWhisker.chi_reverse_forward_whisker_type in middle_match.
+  fold forward_middle in middle_match. rewrite middle_shape in middle_match.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry middle_match)) as middle_formed.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ middle_formed) as (_ & _ & middle_type & _).
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry right_match)) as right_formed.

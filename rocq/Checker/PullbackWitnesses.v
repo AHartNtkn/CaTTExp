@@ -2,6 +2,9 @@
 From CaTTExp.Kernel Require Import Limits Morphisms.
 From CaTTExp.Checker Require Export SliceWitnesses.
 
+Local Notation "a && b" := (if a then b else false).
+Local Notation "a || b" := (if a then true else b).
+
 Definition displayed_pullback_args (P : sg) : option (tm * tm * tm * tm * tm) :=
   match entries P with
   | [field (cell Eq _ (maps _ N) left_cell right_cell) _;

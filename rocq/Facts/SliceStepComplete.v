@@ -13,7 +13,7 @@ Proof.
   intros projected. destruct projected as [hid Z vis S_ p projected|hid Z vis flip S_ k p projected].
   - cbn [displayed_list_projection_b]. intros checked. apply checked; [now left|exact projected].
   - intros checked. destruct flip; cbn [displayed_list_projection_b on_disk];
-      apply orb_true_iff; [right|left]; apply SliceWitnesses.list_disk_projection_complete;
+      apply placement_if_or_true; [right|left]; apply SliceWitnesses.list_disk_projection_complete;
       apply checked; [now right; left|exact projected|now left|exact projected].
 Qed.
 
@@ -99,12 +99,12 @@ Proof.
   - destruct equation as [->|(r & ->)].
     + cbn [sliced_step]. rewrite (Logic.proj2 (eqtm_eq _ _) eq_refl).
       exact (prefix_ok [_; _] es eq_refl ltac:(discriminate) prefix).
-    + cbn [sliced_step]. apply orb_true_iff. left. apply orb_true_iff. left.
+    + cbn [sliced_step]. apply placement_if_or_true. left. apply placement_if_or_true. left.
       rewrite (Logic.proj2 (eqty_eq _ _) eq_refl).
       exact (prefix_ok [_; _] es eq_refl ltac:(discriminate) prefix).
   - destruct e; try contradiction; cbn [sliced_step];
       exact (prefix_ok [_] es eq_refl ltac:(discriminate) prefix).
-  - cbn [sliced_step]. apply andb_true_iff. split.
+  - cbn [sliced_step]. apply placement_if_and_true. split.
     + eapply first_comparison_b_complete; [exact shape|exact carrier|exact target|exact right|].
       apply exact_list_read; [exact sources|].
       intros S_ p source_member. eapply exact_ok; [reflexivity|left].
@@ -117,12 +117,12 @@ Proof.
         Z (es ++ vis) (fst (base_type A)) = Some p).
       { eapply select_last_field_available with (q := q); [exact head|now rewrite shape|].
         intros S_ member. exact (field_ok A r es S_ eq_refl member). }
-      cbn [sliced_step]. apply orb_true_iff. left. apply orb_true_iff. right.
-      apply andb_true_iff. split; [apply andb_true_iff; split|].
+      cbn [sliced_step]. apply placement_if_or_true. left. apply placement_if_or_true. right.
+      apply placement_if_and_true. split; [apply placement_if_and_true; split|].
       * rewrite shape. now apply over_last_iff.
       * destruct found as (p & ->). reflexivity.
       * exact (prefix_ok [_] es eq_refl ltac:(discriminate) prefix).
-  - cbn [sliced_step]. apply orb_true_iff. right. apply andb_true_iff. split.
+  - cbn [sliced_step]. apply placement_if_or_true. right. apply placement_if_and_true. split.
     + apply last_comparison_b_complete with (q := q); [exact right| |].
       * rewrite shape. apply exact_list_read; [exact sources|].
         intros S_ p source_member. eapply exact_ok; [reflexivity|left]. now rewrite shape.

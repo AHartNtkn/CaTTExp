@@ -9,7 +9,7 @@ Local Lemma exact_value_origin_sound N E p w w' :
   exact_value_origin N E p w = Some w' ->
   w' = w /\ val_source w = N /\ val_total w = E /\ val_map w = p.
 Proof.
-  unfold exact_value_origin.
+  unfold exact_value_origin. placement_booleans.
   destruct (eqtm N (val_source w) && eqtm E (val_total w) && eqtm p (val_map w))
     eqn:tested; [|discriminate].
   intros [= <-]. apply andb_true_iff in tested as [source_total map].
@@ -21,7 +21,7 @@ Local Lemma exact_value_origin_complete N E p w :
   val_source w = N -> val_total w = E -> val_map w = p ->
   exact_value_origin N E p w = Some w.
 Proof.
-  intros <- <- <-. unfold exact_value_origin.
+  intros <- <- <-. unfold exact_value_origin. placement_booleans.
   now rewrite !(Logic.proj2 (eqtm_eq _ _) eq_refl).
 Qed.
 
@@ -57,9 +57,10 @@ Lemma displayed_family_origin_lookup hid N E p F :
   displayed_family_origin hid N E p = Some F ->
   exists i, N = var i /\ el_of hid i = Some F /\ E = fam_total F /\ p = fam_map F.
 Proof.
-  unfold displayed_family_origin.
+  unfold displayed_family_origin. placement_booleans.
   destruct N as [i| | | | | | | | |]; try discriminate.
   destruct (el_of hid i) as [family|] eqn:found; [|discriminate].
+  placement_booleans.
   destruct (eqtm E (fam_total family) && eqtm p (fam_map family)) eqn:matched;
     [|discriminate].
   apply andb_true_iff in matched as [total map].
@@ -107,8 +108,8 @@ Local Lemma recover_family_origin_sound recover hid Z N E p :
   (over_ctx (total entry_size hid) N /\
    over_ctx (total entry_size hid) E /\ over_ctx (total entry_size hid) p).
 Proof.
-  intros sound. unfold recover_family_origin.
-  rewrite orb_true_iff, !andb_true_iff, !over_last_iff.
+  intros sound. unfold recover_family_origin. placement_booleans.
+  placement_booleans; rewrite orb_true_iff, !andb_true_iff, !over_last_iff.
   intros [[[base object] map]|recorded].
   - right. now repeat split.
   - left. now apply sound.
@@ -120,7 +121,7 @@ Lemma recover_slice_value_origin_sound previous fuel :
   slice_value_origin hid Z N E p.
 Proof.
   intros sound. induction fuel as [|fuel IH]; intros hid Z N E p;
-    cbn [recover_slice_value_origin]; rewrite !orb_true_iff;
+    cbn [recover_slice_value_origin]; placement_booleans; rewrite !orb_true_iff;
     intros [[el|structure]|pullback].
   all: try solve [
     destruct (displayed_family_origin hid N E p) eqn:found;
@@ -148,7 +149,7 @@ Lemma demanded_value_projection_sound previous fuel hid Z vis S_ p :
   lies_over hid Z vis S_ p.
 Proof.
   intros sound. unfold demanded_value_projection_b.
-  rewrite !andb_true_iff. intros [[source projection] origin].
+  placement_booleans; rewrite !andb_true_iff. intros [[source projection] origin].
   apply eqtm_eq in source, projection. rewrite <- source, <- projection.
   apply lies_value. now apply (recover_slice_value_origin_sound previous fuel sound).
 Qed.
@@ -174,7 +175,7 @@ Proof.
   intros sound.
   destruct (value_of_structure P) as [w|] eqn:decoded; [|discriminate].
   apply decoded_structure_total in decoded as (Y & ->).
-  cbn [checked_total_candidate_b]. rewrite andb_true_iff. intros [_ checked].
+  cbn [checked_total_candidate_b]. placement_booleans; rewrite andb_true_iff. intros [_ checked].
   exists (val_source (structure Y P)), (gen P 1).
   apply slice_origin_structure. eapply check_term_sound; eassumption.
 Qed.
@@ -189,7 +190,7 @@ Proof.
   - rewrite existsb_exists. intros [[j F] [declared matches]].
     apply els_sound in declared. apply eqtm_eq in matches. rewrite matches.
     exists (var j), (fam_map F). now apply slice_origin_el.
-  - rewrite orb_true_iff. intros [structure|pullback].
+  - placement_booleans; rewrite orb_true_iff. intros [structure|pullback].
     + exact (checked_total_structure_sound previous hid Z P sound structure).
     + destruct (displayed_pullback_args P) as [[[[[T X] N] p] f]|]; [|discriminate].
       exists X, (gen P 2).
@@ -203,7 +204,7 @@ Lemma displayed_fixed_value_map_sound previous fuel hid Z vis E N p :
 Proof.
   intros sound. unfold displayed_fixed_value_map_b.
   set (width := total entry_size vis).
-  rewrite !andb_true_iff. intros [[[total source] map] origin].
+  placement_booleans; rewrite !andb_true_iff. intros [[[total source] map] origin].
   apply eqtm_eq in total, source, map.
   apply recover_slice_value_origin_sound in origin; [|exact sound].
   rewrite <- total, <- source, <- map.
@@ -214,7 +215,7 @@ Lemma fixed_step_sound previous fuel :
   signature_checks_sound previous ->
   forall vis hid bz t, fixed_step previous fuel vis hid bz t = true -> fixed vis hid bz t.
 Proof.
-  intros sound vis hid bz t. rewrite fixed_step_eq. rewrite orb_true_iff.
+  intros sound vis hid bz t. rewrite fixed_step_eq. placement_booleans; rewrite orb_true_iff.
   intros [over|relative].
   - apply fixed_over. now apply over_last_sound.
   - destruct bz as [Z|]; [|discriminate].

@@ -214,6 +214,7 @@ Proof.
     + apply existsb_exists in comma as (flip & _ & comma).
       destruct (comma_args flip P) as [[[[[[g N] X] Q] a] x]|] eqn:shape; try discriminate.
       destruct X as [i| | | | | | | | |]; try discriminate.
+      placement_booleans.
       repeat rewrite andb_true_iff in comma. destruct comma as [[[[carrier gap] base] target] map].
       apply comma_args_sound in shape. subst P.
       apply from_XN; [now apply is_carrier_iff | now apply Nat.leb_le | | |].
@@ -227,6 +228,7 @@ Proof.
       apply andb_true_iff in star_comma as [carrier star_comma].
       destruct (star_comma_args P (var i)) as [[[[[[flip N] F] x] M] G]|] eqn:shape;
         try discriminate.
+      placement_booleans.
       repeat rewrite andb_true_iff in star_comma. destruct star_comma as [[[base domain] target] map].
       apply star_comma_args_sound in shape as [r ->].
       apply from_XN_star; [now apply is_carrier_iff | | | |].

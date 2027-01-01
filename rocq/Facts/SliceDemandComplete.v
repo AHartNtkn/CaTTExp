@@ -21,7 +21,7 @@ Local Lemma exact_carrier_demand previous fuel hid Z vis i q :
   recursive_demanded_projection fuel previous hid Z vis (var i) q = true.
 Proof.
   intros carrier projected. apply DemandedProjectionProvenance.recursive_demanded_projection_direct.
-  unfold direct_demanded_projection. apply orb_true_iff. right. apply orb_true_iff. right.
+  unfold direct_demanded_projection. apply placement_if_or_true. right. apply placement_if_or_true. right.
   rewrite (Logic.proj2 (slice_carrier_projection_iff hid Z vis i q carrier) projected).
   now apply eqtm_eq.
 Qed.
@@ -32,7 +32,7 @@ Local Lemma exact_el_demand previous fuel hid Z vis i F q :
     (thenm (fam_total F) (var i) (core_at vis Z) (fam_map F) q) = true.
 Proof.
   intros family projected. cbn [recursive_demanded_projection displayed_projection_step].
-  apply orb_true_iff. right. apply orb_true_iff. right. apply orb_true_iff. left.
+  apply placement_if_or_true. right. apply placement_if_or_true. right. apply placement_if_or_true. left.
   apply displayed_el_projection_complete; [exact family|].
   apply exact_carrier_demand; [now apply declared_el_carrier with (F := F)|exact projected].
 Qed.
@@ -54,13 +54,13 @@ Proof.
   - pose proof (pull_origin_depth E X N p f) as smaller.
     destruct fuel; [lia|].
     apply PullbackOriginComplete.recover_pullback_slice_origin.
-    unfold recover_family_origin. apply orb_true_iff. right.
+    unfold recover_family_origin. apply placement_if_or_true. right.
     apply (IH hid Z N E p origin previous fuel); [lia|].
     intros Y P depth placed. apply ready; [lia|exact placed].
   - pose proof (pull_origin_depth E X N p f) as smaller.
     destruct fuel; [lia|].
     apply PullbackOriginComplete.recover_pullback_slice_origin. unfold recover_family_origin.
-    apply orb_true_iff. left. rewrite !andb_true_iff, !over_last_iff. now repeat split.
+    apply placement_if_or_true. left. rewrite !placement_if_and_true, !over_last_iff. now repeat split.
 Qed.
 
 Local Lemma disk_factor_depth flip S_ k :
@@ -93,11 +93,11 @@ Proof.
     |hid Z vis flip g N X P n x q projected [fixed|(base & arrow & other)]
     |hid Z vis flip N X F x M G r q projected fixed].
   - apply DemandedProjectionProvenance.recursive_demanded_projection_direct.
-    unfold direct_demanded_projection. apply orb_true_iff. right.
-    apply orb_true_iff. left. apply andb_true_iff. split; now apply eqtm_eq.
+    unfold direct_demanded_projection. apply placement_if_or_true. right.
+    apply placement_if_or_true. left. apply placement_if_and_true. split; now apply eqtm_eq.
   - apply DemandedProjectionProvenance.recursive_demanded_projection_direct.
     unfold direct_demanded_projection, demanded_projection.
-    do 2 (apply orb_true_iff; left). apply raw_ambient_projection_iff. now repeat split.
+    do 2 (apply placement_if_or_true; left). apply raw_ambient_projection_iff. now repeat split.
   - apply exact_carrier_demand; [exact carrier|exact (lies_carrier hid Z vis i A carrier lookup declaration)].
   - destruct (el_total_is_variable vis i F declared) as (j & total).
     assert (positive : 0 < tm_depth (fam_total F)) by (rewrite total; cbn [tm_depth]; lia).
@@ -105,24 +105,21 @@ Proof.
   - cbv zeta in *. rewrite tm_depth_wk in enough, ready.
     assert (recovered : recover_slice_value_origin fuel previous hid Z (core Z) E p = true).
     { now apply recover_slice_value_origin_depth. }
-    destruct fuel; cbn [recursive_demanded_projection]; apply orb_true_iff; right;
-      apply orb_true_iff; left; now apply demanded_value_projection_checks_origin.
+    destruct fuel; cbn [recursive_demanded_projection]; apply placement_if_or_true; right;
+      apply placement_if_or_true; left; now apply demanded_value_projection_checks_origin.
   - pose proof (disk_factor_depth flip S_ k) as smaller. destruct fuel; [lia|].
     assert (checked : recursive_demanded_projection fuel previous hid Z vis S_ q = true).
     { apply (IH hid Z vis S_ q projected previous fuel); [lia| |].
       - intros Y P depth. exact (ready Y P ltac:(lia)).
       - intros P depth. exact (structure_ready P ltac:(lia)). }
-    destruct flip; cbn [with_disk tensor recursive_demanded_projection displayed_projection_step];
-      do 4 (apply orb_true_iff; right).
-    + exact (displayed_disk_projection_complete _ hid Z vis true S_ k q checked).
-    + exact (displayed_disk_projection_complete _ hid Z vis false S_ k q checked).
+    now apply recursive_demanded_projection_disk.
   - destruct (structure_ready P ltac:(cbn [tm_depth]; lia) base placed slice) as [placed_ok sliced_ok].
     exact (recursive_demanded_projection_recovers_structure previous fuel hid Z vis P base placed_ok sliced_ok).
   - unfold S_ in *.
     pose proof (ordinary_comma_depth flip g N X P n x) as (_ & smaller & _).
     destruct fuel; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    do 2 (apply orb_true_iff; right). apply orb_true_iff. left.
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    do 2 (apply placement_if_or_true; right). apply placement_if_or_true. left.
     apply displayed_comma_projection_either_complete with (flip := flip).
     left. apply displayed_comma_projection_complete; [|now left].
     apply (IH hid Z vis X q projected previous fuel); [lia| |].
@@ -131,8 +128,8 @@ Proof.
   - subst P x. unfold S_ in *.
     pose proof (ordinary_comma_depth flip g N X (core_at vis Z) n q) as (other_smaller & smaller & _).
     destruct fuel; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    do 2 (apply orb_true_iff; right). apply orb_true_iff. left.
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    do 2 (apply placement_if_or_true; right). apply placement_if_or_true. left.
     apply displayed_comma_projection_either_complete with (flip := flip).
     left. apply displayed_comma_projection_complete.
     + apply (IH hid Z vis X q projected previous fuel); [lia| |].
@@ -145,8 +142,8 @@ Proof.
   - unfold S_ in *.
     pose proof (star_comma_depth flip N X F x M G r) as (_ & smaller & _).
     destruct fuel; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    do 2 (apply orb_true_iff; right). apply orb_true_iff. left.
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    do 2 (apply placement_if_or_true; right). apply placement_if_or_true. left.
     apply displayed_comma_projection_either_complete with (flip := flip).
     right. apply displayed_star_comma_projection_complete; [|exact fixed].
     apply (IH hid Z vis X q projected previous fuel); [lia| |].

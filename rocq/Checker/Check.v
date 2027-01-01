@@ -5,6 +5,9 @@
 From CaTTExp.Checker Require Export RecursiveSliceWitnesses.
 From CaTTExp.Checker Require Import CoherenceChoices FreeVariableTests.
 
+Local Notation "a && b" := (if a then b else false).
+Local Notation "a || b" := (if a then true else b).
+
 (* Placement only needs the inputs of the first transport type. *)
 Fixpoint transport_inputs n F H :=
   match n with

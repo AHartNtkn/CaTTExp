@@ -106,7 +106,7 @@ Theorem fixed_signature_depth_incomplete fuel :
   exists es, signature_over [] [] First es /\ first_or_last_b fuel (Sg First es) = false.
 Proof.
   exists (repeat carrier fuel). split; [apply repeated_carriers_signature|].
-  unfold first_or_last_b. cbn [entries]. rewrite repeated_carriers_no_core, orb_false_r.
+  unfold first_or_last_b. cbn [entries]. rewrite repeated_carriers_no_core.
   destruct (placed_b fuel _ [] [] None _) eqn:placed; [|reflexivity].
   apply placed_b_length_bound in placed. cbn [entries] in placed.
   rewrite repeat_length in placed. lia.

@@ -81,7 +81,7 @@ Lemma demanded_projection_sound previous hid Z vis S_ q :
   demanded_projection previous hid Z vis S_ q = true ->
   lies_over hid Z vis S_ q.
 Proof.
-  intros sound. unfold demanded_projection. rewrite orb_true_iff.
+  intros sound. unfold demanded_projection. rewrite placement_if_or_true.
   intros [ambient|known]; [now apply raw_ambient_projection_sound|].
   destruct (check_lies previous hid Z vis S_) as [p|] eqn:found; [|discriminate].
   apply eqtm_eq in known. subst p. now apply (check_lies_sound previous sound).
@@ -132,8 +132,8 @@ Proof.
   destruct T as [i| | | | | | | | |]; try discriminate.
   cbn [fst snd].
   destruct (slice_source_candidate A w) as [q|] eqn:source; [|discriminate].
-  destruct (slice_carrier_projection Z (es ++ vis) i) as [q'|] eqn:target; [|now rewrite andb_false_r].
-  rewrite !andb_true_iff. intros [local [found right]].
+  destruct (slice_carrier_projection Z (es ++ vis) i) as [q'|] eqn:target; [|now placement_booleans; rewrite andb_false_r].
+  repeat (rewrite placement_if_and_true || rewrite andb_true_iff). intros [local [found right]].
   apply is_carrier_iff in local.
   assert (local_app : carrier_at (es ++ vis) i) by now apply CarrierProjectionStep.carrier_at_app.
   apply (Logic.proj1 (slice_carrier_projection_iff hid Z (es ++ vis) i q' local_app)) in target.
@@ -157,7 +157,7 @@ Proof.
   destruct comparison as [| |k g B u w]; try discriminate.
   destruct k; try discriminate.
   destruct (slice_source_candidate A w) as [q|] eqn:source_result; [|discriminate].
-  rewrite andb_true_iff, orb_true_iff. intros [projection choice].
+  repeat (rewrite placement_if_and_true || rewrite andb_true_iff || rewrite placement_if_or_true || rewrite orb_true_iff). intros [projection choice].
   assert (exists q',
     let c := followed A (core_at vis Z) q' in
     eqty (cell Eq g B u w) (eqT (ty_of (hom_of c)) (term c) w) &&
@@ -262,7 +262,7 @@ Proof.
   intros sound. unfold displayed_star_comma_projection_b.
   destruct (displayed_star_comma_args flip P) as [[[direction N] X]|] eqn:decoded; [|discriminate].
   destruct (hd_error (displayed_coherence_args demanded)) as [p|]; [|discriminate].
-  rewrite !andb_true_iff. intros [[exact_demand source_ok] fixed].
+  repeat (rewrite placement_if_and_true || rewrite andb_true_iff). intros [[exact_demand source_ok] fixed].
   apply eqtm_eq in exact_demand. subst demanded.
   apply displayed_star_comma_args_sound in decoded as (F & x & M & G & r & ->).
   apply lies_star_comma; [now apply sound|now apply fixed_in_b_sound].
@@ -365,7 +365,7 @@ Proof.
   intros sound. unfold displayed_disk_projection_at_b.
   destruct D as [| | | | | |Q [|i]| | |]; try discriminate.
   destruct (disk_lift_source_candidate demanded) as [p|]; [|discriminate].
-  rewrite !andb_true_iff. intros [[tensor_eq projected] checked].
+  repeat (rewrite placement_if_and_true || rewrite andb_true_iff). intros [[tensor_eq projected] checked].
   apply eqtm_eq in tensor_eq, projected. rewrite tensor_eq, projected.
   apply lies_disk. now apply sound.
 Qed.
@@ -381,7 +381,7 @@ Proof.
   destruct Xs as [|left [|right [|x rest]]]; try discriminate.
   destruct es as [|e es]; [discriminate|].
   destruct e, es; try discriminate.
-  rewrite orb_true_iff. intros [normal|flipped].
+  rewrite placement_if_or_true. intros [normal|flipped].
   - exact (displayed_disk_projection_at_sound _ _ _ _ _ _ _ _ _ sound normal).
   - exact (displayed_disk_projection_at_sound _ _ _ _ _ _ _ _ _ sound flipped).
 Qed.

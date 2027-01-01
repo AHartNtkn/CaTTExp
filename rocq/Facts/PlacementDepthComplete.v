@@ -32,17 +32,17 @@ Proof.
   change (cov_step (checks_at n) vis hid bz t = true).
   destruct valid as [vis hid bz t fixed|vis hid bz i carrier|
     vis hid bz b P i m carrier index direction based placed].
-  - unfold cov_step. apply orb_true_iff. left.
+  - unfold cov_step. apply placement_if_or_true. left.
     apply (bounded_fixed n previous); [exact fixed|placement_fuel_inequality].
-  - unfold cov_step. apply orb_true_iff. right. now apply opt_true_iff.
+  - unfold cov_step. apply placement_if_or_true. right. now apply opt_true_iff.
   - assert (bound : placed_fuel P <= n) by placement_fuel_inequality.
     apply is_carrier_iff in carrier. apply Nat.ltb_lt in index. subst m.
     unfold cov_step, mode_of in *. rewrite index, carrier.
-    cbn [andb]. apply orb_true_iff. right.
+    cbn [andb]. apply placement_if_or_true. right.
     destruct based as [->| ->].
-    + apply orb_true_iff. left. exact (bounded_placed n previous _ _ _ _ _ aligned placed bound).
+    + apply placement_if_or_true. left. exact (bounded_placed n previous _ _ _ _ _ aligned placed bound).
     + assert (empty : hid = []) by now apply aligned. subst hid.
-      apply orb_true_iff. right.
+      apply placement_if_or_true. right.
       apply (bounded_placed n previous); [discriminate| |exact bound].
       now apply placed_retarget_empty_hidden with (bz := b).
 Qed.
@@ -52,16 +52,16 @@ Local Lemma fixed_bound_step vis hid bz t :
 Proof.
   intros valid enough. change (fixed_step (checks_at n) n vis hid bz t = true).
   destruct valid as [vis hid bz t ambient |vis hid Z N E p source|vis hid Z].
-  - rewrite fixed_step_eq. apply orb_true_iff. left. now apply over_last_iff.
-  - rewrite fixed_step_eq. apply orb_true_iff. right. apply andb_true_iff. split.
+  - rewrite fixed_step_eq. apply placement_if_or_true. left. now apply over_last_iff.
+  - rewrite fixed_step_eq. apply placement_if_or_true. right. apply placement_if_and_true. split.
     + apply over_last_iff. now exists E.
-    + rewrite unwk_wk. apply orb_true_iff. right.
+    + rewrite unwk_wk. apply placement_if_or_true. right.
       eapply checked_value_total_checks_origin; [apply checks_at_sound|].
       eapply (origin n previous); [exact source|].
       unfold fixed_fuel in enough. rewrite tm_depth_wk in enough. placement_fuel_inequality.
-  - rewrite fixed_step_eq. apply orb_true_iff. right. apply andb_true_iff. split.
+  - rewrite fixed_step_eq. apply placement_if_or_true. right. apply placement_if_and_true. split.
     + apply over_last_iff. now exists (core Z).
-    + rewrite unwk_wk. apply orb_true_iff. left. now apply eqtm_eq.
+    + rewrite unwk_wk. apply placement_if_or_true. left. now apply eqtm_eq.
 Qed.
 
 Local Lemma placed_bound_step m vis hid bz P :
@@ -70,7 +70,7 @@ Local Lemma placed_bound_step m vis hid bz P :
 Proof.
   intros aligned valid enough. destruct valid as [m vis hid bz [d es] valid full closed].
   change (placed_step (checks_at n) m vis hid bz (Sg d es) = true).
-  unfold placed_step. cbn [entries]. rewrite !andb_true_iff.
+  unfold placed_step. cbn [entries]. repeat (rewrite placement_if_and_true || rewrite andb_true_iff).
   split; [split|now apply PlacementCheckSteps.closed_b_complete].
   - apply (bounded_entries n previous); try assumption. placement_fuel_inequality.
   - eapply PlacementCheckSteps.forallb_complete; [|exact full].
@@ -83,7 +83,7 @@ Local Lemma entries_bound_step m vis hid bz es :
 Proof.
   intros aligned valid enough. destruct valid as [m vis hid bz|m vis hid bz e es tail head]; [reflexivity|].
   change (entries_b n m vis hid bz es && entry_b n m vis hid bz es e = true).
-  apply andb_true_iff. split.
+  apply placement_if_and_true. split.
   - apply (bounded_entries n previous); try assumption. placement_fuel_inequality.
   - apply (bounded_entry n previous); try assumption. placement_fuel_inequality.
 Qed.
@@ -98,9 +98,9 @@ Proof.
   - apply (bounded_family n previous); try assumption. placement_fuel_inequality.
   - subst m.
     change (term_step (checks_at n) vis hid bz (structure X P) = true).
-    cbn [term_step]. rewrite !andb_true_iff.
+    cbn [term_step]. repeat (rewrite placement_if_and_true || rewrite andb_true_iff).
     split; [split; [split|now apply over_core_b_iff]|].
-    + apply orb_true_iff. destruct base as [covariance|same].
+    + apply placement_if_or_true. destruct base as [covariance|same].
       * left. apply (bounded_cov n previous); try assumption. placement_fuel_inequality.
       * right. destruct bz; [|discriminate]. injection same as <-. now apply eqtm_eq.
     + apply (bounded_placed n previous); [discriminate|exact placed|placement_fuel_inequality].
@@ -119,13 +119,13 @@ Proof.
   change (family_step (checks_at n) vis hid bz N F = true).
   destruct valid as [vis hid bz N v s G ambient data width |vis hid bz i F lookup|
     vis hid bz w present term].
-  - cbn [family_step]. apply orb_true_iff. left.
+  - cbn [family_step]. apply placement_if_or_true. left.
     rewrite (Logic.proj2 (over_last_iff _ _) ambient), width, Nat.eqb_refl.
-    cbn [andb]. rewrite andb_true_r.
+    cbn [andb]. placement_booleans. rewrite andb_true_r.
     eapply PlacementCheckSteps.forallb_complete; [|exact data].
     intros; now apply over_last_iff.
   - destruct (PlacesAmbientFamilies.protected_el_parts _ _ _ lookup) as (v & s & G & -> & _).
-    cbn [family_step]. apply orb_true_iff. right. rewrite lookup. now apply eqfam_eq.
+    cbn [family_step]. apply placement_if_or_true. right. rewrite lookup. now apply eqfam_eq.
   - destruct bz as [Z|]; [|contradiction].
     unfold family_step, wkv. rewrite PlacementCheckSteps.value_unweaken_weaken.
     rewrite (Logic.proj2 (eqvalue_eq _ _) eq_refl).
@@ -150,7 +150,7 @@ Proof.
     + apply forallb_forall. intros t member. apply (bounded_cov n previous); [exact aligned| |now apply source_bounds].
       exact (Logic.proj1 (Forall_forall _ _) sources t member).
     + now apply (bounded_cov n previous).
-  - cbn [PlacementCheckSteps.between_b]. apply andb_true_iff. split.
+  - cbn [PlacementCheckSteps.between_b]. apply placement_if_and_true. split.
     + apply forallb_forall. intros t member. apply (bounded_cov n previous); [exact aligned| |now apply source_bounds].
       exact (Logic.proj1 (Forall_forall _ _) sources t member).
     + now apply is_carrier_iff.
@@ -277,8 +277,8 @@ Local Lemma fixed_map_bound vis hid bz es N P p :
   end) = true.
 Proof.
   intros valid enough. inversion valid; subst.
-  - apply orb_true_iff. left. apply over_last_iff. now rewrite app_assoc.
-  - apply orb_true_iff. right. apply displayed_fixed_value_map_checks_origin.
+  - apply placement_if_or_true. left. apply over_last_iff. now rewrite app_assoc.
+  - apply placement_if_or_true. right. apply displayed_fixed_value_map_checks_origin.
     eapply (origin n previous); [eassumption|].
     unfold origin_fuel in *. now rewrite tm_depth_wk in enough.
 Qed.
@@ -299,7 +299,7 @@ Proof.
     assert (P_ok : fixed_b n (es ++ vis) hid bz P = true)
       by (apply (bounded_fixed n previous); [exact fixedP|placement_fuel_inequality]).
     pose proof (fixed_map_bound _ _ _ _ _ _ _ map ltac:(placement_fuel_inequality)) as map_ok.
-    cbn [from_step]. apply orb_true_iff. left.
+    cbn [from_step]. apply placement_if_or_true. left.
     apply existsb_exists. exists flip. split; [destruct flip; cbn; auto|].
     rewrite SliceWitnesses.comma_args_complete.
     apply is_carrier_iff in carrier. apply Nat.leb_le in gap.

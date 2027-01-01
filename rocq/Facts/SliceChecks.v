@@ -21,9 +21,13 @@ Proof.
   unfold lies_comma_test, lies_leg.
   destruct (comma_args flip P) as [[[[[[g N] X] Q] a] x]|] eqn:args; [|discriminate].
   destruct (check_lies previous hid Z vis X) as [l|] eqn:Xproj.
-  2: destruct (_ || _); discriminate.
+  2: match goal with
+     | |- (if ?condition then _ else _) = _ -> _ => destruct condition; discriminate
+     end.
   assert (sub : lies_over hid Z vis X l) by (eapply check_lies_sound; eassumption).
-  destruct (_ || _) eqn:condition; [|discriminate].
+  match goal with
+  | |- (if ?test then _ else _) = _ -> _ => destruct test eqn:condition; [|discriminate]
+  end.
   intro H. injection H as <-.
   apply comma_args_sound in args. subst P.
   apply lies_comma; [exact sub|].
@@ -47,6 +51,7 @@ Local Lemma lies_star_test_sound hid Z vis P flip X r :
 Proof.
   unfold lies_star_test, lies_leg.
   destruct (star_comma_args P X) as [[[[[[flip' N] F] x] M] G]|] eqn:args; [|discriminate].
+  placement_booleans.
   destruct (Bool.eqb flip flip' && fixed_in_b vis hid N) eqn:condition; [|discriminate].
   destruct (check_lies previous hid Z vis X) as [q|] eqn:proj; [|discriminate].
   intro H. injection H as <-.
@@ -84,6 +89,7 @@ Proof.
   - intros u.
     destruct (over_last k S_); [|discriminate].
     destruct (value_of_total hid (unwk k S_)) as [w|]; [|discriminate].
+    placement_booleans.
     destruct (recover_slice_value_origin 1 previous hid Z (val_source w) (val_total w) (val_map w) &&
       eqtm (val_source w) (core Z) &&
       eqtm S_ (wk k (val_total w))) eqn:accepted; [|discriminate].

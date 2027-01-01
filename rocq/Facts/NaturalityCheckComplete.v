@@ -29,14 +29,14 @@ Qed.
 Local Lemma family_motive_type_b_complete S_ W W' C :
   family_motive_type S_ W W' C -> family_motive_type_b S_ W W' C = true.
 Proof.
-  unfold family_motive_type, family_motive_type_b. rewrite orb_true_iff.
+  unfold family_motive_type, family_motive_type_b. rewrite placement_if_or_true.
   intros [ends|[equalities base]].
   - left. rewrite ends. now rewrite (Logic.proj2 (eqtm_eq _ _) eq_refl),
       (Logic.proj2 (eqtm_eq W' W') eq_refl).
   - right. rewrite (only_eq_b_complete _ equalities).
     destruct base as [->| ->]; rewrite (Logic.proj2 (eqtm_eq S_ S_) eq_refl).
     + rewrite (Logic.proj2 (eqtm_eq W W) eq_refl). reflexivity.
-    + rewrite (Logic.proj2 (eqtm_eq W' W') eq_refl). now rewrite orb_true_r.
+    + rewrite (Logic.proj2 (eqtm_eq W' W') eq_refl). now placement_booleans; rewrite orb_true_r.
 Qed.
 
 Local Lemma motive_value_b_on_source n vis S_ F :
@@ -69,7 +69,7 @@ Proof.
       (motive_value_b_on_source _ _ _ _ right),
       (same_sign_b_complete _ _ signs), (same_sign_b_complete _ _ sign_left),
       (same_sign_b_complete _ _ sign_right), (family_motive_type_b_complete _ _ _ _ ends).
-    now rewrite andb_true_l, !andb_true_r.
+    now placement_booleans; rewrite andb_true_l, !andb_true_r.
 Qed.
 
 Theorem natural_b_placement_iff n P C D :
@@ -116,7 +116,7 @@ Proof.
   - change (Nat.max (term_fuel vis (motive_value_term F)) (term_fuel vis (motive_value_term G)) <= n) in enough.
     change (term_b n vis [] None (motive_value_term F) &&
       term_b n vis [] None (motive_value_term G) = true).
-    apply andb_true_iff. split.
+    apply placement_if_and_true. split.
     + apply values; [exact (Logic.proj1 left)|lia].
     + apply values; [exact (Logic.proj1 right)|lia].
 Qed.

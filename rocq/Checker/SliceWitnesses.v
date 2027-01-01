@@ -1,6 +1,9 @@
 (* Candidate recovery for comparisons written in Core(Z) slices. *)
 From CaTTExp.Checker Require Export SignatureChecks.
 
+Local Notation "a && b" := (if a then b else false).
+Local Notation "a || b" := (if a then true else b).
+
 Definition slice_source_candidate (A : ty) (w : tm) : option tm :=
   match A, w with
   | maps _ _, _ => Some (unwk 1 w)

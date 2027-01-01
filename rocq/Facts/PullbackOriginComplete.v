@@ -90,7 +90,7 @@ Local Lemma recover_structure_slice_origin fuel previous hid Z Y P :
 Proof.
   intros placed checked. assert (base : over_core Y (entries P)) by now inversion placed.
   pose proof (displayed_structure_origin_complete previous hid Z Y P base checked) as displayed.
-  destruct fuel; cbn [recover_slice_value_origin]; rewrite displayed, orb_true_r; reflexivity.
+  destruct fuel; cbn [recover_slice_value_origin]; placement_booleans; rewrite displayed, orb_true_r; reflexivity.
 Qed.
 
 Local Lemma recover_pullback_slice_origin previous fuel hid Z S_ t N E p :
@@ -132,7 +132,7 @@ Proof.
   - exists 1, []. split; [constructor|].
     intros [|fuel] previous enough _; [lia|].
     apply recover_pullback_slice_origin. unfold recover_family_origin.
-    apply orb_true_iff. left. rewrite !andb_true_iff, !over_last_iff.
+    apply orb_true_iff. left. placement_booleans; rewrite !andb_true_iff, !over_last_iff.
     now repeat split.
 Qed.
 
@@ -157,7 +157,7 @@ Lemma demanded_value_projection_checks_origin previous fuel hid Z vis E p :
     (wk (total entry_size vis) E) (wk (total entry_size vis) p) = true.
 Proof.
   intro recovered. unfold demanded_value_projection_b.
-  rewrite !unwk_wk, !andb_true_iff, !over_last_iff.
+  placement_booleans; rewrite !unwk_wk, !andb_true_iff, !over_last_iff.
   split; [split; now eexists|exact recovered].
 Qed.
 
@@ -200,14 +200,14 @@ Proof.
     now apply checked_value_total_recovers_structure with (Y := Y). }
   pose proof recovered as cases.
   destruct fuel as [|fuel]; cbn [recover_slice_value_origin] in cases;
-    rewrite !orb_true_iff in cases; destruct cases as [[el|structure]|pullback].
+    placement_booleans; rewrite !orb_true_iff in cases; destruct cases as [[el|structure]|pullback].
   all: try solve [auto | discriminate].
   destruct E as [| | | | | |P [|i]| | |]; try discriminate.
   destruct (displayed_pullback_args P) as [[[[[T X] B] map] arrow]|] eqn:decoded; [|discriminate].
   apply andb_true_iff in pullback as [exact_terms _].
   apply andb_true_iff in exact_terms as [source projection].
   apply eqtm_eq in source, projection. subst N p.
-  cbn [checked_value_total_b]. now rewrite decoded, recovered, orb_true_r.
+  cbn [checked_value_total_b]. now placement_booleans; rewrite decoded, recovered, orb_true_r.
 Qed.
 
 Lemma displayed_fixed_value_map_checks_origin previous fuel hid Z vis N E p :
@@ -217,7 +217,7 @@ Lemma displayed_fixed_value_map_checks_origin previous fuel hid Z vis N E p :
     (wk (total entry_size vis) p) = true.
 Proof.
   intro accepted. unfold displayed_fixed_value_map_b.
-  rewrite !unwk_wk, !andb_true_iff, !over_last_iff.
+  placement_booleans; rewrite !unwk_wk, !andb_true_iff, !over_last_iff.
   split; [split; [split; now eexists|now eexists]|exact accepted].
 Qed.
 
@@ -302,7 +302,7 @@ Proof.
     - intros vis hid bz N variance orientation data base parts width Z0 -> ->.
       exists 0. intros fuel previous _ _.
       unfold recover_family_origin. apply orb_true_iff. left.
-      rewrite !andb_true_iff, !over_last_iff. split; [split; [exact base|]|].
+      placement_booleans; rewrite !andb_true_iff, !over_last_iff. split; [split; [exact base|]|].
       all: cbn [fam_total fam_map]; unfold part_of; rewrite Forall_forall in parts;
         apply parts, nth_In; unfold fib_size in width; lia.
     - intros vis hid bz i F declared Z0 -> ->.

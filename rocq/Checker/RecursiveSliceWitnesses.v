@@ -1,6 +1,9 @@
 (* Exact recovery of displayed projection provenance. *)
 From CaTTExp.Checker Require Export SliceWitnesses PullbackWitnesses.
 
+Local Notation "a && b" := (if a then b else false).
+Local Notation "a || b" := (if a then true else b).
+
 (* Read the underlying leg in the requested orientation. The old decoder
    chooses the first matching orientation, which can hide the demanded leg. *)
 Definition displayed_star_comma_args (flip : bool) P : option (bool * tm * tm) :=

@@ -28,7 +28,7 @@ Lemma displayed_comma_projection_either_complete source hid Z vis P p flip :
   displayed_comma_projection_either_b source hid Z vis P p = true.
 Proof.
   intro chosen. unfold displayed_comma_projection_either_b.
-  apply existsb_exists. exists flip. split; [destruct flip; cbn; auto|now apply orb_true_iff].
+  apply existsb_exists. exists flip. split; [destruct flip; cbn; auto|now apply placement_if_or_true].
 Qed.
 
 Local Lemma disk_lift_source_candidate_exact flip S_ k C p :
@@ -54,8 +54,8 @@ Proof.
     rewrite Nat.div_add by lia. reflexivity. }
   rewrite disk_eq at 1.
   unfold displayed_disk_projection_at_b. rewrite disk_lift_source_candidate_exact, dimension.
-  apply andb_true_iff. split; [|exact checked].
-  apply andb_true_iff. split; apply eqtm_eq; [exact object|reflexivity].
+  apply placement_if_and_true. split; [|exact checked].
+  apply placement_if_and_true. split; apply eqtm_eq; [exact object|reflexivity].
 Qed.
 
 Lemma displayed_disk_projection_complete source hid Z vis (flip : bool) S_ k p :
@@ -69,13 +69,13 @@ Proof.
       (unwk 1 (wk 1 (disk k))) (unwk 1 (wk 1 S_)) (disk_proj true S_ k (core_at vis Z) p) ||
       displayed_disk_projection_at_b source hid Z vis true P
       (unwk 1 (wk 1 S_)) (unwk 1 (wk 1 (disk k))) (disk_proj true S_ k (core_at vis Z) p) = true).
-    rewrite !unwk_wk. apply orb_true_iff. right.
+    rewrite !unwk_wk. apply placement_if_or_true. right.
     now apply displayed_disk_projection_at_complete.
   - change (displayed_disk_projection_at_b source hid Z vis false P
       (unwk 1 (wk 1 S_)) (unwk 1 (wk 1 (disk k))) (disk_proj false S_ k (core_at vis Z) p) ||
       displayed_disk_projection_at_b source hid Z vis true P
       (unwk 1 (wk 1 (disk k))) (unwk 1 (wk 1 S_)) (disk_proj false S_ k (core_at vis Z) p) = true).
-    rewrite !unwk_wk. apply orb_true_iff. left.
+    rewrite !unwk_wk. apply placement_if_or_true. left.
     now apply displayed_disk_projection_at_complete.
 Qed.
 
@@ -91,17 +91,17 @@ Proof.
   destruct (recover_displayed_value_origin_uniform hid Z w placed) as [bound accepted].
   exists bound. intros fuel enough.
   pose proof (accepted fuel previous enough checked) as found. rewrite source in found.
-  unfold recover_family_origin in found. apply orb_true_iff in found as [ambient|displayed].
-  - apply andb_true_iff in ambient as [source_total map].
-    apply andb_true_iff in source_total as [base ambient_total].
+  unfold recover_family_origin in found. apply placement_if_or_true in found as [ambient|displayed].
+  - apply placement_if_and_true in ambient as [source_total map].
+    apply placement_if_and_true in source_total as [base ambient_total].
     assert (checked_ambient : raw_ambient_projection_b hid Z vis
       (wk (total entry_size vis) (val_total w)) (wk (total entry_size vis) (val_map w)) = true).
     { unfold raw_ambient_projection_b, fixed_in_b. rewrite base.
-      apply andb_true_iff. split; now apply over_last_ambient_weakening. }
-    all: destruct fuel; cbn [recursive_demanded_projection]; apply orb_true_iff; left;
+      apply placement_if_and_true. split; now apply over_last_ambient_weakening. }
+    all: destruct fuel; cbn [recursive_demanded_projection]; apply placement_if_or_true; left;
       unfold direct_demanded_projection, demanded_projection; now rewrite checked_ambient.
-  - destruct fuel; cbn [recursive_demanded_projection]; apply orb_true_iff; right;
-      apply orb_true_iff; left; now apply demanded_value_projection_checks_origin.
+  - destruct fuel; cbn [recursive_demanded_projection]; apply placement_if_or_true; right;
+      apply placement_if_or_true; left; now apply demanded_value_projection_checks_origin.
 Qed.
 
 Corollary recursive_demanded_projection_recovers_slice_origin previous hid Z vis E p :
@@ -116,7 +116,7 @@ Proof.
   destruct (recover_slice_value_origin_complete previous hid Z (core Z) E p origin structures)
     as (bound & recovered).
   exists bound. intros [|fuel] enough; cbn [recursive_demanded_projection];
-    apply orb_true_iff; right; apply orb_true_iff; left;
+    apply placement_if_or_true; right; apply placement_if_or_true; left;
     apply demanded_value_projection_checks_origin; now apply recovered.
 Qed.
 
@@ -170,10 +170,29 @@ Corollary recursive_demanded_projection_recovers_structure previous fuel hid Z v
   recursive_demanded_projection fuel previous hid Z vis (gen P 0) (gen P 1) = true.
 Proof.
   intros base placement slice. apply recursive_demanded_projection_direct.
-  unfold direct_demanded_projection. do 2 (apply orb_true_iff; right).
+  unfold direct_demanded_projection. do 2 (apply placement_if_or_true; right).
   unfold structure_projection_b.
   apply over_core_b_iff in base.
   now rewrite base, placement, slice, (Logic.proj2 (eqtm_eq _ _) eq_refl).
+Qed.
+
+Lemma recursive_demanded_projection_disk previous fuel hid Z vis flip S_ k p :
+  recursive_demanded_projection fuel previous hid Z vis S_ p = true ->
+  recursive_demanded_projection (S fuel) previous hid Z vis
+    (with_disk flip S_ k) (disk_proj flip S_ k (core_at vis Z) p) = true.
+Proof.
+  intro inner.
+  assert (disk_case : forall P,
+    displayed_disk_projection_b (recursive_demanded_projection fuel previous)
+      hid Z vis P (disk_proj flip S_ k (core_at vis Z) p) = true ->
+    displayed_projection_step (recursive_demanded_projection fuel previous)
+      hid Z vis (gen P 0) (disk_proj flip S_ k (core_at vis Z) p) = true).
+  { intros P checked. unfold displayed_projection_step.
+    do 2 (apply placement_if_or_true; right). exact checked. }
+  cbn [recursive_demanded_projection]. do 2 (apply placement_if_or_true; right).
+  destruct flip; apply disk_case.
+  - exact (displayed_disk_projection_complete _ hid Z vis true S_ k p inner).
+  - exact (displayed_disk_projection_complete _ hid Z vis false S_ k p inner).
 Qed.
 
 Theorem recursive_demanded_projection_complete previous hid Z vis S_ p :
@@ -189,45 +208,42 @@ Proof.
     |flip N X F x M G r p fixed source [bound source_ok]].
   - exists 0. intros fuel _.
     apply recursive_demanded_projection_direct.
-    unfold direct_demanded_projection. apply orb_true_iff. right.
-    apply orb_true_iff. left. apply andb_true_iff. split; apply eqtm_eq; reflexivity.
+    unfold direct_demanded_projection. apply placement_if_or_true. right.
+    apply placement_if_or_true. left. apply placement_if_and_true. split; apply eqtm_eq; reflexivity.
   - exists 0. intros fuel _. apply recursive_demanded_projection_direct.
     unfold direct_demanded_projection, demanded_projection.
-    do 2 (apply orb_true_iff; left).
+    do 2 (apply placement_if_or_true; left).
     apply raw_ambient_projection_iff. now repeat split.
   - exists 0. intros fuel _.
     apply recursive_demanded_projection_direct.
-    unfold direct_demanded_projection. apply orb_true_iff. right.
-    apply orb_true_iff. right.
+    unfold direct_demanded_projection. apply placement_if_or_true. right.
+    apply placement_if_or_true. right.
     rewrite (Logic.proj2 (slice_carrier_projection_iff hid Z vis i p carrier) raw).
     now apply eqtm_eq.
   - exists (S bound). intros [|fuel] enough; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    apply orb_true_iff. right. apply orb_true_iff. left. apply displayed_el_projection_complete; [exact family|].
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    apply placement_if_or_true. right. apply placement_if_or_true. left. apply displayed_el_projection_complete; [exact family|].
     apply source_ok. lia.
   - exists (S bound). intros [|fuel] enough; [lia|].
     pose proof (source_ok fuel ltac:(lia)) as inner.
-    destruct flip; cbn [with_disk tensor recursive_demanded_projection displayed_projection_step];
-      do 4 (apply orb_true_iff; right).
-    + exact (displayed_disk_projection_complete _ hid Z vis true S_ k p inner).
-    + exact (displayed_disk_projection_complete _ hid Z vis false S_ k p inner).
+    now apply recursive_demanded_projection_disk.
   - exists (S bound). intros [|fuel] enough; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    do 2 (apply orb_true_iff; right). apply orb_true_iff. left.
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    do 2 (apply placement_if_or_true; right). apply placement_if_or_true. left.
     apply displayed_comma_projection_either_complete with (flip := flip).
     left. apply displayed_comma_projection_complete.
     + apply source_ok. lia.
     + left. now repeat split.
   - exists (S (Nat.max source_bound leg_bound)). intros [|fuel] enough; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    do 2 (apply orb_true_iff; right). apply orb_true_iff. left.
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    do 2 (apply placement_if_or_true; right). apply placement_if_or_true. left.
     apply displayed_comma_projection_either_complete with (flip := flip).
     left. apply displayed_comma_projection_complete.
     + apply source_ok. lia.
     + right. repeat split. apply leg_ok. lia.
   - exists (S bound). intros [|fuel] enough; [lia|].
-    cbn [recursive_demanded_projection displayed_projection_step]. apply orb_true_iff. right.
-    do 2 (apply orb_true_iff; right). apply orb_true_iff. left.
+    cbn [recursive_demanded_projection displayed_projection_step]. apply placement_if_or_true. right.
+    do 2 (apply placement_if_or_true; right). apply placement_if_or_true. left.
     apply displayed_comma_projection_either_complete with (flip := flip).
     right. apply displayed_star_comma_projection_complete; [|exact fixed].
     apply source_ok. lia.
@@ -282,10 +298,10 @@ Local Lemma fixed_step_checks_value_total previous fuel hid Z vis E :
   checked_value_total_b fuel previous hid Z E = true ->
   fixed_step previous fuel vis hid (Some Z) (wk (total entry_size vis) E) = true.
 Proof.
-  intro total. rewrite fixed_step_eq. apply orb_true_iff. right.
-  apply andb_true_iff. split.
+  intro total. rewrite fixed_step_eq. apply placement_if_or_true. right.
+  apply placement_if_and_true. split.
   - apply over_last_iff. now exists E.
-  - rewrite unwk_wk. now apply orb_true_iff; right.
+  - rewrite unwk_wk. now apply placement_if_or_true; right.
 Qed.
 
 Theorem fixed_b_eventually_recovers_pullback hid Z vis X f N F :
@@ -330,7 +346,7 @@ Local Lemma ordinary_from_step_checks_map previous fuel hid Z vis es flip g i E 
   from_step previous fuel vis hid (Some Z) es (gen (comma_ob_sg flip g E (var i) N p x) 0) = true.
 Proof.
   intros carrier gap E_fixed N_fixed map.
-  cbn [from_step]. apply orb_true_iff. left. apply existsb_exists.
+  cbn [from_step]. apply placement_if_or_true. left. apply existsb_exists.
   exists flip. split; [destruct flip; cbn; auto|].
   rewrite SliceWitnesses.comma_args_complete.
   apply is_carrier_iff in carrier. apply Nat.leb_le in gap.

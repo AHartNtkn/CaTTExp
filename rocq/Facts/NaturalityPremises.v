@@ -12,7 +12,7 @@ Local Lemma motive_value_b_sound n vis S_ F :
   motive_value_b n vis S_ F = true -> motive_value_ok vis S_ F.
 Proof.
   unfold motive_value_b, motive_value_ok.
-  rewrite andb_true_iff. intros [placed source].
+  rewrite placement_if_and_true. intros [placed source].
   split; [now apply (term_places_sound n)|].
   destruct F; [now apply eqtm_eq|exact I].
 Qed.
@@ -21,7 +21,7 @@ Local Lemma family_motive_type_b_sound S_ W W' C :
   family_motive_type_b S_ W W' C = true -> family_motive_type S_ W W' C.
 Proof.
   unfold family_motive_type_b, family_motive_type.
-  rewrite orb_true_iff. intros [total | over].
+  rewrite placement_if_or_true. intros [total | over].
   - left. destruct (equality_of C) as [[U U']|]; try discriminate.
     apply andb_true_iff in total as [left right].
     apply eqtm_eq in left, right. now subst U U'.
@@ -41,13 +41,13 @@ Proof.
   - set (vis := dummies (sg_mor P) ++ entries P).
     unfold natural_b. fold vis.
     destruct (base_type C) as [Xs Z] eqn:base.
-    repeat rewrite andb_true_iff.
+    repeat (rewrite placement_if_and_true || rewrite andb_true_iff).
     intros [[maps src] tgt].
     apply displayed_maps.
     + now apply of_maps_b_sound.
     + rewrite base. eapply forallb_sound; [apply over_last_sound|exact src].
     + rewrite base. now apply (covariant_places_sound n).
-  - unfold natural_b. repeat rewrite andb_true_iff.
+  - unfold natural_b. repeat (rewrite placement_if_and_true || rewrite andb_true_iff).
     intros [[[[[[source first] second] same] first_sign] second_sign] boundary].
     apply displayed_values.
     + eapply forallb_sound; [apply over_last_sound|exact source].

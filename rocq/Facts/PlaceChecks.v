@@ -1,6 +1,27 @@
 (* Soundness of the nonrecursive place checks and the interface for one fuel step. *)
 From CaTTExp.Checker Require Export Check.
 From CaTTExp.Facts Require Import Equality NamedScope SourceMap SourceSubstitution Substitution.
+
+(* Placement computes boolean connectives by case analysis so that the VM
+   only evaluates the branches it needs. Expose the ordinary connectives at
+   the proof boundary to reuse the boolean reflection lemmas. *)
+Local Lemma placement_andb a b : andb a b = (if a then b else false).
+Proof. reflexivity. Qed.
+
+Local Lemma placement_orb a b : orb a b = (if a then true else b).
+Proof. reflexivity. Qed.
+
+Lemma placement_if_and_true (a b : bool) :
+  (if a then b else false) = true <-> a = true /\ b = true.
+Proof. apply andb_true_iff. Qed.
+
+Lemma placement_if_or_true (a b : bool) :
+  (if a then true else b) = true <-> a = true \/ b = true.
+Proof. apply orb_true_iff. Qed.
+
+Ltac placement_booleans :=
+  repeat (rewrite <- placement_andb in * || rewrite <- placement_orb in *).
+
 Import ListNotations.
 
 Theorem transport_inputs_exact n F H r :

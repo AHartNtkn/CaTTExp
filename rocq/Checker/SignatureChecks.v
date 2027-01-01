@@ -2,6 +2,9 @@
 From CaTTExp.Kernel Require Export Rules.
 From CaTTExp.Checker Require Export Decide.
 
+Local Notation "a && b" := (if a then b else false).
+Local Notation "a || b" := (if a then true else b).
+
 Definition opt {A} (o : option A) : bool := match o with Some _ => true | None => false end.
 Definition over_b (k : nat) (t : tm) : bool := over_last k t.
 Definition value_over_last (k : nat) (w : value) : bool := eqvalue (wk_value k (tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - k) w)) w.

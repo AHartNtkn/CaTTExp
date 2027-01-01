@@ -542,7 +542,7 @@ Proof.
   cbn [andb orb check_lies no_signature_checks].
   unfold structure_projection_b.
   cbn [check_placed check_sliced no_signature_checks].
-  now rewrite !andb_false_r.
+  now placement_booleans; rewrite !andb_false_r.
 Qed.
 
 Example exact_structure_projection_uses_the_current_slice_checks :

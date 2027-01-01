@@ -1000,6 +1000,8 @@ Derived/ChiLeftRestrictionNaturality.v
 Derived/ChiReverseLeftArrow.v
 Derived/FamilyChiReverseSecondProjection.v
 Derived/FamilyChiReverseRightPaths.v
+Derived/ChiProjectionCancel.v
+Derived/FamilyChiReverseFirstProjection.v
 Derived/ChiRightEquationTransport.v
 Derived/ChiRightUnrestriction.v
 Derived/ChiRightReturnFields.v
@@ -1017,6 +1019,12 @@ Derived/ChiPostPrefixInverseFormation.v
 Derived/ChiTransportPostPrefixInverse.v
 Derived/ChiRightPostedPrefixReturn.v
 Derived/ChiRightReturnedComposition.v
+Derived/ChiCheckedEquationPaste.v
+Derived/ChiTransportFourPaste.v
+Derived/ChiReturnPaste.v
+Derived/ChiRightReturnedLast.v
+Derived/ChiRightReturnedLastInstance.v
+Derived/ChiRightReturnIdentity.v
 Derived/ChiInverseCompletion.v
 Derived/LastLiftTopBody.v
 Derived/LastLiftTopChange.v

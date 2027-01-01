@@ -1173,11 +1173,9 @@ Derived/ChiRightIdentityOutgoing.v
 Derived/ChiRightIdentityLeftBoundary.v
 Derived/ChiRightNormalizationFinish.v
 Derived/ChiPostArrowUnit.v
-Derived/ChiRightTotalEquationReflexivePaste.v
 Derived/ChiUnitTransportEquation.v
 Derived/ChiTotalUnitPrimitive.v
 Derived/ChiTotalRightUnitPaste.v
-Derived/ChiRightTotalEquationReflexivePaths.v
 Derived/ChiRightTotalEquationReflexive.v
 Derived/ChiRightTotalEquationBridge.v
 Derived/ChiRightUnrestrictionIdentityAtCone.v

@@ -3,7 +3,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping FibrationUnaryWhiskering
   CylinderEvaluationPostcomposition DirectedArrowEquality LiftArrowTransformEquations
   PullbackEndpointProjectionPasting PullbackLiftTotalArrow PullbackSquarePastingLaws
-  Presupposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
+  Presupposition ProductProjectionTyping DiagonalIdentitySquare ResultTypeFormation EqualityTelescopeFormation RunSound TypedRenaming CanonicalCylinderPostcomposition SubstitutionJudgment TermFormation UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiRightIdentityTransportAction.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -104,6 +104,62 @@ Local Definition target_template := lower_ty 5
 Definition incoming_identity_target W E X z p :=
   coh (tel_ctx target_parameters) target_template [p;z;X;E;W].
 
+Local Lemma incoming_identity_field_type_formed Sigma Gamma variance side W E a z b d f alpha back source unit m :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT W E)) -> derivable Sigma (j_tm Gamma z (mapT W E)) ->
+  derivable Sigma (j_tm Gamma b (mapT W E)) -> derivable Sigma (j_tm Gamma d (mapT W E)) ->
+  derivable Sigma (j_tm Gamma f (mapT W E)) ->
+  derivable Sigma (j_tm Gamma alpha (eqm W E d (pre_obj W E a))) ->
+  derivable Sigma (j_tm Gamma back (eqm W E b d)) ->
+  derivable Sigma (j_tm Gamma source (eqm W E f b)) -> derivable Sigma (j_tm Gamma unit (eqm W E b a)) ->
+  derivable Sigma (j_tm Gamma m (arrv variance side W E a z)) ->
+  derivable Sigma (j_ty Gamma (incoming_identity_field_type W E a z b d f alpha back source unit variance side m)).
+Proof.
+  intros registry W_type E_type a_type z_type b_type d_type f_type alpha_type back_type source_type unit_type m_type.
+  pose proof (object_identity_typed Sigma Gamma W W_type) as id_type.
+  pose proof (thenm_typed Sigma Gamma W W E (id_ob W) a W_type W_type E_type id_type a_type) as a0_type.
+  pose proof (thenm_typed Sigma Gamma W W E (id_ob W) z W_type W_type E_type id_type z_type) as z0_type.
+  pose proof (fun a a_type => unary_map_refl_typed Sigma Gamma W E a W_type E_type a_type) as point.
+  pose proof (DiagonalIdentitySquare.unit_l_typed Sigma Gamma W E z registry W_type E_type z_type) as z_unit_type.
+  pose proof (reverse_map_equality_typed Sigma Gamma W E _ _ _ W_type E_type z0_type z_type z_unit_type) as z_back_type.
+  pose proof (cylinder_endpoint_chain_typed Sigma Gamma W E f b d _ _ W_type E_type f_type b_type d_type
+    source_type back_type) as src_type.
+  pose proof (cylinder_endpoint_chain_typed Sigma Gamma W E f b a _ _ W_type E_type f_type b_type a_type
+    source_type unit_type) as dst_type.
+  pose proof (pre_lift_cell_typed Sigma Gamma variance side W W E (id_ob W) a z m registry
+    W_type W_type E_type id_type a_type z_type m_type) as raw_type.
+  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E _ _ _ _ _ _ _
+    W_type E_type a0_type z0_type d_type z0_type alpha_type (point _ z0_type) raw_type) as m0_type.
+  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E _ _ _ _ _ _ _
+    W_type E_type d_type z0_type f_type z0_type src_type (point _ z0_type) m0_type) as m1_type.
+  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E _ _ _ _ _ _ _
+    W_type E_type f_type z0_type f_type z_type (point _ f_type) z_back_type m1_type) as m2_type.
+  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Sigma Gamma variance side W E _ _ _ _ _ _ _
+    W_type E_type a_type z_type f_type z_type dst_type (point _ z_type) m_type) as result_type.
+  exact (equality_type_formation_at_last_gap Sigma Gamma _ _ _
+    (Logic.proj2 (term_presupposition _ _ _ _ registry m2_type)) m2_type result_type).
+Qed.
+
+Local Lemma field_template_formed variance side :
+  derivable [] (j_ty (tel_ctx (field_parameters variance side)) (field_template variance side)).
+Proof.
+  set (D := tel_ctx (field_parameters variance side)).
+  assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
+  assert (formed : derivable [] (j_ctx D)).
+  { apply (run_sound [] 100 [] _ empty). destruct variance, side; vm_compute; reflexivity. }
+  assert (shape : field_template variance side =
+    incoming_identity_field_type (v 12) (v 11) (v 10) (v 9) (v 8) (v 7) (v 6)
+      (v 5) (v 4) (v 3) (v 2) variance side (v 0)).
+  { destruct variance, side; vm_compute; reflexivity. }
+  rewrite shape.
+  apply incoming_identity_field_type_formed; [constructor|..].
+  all: lazymatch goal with |- derivable [] (j_tm ?G (var ?i) _) =>
+    pose proof (variable_derivable [] G i _ formed eq_refl) as located;
+    first [exact located | destruct variance, side; exact located]
+  end.
+Qed.
+
 Lemma incoming_identity_field_typed Sigma Gamma variance side W E a z b d f alpha back source unit joined m :
   derivable Sigma (j_tm Gamma W star) -> derivable Sigma (j_tm Gamma E star) ->
   derivable Sigma (j_tm Gamma a (mapT W E)) -> derivable Sigma (j_tm Gamma z (mapT W E)) ->
@@ -122,11 +178,12 @@ Proof.
     incoming_identity_field_type W E a z b d f alpha back source unit variance side m).
   { destruct variance, side; lazymatch goal with |- ?lhs = ?rhs => exact (eq_refl lhs <: lhs = rhs) end. }
   rewrite <- shape.
-  apply (PullbackSquarePastingLaws.checked_pasting_coherence Sigma Gamma
-    (tel_ctx (field_parameters variance side)) (field_template variance side) args 135 105).
-  - destruct variance, side; vm_compute; reflexivity.
-  - destruct variance, side; vm_compute; reflexivity.
-  - unfold args, field_parameters, geometry_parameters.
+  pose proof (derivable_registry_extension [] Sigma _ (field_template_formed variance side)) as formed.
+  apply reflexivity_apply_coherence.
+  - exact formed.
+  - apply (coherent_b_sound 105). destruct variance, side; vm_compute; reflexivity.
+  - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
+    unfold args, field_parameters, geometry_parameters.
     destruct variance, side; repeat (apply arguments_ext_iff; split; [|assumption]);
       apply arguments_empty_iff; exact (term_context _ _ _ _ W_type).
 Qed.

@@ -4,6 +4,8 @@ From CaTTExp.Facts Require Import FibrationUnaryWhiskering LaxCommaProjectionTra
   ProductProjectionTyping PullbackEndpointProjectionPasting PullbackLiftTotalArrow SphereBridgeTyping UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiDirectedEquationRebase ChiOutgoingTransportReturn ChiRestrictionEquation
   ChiRightConeRebase ChiRightEquationNormalizationStep ChiRightNormalizationReadout.
+(* Prefer unfolding the local transport formulas over the common pasting. *)
+Local Strategy 1000 [thenm postc glue].
 Module Q := ChiRestrictionEquation.
 Module S := ChiRightEquationNormalizationStep.
 
@@ -166,7 +168,9 @@ Proof.
   unfold normalized_cone_step_type, normalized_equation_step_type, S.normalized, S.moved in typed.
   unfold cone_normalization_type, S.previous_type, S.previous.
   cbn [normalized_cone_step_data cone_first cone_second cone_top normalized_source normalized_target normalized_middle normalized_source_path normalized_target_path].
-  unfold normalization_move_equation, Q.move_cone_equation.
-  lazymatch goal with |- ?G => exact (typed <: G) end.
+  unfold normalization_move_equation.
+  cbv beta iota zeta delta [Q.move_cone_equation Q.l' Q.r' Q.last' Q.image_path
+    Q.post_arrow Q.seq_base Q.old_base Q.new_base Q.moved_base Q.on Q.move].
+  exact typed.
 Qed.
 End Step.

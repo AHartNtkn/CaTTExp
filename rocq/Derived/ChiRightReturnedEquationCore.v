@@ -5,6 +5,8 @@ From CaTTExp.Facts Require Import FibrationUnaryWhiskering ProductProjectionTypi
 From CaTTExp.Derived Require Import ChiForwardNaturality ChiRestrictionEquation ChiRightRestrictionPoint
   ChiRightReturnFields ChiRightUnrestriction ChiTransportedEquationReturn.
 Import ListNotations.
+(* Prefer unfolding the local cone formulas over the shared compositions. *)
+Local Strategy 1000 [thenm postc glue].
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.
 
 Section Core.

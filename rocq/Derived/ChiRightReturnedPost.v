@@ -8,6 +8,8 @@ From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CoherenceSoun
 From CaTTExp.Derived Require Import ChiPostReturnLoops ChiRestrictionTermSubstitution ChiRightReturnFields
   ChiTriangleTransportCancellation.
 Import ListNotations.
+(* Keep common transport operations folded while comparing the specialized return. *)
+Local Strategy 1000 [thenm postc glue PullbackLiftTotalArrow.move_lift_leg].
 Local Abbreviation v := var.
 Local Abbreviation move := PullbackLiftTotalArrow.move_lift_leg.
 Local Abbreviation post := PullbackEndpointProjectionPasting.post_path.

@@ -4,6 +4,8 @@ From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaReturn ChiComma
 From CaTTExp.Derived Require Import ChiCommaProjectionTerm.
 Import ChiCommaProjectionPoint ChiCommaProjectionReadout.
 Import ListNotations.
+(* Prefer unfolding local formulas when checking the specialized comparison. *)
+Local Strategy 1000 [thenm].
 
 Section Compatibility.
 Context (variance : sign) (side : side) (V E a W u y g k beta_first beta_second directed : tm).

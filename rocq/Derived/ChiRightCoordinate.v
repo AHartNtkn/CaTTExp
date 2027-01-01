@@ -5,6 +5,8 @@ From CaTTExp.Derived Require Import ChiConeStructures ChiForwardNaturality ChiRi
   ChiRightConeTyping ChiRightRestrictionNaturality ChiRightRestrictionPoint ChiSourceChange
   LastMapNaturality LastMapNaturalitySubstitution LastRelativeMapNaturality.
 Import ListNotations.
+(* Keep signature operations shared while unfolding the local frame. *)
+Local Strategy 1000 [sg_ctx entries].
 Local Abbreviation v := var.
 
 Section FirstCoordinate.

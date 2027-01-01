@@ -280,6 +280,8 @@ Proof.
   exact beta.
 Qed.
 
+(* Keep shared signature and frame operations intact when unfolding the local coordinate types. *)
+Local Strategy 1000 [thenm sg_ctx entries morphism_frame].
 Local Lemma coordinate_action_data Sigma Gamma :
   definitions_ok Sigma -> derivable Sigma (j_tm Gamma T star) ->
   signature_over Sigma Gamma Last (entries R) ->

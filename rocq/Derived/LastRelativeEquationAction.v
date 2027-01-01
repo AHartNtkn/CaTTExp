@@ -4,11 +4,12 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping JudgmentPresentations LiftRenaming MorphismTelescopeFormation OrdinaryMorphismFormation
   PasteSubstitution PlacesAmbientSyntax Presupposition RenamingSound ResultTypeFormation RuleWidths SourceSubstitution TermFormation TypedRenaming.
 From CaTTExp.Derived Require Import LastMapNaturality LastMorphismFrameComputation LastRelativeMapEquations.
+From CaTTExp.Facts Require Export LastRelativeEquationSyntax.
 Import ListNotations.
 Local Abbreviation v := var.
-Local Abbreviation first_structure := LastMapNaturality.first_structure.
-Local Abbreviation first_morphism := LastMapNaturality.first_morphism.
-Local Abbreviation map_motive := LastMapNaturality.natural_map_type.
+Local Abbreviation first_structure := LastMapNaturalitySyntax.first_structure.
+Local Abbreviation first_morphism := LastMapNaturalitySyntax.first_morphism.
+Local Abbreviation map_motive := LastMapNaturalitySyntax.natural_map_type.
 
 Section Relative.
 Context (P : sg) (sigma : list tm) (R X p F G e : tm).
@@ -20,13 +21,11 @@ Local Definition f0 := F[! sigma].
 Local Definition g0 := G[! sigma].
 Local Definition e0 := e[! sigma].
 Local Definition map_center U H := unit_l W U (H[! sigma]).
-Local Definition natural_point U H :=
-  morphism_contraction_in_frame P sigma (map_motive P sigma U H) (map_center U H).
-
-Definition relative_equation_motive :=
-  relative_map_equation_naturality_type (wk width W) (v (width - 1)) (wk width R) (wk width X) (v (m - 1))
-    (wk width p) (wk width f0) (wk m F) (wk width g0) (wk m G) (wk width e0) (wk m e)
-    (natural_point R F) (natural_point X G).
+Local Abbreviation natural_point := (LastRelativeEquationSyntax.natural_point P sigma).
+Local Abbreviation relative_equation_motive :=
+  (LastRelativeEquationSyntax.relative_equation_motive P sigma R X p F G e).
+Local Abbreviation natural_last_map_equation :=
+  (LastRelativeEquationSyntax.natural_last_map_equation P sigma R X p F G e).
 
 Local Lemma relative_equation_motive_instance tau h :
   0 < n -> 0 < m -> length tau = n -> length h = m ->
@@ -41,16 +40,18 @@ Proof.
   assert (carrier : at_ args (width - 1) = first_structure P tau).
   { unfold width. replace (n + m - 1) with (length h + (n - 1)) by lia.
     unfold args. rewrite LastMapNaturality.lookup_after_prefix.
-    unfold LastMapNaturality.first_structure, at_. fold n.
+    unfold LastMapNaturalitySyntax.first_structure, at_. fold n.
     replace (n - 1 - length tau) with 0 by lia. reflexivity. }
   assert (map : at_ args (m - 1) = first_morphism P h).
-  { unfold args, LastMapNaturality.first_morphism, at_. fold m. rewrite app_nth1 by lia.
+  { unfold args, LastMapNaturalitySyntax.first_morphism, at_. fold m. rewrite app_nth1 by lia.
     apply nth_indep. lia. }
   assert (relative : forall q, sub (at_ args) (wk m q) = q[! tau]).
   { intro q. rewrite substitute_weakened_morphism_term.
     apply SourceSubstitution.sub_agree. intro i. unfold args. rewrite <- m_width.
     apply LastMapNaturality.lookup_after_prefix. }
-  unfold relative_equation_motive. fold args.
+  unfold LastRelativeEquationSyntax.relative_equation_motive. fold args.
+  change (LastRelativeEquationSyntax.width P) with width.
+  change (LastRelativeEquationSyntax.m P) with m.
   rewrite LastRelativeMapEquations.relative_map_equation_type_substitution.
   change (sub (at_ args) (v (width - 1))) with (at_ args (width - 1)).
   change (sub (at_ args) (v (m - 1))) with (at_ args (m - 1)).
@@ -58,14 +59,11 @@ Proof.
   rewrite !instantiate_weakened_telescope_term by exact args_width.
   rewrite !relative.
   rewrite !instantiate_weakened_telescope_term by exact args_width.
-  unfold natural_point.
+  unfold LastRelativeEquationSyntax.natural_point.
   rewrite !instantiate_morphism_contraction_in_frame by exact args_width.
   reflexivity.
 Qed.
 
-Definition natural_last_map_equation tau h :=
-  con (ordinary_motive (eMor P sigma)) relative_equation_motive
-    (natural_last_map_equation_identity P sigma R X p F G e0) (h ++ tau).
 Theorem natural_last_map_equation_typed Sigma Gamma tau h :
   definitions_ok Sigma ->
   0 < n -> 0 < m ->

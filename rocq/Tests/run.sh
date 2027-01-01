@@ -4,8 +4,9 @@ set -e
 cd "$(dirname "$0")"
 [ ! -f ../env.sh ] || . ../env.sh
 build_proofs() {
-  # Start the longest compilations first. Rocq supplies the import order.
+  # Start the longest proof chains first. Rocq supplies the import order.
   local proofs=(
+    Def19TensorFixtureCheck
     CoreSliceLiftCounterexample PlacesAmbientTypedProjection StandaloneDecisions CutScopeProbe
     NestedCoreChecks NaturalityScope VerifiedH6Contractions Common Terms Structures OverStar
     NotionCases Refused ContractionDomain Naturality Pasting CoherenceChecks ContractionChoices
@@ -18,6 +19,11 @@ build_proofs() {
     SubstitutionVariables SubstitutionJudgments
     VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases H6TerminalCommas H6TwoGlobes TestCorpus VerifiedCorpus
     InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases
+    Def19TensorShape Def19RestrictedFullnessClassifier Def19GenericFillerComparison Def19FillerParameters Def19GenericFirstComparison
+    Def19FillerClassifier Def19FillerRegistry Def19RecordedTensor Def19FillerContextStages Def19FillerTargetTyping
+    Def19StageVerdicts Def19TransportParameters Def19FullnessValueWeakening Def19FillerArguments Def19PlanarTargetTyping
+    Def19GenericFirstComparisonExact Def19DependentTargetTyping Def19DependentSourceTyping Def19SecondComparison Def19TensorClosure
+    Def19FirstComparison Def19TensorPlacement Def19TensorRegression
     VerifiedH6FamilyRefusal VerifiedStarLift OpaqueUnfolding VerifiedOpaqueLifts
   )
   local objects=("${proofs[@]/%/.vo}") dependencies

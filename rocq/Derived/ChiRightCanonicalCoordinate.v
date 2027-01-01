@@ -27,7 +27,7 @@ Local Definition canonical_in_frame :=
   unary_map_span W' T' (carried_ part inputs) (thenm W' (v 11) T' (v 5) (v 10)) t'
     (v 4) (drop_ part inputs).
 Local Definition natural_in_frame :=
-  morphism_contraction_in_frame R args (LastMapNaturality.natural_map_type R args T (v 4)) center.
+  morphism_contraction_in_frame R args (LastMapNaturalitySyntax.natural_map_type R args T (v 4)) center.
 Local Definition motive :=
   eqq (wk 12 W) (wk 12 T) (thenm (wk 12 W) (v 11) (wk 12 T) (v 5) (v 10))
     (wk 12 t) natural_in_frame canonical_in_frame.
@@ -143,7 +143,7 @@ Local Abbreviation expected := (right_canonical_coordinate_comparison_type varia
 Local Abbreviation M := (motive variance side E X p T u u' ell W t z m k r).
 Local Abbreviation P0 := (point variance side E X p T u u' ell W t z m k r).
 Local Abbreviation lift_args := (lifts R args 6 ++ gens R).
-Local Abbreviation map_motive := (LastMapNaturality.natural_map_type R args T (v 4)).
+Local Abbreviation map_motive := (LastMapNaturalitySyntax.natural_map_type R args T (v 4)).
 Local Abbreviation center := (unit_l W T t).
 Local Abbreviation Part := (ChiLeftCoordinateIdentity.part T W t).
 
@@ -253,11 +253,11 @@ Qed.
 Definition right_canonical_coordinate_comparison := comparison variance side E X p T u u' ell W t z m k r.
 
 Local Lemma first_identity :
-  LastMapNaturality.first_morphism R (one_mor (dir_of R) (entries R) args) =
-    id_ob (LastMapNaturality.first_structure R args).
+  LastMapNaturalitySyntax.first_morphism R (one_mor (dir_of R) (entries R) args) =
+    id_ob (LastMapNaturalitySyntax.first_structure R args).
 Proof.
   destruct (right_cone_carrier_shape variance side E X p T u u' ell) as (shape & count).
-  rewrite <- shape. unfold LastMapNaturality.first_morphism, LastMapNaturality.first_structure.
+  rewrite <- shape. unfold LastMapNaturalitySyntax.first_morphism, LastMapNaturalitySyntax.first_structure.
   rewrite LastCarrierUnits.carrier_size, LastCarrierUnits.carrier_mor_size, count.
   exact (LastCarrierUnits.last_first_carrier_identity (firstn 5 (entries R)) args).
 Qed.
@@ -274,9 +274,9 @@ Proof.
   unfold morphism_point in beta.
   rewrite LastMapNaturality.natural_map_instance, first_identity in beta by
     (try (rewrite size; cbn; lia); try (rewrite mors; cbn; lia); apply one_mor_length).
-  unfold LastMapNaturality.first_structure in beta. rewrite size in beta.
+  unfold LastMapNaturalitySyntax.first_structure in beta. rewrite size in beta.
   unfold natural_last_map_identity, natural_last_map_identity_computation, natural_last_map.
-  cbv zeta. unfold LastMapNaturality.first_structure. rewrite size.
+  cbv zeta. unfold LastMapNaturalitySyntax.first_structure. rewrite size.
   exact beta.
 Qed.
 
@@ -315,20 +315,20 @@ Proof.
   pose proof (canonical_frame_typed Sigma Gamma registry frame_type
     (weaken _ _ W_type) (weaken _ _ T_type) (weaken _ _ t_type) carrier_type j_type q_type) as canonical_type.
   pose proof first_identity as first.
-  assert (F_type : derivable Sigma (j_tm Gamma ((v 4)[!args]) (mapT (LastMapNaturality.first_structure R args) T))).
-  { unfold LastMapNaturality.first_structure. rewrite size. exact t_type. }
-  assert (W0_type : derivable Sigma (j_tm Gamma (LastMapNaturality.first_structure R args) star)).
-  { unfold LastMapNaturality.first_structure. rewrite size. exact W_type. }
+  assert (F_type : derivable Sigma (j_tm Gamma ((v 4)[!args]) (mapT (LastMapNaturalitySyntax.first_structure R args) T))).
+  { unfold LastMapNaturalitySyntax.first_structure. rewrite size. exact t_type. }
+  assert (W0_type : derivable Sigma (j_tm Gamma (LastMapNaturalitySyntax.first_structure R args) star)).
+  { unfold LastMapNaturalitySyntax.first_structure. rewrite size. exact W_type. }
   pose proof (LastMapNaturality.natural_last_map_rules_typed Sigma Gamma R args T (v 4) registry
     ltac:(rewrite size; lia) ltac:(rewrite mors; lia) contract ltac:(now rewrite size) first W0_type T_type F_type)
     as natural_rules.
-  cbv zeta in natural_rules. unfold LastMapNaturality.natural_width, LastMapNaturality.first_structure in natural_rules.
+  cbv zeta in natural_rules. unfold LastMapNaturalitySyntax.natural_width, LastMapNaturalitySyntax.first_structure in natural_rules.
   rewrite size, mors in natural_rules.
   destruct (natural_rules carrier_type j_type q_type) as (beta & _).
   pose proof (morphism_contraction_in_frame_typed Sigma Gamma R args map_motive center
     registry contract frame_type) as frame_action.
   assert (beta_type := beta).
-  unfold LastMapNaturality.first_structure in beta_type.
+  unfold LastMapNaturalitySyntax.first_structure in beta_type.
   pose proof (frame_action beta_type) as natural_type.
   split; [exact contract|]. split; [exact actual|]. split; [exact natural_type|]. split; [exact canonical_type|].
   now apply computation_from_beta.

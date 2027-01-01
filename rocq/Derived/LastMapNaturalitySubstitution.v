@@ -7,10 +7,10 @@ Import ListNotations.
 
 Local Lemma first_structure_substitution f P sigma :
   0 < sg_size P -> length sigma = sg_size P ->
-  sub f (LastMapNaturality.first_structure P sigma) =
-  LastMapNaturality.first_structure (sub_sg f P) (sub_args f sigma).
+  sub f (LastMapNaturalitySyntax.first_structure P sigma) =
+  LastMapNaturalitySyntax.first_structure (sub_sg f P) (sub_args f sigma).
 Proof.
-  intros positive size. unfold LastMapNaturality.first_structure, sub_args.
+  intros positive size. unfold LastMapNaturalitySyntax.first_structure, sub_args.
   rewrite substituted_signature_entry_size.
   rewrite (@nth_indep tm (map (sub f) sigma) (sg_size P - 1) (var 0) (sub f (var 0))) by (rewrite length_map; lia).
   symmetry. apply map_nth.
@@ -18,11 +18,11 @@ Qed.
 
 Local Lemma natural_map_type_substitution f P sigma U F :
   0 < sg_size P -> length sigma = sg_size P ->
-  sub_ty (up_sub (sg_size P + sg_mor P) f) (LastMapNaturality.natural_map_type P sigma U F) =
-  LastMapNaturality.natural_map_type (sub_sg f P) (sub_args f sigma) (sub f U)
+  sub_ty (up_sub (sg_size P + sg_mor P) f) (LastMapNaturalitySyntax.natural_map_type P sigma U F) =
+  LastMapNaturalitySyntax.natural_map_type (sub_sg f P) (sub_args f sigma) (sub f U)
     (sub (up_sub (sg_size P) f) F).
 Proof.
-  intros positive size. unfold LastMapNaturality.natural_map_type, LastMapNaturality.natural_width. cbv zeta.
+  intros positive size. unfold LastMapNaturalitySyntax.natural_map_type, LastMapNaturalitySyntax.natural_width. cbv zeta.
   rewrite substituted_signature_entry_size, substituted_signature_mor_size, subst_eqm, subst_thenm.
   rewrite !sub_wk_ambient, first_structure_substitution by assumption.
   rewrite subst_instantiated_source, size.

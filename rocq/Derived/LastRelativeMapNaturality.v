@@ -135,7 +135,7 @@ Proof.
     as (contract & lift_args & W_typed & W' & h & relative).
   pose proof (relative U F F_typed) as full_F.
   pose proof (natural_last_map_typed Σ Γ P σ (gens P) (lifts P σ m) U F checked) as comp.
-  unfold LastMapNaturality.first_structure, LastMapNaturality.first_morphism, LastMapNaturality.natural_width in comp.
+  unfold LastMapNaturalitySyntax.first_structure, LastMapNaturalitySyntax.first_morphism, LastMapNaturalitySyntax.natural_width in comp.
   fold k n m in comp. rewrite LiftRenaming.gens_length, LiftRenaming.lifts_length in comp.
   assert (generated : nth (n - 1) (gens P) (v 0) = gen P 0).
   { replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).
@@ -170,7 +170,7 @@ Proof.
   destruct (last_relative_map_frame_typed Σ Γ σ checked fragment signed source)
     as (contract & _ & W_type & W' & h & relative).
   pose proof (natural_last_map_equation_identity_typed Σ Γ P σ R X p F G e checked) as comparison.
-  unfold LastMapNaturality.first_structure, LastMapNaturality.first_morphism, LastMapNaturality.natural_width in comparison.
+  unfold LastMapNaturalitySyntax.first_structure, LastMapNaturalitySyntax.first_morphism, LastMapNaturalitySyntax.natural_width in comparison.
   fold k n m in comparison.
   apply comparison; try assumption; try (rewrite ?n_first, ?m_first; lia).
   - replace (m - 1) with (total mor_size later) by (rewrite m_first; lia).
@@ -222,7 +222,7 @@ Proof.
   replace (m + (n - 1)) with (k - 1) in target_eq by (unfold k; rewrite n_first; lia).
   pose proof (natural_last_map_equation_typed P σ R X p F G e Σ Γ (gens P) (lifts P σ m) checked) as comparison.
   unfold LastRelativeEquationAction.W, LastRelativeEquationAction.n, LastRelativeEquationAction.m,
-    LastRelativeEquationAction.width, LastMapNaturality.first_structure, LastMapNaturality.first_morphism in comparison.
+    LastRelativeEquationAction.width, LastMapNaturalitySyntax.first_structure, LastMapNaturalitySyntax.first_morphism in comparison.
   fold k n m in comparison. rewrite LiftRenaming.gens_length, LiftRenaming.lifts_length in comparison.
   assert (generated : nth (n - 1) (gens P) (v 0) = gen P 0).
   { replace (n - 1) with (total entry_size later) by (rewrite n_first; lia).

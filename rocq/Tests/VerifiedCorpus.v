@@ -75,6 +75,7 @@ Local Definition observe (check : judgment -> result_)
   match t tt with
   | Check_judgment J => Test_verdict (check J)
   | Check_refusal J wanted => Refusal_verdict wanted (check J)
+  | Check_corresponding_judgment _ _ run _ => Test_verdict (run tt)
   | Check_prepared_target Γ E ps width types row suffix target reuse =>
       Test_verdict (check_target Γ E ps width types row suffix target reuse)
   | Infer_term Γ term =>
@@ -146,7 +147,7 @@ Local Lemma verified_observation_eq t :
   observe_test (check_kernel []) (infer_kernel_result []) t.
 Proof.
   unfold verified_observation, observe_test, observe.
-  destruct (t tt) as [J|Γ term|J failure|Γ E ps width types row suffix target reuse]; try reflexivity.
+  destruct (t tt) as [J|Γ term|J failure|Γ E ps width types row suffix target reuse|registry subject run correspondence]; try reflexivity.
   - destruct (infer_kernel_result [] Γ term) as [A|failure] eqn:inferred; [|reflexivity].
     apply inferred_formation in inferred as [context result].
     now rewrite (kernel_fine_of_derivable [] _ no_definitions context),
@@ -280,7 +281,7 @@ Local Lemma matches_definitive expected t :
 Proof.
   unfold stage_matches_reusing, verified_matches, matches, observe_test, observe,
     observation_matches.
-  destruct (t tt) as [J | Γ term | J premise | Γ E ps width types row suffix target reuse].
+  destruct (t tt) as [J | Γ term | J premise | Γ E ps width types row suffix target reuse | registry subject run correspondence].
   - intro passes. rewrite stage_check_definitive; [exact passes|].
     intro exhausted. rewrite exhausted in passes. discriminate.
   - intro passes.
@@ -302,6 +303,7 @@ Proof.
     + rewrite stage_check_target_exact.
       intro passes. rewrite stage_check_definitive; [exact passes|].
       intro exhausted. rewrite exhausted in passes. discriminate.
+  - exact (fun passes => passes).
 Qed.
 
 Local Lemma verified_tests_from_stage expected tests n :

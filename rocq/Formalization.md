@@ -187,6 +187,8 @@ Ordinary group 31 checks the carrier lift for both terminal comma orientations o
 
 Ordinary groups 32 and 33 use the free arrow and its tensor with itself as the two family values. Both runners accept the signature with the two endpoint arrows and refuse the signature with a directed 2-cell over the universal multimap at the exact signature placement judgment.
 
+Extracted group 34 checks that the carrier generator of the H.6 signature with the full carrier, its terminal-family map and its `El_x ⊗ I` value has type ⋆. The ambient context supplies the remaining fibration data for the terminal family after specializing its total to ⊤ and its map to the identity. The accepting branch checks both opaque definitions and establishes signature placement, context formation and all family premises. `Tests/Def19TensorFixtureCheck.v` proves that the test returns the ordinary public checker verdict on the exact judgment under that registry, including fallback. This group runs in the extracted suite. The in-Rocq VM suite keeps the prior corpus.
+
 The full in-Rocq run remains unverified. Slow group 0 timed out on the image and filler symbols. The terminal comma group still needs a full in-Rocq run. The shared corpus also needs comparison with the remaining exact signatures and negative examples in Part H.6. The full Rocq run of the over-value, nested contraction, and circle groups also remains open. The time limits in H.7 remain open.
 
 ## Contraction, pasting and coherence checks

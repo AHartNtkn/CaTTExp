@@ -32,6 +32,13 @@ The default build runs the following targets in order. You can also run any one 
 
 `_RocqProject` lists every library file. `build_stages.py` checks that earlier stages do not depend on later ones. The fast tests depend on Parts A and B. The audit covers the full library.
 
+The extracted fast suite includes the complete Def 19 terminal-family tensor
+fixture. Its test constructs the exact carrier judgment under two checked
+opaque definitions. Rocq proves the test's result agrees with the ordinary
+checker on that judgment, including fallback. The runner delays the large fixture values
+until it selects the appended group. To run it on its own, use
+`Tests/run.sh group 34`. The existing VM replay uses the original corpus.
+
 Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Parts A and B have a five-minute guideline. An aggregate overrun is advisory. Parts C and D together, Part E, and the fast tests each have a 120-second limit. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
 
 `make tests` checks the result types of both components of `(img)` and `(fill)`. The same four checks are group 0 in `Tests/run.sh slow`. The default suite also checks the image object and the application of each of the eight operation symbols to the variables of its arity.

@@ -175,7 +175,7 @@ Proof.
   { unfold chi_then_back_naturality. fold L R σ.
     pose proof (natural_last_map_typed Σ Γ R σ (gens R) (lifts R σ 6) (gen L 0) (reverse_body L)
       checked) as natural.
-    unfold LastMapNaturality.first_structure, LastMapNaturality.first_morphism, LastMapNaturality.natural_width in natural.
+    unfold LastMapNaturalitySyntax.first_structure, LastMapNaturalitySyntax.first_morphism, LastMapNaturalitySyntax.natural_width in natural.
     rewrite R_width, R_mor, LiftRenaming.gens_length, R_width, LiftRenaming.lifts_length in natural.
     assert (source_index : nth (6 - 1) σ (v 0) = gen L 0) by exact source_carrier.
     assert (target_index : nth (6 - 1) (gens R) (v 0) = gen R 0)

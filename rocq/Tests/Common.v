@@ -1,7 +1,7 @@
 (* What the tests have in common. A test is a judgment, or a term over a context whose type the table finds *)
 From CaTTExp.Kernel Require Export Notions.
 From CaTTExp.Checker Require Export Check.
-From CaTTExp.Facts Require Import CertifiedContractionPoint CheckedContractionReuse MorphismContractionComputation SharedArgumentSubstitution.
+From CaTTExp.Facts Require Import KernelDecidable CertifiedContractionPoint CheckedContractionReuse MorphismContractionComputation SharedArgumentSubstitution.
 Abbreviation v := var.
 Inductive test_case :=
 | Check_judgment (subject : judgment)
@@ -10,7 +10,10 @@ Inductive test_case :=
 | Check_prepared_target (context : list ty) (shape : tel)
     (premises : list judgment) (width : nat) (types : suspended_telescope)
     (row : nat -> ty) (suffix : nat -> list tm) (target : option nat)
-    (prepared : prepared_reuse [] context shape premises width types row suffix).
+    (prepared : prepared_reuse [] context shape premises width types row suffix)
+| Check_corresponding_judgment
+    (registry : unit -> list opaque) (subject : unit -> judgment) (run : unit -> result_)
+    (correspondence : forall u, run u = check_kernel (registry u) (subject u)).
 Definition test := unit -> test_case.
 Definition J (subject : judgment) : test := fun _ => Check_judgment subject.
 Definition T (Γ : list ty) (t : tm) : test := fun _ => Infer_term Γ t.

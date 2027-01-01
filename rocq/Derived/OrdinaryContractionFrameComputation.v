@@ -3,11 +3,8 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution JudgmentPresentations MorphismTelescopeFormation OrdinaryMorphismFormation PlacesAmbientSyntax
   RenamingSound RenamingSyntax SourceSubstitution StructureSourceSubstitution Substitution TermFormation TypedRenaming.
+From CaTTExp.Facts Require Export OrdinaryContractionFrameSyntax.
 Import ListNotations.
-
-Definition ordinary_contraction_in_frame E C p :=
-  let width := tel_size E in let shift := shift_variables width in
-  con (ordinary_motive (sub_tel shift E)) (sub_ty (up_sub width shift) C) (sub shift p) (vs 0 width).
 
 Local Lemma instantiate_contraction_frame_type width C :
   (sub_ty (up_sub width (shift_variables width)) C)[^ vs 0 width] = C.

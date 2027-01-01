@@ -4,8 +4,14 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import AmbientLiftFormation CoherenceSound ConeSubstitution ContractionReflexivityTyping
   EqualityTelescopeFormation JudgmentPresentations MorphismTelescopeFormation OrdinaryMorphismFormation PasteSubstitution PlacesAmbientSyntax Presupposition ProductProjectionTyping
   RecordedSignatureFormation RecordedSignatureSyntax RenamingSound ResidualFormation RuleWidths RunSound SourceSubstitution Substitution SubstitutionJudgment TermFormation TypedRenaming.
+From CaTTExp.Facts Require Export LastMapNaturalitySyntax.
 Import ListNotations.
 Local Abbreviation v := var.
+Local Abbreviation first_structure := LastMapNaturalitySyntax.first_structure.
+Local Abbreviation first_morphism := LastMapNaturalitySyntax.first_morphism.
+Local Abbreviation natural_width := LastMapNaturalitySyntax.natural_width.
+Local Abbreviation natural_map_type := LastMapNaturalitySyntax.natural_map_type.
+
 
 Local Definition unit_template := unit_l (v 2) (v 1) (v 0).
 Local Definition unit_domain := match unit_template with coh D _ _ => D | _ => [] end.
@@ -29,20 +35,6 @@ Proof.
     repeat (apply arguments_ext_iff; split; [|assumption]).
     apply arguments_empty_iff. exact (term_context _ _ _ _ W_typed).
 Qed.
-
-Local Definition first_structure P (s : list tm) := nth (sg_size P - 1) s (v 0).
-Local Definition first_morphism P (h : list tm) := nth (sg_mor P - 1) h (v 0).
-Local Definition natural_width P := sg_size P + sg_mor P.
-Local Definition natural_map_type P σ U F :=
-  let k := natural_width P in
-  let W := wk k (first_structure P σ) in let Z := wk k U in
-  eqm W Z
-    (thenm W (v (k - 1)) Z (v (sg_mor P - 1)) (wk (sg_mor P) F))
-    (wk k (F[! σ])).
-
-Definition natural_last_map P σ τ h U F :=
-  con (ordinary_motive (eMor P σ)) (natural_map_type P σ U F)
-    (unit_l (first_structure P σ) U (F[! σ])) (h ++ τ).
 
 Local Lemma lookup_after_prefix h τ i : at_ (h ++ τ) (length h + i) = at_ τ i.
 Proof.
@@ -157,12 +149,6 @@ Proof.
     W_typed U_typed source target_carrier morphism_carrier target) as [_ apply_natural].
   rewrite <- (natural_map_instance P σ τ h U F size_pos mor_pos widthτ widthh). now apply apply_natural.
 Qed.
-
-Definition natural_last_map_identity P σ U F :=
-  natural_last_map P σ σ (one_mor (dir_of P) (entries P) σ) U F.
-
-Definition natural_last_map_identity_computation P σ U F :=
-  conb (ordinary_motive (eMor P σ)) (natural_map_type P σ U F) (unit_l (first_structure P σ) U (F[! σ])).
 
 Theorem natural_last_map_identity_computation_typed Σ Γ P σ U F :
   definitions_ok Σ ->

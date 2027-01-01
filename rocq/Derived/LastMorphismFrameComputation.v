@@ -3,10 +3,8 @@ From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import MorphismTelescopeFormation OrdinaryMorphismFormation.
 From CaTTExp.Derived Require Import OrdinaryContractionFrameComputation.
+From CaTTExp.Facts Require Export OrdinaryContractionFrameSyntax.
 Import ListNotations.
-
-Definition morphism_contraction_in_frame P sigma C p :=
-  ordinary_contraction_in_frame (eMor P sigma) C p.
 
 Theorem morphism_contraction_in_frame_typed Sigma Gamma P sigma C p :
   definitions_ok Sigma ->

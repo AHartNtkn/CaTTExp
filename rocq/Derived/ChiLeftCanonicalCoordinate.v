@@ -30,7 +30,7 @@ Local Definition canonical_in_frame :=
   let part := ChiLeftCoordinateIdentity.part T' W' t' in let inputs := [v 3; v 7] in
   unary_map_span W' T' (carried_ part inputs) (thenm W' (v 7) T' (v 3) (v 6)) t'
     (v 2) (drop_ part inputs).
-Local Definition map_motive := LastMapNaturality.natural_map_type L args T (v 2).
+Local Definition map_motive := LastMapNaturalitySyntax.natural_map_type L args T (v 2).
 Local Definition natural_in_frame :=
   morphism_contraction_in_frame L args map_motive (unit_l W T t).
 Local Definition motive :=

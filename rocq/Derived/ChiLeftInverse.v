@@ -113,7 +113,7 @@ Proof.
     T_typed u_typed) as comparison.
   cbv zeta in comparison. fold L R B σ ζ in comparison.
   assert (type_comparison : derivable Σ (j_ty Γ (eqm B B ζ (lft L (skipn 2 σ) 0)))).
-  { unfold chi_then_back_naturality, LastMapNaturality.natural_last_map in comparison.
+  { unfold chi_then_back_naturality, LastMapNaturalitySyntax.natural_last_map in comparison.
     apply term_derivation_iff in comparison as (ps & row & premises).
     exact (contraction_rule_formation _ _ _ _ _ _ _ _ checked row premises). }
   destruct (typed_cell_endpoints _ _ _ _ _ _ _ type_comparison) as [ζ_typed short_typed].

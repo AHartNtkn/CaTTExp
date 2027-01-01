@@ -2,6 +2,8 @@
 open Kernel
 open Diagnostics
 
+let tensor_fixture_name = "exact El_x tensor over the terminal family"
+
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
   "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures";
@@ -11,7 +13,7 @@ let names = ["identities, composites, whiskerings and cells at the free arrow"; 
   "pointed-Core signature"; "refused pointed-Core contraction motives";
   "circle loop and constant over-value"; "refused circle over-value";
   "terminal comma lifts and contractions over the sort";
-  "two globes and the endpoint arrows"; "refused directed two-cell over the sort"]
+  "two globes and the endpoint arrows"; "refused directed two-cell over the sort"; tensor_fixture_name]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
   "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
   "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷";
@@ -40,7 +42,11 @@ let select what items index =
   | Some item -> item
   | None -> invalid_arg ("no such " ^ what ^ " " ^ index)
 
+let group_limit default name =
+  if name = tensor_fixture_name then setting "LIMIT" 120 else default
+
 let run_group output limit index name (expected, tests) =
+  let limit = group_limit limit name in
   let started = Unix.gettimeofday () in
   let cases = tests () in
   let test_count = List.length cases in
@@ -74,7 +80,7 @@ let run_group output limit index name (expected, tests) =
   wrong = 0
 
 let suite slow =
-  if slow then List.combine slow_names (slow_groups ()) else List.combine names (groups ())
+  if slow then List.combine slow_names (slow_groups ()) else List.combine names (extracted_fast_groups ())
 
 let limit slow = setting "LIMIT" (if slow then 1500 else 60)
 
@@ -146,7 +152,12 @@ let stop_workers workers =
   List.iter (fun worker -> Unix.close worker.pipe; ignore (wait worker.pid)) workers
 
 let run_parallel limit groups =
-  let groups = Array.of_list groups in
+  let indexed = List.mapi (fun index group -> index, group) groups in
+  (* Give the full tensor its own worker early. Reports still follow corpus order. *)
+  let longer, ordinary =
+    List.partition (fun (_, (name, _)) -> name = tensor_fixture_name) indexed
+  in
+  let groups = Array.of_list (longer @ ordinary) in
   let count = Array.length groups in
   let workers = ref [] in
   let handlers = ref [] in
@@ -166,7 +177,8 @@ let run_parallel limit groups =
   in
   let rec run index passed =
     while !next_group < count && List.length !workers < 4 do
-      start_worker workers !handlers limit !next_group groups.(!next_group);
+      let index, group = groups.(!next_group) in
+      start_worker workers !handlers limit index group;
       incr next_group
     done;
     if !workers = [] then passed else begin
@@ -213,8 +225,8 @@ let main args =
       run_group stdout (limit slow) (int_of_string index) name group
   | ["one"; group; index] | ["one"; group; index; _] ->
       (match args with ["one"; _; _; depth] -> pd := nonnegative "depth" depth | _ -> ());
-      let _, (expected, tests) = select "group" (suite slow) group in
-      (match verdict (limit slow) expected (select "test" (tests ()) index) with
+      let name, (expected, tests) = select "group" (suite slow) group in
+      (match verdict (group_limit (limit slow) name) expected (select "test" (tests ()) index) with
        | Ok (passed, message) -> print_endline (message ()); passed
        | Error message -> print_endline message; false)
   | _ -> invalid_arg "usage: Tests/run.sh [slow] [group G | one G I [DEPTH]]"

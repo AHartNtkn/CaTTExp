@@ -1,7 +1,7 @@
 (* Maps from a right χ cone reindexed along a map of arrow domains. *)
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution FibrationSubstitution FibrationUnaryWhiskering
-  PasteSubstitution Presupposition RunSound SubstitutionJudgment TermFormation UnaryWhiskeringEquations.
+  PasteSubstitution Presupposition ResultTypeFormation RunSound SubstitutionJudgment TermFormation UnaryWhiskeringEquations.
 From CaTTExp.Derived Require Import ChiRestrictionEquation.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -26,8 +26,12 @@ Local Definition lift_template variance side :=
 Local Lemma extended_cone_context_typed variance side :
   derivable [] (j_ctx (extended_cone_context variance side)).
 Proof.
-  pose proof (cone_context_typed variance side) as formed.
-  destruct variance, side; apply (run_sound [] 100 _ _ formed); vm_compute; reflexivity.
+  pose proof (cone_comparison_typed variance side) as comparison.
+  assert (registry : definitions_ok []) by constructor.
+  pose proof (Logic.proj2 (term_presupposition [] _ _ _ registry comparison)) as formed.
+  unfold extended_cone_context.
+  eapply derive; [apply r_ext|].
+  now constructor; [exact formed|constructor].
 Qed.
 
 Local Lemma lift_template_typed variance side :
@@ -53,6 +57,7 @@ Proof. destruct variance, side; apply (run_sound [] 75 [] _ empty_context); vm_c
 Local Lemma generator_arguments_typed variance side :
   derivable [] (j_sub (arrow_context variance side) (generator_arguments variance side) (cone_context variance side)).
 Proof.
+  apply substitution_iff. split; [exact (cone_context_typed variance side)|].
   pose proof (arrow_context_typed variance side) as formed.
   destruct variance, side; apply (run_sound [] 110 _ _ formed); vm_compute; reflexivity.
 Qed.

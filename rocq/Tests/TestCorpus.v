@@ -15,9 +15,11 @@ Local Definition refused_substitutions (_ : unit) :=
    J (j_sub substitution_context [v 0] substitution_context)].
 (* The map component at fun follows the entire point signature. *)
 Local Definition universe_fun_morphism (_ : unit) : list test :=
-  let P := Sg First (universe Cocart After) in
   let i := sg_mor (Sg First (point Cocart After)) in
-  [T (FC Cocart After) (lft P (gens P) i)].
+  match nth_error (universe_morphisms tt) i with
+  | Some test => [test]
+  | None => [J (j_tm [] (var 0) star)]
+  end.
 
 Definition groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun _ => named tt); (true, fun _ => arrows tt ++ arrows_by_dimension tt); (true, fun _ => residuals tt); (true, fun _ => inverses tt); (true, fun _ => objects tt); (true, fun _ => structures tt);
   (true, fun _ => entries_over_star tt ++ value_maps tt ++ [J sliced_carrier_over_star_judgment] ++ core_slice_signature_tests tt ++ core_slice_projection_tests tt); (true, fun _ => cones tt); (true, fun _ => universes tt); (true, fun _ => morphisms_over_star tt ++ universe_fun_morphism tt); (true, fun _ => notions tt);

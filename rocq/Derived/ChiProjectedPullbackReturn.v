@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CompleteSubstitution ConeSubstitution CylinderEvaluationPostcomposition
   PasteSubstitution PullbackConeBaseNaturality PullbackEndpointProjectionPasting
-  Presupposition RunSound SubstitutionJudgment TermFormation UnaryArrowTransport.
+  Presupposition RunSound SelfPullDataSubstitution SubstitutionJudgment TermFormation UnaryArrowTransport.
 From CaTTExp.Derived Require Import ChiLeftInverse ChiPostMapTriple ChiRightKNormalization PullbackCoordinateComparison.
 Import ListNotations.
 Local Abbreviation v := var.
@@ -166,46 +166,42 @@ Local Lemma comparison_substitution f A Q L R V T e d g chi q t h p beta_q beta_
   coordinate_comparison (sub f A) (sub f Q) (sub f L) (sub f R) (sub f V) (sub f T) (sub f e) (sub f d) (sub f g) (sub f chi) (sub f q) (sub f t) (sub f h) (sub f p) (sub f beta_q) (sub f beta_l) (sub f square).
 Proof. apply PullbackCoordinateComparison.coordinate_comparison_substitution. Qed.
 
+Local Lemma chain_three_substitution f W T a b c d l m r :
+  sub f (chain_three_maps W T a b c d l m r) =
+  chain_three_maps (sub f W) (sub f T) (sub f a) (sub f b) (sub f c) (sub f d)
+    (sub f l) (sub f m) (sub f r).
+Proof. unfold chain_three_maps. now rewrite subst_glue, subst_mH. Qed.
+
+Local Lemma chain_substitution f W T a b c l r :
+  sub f (cylinder_endpoint_chain W T a b c l r) =
+  cylinder_endpoint_chain (sub f W) (sub f T) (sub f a) (sub f b) (sub f c)
+    (sub f l) (sub f r).
+Proof. unfold cylinder_endpoint_chain. now rewrite subst_glue, subst_mH. Qed.
+
 Local Lemma original_substitution f W A Q L R T F e d g chi p square :
   sub f (original W A Q L R T F e d g chi p square) =
   original (sub f W) (sub f A) (sub f Q) (sub f L) (sub f R) (sub f T) (sub f F) (sub f e) (sub f d) (sub f g) (sub f chi) (sub f p) (sub f square).
 Proof.
-  unfold original, projected_left, projected_right, e_F, d_F, left_leg, right_leg,
-    chi_post_map_triple_path, chi_map_triple, PullbackEndpointProjectionPasting.post_path, three.
+  unfold original, e_F, d_F, left_leg, right_leg, chi_post_map_triple_path, chi_map_triple.
   cbv beta iota zeta.
-  repeat progress (
-    try rewrite !subst_glue;
-    try rewrite !subst_mH;
-    try rewrite !subst_thenm;
-    try rewrite !subst_wh;
-    try rewrite !subst_assoc3;
-    try rewrite !reverse_map_equality_substitution;
-    try rewrite !PullbackConeBaseNaturality.unary_post_path_substitution;
-    cbn [sub_args map]).
-  reflexivity.
+  rewrite subst_three, subst_mH.
+  unfold PullbackEndpointProjectionPasting.post_path.
+  now rewrite !PullbackConeBaseNaturality.unary_post_path_substitution,
+    !subst_assoc3, !subst_wh, !subst_thenm.
 Qed.
 
 Local Lemma returned_substitution f W A Q L R V T F e d g chi q t h p beta_q beta_l square :
   sub f (return_raw W A Q L R V T F e d g chi q t h p beta_q beta_l square) =
   return_raw (sub f W) (sub f A) (sub f Q) (sub f L) (sub f R) (sub f V) (sub f T) (sub f F) (sub f e) (sub f d) (sub f g) (sub f chi) (sub f q) (sub f t) (sub f h) (sub f p) (sub f beta_q) (sub f beta_l) (sub f square).
 Proof.
-  unfold return_raw, chi_projected_right_return, chi_projected_left_return,
-    posted_assoc_right, posted_assoc_left, projected_left, projected_right, e_F, d_F, left_leg, right_leg,
+  unfold return_raw, chi_projected_right_return, chi_projected_left_return.
+  rewrite subst_three, subst_mH, !chain_three_substitution.
+  unfold posted_assoc_right, posted_assoc_left, projected_left, projected_right, e_F, d_F, left_leg, right_leg,
     projected_left_at, projected_right_at, at_right_coordinate, at_left_coordinate, right_coordinate,
-    left_coordinate, compare_left_at, compare_right_at, chain_three_maps,
-    CylinderEvaluationPostcomposition.cylinder_endpoint_chain, three.
-  cbv beta iota zeta.
-  repeat progress (
-    try rewrite !subst_glue;
-    try rewrite !subst_mH;
-    try rewrite !subst_thenm;
-    try rewrite !subst_wh;
-    try rewrite !subst_assoc3;
-    try rewrite !reverse_map_equality_substitution;
-    try rewrite !PullbackConeBaseNaturality.unary_post_path_substitution;
-    try rewrite !comparison_substitution;
-    cbn [sub_args map]).
-  reflexivity.
+    left_coordinate, compare_left_at, compare_right_at, PullbackEndpointProjectionPasting.post_path.
+  rewrite !subst_wh, subst_three, subst_mH, chain_substitution.
+  now rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_assoc3, !subst_wh,
+    !comparison_substitution, !subst_thenm.
 Qed.
 
 Local Lemma template_instance W A Q L R V T F e d g chi q t h p beta_q beta_l square :

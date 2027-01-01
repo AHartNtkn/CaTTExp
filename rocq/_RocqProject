@@ -1118,9 +1118,7 @@ Derived/FamilyChiReverseRightBoundary.v
 Derived/ChiReverseCompareImageRoutes.v
 Derived/FamilyChiReverseProjectedPathComparison.v
 Derived/ChiReverseCoordinateTransport.v
-Derived/FamilyChiReverseCoordinateTransport.v
 Derived/ChiProjectionCancel.v
-Derived/FamilyChiReverseFirstProjection.v
 Derived/ChiRightEquationTransport.v
 Derived/ChiRightUnrestriction.v
 Derived/ChiRightReturnFields.v
@@ -1206,7 +1204,6 @@ Derived/ChiCoordinateEdgePasting.v
 Derived/ChiCoordinateRouteCongruence.v
 Derived/ChiRightCoordinatePostcomposition.v
 Derived/ChiRightTopCoordinateProjection.v
-Derived/ChiRightRebaseCoordinateProjection.v
 Derived/ChiRightCarrierCoordinateProjection.v
 Derived/ChiRightMChange.v
 Derived/ChiRightPointwise.v

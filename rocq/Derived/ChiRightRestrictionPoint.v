@@ -118,7 +118,14 @@ Local Lemma generic_restriction_at_generators variance side :
   right_restriction_at_cone variance side (v 8) (v 7) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)
     (gen R 0) (gen R 1) (gen R 2) (gen R 3) (gen R 4) (gen R 5).
 Proof.
-  cbv zeta. apply Equality.eqtm_eq. destruct variance, side; vm_compute; reflexivity.
+  cbv zeta. unfold ChiRightRestriction.generic_restriction, ChiRightRestriction.lift_template.
+  cbv zeta.
+  unfold right_restriction_at_cone.
+  cbn [sub tr_tm]. fold sub sub_sg.
+  cbn [sub_args map].
+  rewrite rsg_substitution, restrict_m_substitution, restrict_k_substitution, subst_thenm.
+  rewrite cone_comparison_substitution.
+  reflexivity.
 Qed.
 
 Lemma right_restriction_at_generators variance side E X p T u u' a V h :

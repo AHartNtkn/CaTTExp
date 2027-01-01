@@ -2,8 +2,6 @@
 open Kernel
 open Diagnostics
 
-let tensor_fixture_name = "exact El_x tensor over the terminal family"
-
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort and at fun"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail";
   "valid substitutions and relative arguments"; "invalid substitutions"; "coherence after contraction"; "inverse rules with the wrong gap"; "first parts of morphism signatures"; "invalid first parts of morphism signatures";
@@ -13,7 +11,7 @@ let names = ["identities, composites, whiskerings and cells at the free arrow"; 
   "pointed-Core signature and contractions"; "refused pointed-Core signatures and contractions";
   "circle loop and constant over-value"; "refused circle over-value";
   "terminal comma lifts and contractions over the sort";
-  "two globes and the endpoint arrows"; "refused directed two-cell over the sort"; tensor_fixture_name]
+  "two globes and the endpoint arrows"; "refused directed two-cell over the sort"; "exact El_x tensor over the terminal family"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe";
   "Core slice over ⋆⁺ at ◁"; "Core slice over ⋆⁻ at ▷";
   "Core slice with the total-object source at ⋆⁺ ◁"; "Core slice with the total-object source at ⋆⁻ ▷";
@@ -147,13 +145,22 @@ let stop_workers workers =
     with Unix.Unix_error (Unix.ESRCH, _, _) -> ()) workers;
   List.iter (fun worker -> Unix.close worker.pipe; ignore (wait worker.pid)) workers
 
+(* Start the tensor, symbol checks and other longer groups early.
+   Indices are their positions in the ordinary corpus and still order reports. *)
+let launch_priority = function
+  | 34 -> 0
+  | 20 -> 1
+  | 19 -> 2
+  | 6 | 9 | 11 | 23 -> 3
+  | _ -> 4
+
 let run_parallel limit groups =
-  let indexed = List.mapi (fun index group -> index, group) groups in
-  (* Give the full tensor its own worker early. Reports still follow corpus order. *)
-  let longer, ordinary =
-    List.partition (fun (_, (name, _)) -> name = tensor_fixture_name) indexed
+  let groups =
+    List.mapi (fun index group -> index, group) groups
+    |> List.stable_sort (fun (left, _) (right, _) ->
+        compare (launch_priority left) (launch_priority right))
+    |> Array.of_list
   in
-  let groups = Array.of_list (longer @ ordinary) in
   let count = Array.length groups in
   let workers = ref [] in
   let handlers = ref [] in

@@ -98,6 +98,14 @@ Proof.
     ChiCommaReturn.new_target, ChiCommaReturn.old_source, chi_comma_source_back, ChiReverseLeftArrow.direct,
     ChiReverseLeftArrow.src, ChiReverseLeftArrow.point, ChiReverseLeftArrow.reversed_r, ChiReverseLeftArrow.r,
     ChiReverseLeftArrow.point_source, ChiReverseLeftArrow.left, ChiReverseLeftArrow.right.
+  unfold beta_point, beta_total, FamilyChiTriangleCoordinates.reverse_z,
+    FamilyChiRestrictionReverse.z, FamilyChiRestrictionReverse.t_T, FamilyChiRestrictionReverse.nested_start,
+    FamilyChiRestrictionReverse.original_arrow, FamilyChiRestrictionReverse.L0, FamilyChiRestrictionReverse.d,
+    FamilyChiRestrictionReverse.W, FamilyChiRestrictionReverse.L, FamilyChiRestrictionReverse.Q,
+    FamilyChiRestrictionReverse.T, FamilyChiRestrictionReverse.E, FamilyChiRestrictionReverse.p,
+    FamilyChiRestrictionReverse.a, FamilyChiTriangleCoordinates.L, FamilyChiTriangleCoordinates.A,
+    FamilyChiTriangleCoordinates.Q, FamilyChiTriangleCoordinates.T, FamilyChiTriangleCoordinates.E,
+    FamilyChiTriangleCoordinates.p, FamilyChiTriangleCoordinates.a.
   reflexivity.
 Qed.
 

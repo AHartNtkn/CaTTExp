@@ -1,8 +1,8 @@
 (* The level-zero comparison field is stable under an equality of input paths. *)
 From CaTTExp.Kernel Require Import Judgments Notions.
-From CaTTExp.Facts Require Import ContractionReflexivityTyping CommonStartReflexiveComparison DiagonalPathComparison DiagonalIdentityComparison ConeSubstitution DiagonalPathSubstitution
+From CaTTExp.Facts Require Import ContractionReflexivityTyping CommonStartReflexiveComparison ConeSubstitution DiagonalPathSubstitution
   DiagonalRestrictedLegs EqualityPointElimination EqualityTelescopeFormation PasteSubstitution
-  Presupposition PostPathReflexivity ProductProjectionTyping SphereBridgeTyping PullbackFormation RelativeTruncationNegativeOne RelativeZeroBaseComparison RelativeZeroReflexiveFields RelativeZeroSignature
+  Presupposition ProductProjectionTyping SphereBridgeTyping PullbackFormation RelativeZeroBaseComparison
   RenamingSound RenamingSubstitution ResultTypeFormation SourceSubstitution TypedRenaming.
 Import ListNotations.
 Local Opaque thenm postc glue pull_sg cone_beta.
@@ -138,7 +138,10 @@ Proof.
   now rewrite !(SourceSubstitution.subst_args_cancel_wk [h;b]).
 Qed.
 
-Theorem relative_zero_first_field_from_path Sigma Gamma b h :
+Definition relative_zero_first_field_eliminator b h base :=
+  con (ordinary_motive (ePt true 1 Bpath a)) transport_motive base [h;b].
+
+Theorem relative_zero_first_field_eliminator_typed Sigma Gamma b h base :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -147,26 +150,16 @@ Theorem relative_zero_first_field_from_path Sigma Gamma b h :
   derivable Sigma (j_tm Gamma a (mapT W X)) ->
   derivable Sigma (j_tm Gamma b (mapT W X)) ->
   derivable Sigma (j_tm Gamma h (eqm W X a b)) ->
-  exists field, derivable Sigma (j_tm Gamma field
+  derivable Sigma (j_tm Gamma base
+    (relative_zero_field_type W X B p a a (pm W X D' a a d' (reflT (mapT W X) a)))) ->
+  derivable Sigma (j_tm Gamma (relative_zero_first_field_eliminator b h base)
     (relative_zero_field_type W X B p a b (pm W X D' a b d' h))).
 Proof.
-  intros checked W_type X_type B_type p_type a_type b_type h_type.
+  intros checked W_type X_type B_type p_type a_type b_type h_type base_type.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked a_type)) as Bpath_type.
   pose proof (pull_typed _ _ _ _ _ _ _ checked X_type X_type B_type p_type p_type) as D_type.
   pose proof (diagonal_typed _ _ _ _ _ checked X_type B_type p_type) as d_type.
-  pose proof (thenm_typed _ _ _ _ _ _ _ W_type X_type D_type a_type d_type) as start_type.
-  pose proof (reflexive_unary_map_typed _ _ _ _ _ W_type X_type a_type) as ha_type.
-  pose proof (reflexive_unary_map_typed _ _ _ _ _ W_type D_type start_type) as za_type.
-  pose proof (post_path_reflexivity_typed _ _ _ _ _ _ _ W_type X_type D_type a_type d_type) as posted_refl.
-  destruct (typed_cell_endpoints _ _ _ _ _ _ _
-    (Logic.proj2 (term_presupposition _ _ _ _ checked posted_refl))) as [post_reflected _].
-  fold D' in D_type. fold D' d' in d_type. fold start in start_type.
-  pose proof (reverse_path_comparison_typed _ _ _ _ _ _ _ _ _
-    W_type D_type start_type start_type post_reflected za_type posted_refl) as reversed.
-  destruct (relative_zero_reflexive_fields_typed W X B p a Sigma Gamma
-    checked W_type X_type B_type p_type a_type) as [ref_field _].
-  pose proof (relative_zero_field_transport_typed W X B p a a Sigma Gamma _ _ _ _
-    checked W_type X_type B_type p_type a_type a_type za_type post_reflected reversed ref_field) as base.
+  fold D' in D_type. fold D' d' in d_type.
   assert (gap : derivable Sigma (j_side (s_gap Eq 1 Bpath))).
   { eapply derive; [apply r_side|constructor]. split; [discriminate|apply Nat.le_refl]. }
   assert (contracted : telescope_contracts Sigma Gamma (ePt true 1 Bpath a)
@@ -207,43 +200,10 @@ Proof.
     - exact (Logic.proj2 (term_presupposition _ _ _ _ checked l)).
     - exact l.
     - exact r. }
+  unfold relative_zero_first_field_eliminator.
   rewrite <- (path_motive_specialize h b).
-  eexists.
   apply (equality_point_elimination_typed Sigma Gamma true 1 Bpath a b h transport_motive); try assumption.
   - eapply derive; [apply r_side|constructor]. discriminate.
-  - unfold eq_point_data. rewrite path_motive_specialize. exact base.
+  - unfold eq_point_data. rewrite path_motive_specialize. exact base_type.
 Qed.
 End FromPath.
-
-Theorem relative_zero_raw_to_first_field Sigma Gamma X B p s equations :
-  definitions_ok Sigma ->
-  derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma B star) ->
-  derivable Sigma (j_tm Gamma p (mapT X B)) ->
-  derivable Sigma (j_tm Gamma s (fst (trunc_over 2 X B p))) ->
-  Forall2 (fun t A => derivable Sigma (j_tm Gamma t A)) equations (snd (trunc_over 2 X B p) s) ->
-  exists field, derivable Sigma (j_tm Gamma field (relative_zero_path_type X B p)).
-Proof.
-  intros checked X_type B_type p_type s_type witnesses.
-  pose proof (pull_typed _ _ _ _ _ _ _ checked X_type X_type B_type p_type p_type) as D_type.
-  pose proof (diagonal_typed _ _ _ _ _ checked X_type B_type p_type) as d_type.
-  set (D := pull X X B p p) in *. set (d := diagonal X B p) in *.
-  cbn [trunc_over diagonals fst snd] in s_type, witnesses.
-  inversion witnesses as [|c A rest types c_type remaining]; subst.
-  destruct (negative_one_projection_fields Sigma Gamma X D d s c
-    checked X_type D_type d_type s_type c_type) as (h & eta & h_type & eta_type).
-  set (P := pull_sg X X D d d) in *. set (W := gen P 0) in *.
-  set (a := gen P 1) in *. set (b := gen P 2) in *. set (z := gen P 3) in *.
-  pose proof (pull_typed _ _ _ _ _ _ _ checked X_type X_type D_type d_type d_type) as W_type.
-  pose proof (pull_first_projection_typed _ _ _ _ _ _ _ checked X_type X_type D_type d_type d_type) as a_type.
-  destruct (pull_second_projection_and_cell_typed _ _ _ _ _ _ _
-    checked X_type X_type D_type d_type d_type) as [b_type z_type].
-  fold P W a b z in W_type, a_type, b_type, z_type.
-  destruct (relative_zero_first_field_from_path W X B p a Sigma Gamma b h
-    checked W_type X_type B_type p_type a_type b_type h_type) as [field field_type].
-  pose proof (sphere_post_equation_typed _ _ _ _ _ _ _ _ _ checked
-    W_type X_type D_type a_type b_type h_type d_type) as h'_type.
-  exists (relative_zero_field_transport W X B p a b (pm W X D a b d h) z eta field).
-  exact (relative_zero_field_transport_typed W X B p a b Sigma Gamma (pm W X D a b d h) z eta field checked
-    W_type X_type B_type p_type a_type b_type h'_type z_type eta_type field_type).
-Qed.

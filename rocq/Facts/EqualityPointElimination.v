@@ -167,3 +167,42 @@ Proof.
   rewrite (RenamingSyntax.sub_ty_ext C _ _ (SignatureContextSubstitution.up_sub_zero (at_ [e]))) in image.
   exact image.
 Qed.
+
+Theorem equality_point_argument_action Sigma Gamma (left : bool) g A u v h :
+  definitions_ok Sigma ->
+  derivable Sigma (j_ty Gamma A) ->
+  derivable Sigma (j_tm Gamma u A) ->
+  derivable Sigma (j_side (s_gap Eq g A)) ->
+  derivable Sigma (j_tm Gamma v A) ->
+  derivable Sigma (j_tm Gamma h (if left then cell Eq g A u v else cell Eq g A v u)) ->
+  typed_substitution_action Sigma (eq_point_type left g A u :: A :: Gamma) Gamma (at_ [h;v]).
+Proof.
+  intros checked A_type u_type gap v_type h_type.
+  assert (contracted : telescope_contracts Sigma Gamma (ePt left g A u)
+    [eq_point_type left g A u;A] (eq_point_data g A u)).
+  { apply (telescope_contraction _ _ _
+      (Contraction [j_ty Gamma A;j_tm Gamma u A;j_side (s_gap Eq g A)]
+        [eq_point_type left g A u;A] (eq_point_data g A u) (fun T => j_side (s_cells T)))).
+    - reflexivity.
+    - repeat constructor; assumption. }
+  destruct (equality_telescope_formation _ _ _ _ _ _ _ _ checked contracted) as [frame _].
+  split; [exact frame|].
+  split; [exact (term_context _ _ _ _ u_type)|].
+  assert (drop_two : forall C, (wk_ty 2 C)[^ [h;v]] = C).
+  { intro C. unfold wk_ty. rewrite ren_ty_as_sub, (sub_ty_comp C _ _ var).
+    - apply sub_ty_identity. intros i. reflexivity.
+    - intro i. change (nth i [] (var (i - 0)) = var i).
+      rewrite nth_overflow by (cbn [length]; lia). now rewrite Nat.sub_0_r. }
+  intros [|[|i]] F found.
+  - cbn in found. injection found as <-.
+    change (derivable Sigma (j_tm Gamma h ((wk_ty 1 (eq_point_type left g A u))[^ [h;v]]))).
+    rewrite substitute_over_equality_point, point_argument_type. exact h_type.
+  - cbn in found. injection found as <-.
+    change (derivable Sigma (j_tm Gamma v ((wk_ty 2 A)[^ [h;v]]))).
+    now rewrite drop_two.
+  - cbn in found.
+    change (derivable Sigma (j_tm Gamma (nth i [] (var (i - 0)))
+      ((wk_ty (2 + S i) F)[^ [h;v]]))).
+    rewrite nth_overflow by (cbn [length]; lia). rewrite Nat.sub_0_r, <- wk_ty_plus, drop_two.
+    exact (variable_derivable Sigma Gamma i F (term_context _ _ _ _ u_type) found).
+Qed.

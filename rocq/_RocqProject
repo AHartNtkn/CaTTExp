@@ -846,6 +846,14 @@ Facts/EqualityPointElimination.v
 Facts/PostPathReflexivity.v
 Facts/DiagonalPathSubstitution.v
 Facts/RelativeZeroFieldTransport.v
+Facts/PullbackSquareSubstitution.v
+Facts/DiagonalRestrictionSubstitution.v
+Facts/DiagonalCommutationSubstitution.v
+Facts/RelativeZeroOverSubstitution.v
+Facts/DependentEqualityFields.v
+Facts/RelativeZeroOverTransport.v
+Facts/RelativeZeroInnerTransport.v
+Facts/RelativeZeroSignatureArguments.v
 Facts/PullbackLiftEndpointCommutation.v
 Facts/FamilyPullbackDirectedLift.v
 Facts/FamilyPullbackLiftFields.v

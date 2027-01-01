@@ -1137,6 +1137,9 @@ Soundness/SimplicialSets.v
 Soundness/SimplicialSubsets.v
 Soundness/SimplicialHorns.v
 Soundness/SimplicialMappingFibers.v
+Soundness/SimplicialProducts.v
+Soundness/SimplicialEndpointPushouts.v
+Soundness/SimplicialProbes.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v

@@ -123,9 +123,7 @@ Proof.
   assert (center : derivable Sigma (j_tm Gamma (absolute_prop_cone C P a b) B)).
   { pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked up)) as equation.
     change (derivable Sigma (j_ty Gamma (cell Eq 1 B (absolute_prop_cone C P a b) h))) in equation.
-    inversion equation as [J premises rule all]; subst J.
-    inversion rule; subst.
-    exact (Forall_inv (Forall_inv_tail all)). }
+    exact (Logic.proj1 (typed_cell_endpoints _ _ _ _ _ _ _ equation)). }
   assert (id_t : derivable Sigma (j_tm Gamma (reflT B h) (eqT B h h))).
   { unfold reflT. apply (refl_at_typed Sigma Gamma 1 B h h).
     exact (equality_type_formation_at_last_gap Sigma Gamma B h h Bt ht ht). }

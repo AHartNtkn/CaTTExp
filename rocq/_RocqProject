@@ -1125,6 +1125,7 @@ Soundness/ShapeSelectedPaths.v
 Soundness/ShapeMappingTower.v
 Soundness/ShapeSectionChoices.v
 Soundness/ShapeMappingBoundary.v
+Soundness/ShapeMappingFiberKan.v
 Soundness/ShapeSectionPathEndpoints.v
 Soundness/ShapeSectionPaths.v
 Soundness/ShapeSelectedSectionPaths.v
@@ -1517,3 +1518,8 @@ Facts/AbsolutePropositionCone.v
 Facts/AbsolutePropositionReadback.v
 Facts/AbsolutePropositionReassembly.v
 Facts/AbsolutePropositionAppend.v
+Facts/AbsoluteZeroDeltaComparison.v
+Facts/AbsoluteZeroAssociativity.v
+Facts/AbsoluteZeroPrecompose.v
+Facts/AbsoluteZeroTopReadback.v
+Facts/AbsoluteZeroForward.v

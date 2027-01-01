@@ -29,12 +29,11 @@ Proof.
   lia.
 Qed.
 
-Lemma absolute_parallel_template_shape g m C :
-  parallel_sg g m C =
-  sub_sg (at_ [C]) (Sg Last (absolute_parallel_template_entries g m)).
+Local Lemma absolute_parallel_fold g m :
+  fold_left (fun es e => record es (lower_entry (1 + total entry_size es) e) :: es)
+    (pairs g m) [carrier] = absolute_parallel_template_entries g m.
 Proof.
-  unfold parallel_sg, sig, sig_with. cbn [rev app fold_left].
-  f_equal. f_equal. unfold pairs.
+  unfold pairs.
   induction m as [|k IH]; [reflexivity|].
   rewrite seq_S, flat_map_app, fold_left_app, IH.
   pose proof (absolute_parallel_template_width g k) as width.
@@ -43,6 +42,14 @@ Proof.
   rewrite width.
   cbn [record lower_entry tr_entry entry_size total op_].
   now rewrite ?width.
+Qed.
+
+Lemma absolute_parallel_template_shape g m C :
+  parallel_sg g m C =
+  sub_sg (at_ [C]) (Sg Last (absolute_parallel_template_entries g m)).
+Proof.
+  unfold parallel_sg, sig, sig_with.
+  cbn [rev app fold_left]. now rewrite absolute_parallel_fold.
 Qed.
 
 Definition absolute_parallel_apex g m C := gen (parallel_sg g m C) 0.
@@ -332,4 +339,23 @@ Proof.
   unfold absolute_parallel_variables. cbn [fst snd sub tr_tm].
   replace (1+2*k-1-2*i) with (1+(2*k-1-2*i)) by lia.
   now replace (1+2*k-2-2*i) with (1+(2*k-2-2*i)) by lia.
+Qed.
+
+Lemma absolute_cell_entries g k C :
+  entries (cell_sg g k C) =
+  field (absolute_parallel_first_ty g k C) [Some 1] :: entries (parallel_sg g k C).
+Proof.
+  unfold cell_sg,parallel_sg,sig,sig_with.
+  cbn [rev app fold_left]. rewrite fold_left_app, !absolute_parallel_fold.
+  pose proof (parallel_next_explicit g k) as same.
+  cbv zeta in same. cbn [absolute_parallel_template_entries parallel_next] in same.
+  assert (first : record (absolute_parallel_template_entries g k) (absolute_parallel_entry g k) =
+    field (lowered_parallel_level g k (2+2*k)) [Some 1]) by exact (f_equal (fun es => nth 1 es carrier) same).
+  cbn [fold_left]. rewrite absolute_parallel_template_width.
+  change (record (absolute_parallel_template_entries g k)
+    (lower_entry (1+(1+2*k)) (op_ (level_ty g k (var 1) (var 0) (pair_at 0))))) with
+    (record (absolute_parallel_template_entries g k) (absolute_parallel_entry g k)).
+  rewrite first.
+  unfold absolute_parallel_first_ty.
+  cbn [sub_sg tr_sg tr_entry entries]. now rewrite absolute_parallel_template_width.
 Qed.

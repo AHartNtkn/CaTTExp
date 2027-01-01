@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia PeanoNat.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AbsoluteParallelPlacement AbsoluteParallelSyntax ContractionReflexivityTyping
-  NullaryProductFormation PlacesAmbientSyntax Presupposition RecordedSourceActions RenamingInduction RenamingSound RenamingSyntax SourceSubstitution TermFormation TypedRenaming.
+  NullaryProductFormation PlacesAmbientSyntax Presupposition RecordedSourceActions RenamingInduction RenamingSound RenamingSyntax SourceSubstitution SubstitutionJudgment TermFormation TypedRenaming.
 Import ListNotations.
 
 Local Lemma absolute_level_gap g k W C variables :
@@ -225,4 +225,54 @@ Proof.
     change (derivable Sigma (j_tm Gamma (at_ args (2*m-1-2*k)) T)) in left.
     change (derivable Sigma (j_tm Gamma (at_ args (2*m-2-2*k)) T)) in right.
     now rewrite left_image in left by assumption; rewrite right_image in right by assumption.
+Qed.
+
+Lemma absolute_cell_signature_formed Sigma Gamma g k C :
+  definitions_ok Sigma -> g <= 1 -> derivable Sigma (j_tm Gamma C star) ->
+  last_signature_over Sigma Gamma (entries (cell_sg g k C)).
+Proof.
+  intros checked gap Ct.
+  pose proof (absolute_parallel_signature_formed Sigma Gamma g (S k) C checked gap Ct) as compiled.
+  inversion compiled as [es placement premises]; subst es.
+  rewrite absolute_parallel_entries_step in premises.
+  assert (base : cov [] [] None C).
+  { apply cov_fixed,fixed_over. exists C. apply wk_zero. }
+  apply signature_formation.
+  - apply ordinary_signature.
+    pose proof (absolute_cell_placed [] g k C base) as place.
+    unfold cell_sg,sig,sig_with,sub_sg in place |- *. exact place.
+  - rewrite absolute_cell_entries.
+    constructor.
+    + pose proof (Forall_inv premises) as context.
+      change (derivable Sigma (j_ctx ([absolute_parallel_second_ty g k C] ++
+        (sg_ctx (field (absolute_parallel_first_ty g k C) [Some 1] ::
+          entries (parallel_sg g k C)) ++ Gamma)))) in context.
+      exact (context_suffix _ _ _ context).
+    + exact (Forall_inv_tail premises).
+Qed.
+
+Definition absolute_cell_prefix g k C :=
+  map (gen (cell_sg g k C)) (rev (seq 0 (1+2*k))).
+
+Lemma absolute_cell_prefix_and_top Sigma Gamma g k C :
+  definitions_ok Sigma -> g <= 1 -> derivable Sigma (j_tm Gamma C star) ->
+  let s := absolute_cell_prefix g k C in
+  derivable Sigma (j_args Gamma s (sg_ctx (entries (parallel_sg g k C)))) /\
+  derivable Sigma (j_tm Gamma (gen (cell_sg g k C) (S (2*k)))
+    ((absolute_parallel_first_ty g k C)[^s])).
+Proof.
+  intros checked gap Ct s.
+  pose proof (absolute_cell_signature_formed Sigma Gamma g k C checked gap Ct) as formed.
+  pose proof (generated_structure_typed Sigma Gamma Last _ formed) as generated.
+  assert (size : sg_size (cell_sg g k C) = S (1+2*k)).
+  { unfold sg_size. rewrite absolute_cell_entries. cbn [total entry_size].
+    change (S (sg_size (parallel_sg g k C)) = S (1+2*k)). now rewrite parallel_size. }
+  change (derivable Sigma (j_args Gamma (gens (cell_sg g k C))
+    (sg_ctx (entries (cell_sg g k C))))) in generated.
+  unfold gens in generated. rewrite size,seq_S,rev_app_distr in generated.
+  cbn [rev app map Nat.add] in generated.
+  rewrite absolute_cell_entries in generated.
+  change (derivable Sigma (j_args Gamma (gen (cell_sg g k C) (S (2*k)) :: s)
+    (absolute_parallel_first_ty g k C :: sg_ctx (entries (parallel_sg g k C))))) in generated.
+  now apply arguments_ext_iff in generated.
 Qed.

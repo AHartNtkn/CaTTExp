@@ -69,3 +69,21 @@ Proof.
   - reflexivity.
   - now left.
 Qed.
+
+Lemma absolute_cell_placed es g k C :
+  cov es [] None C ->
+  placed LastOnly es [] None (cell_sg g k C).
+Proof.
+  intro covariance.
+  pose proof (absolute_parallel_placed es g (S k) C covariance) as placed.
+  inversion placed as [????? all full closed].
+  rewrite absolute_parallel_entries_step in all,full.
+  apply placed_sg; rewrite absolute_cell_entries.
+  - inversion all; assumption.
+  - exact (Forall_inv_tail full).
+  - destruct (absolute_parallel_fields g k C) as [later [shape [_ plain]]].
+    rewrite shape.
+    apply (LastCommaCovariance.closed_plain_fields
+      (field (absolute_parallel_first_ty g k C) [Some 1] :: later)).
+    now constructor.
+Qed.

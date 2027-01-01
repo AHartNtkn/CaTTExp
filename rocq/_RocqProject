@@ -1297,7 +1297,8 @@ Derived/PullbackChiInverseTotal.v
 Derived/PullbackChiInverseTotalTriangle.v
 Derived/LeftConeArrowAtMap.v
 Derived/ChiRightBaseCoordinate.v
-Derived/PullbackChiInverseBaseTriangle.v
+Derived/ChiRightBaseEndpointNaturality.v
+Derived/ChiBaseTriangleProjection.v
 Derived/PullbackChiInverseTriangleCoordinates.v
 Derived/PullbackChiInverseArrow.v
 Derived/ChiRestrictionCoordinates.v
@@ -1306,6 +1307,7 @@ Derived/RelativeMapPathPasting.v
 Derived/ChiCoordinateEdgePasting.v
 Derived/ChiCoordinateRouteCongruence.v
 Derived/ChiRightCoordinatePostcomposition.v
+Derived/PullbackChiInverseBaseTriangle.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
@@ -1507,6 +1509,8 @@ Facts/AbsoluteTruncationContractibleAppend.v
 Facts/AbsoluteParallelSyntax.v
 Facts/AbsoluteParallelPlacement.v
 Facts/AbsoluteParallelTyping.v
+Facts/DirectedIdentityTyping.v
+Facts/AbsolutePositiveDelta.v
 Facts/AbsoluteParallelAppend.v
 Facts/AbsolutePropositionDelta.v
 Facts/AbsolutePropositionCone.v

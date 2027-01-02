@@ -38,6 +38,37 @@ Definition vertical_second_base_witness g X B p e f r o :=
   let a1 := directed_inverse_proof_transport false g (maps [W] B) A D z f e' o r in
   equality_path_rebase true g T left center z a0 a1.
 
+Lemma vertical_comparison_type g Y C s e :
+  g <= 1 ->
+  let V := vertical_cell_pullback g 0 Y C s in
+  let v := vertical_cell_projection g 0 Y C s in
+  snd (vertical_groupoid_datum g 0 Y C s) e = cell Eq g
+    (unary_arrow g V Y
+      (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
+      (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0))))
+    (arrow_of (Hom (Some ([V],Y)) g [])
+      (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
+      (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0))) e)
+    (term (vertical_pullback_cell g 0 Y C s)).
+Proof.
+  intros gap V v.
+  unfold vertical_groupoid_datum,restricted_groupoid_datum. cbn [snd].
+  change (restricted_evaluation g 0 Y (vertical_cell_pullback g 0 Y C s)
+    (vertical_cell_projection g 0 Y C s)) with (vertical_pullback_cell g 0 Y C s).
+  pose proof (VerticalNativeInversePair.restricted_rank1_shape g Y V v gap) as raw.
+  cbv zeta in raw.
+  change (vertical_pullback_cell g 0 Y C s =
+    Cel (view (cell To g (maps [V] Y)
+      (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
+      (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0)))))
+      (term (vertical_pullback_cell g 0 Y C s))) in raw.
+  rewrite raw at 1.
+  exact (Logic.proj2 (directed_cell_inverse_shape g (maps [V] Y)
+    (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
+    (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0)))
+    (term (vertical_pullback_cell g 0 Y C s))) e).
+Qed.
+
 Local Lemma vertical_second_post_shape g X B p e :
   g <= 1 ->
   let W := vertical_cell_pullback g 0 X B p in
@@ -50,7 +81,7 @@ Local Lemma vertical_second_post_shape g X B p e :
     (term (vertical_native_post g X B p)).
 Proof.
   intros gap W a b H J A D.
-  change (snd (vertical_groupoid_datum g 0 X B p) e) with (inverse2 g (vertical_pullback_cell g 0 X B p) e).
+  rewrite (vertical_comparison_type g X B p e gap).
   pose proof (VerticalNativeInversePair.restricted_rank1_shape g X W
     (vertical_cell_projection g 0 X B p) gap) as source.
   cbv zeta in source.
@@ -59,9 +90,6 @@ Proof.
       (term (restricted_evaluation g 0 X W (vertical_cell_projection g 0 X B p)))) in source.
   change (restricted_evaluation g 0 X W (vertical_cell_projection g 0 X B p))
     with (vertical_pullback_cell g 0 X B p) in source.
-  rewrite source at 1.
-  rewrite (Logic.proj2 (directed_cell_inverse_shape g (maps [W] X) a b
-    (term (vertical_pullback_cell g 0 X B p))) e).
   change (ty_of (unary_post_result_hom B p
     (with_face (with_face H To a b) Eq (arrow_of H a b e) (term (vertical_pullback_cell g 0 X B p)))) =
     cell Eq g (unary_arrow g W B A D)

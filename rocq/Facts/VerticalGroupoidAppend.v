@@ -131,37 +131,6 @@ Proof.
   reflexivity.
 Qed.
 
-Local Lemma vertical_comparison_type g Y C s e :
-  g <= 1 ->
-  let V := vertical_cell_pullback g 0 Y C s in
-  let v := vertical_cell_projection g 0 Y C s in
-  snd (vertical_groupoid_datum g 0 Y C s) e = cell Eq g
-    (unary_arrow g V Y
-      (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
-      (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0))))
-    (arrow_of (Hom (Some ([V],Y)) g [])
-      (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
-      (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0))) e)
-    (term (vertical_pullback_cell g 0 Y C s)).
-Proof.
-  intros gap V v.
-  unfold vertical_groupoid_datum,restricted_groupoid_datum. cbn [snd].
-  change (restricted_evaluation g 0 Y (vertical_cell_pullback g 0 Y C s)
-    (vertical_cell_projection g 0 Y C s)) with (vertical_pullback_cell g 0 Y C s).
-  pose proof (VerticalNativeInversePair.restricted_rank1_shape g Y V v gap) as raw.
-  cbv zeta in raw.
-  change (vertical_pullback_cell g 0 Y C s =
-    Cel (view (cell To g (maps [V] Y)
-      (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
-      (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0)))))
-      (term (vertical_pullback_cell g 0 Y C s))) in raw.
-  rewrite raw at 1.
-  exact (Logic.proj2 (directed_cell_inverse_shape g (maps [V] Y)
-    (thenm V (cell_object g 1 Y) Y v (fst (ends g 1 Y 0)))
-    (thenm V (cell_object g 1 Y) Y v (snd (ends g 1 Y 0)))
-    (term (vertical_pullback_cell g 0 Y C s))) e).
-Qed.
-
 Theorem append_vertical_groupoid_formed Sigma Gamma es i B p g :
   definitions_ok Sigma -> g <= 1 ->
   first_signature_over Sigma Gamma es ->

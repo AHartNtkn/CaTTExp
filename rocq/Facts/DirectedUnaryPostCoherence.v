@@ -5,7 +5,7 @@ From CaTTExp.Checker Require Import CellSearch.
 From CaTTExp.Facts Require Import ArrowMoveScope CoherenceSound CoherenceValueRenaming ContractionIdentity DirectedUnaryPostPasting
   NullaryWhiskCoherence ReflexivityEquality RenamingSyntax
   SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskDirectedCell SimultaneousWhiskDiskEndpointValue SimultaneousWhiskLookup Substitution
-  UnaryPostWhiskCoherence UnaryPostWhiskResult UnaryPostWhiskTemplate UnaryPostWhiskSyntax.
+  UnaryPostWhiskResult UnaryPostWhiskTemplate UnaryPostWhiskSyntax.
 Import ListNotations.
 Local Abbreviation post_ladder := DirectedUnaryPostPasting.post_ladder.
 Local Abbreviation directed_post_generator := DirectedUnaryPostPasting.directed_post_generator.
@@ -151,30 +151,4 @@ Proof.
     + apply pieces. lia.
     + exact (DirectedUnaryPostPasting.directed_post_generator_degree W X g F).
     + unfold directed_post_generator. discriminate.
-Qed.
-
-Theorem directed_unary_post_coherent W X g fs :
-  g <= 1 -> Forall (fun f : kind * tm * tm => fst (fst f) = To) fs -> fs <> [] ->
-  let H := Hom (Some ([W],X)) g fs in
-  coherent (unary_post_generic_context H) (unary_post_generic_result H).
-Proof.
-  intros gap directed positive H.
-  split.
-  - unfold H. destruct fs as [|[[k x] y] fs] using rev_ind; [contradiction|].
-    destruct fs as [|first fs].
-    + change (unary_post_generic_result (Hom (Some ([W],X)) g [(k,x,y)]) <> star).
-      rewrite unary_post_lower_result_single. discriminate.
-    + change (unary_post_generic_result (with_face (Hom (Some ([W],X)) g (first::fs)) k x y) <> star).
-      rewrite unary_post_lower_result_snoc by discriminate. discriminate.
-  - split; [apply UnaryPostWhiskCoherence.unary_post_context_free|].
-    split.
-    + unfold unary_post_generic_result, lower_ty.
-      apply operation_free_type_renaming, UnaryPostWhiskCoherence.unary_post_domain_free.
-    + destruct (directed_post_template_pieces W X g fs gap directed) as [contracted _].
-      cbv zeta in contracted.
-      exists (State var (seq 0 (length (unary_post_generic_context H)))).
-      split; [exact contracted|].
-      exists [directed_post_generator (length fs) 0].
-      apply SimultaneousWhiskDiskDirectedCell.whisk_disk_the_cell_at_initial_state.
-      now apply directed_post_template_cell.
 Qed.

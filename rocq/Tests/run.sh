@@ -20,7 +20,7 @@ build_proofs() {
     StandaloneJudgments ContractionValueCounterexample PastingContractionOrientation
     SubstitutionVariables SubstitutionJudgments
     VerifiedH6OverValue H6NestedContractions H6CircleLoop H6CircleCases H6TerminalCommas H6TwoGlobes
-    InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases
+    InterchangerDirections TernaryInterchangers VerifiedFastPath VerifiedSignatureCases VerifiedBasedGroupoidAppend
     Def19TensorShape Def19RestrictedFullnessClassifier Def19GenericFillerComparison Def19FillerParameters Def19GenericFirstComparison
     Def19FillerClassifier Def19FillerRegistry Def19RecordedTensor Def19FillerContextStages Def19FillerTargetTyping
     Def19StageVerdicts Def19TransportParameters Def19FullnessValueWeakening Def19FillerArguments Def19PlanarTargetTyping

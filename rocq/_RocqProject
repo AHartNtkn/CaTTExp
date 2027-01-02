@@ -793,6 +793,8 @@ Facts/InverseObjectArrow.v
 Facts/PullbackChiFrame.v
 Facts/PullbackChiPrefixProjection.v
 Facts/PullbackArrowProjectionSubstitution.v
+Facts/DirectedEquationChain.v
+Facts/DirectedArrowRebasePasting.v
 Facts/PushoutRecursor.v
 Facts/DescentEquivalenceMap.v
 Facts/DescentDirectedTransport.v
@@ -1383,6 +1385,18 @@ Derived/PullbackChiInverse.v
 Derived/PullbackChiInverseLeftProjection.v
 Derived/PullbackChiBaseSquares.v
 Derived/PullbackChiRoundtripCoordinates.v
+Derived/DirectedPairTransportFusion.v
+Derived/DirectedPairTransportCongruence.v
+Derived/DirectedPairTransportCoefficients.v
+Derived/DirectedPairDoublePosting.v
+Derived/DirectedPairChangePosting.v
+Derived/DirectedPairDoublePostingBack.v
+Derived/DirectedPairTransportPasting.v
+Derived/SquareDirectedPairDistribution.v
+Derived/DirectedPairPostEndpointRebase.v
+Derived/DirectedPairProjectionRebase.v
+Derived/RebasedSquareDirectedPairDistribution.v
+Derived/PullbackChiForwardSquare.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v

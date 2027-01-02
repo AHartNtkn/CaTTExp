@@ -63,7 +63,7 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem square_rebased_arrow_projection_typed Σ Γ :
+Theorem square_rebased_arrow_projection_components_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) ->
   derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
@@ -77,7 +77,9 @@ Theorem square_rebased_arrow_projection_typed Σ Γ :
   derivable Σ (j_tm Γ z (arrv v s W U a b)) ->
   derivable Σ (j_tm Γ square_left (eqm W X (onE A) (onS aS))) /\
   derivable Σ (j_tm Γ square_right (eqm W X (onE B) (onS bS))) /\
-  derivable Σ (j_tm Γ square_rebased_arrow_projection square_rebased_arrow_projection_type).
+  derivable Σ (j_tm Γ eq1 (eqT (arrv v s W X (onE A) (onE B)) projected step1)) /\
+  derivable Σ (j_tm Γ eq2 (eqT (arrv v s W X (onE A) (onE B)) step1 step2)) /\
+  derivable Σ (j_tm Γ eq3 (eqT (arrv v s W X (onE A) (onE B)) step2 result)).
 Proof.
   intros reg Wt Et St Xt pt tt Ut et qt square_type atype btype At Bt lt rt zt.
   pose proof (thenm_typed _ _ _ _ _ _ _ Wt Ut Et atype et) as aEt.
@@ -107,14 +109,40 @@ Proof.
     (onE A) (onE B) X_arrow_S left_square right_square l' r'
     Wt Xt a_s b_s ae be ax bx Zs ls rs l't r't) as last_eq.
   rewrite composite_type_shape in last_eq.
-  pose proof (RestrictedLiftProjection.chain_typed_from_equations v s W Σ Γ X (onE A) (onE B)
-    projected step1 step2 _ _ reg Wt Xt ax bx first_eq second_eq) as prefix.
   split.
   { exact (cylinder_endpoint_chain_typed Σ Γ W X (onE A) (onE aE) (onS aS) l' left_square
       Wt Xt ax ae a_s l't ls). }
   split.
   { exact (cylinder_endpoint_chain_typed Σ Γ W X (onE B) (onE bE) (onS bS) r' right_square
       Wt Xt bx be b_s r't rs). }
+  repeat split; assumption.
+Qed.
+
+Theorem square_rebased_arrow_projection_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ U star) ->
+  derivable Σ (j_tm Γ e (mapT U E)) -> derivable Σ (j_tm Γ q (mapT U S)) ->
+  derivable Σ (j_tm Γ sq (eqm U X (thenm U E X e p) (thenm U S X q t))) ->
+  derivable Σ (j_tm Γ a (mapT W U)) -> derivable Σ (j_tm Γ b (mapT W U)) ->
+  derivable Σ (j_tm Γ A (mapT W E)) -> derivable Σ (j_tm Γ B (mapT W E)) ->
+  derivable Σ (j_tm Γ l (eqm W E A aE)) -> derivable Σ (j_tm Γ r (eqm W E B bE)) ->
+  derivable Σ (j_tm Γ z (arrv v s W U a b)) ->
+  derivable Σ (j_tm Γ square_left (eqm W X (onE A) (onS aS))) /\
+  derivable Σ (j_tm Γ square_right (eqm W X (onE B) (onS bS))) /\
+  derivable Σ (j_tm Γ square_rebased_arrow_projection square_rebased_arrow_projection_type).
+Proof.
+  intros reg Wt Et St Xt pt tt Ut et qt square_type atype btype At Bt lt rt zt.
+  destruct (square_rebased_arrow_projection_components_typed Σ Γ
+    reg Wt Et St Xt pt tt Ut et qt square_type atype btype At Bt lt rt zt)
+    as (left_t & right_t & first_eq & second_eq & last_eq).
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Et Xt At pt) as ax.
+  pose proof (thenm_typed _ _ _ _ _ _ _ Wt Et Xt Bt pt) as bx.
+  pose proof (RestrictedLiftProjection.chain_typed_from_equations v s W Σ Γ X (onE A) (onE B)
+    projected step1 step2 _ _ reg Wt Xt ax bx first_eq second_eq) as prefix.
+  split; [exact left_t|]. split; [exact right_t|].
   exact (RestrictedLiftProjection.chain_typed_from_equations v s W Σ Γ X (onE A) (onE B)
     projected step2 result _ _ reg Wt Xt ax bx prefix last_eq).
 Qed.

@@ -44,21 +44,18 @@ Local Lemma mover_gap_derivable Sigma A g :
   side_holds (s_gap Eq g A) -> derivable Sigma (j_side (s_gap Eq g A)).
 Proof. intro valid. eapply derive; [now apply r_side|constructor]. Qed.
 
-Theorem moved_comparison_at_typed Sigma Gamma g depth s x u v p q :
+Local Lemma directed_mover_comparison_family_formed Sigma Gamma g depth s x :
   definitions_ok Sigma -> g <= 1 ->
   let F := directed_mover g depth in
-  let A := (mover_source F)[^ s] in let B := (mover_target F)[^ s] in
+  let A := (mover_source F)[^s] in
+  let B := (mover_target F)[^s] in
   derivable Sigma (j_sub Gamma s (mover_context F)) ->
   derivable Sigma (j_ty Gamma A) -> derivable Sigma (j_ty Gamma B) ->
-  side_holds (s_gap Eq g A) -> side_holds (s_gap Eq g B) ->
-  derivable Sigma (j_tm Gamma u A) -> derivable Sigma (j_tm Gamma v A) ->
+  side_holds (s_gap Eq g B) ->
   derivable Sigma (j_tm Gamma x B) ->
-  derivable Sigma (j_tm Gamma p (cell Eq g A u v)) ->
-  derivable Sigma (j_tm Gamma q (cell Eq g B (DirectedIdentityMover.mover_apply g depth s u) x)) ->
-  derivable Sigma (j_tm Gamma (moved_comparison_at g F s A B x u v p q)
-    (cell Eq g B (DirectedIdentityMover.mover_apply g depth s v) x)).
+  derivable Sigma (j_ty (A::Gamma) (moved_output g F s B x)).
 Proof.
-  intros checked gap F A B args At Bt agap bgap ut vt xt pt qt.
+  intros checked gap F A B args At Bt bgap xt.
   destruct (directed_mover_formed Sigma g depth checked gap) as [source target].
   fold F in source,target.
   assert (ctx : derivable Sigma (j_ctx (A::Gamma))) by now apply reflexivity_context_extend.
@@ -87,6 +84,26 @@ Proof.
     - exact (SimultaneousWhiskDiskTyping.weaken_type_checked Sigma Gamma [A] B checked ctx Bt).
     - exact (weaken_typed_term_aligned Sigma Gamma [A] x B checked ctx xt).
     - unfold wk_ty. now apply rename_gap. }
+  exact family.
+Qed.
+
+Theorem moved_comparison_at_typed Sigma Gamma g depth s x u v p q :
+  definitions_ok Sigma -> g <= 1 ->
+  let F := directed_mover g depth in
+  let A := (mover_source F)[^ s] in let B := (mover_target F)[^ s] in
+  derivable Sigma (j_sub Gamma s (mover_context F)) ->
+  derivable Sigma (j_ty Gamma A) -> derivable Sigma (j_ty Gamma B) ->
+  side_holds (s_gap Eq g A) -> side_holds (s_gap Eq g B) ->
+  derivable Sigma (j_tm Gamma u A) -> derivable Sigma (j_tm Gamma v A) ->
+  derivable Sigma (j_tm Gamma x B) ->
+  derivable Sigma (j_tm Gamma p (cell Eq g A u v)) ->
+  derivable Sigma (j_tm Gamma q (cell Eq g B (DirectedIdentityMover.mover_apply g depth s u) x)) ->
+  derivable Sigma (j_tm Gamma (moved_comparison_at g F s A B x u v p q)
+    (cell Eq g B (DirectedIdentityMover.mover_apply g depth s v) x)).
+Proof.
+  intros checked gap F A B args At Bt agap bgap ut vt xt pt qt.
+  pose proof (directed_mover_comparison_family_formed Sigma Gamma g depth s x
+    checked gap args At Bt bgap xt) as family.
   unfold moved_comparison_at.
   unfold DirectedIdentityMover.mover_apply in qt |- *. fold F in qt |- *.
   rewrite <- moved_output_instance.

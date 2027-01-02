@@ -576,10 +576,10 @@ Definition family_chi_restriction_carrier :=
     family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last.
 
 Definition family_chi_restriction_carrier_coordinate :=
-  right_cone_carrier_coordinate_projection variance side E X p T u a ell W f_old z old_m old_k old_r new_m new_k new_r
+  right_cone_carrier_coordinate_projection variance side true E X p T u a ell W f_old z old_m old_k old_r new_m new_k new_r
     family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last.
 Definition family_chi_restriction_carrier_coordinate_type :=
-  right_cone_carrier_coordinate_projection_type variance side E X p T u a ell W f_old z old_m old_k old_r new_m new_k new_r
+  right_cone_carrier_coordinate_projection_type variance side true E X p T u a ell W f_old z old_m old_k old_r new_m new_k new_r
     family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last.
 
 Local Lemma original_lift_shape :
@@ -854,7 +854,7 @@ Proof.
     split; [exact carrier|].
     split.
     { unfold family_restricted_chi. rewrite chi_at_generators. exact restricted_map. }
-    pose proof (right_cone_carrier_coordinate_projection_typed variance side E X p T u a ell W f_old z old_m old_k old_r
+    pose proof (right_cone_carrier_coordinate_projection_typed variance side true E X p T u a ell W f_old z old_m old_k old_r
       new_m new_k new_r family_chi_restriction_m family_chi_restriction_k family_chi_restriction_last Sigma Gamma
       registry E_type X_type p_type T_type u_type a_type ell_type old_source old_k_type old_r_type
       new_source new_k_type m_path k_path final_path) as carrier_coordinate.
@@ -888,9 +888,9 @@ Proof.
     split.
     { destruct (chi_restriction_coordinates_typed variance side E X p T u a ell V h Sigma Gamma registry
         E_type X_type p_type T_type u_type a_type ell_type V_type h_type) as (_ & pi_type & _).
-      pose proof (right_coordinate_beta_from_lift_typed Sigma Gamma variance side E X p T u a ell
+      pose proof (selected_beta_from_lift_typed Sigma Gamma variance side true E X p T u a ell
         W f_old z old_m old_k old_r registry T_type right_point_type) as beta_old.
-      pose proof (right_coordinate_beta_from_lift_typed Sigma Gamma variance side E X p T u a ell
+      pose proof (selected_beta_from_lift_typed Sigma Gamma variance side true E X p T u a ell
         W f_old z new_m new_k new_r registry T_type left_point_type) as beta_new.
       change (derivable Sigma (j_tm Gamma family_chi_left_restriction_coordinate_naturality
         (map_path_projection_type W (gen R 0) T (gen R 1) left_composite left_point f_old

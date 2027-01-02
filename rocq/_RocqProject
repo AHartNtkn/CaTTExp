@@ -985,6 +985,8 @@ Facts/PostedCanonicalMixedEndpoint.v
 Facts/CylinderEquationEvaluationCongruence.v
 Facts/PureCylinderEquationEvaluationChain.v
 Facts/BinaryEqualitySpanNormalization.v
+Facts/CylinderMoveInverse.v
+Facts/PureCylinderEquationReverse.v
 Facts/BinaryEqualityChainNormalization.v
 Facts/DirectedEquationTailCongruence.v
 Facts/CylinderEquationEvaluationChainReadout.v

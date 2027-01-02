@@ -37,15 +37,6 @@ Definition inverse1 (g : nat) (c : cel) : ty := let H := hom_of c in let k := di
 Definition inverse2 (g : nat) (c : cel) (e : tm) : ty := let H := hom_of c in let k := dim H - 1 in
   eq_ H (arrow_of (set_gap g (upto k H)) (src H k) (tgt H k) e) (term c).
 Definition grpd (g k : nat) (C : tm) : ty * (tm -> ty) := (inverse1 g (ev g k C), inverse2 g (ev g k C)).
-(* the relative form, for p : S → T: the same for the universal k-cell a of S with a cell c : u ▹ p ≡ v ▹ p such that |c| ≡ a ▹ p. These are the
-   k-cells of S whose image in T is an identity, S_k ×_{T_k} T_{k−1} *)
-Definition vertical_sg (g k : nat) (S_ T p : tm) : sg :=
-  let W := v 3 in let pr i := (v (2 * i + 4), v (2 * i + 5)) in let n := 2 * k + 4 in
-  let a := Cel (view (level_ty g k W (v 0) pr)) (v n) in let b := postc a (v 1) (v 2) in
-  sig Last 3 (carrier :: flat_map (fun i => repeat (op_ (level_ty g i W (v 0) pr)) 2) (seq 0 k) ++ [op_ (ty_of (hom_of a)); op_ (inverse1 g b); op_ (inverse2 g b (v (n + 1)))]) [S_; T; p].
-Definition vertical (g k : nat) (S_ T p : tm) : cel :=
-  let P := vertical_sg g k S_ T p in Cel (view (level_ty g k (gen P 0) S_ (fun i => (gen P (2 * i + 1), gen P (2 * i + 2))))) (gen P (2 * k + 1)).
-Definition grpd_over (g k : nat) (S_ T p : tm) : ty * (tm -> ty) := (inverse1 g (vertical g k S_ T p), inverse2 g (vertical g k S_ T p)).
 (* the entries of grpd_k at an unbased carrier with the index x of a first signature *)
 Definition grpd_entries (g k x : nat) : list entry := [field (fst (grpd g k (v x))) [Some 1]; field (snd (grpd g k (v (S x))) (v 0)) [Some 1]].
 

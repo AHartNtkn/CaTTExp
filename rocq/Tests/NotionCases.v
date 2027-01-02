@@ -1,5 +1,6 @@
 (* The notions that no rule mentions are well formed *)
 From CaTTExp.Tests Require Export Common.
+From CaTTExp.Facts Require Import VerticalGroupoidDatum.
 Definition Y Γ A := J (j_ty Γ A).
 Definition ob := G [star].
 Definition arrow := G [star; star; maps [v 0] (v 1)].
@@ -18,7 +19,8 @@ Definition notions (_ : unit) : list test :=
   ++ okg (G [star; star; star; maps [v 0] (v 1); maps [v 0] (v 2)]) (pushout_sg (v 4) (v 3) (v 2) (v 1) (v 0)) ++ okg [] circle_sg ++ okg ob (streams_sg (v 0)) ++ okg [] (free_sg dsk)
   ++ okg ob (free_groupoid_sg (v 0))                                                                      (* 0-15 *)
   ++ flat_map (fun k => pr ob (grpd 1 k (v 0)) (grpd 1 k (v 1))) [1; 2; 3]                             (* 16-21 *)
-  ++ flat_map (fun k => pr arrow (grpd_over 1 k (v 2) (v 1) (v 0)) (grpd_over 1 k (v 3) (v 2) (v 1))) [1; 2]          (* 22-25 *)
+  ++ flat_map (fun k => pr arrow (vertical_groupoid_datum 1 k (v 2) (v 1) (v 0))
+      (vertical_groupoid_datum 1 k (v 3) (v 2) (v 1))) [0; 1]                            (* 22-25, ranks 1 and 2 *)
   ++ flat_map (fun m => pr ob (trunc 1 m (v 0)) (trunc 1 m (v 1))) [0; 1; 2; 3; 4]                    (* 26-35 *)
   ++ map (fun m => T ob (delta 1 m (v 0))) [0; 1; 2; 3; 4]                                           (* 36-40 *)
   ++ flat_map (fun m =>

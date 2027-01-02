@@ -1,7 +1,7 @@
 (* Assemble the positive fields of the native section morphism. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AbsoluteZeroAssociativity ContractionReflexivity DirectedIdentityTyping EqualityTelescopeFormation Presupposition ResultTypeFormation UnaryArrowTransport.
+From CaTTExp.Facts Require Import AbsoluteZeroMoveReflection ContractionReflexivity DirectedIdentityTyping EqualityTelescopeFormation Presupposition ResultTypeFormation UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -63,7 +63,7 @@ Definition zero_section_arrow g W X h a b p alpha z comp :=
   let J := moved_native_identity g W X l r q in
   glue (Hom (Some ([W],X)) g [(To,l,r)])
     [move z;move I;J;directed_pre g W W X h a b I;directed_pre g W W X h a b z]
-    [(0,1,move_comparison g W X a b l r alpha beta z I comp);
+    [(0,1,move_unary_comparison g W X a b l r alpha beta z I comp);
      (1,2,identity_middle g W X a b l r p q alpha);
      (2,3,moved_identity_pre g W W X h a b p);
      (4,3,prefixed_comparison g W W X h a b z I comp)] 0 4.

@@ -1,9 +1,19 @@
 (* Reflection of a comparison after moving both directed boundaries. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import AbsoluteZeroAssociativity UnaryArrowTransport.
+From CaTTExp.Facts Require Import UnaryArrowTransport.
 Import ListNotations.
 Local Abbreviation v := var.
+
+Definition move_unary_comparison g W X a b A B pa pb z t q :=
+  let p := [star;star;maps [v 0] (v 1);maps [v 0] (v 1);
+     maps [v 0] (v 1);maps [v 0] (v 1);
+     eqT (maps [v 0] (v 1)) (v 4) (v 2);eqT (maps [v 0] (v 1)) (v 5) (v 3);
+     unary_arrow g (v 0) (v 1) (v 2) (v 3);unary_arrow g (v 0) (v 1) (v 2) (v 3);
+     unary_arrow_eq g (v 0) (v 1) (v 2) (v 3) (v 8) (v 9)] in
+  let move := move_unary_arrow g (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) in
+  gencoh p (unary_arrow_eq g (v 0) (v 1) (v 4) (v 5) (move (v 8)) (move (v 9)))
+    [W;X;a;b;A;B;pa;pb;z;t;q].
 
 Local Definition reverse_moves g W X a b A B p q :=
   move_unary_arrow g W X A B a b (reverse_map_equality W X A a p) (reverse_map_equality W X B b q).
@@ -26,7 +36,7 @@ Definition unary_move_comparison_reflect g W X a b A B p q z t r :=
   let previous := Hom (Some ([W],X)) g [(To,a,b)] in
   let undo := move_round_trip g W X a b A B p q in
   let moved := move_unary_arrow g W X a b A B p q in
-  let middle := move_comparison g W X A B a b
+  let middle := move_unary_comparison g W X A B a b
     (reverse_map_equality W X A a p) (reverse_map_equality W X B b q) (moved z) (moved t) r in
   glue previous [z;undo z;undo t;t]
     [(1,0,move_round_trip_path g W X a b A B p q z); (1,2,middle);

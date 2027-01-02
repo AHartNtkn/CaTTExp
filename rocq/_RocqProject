@@ -1605,7 +1605,6 @@ Facts/AbsolutePropositionCone.v
 Facts/AbsolutePropositionReadback.v
 Facts/AbsolutePropositionReassembly.v
 Facts/AbsolutePropositionAppend.v
-Facts/AbsoluteZeroAssociativity.v
 Facts/AbsoluteZeroForward.v
 Facts/AbsoluteParallelConeEta.v
 Facts/AbsoluteZeroConeDirected.v

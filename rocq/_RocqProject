@@ -1174,6 +1174,13 @@ Soundness/UnaryChainSite.v
 Soundness/UnaryChainSpine.v
 Soundness/UnaryCompositionHead.v
 Soundness/UnaryCompositionSection.v
+Soundness/PlanarUnaryIntervals.v
+Soundness/PlanarUnaryMaps.v
+Soundness/PlanarUnaryReadout.v
+Soundness/PlanarUnaryOrdinalComparison.v
+Soundness/UnaryCompositionPlanarHead.v
+Soundness/UnaryRepresentableComposition.v
+Soundness/UnaryRepresentableDiagrams.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v

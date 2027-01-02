@@ -854,6 +854,12 @@ Facts/PullbackProjectionComparison.v
 Facts/DiagonalIdentitySquare.v
 Facts/InverseReadback.v
 Facts/RoundtripReadback.v
+Facts/UnaryWhiskPathCongruence.v
+Facts/WhiskeredReturnPostcomposition.v
+Facts/InverseProjectedReturnCoherence.v
+Facts/ProjectionRoundtripReturnCoherence.v
+Derived/PullbackChiInverseReturnCoherence.v
+Derived/PullbackChiLeftProjectedReturnCoherence.v
 Facts/PostedSpanCancellation.v
 Facts/SolveLeftSquare.v
 Facts/DiagonalSquarePasting.v
@@ -1440,6 +1446,8 @@ Derived/RightBaseArrowEndpointPasting.v
 Derived/RightBaseArrowReturnTransport.v
 Derived/PullbackChiRightBaseReturnPaths.v
 Derived/PullbackChiRightBaseReturn.v
+Derived/RightBaseFactorReturn.v
+Derived/PullbackChiRightFirstBaseReturn.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v

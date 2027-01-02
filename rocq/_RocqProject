@@ -791,6 +791,8 @@ Facts/DirectedEndpointSpanCancellation.v
 Facts/DirectedEndpointSpanReturn.v
 Facts/MovedArrowPrecomposition.v
 Facts/PullbackArrowProjectionAgreement.v
+Facts/CylinderMoveForwardConverse.v
+Facts/PullbackArrowProjectionForward.v
 Facts/PullbackRebasedArrowProjection.v
 Facts/DirectedArrowPrecomposition.v
 Facts/InverseObjectArrow.v
@@ -813,6 +815,7 @@ Facts/CylinderContractionEndpoint.v
 Facts/CanonicalCylinderContractionEndpoints.v
 Facts/CanonicalCylinderEndpointCancellation.v
 Facts/CylinderEndpointPasting.v
+Facts/CylinderAssocEndpointCancellation.v
 Facts/CylinderEvaluationComparison.v
 Facts/CylinderProjectedArrow.v
 Facts/PullbackReflexiveLegPasting.v
@@ -953,6 +956,9 @@ Facts/SquareResultCongruence.v
 Facts/CanonicalCylinderArrowPath.v
 Facts/PostedCanonicalCylinderPath.v
 Facts/CanonicalCylinderArrowPathEndpoint.v
+Facts/CylinderEndpointConjugationCancellation.v
+Facts/CylinderEvaluationRebase.v
+Facts/CanonicalCylinderArrowReadout.v
 Facts/PostedCanonicalCylinderEndpointPasting.v
 Facts/PostedCanonicalCylinderEndpoint.v
 Facts/BinaryPullbackSquarePath.v

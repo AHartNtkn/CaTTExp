@@ -26,9 +26,6 @@ Local Definition m := L.before_cylinder v s S X t G.
 Local Definition n := L.after_cylinder v s S X t G.
 Local Definition pe := pullback_chi_left_cylinder_return_projection v s S X t G true.
 Local Definition pq := pullback_chi_left_cylinder_return_projection v s S X t G false.
-Definition pullback_chi_left_cylinder_mixed_directed_readout first :=
-  binary_pullback_mixed_directed_readout s W I_ U E S X e q p t square m n pe pq
-    (Iend false) (Iend true) Iarr first.
 Definition pullback_chi_left_cylinder_mixed_directed_readout_type first :=
   binary_pullback_mixed_directed_readout_type s W I_ U E S X e q p t square m n pe pq
     (Iend false) (Iend true) Iarr first.

@@ -50,20 +50,18 @@ Definition pullback_chi_roundtrip_coordinate_type (left_triangle coordinate : bo
   else eqm B (target coordinate)
     (thenm B B (target coordinate) (thenm B A B g f) (r coordinate)) (r coordinate).
 
-Theorem pullback_chi_roundtrip_coordinate_typed Σ Γ left_triangle coordinate :
+Theorem pullback_chi_coordinate_betas_typed Σ Γ coordinate :
   definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
-  derivable Σ (j_tm Γ (pullback_chi_roundtrip_coordinate left_triangle coordinate)
-    (pullback_chi_roundtrip_coordinate_type left_triangle coordinate)).
+  derivable Σ (j_tm Γ (forward_coordinate coordinate)
+    (eqm A (target coordinate) (thenm A B (target coordinate) f (r coordinate)) (p coordinate))) /\
+  derivable Σ (j_tm Γ (inverse_coordinate coordinate)
+    (eqm B (target coordinate) (thenm B A (target coordinate) g (p coordinate)) (r coordinate))).
 Proof.
   intros registry St Xt tt family.
   destruct (PullbackChiBaseSquares.pulled_frame_typed v s S X t G Σ Γ registry St Xt tt family)
     as (Ut & qt & Vt & ut & atype & ellt).
-  pose proof (pulled_chi_forward_typed Σ Γ v s S X t G registry St Xt tt family) as ft.
   pose proof (pullback_chi_inverse_typed v s S X t G Σ Γ registry St Xt tt family) as gt.
-  destruct (Logic.proj1 (maps_formation_iff Σ Γ [A] B)
-    (Logic.proj2 (term_presupposition _ _ _ _ registry ft))) as (_ & Bt & As).
-  pose proof (Forall_inv As) as At.
   destruct (chi_right_structure Σ Γ v s U S q V u a ell registry Ut St qt Vt ut atype ellt) as (signature & fields).
   pose proof (right_coordinate_beta_typed v s U S q V u a ell Σ Γ A hL zL
     (nth 2 args (var 0)) (nth 1 args (var 0)) (nth 0 args (var 0)) registry Vt signature fields) as f_comma.
@@ -76,6 +74,24 @@ Proof.
   assert (backward : derivable Σ (j_tm Γ (inverse_coordinate coordinate)
     (eqm B (target coordinate) (thenm B A (target coordinate) g (p coordinate)) (r coordinate)))).
   { destruct coordinate; [exact g_comma|exact g_total]. }
+  exact (conj forward backward).
+Qed.
+
+Theorem pullback_chi_roundtrip_coordinate_typed Σ Γ left_triangle coordinate :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ (pullback_chi_roundtrip_coordinate left_triangle coordinate)
+    (pullback_chi_roundtrip_coordinate_type left_triangle coordinate)).
+Proof.
+  intros registry St Xt tt family.
+  destruct (PullbackChiBaseSquares.pulled_frame_typed v s S X t G Σ Γ registry St Xt tt family)
+    as (Ut & _ & Vt & _).
+  pose proof (pulled_chi_forward_typed Σ Γ v s S X t G registry St Xt tt family) as ft.
+  pose proof (pullback_chi_inverse_typed v s S X t G Σ Γ registry St Xt tt family) as gt.
+  destruct (Logic.proj1 (maps_formation_iff Σ Γ [A] B)
+    (Logic.proj2 (term_presupposition _ _ _ _ registry ft))) as (_ & Bt & As).
+  pose proof (Forall_inv As) as At.
+  destruct (pullback_chi_coordinate_betas_typed Σ Γ coordinate registry St Xt tt family) as [forward backward].
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry forward)) as forward_ty.
   apply typed_cell_endpoints in forward_ty as [_ pt].
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry backward)) as backward_ty.

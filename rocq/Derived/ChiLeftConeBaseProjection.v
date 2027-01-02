@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import CoherenceSound ContractionReflexivityTyping Di
   LiftArrowTransformEquations LaxCommaProjectionTransport Presupposition PullbackChiPrefixProjection ProductProjectionTyping
   ResidualFormation ResultTypeFormation RunSound SelfPullSupportingCoherences SubstitutionJudgment TermFormation
   UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiLeftConeProjection ChiRightBaseCoordinate ChiSourceChange.
+From CaTTExp.Derived Require Import ChiLeftChangeCoordinates ChiLeftConeProjection ChiRightBaseCoordinate ChiSourceChange.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -63,17 +63,20 @@ Definition chi_left_cone_base_readback :=
   chi_left_change variance side E V (fq V U E f q) W h b actual canonical equal_arrow.
 
 Local Opaque thenm postc pre.
-Theorem chi_left_cone_base_readback_typed Σ Γ :
+Local Lemma base_readback_arrows_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ V star) ->
   derivable Σ (j_tm Γ U star) -> derivable Σ (j_tm Γ E star) ->
   derivable Σ (j_tm Γ h (mapT W V)) -> derivable Σ (j_tm Γ f (mapT V U)) ->
   derivable Σ (j_tm Γ q (mapT U E)) -> derivable Σ (j_tm Γ z (mapT W U)) ->
   derivable Σ (j_tm Γ path (eqT (arrv variance side W E (right W V U E h f q) b) raw k)) ->
-  derivable Σ (j_tm Γ chi_left_cone_base_readback
-    (eqm W (gen (Lsg variance side V E (fq V U E f q)) 0)
-      (pullback_chi_left_cone_image variance side U E V f (fq V U E f q) q cmp W h z m)
-      (right_base_cone variance side U E q V f W h z k))).
+  let A := arrv variance side W E (left W V U E h f q) b in
+  derivable Σ (j_tm Γ (fq V U E f q) (mapT V E)) /\
+  derivable Σ (j_tm Γ b (mapT W E)) /\
+  derivable Σ (j_ty Γ A) /\
+  derivable Σ (j_tm Γ actual A) /\
+  derivable Σ (j_tm Γ canonical A) /\
+  derivable Σ (j_tm Γ equal_arrow (eqT A actual canonical)).
 Proof.
   intros registry Wt Vt Ut Et ht ft qt zt path_t.
   pose proof (thenm_typed Σ Γ V U E f q Vt Ut Et ft qt) as fqt.
@@ -98,7 +101,48 @@ Proof.
   destruct (LaxCommaProjectionTransport.directed_equality_endpoints Σ Γ variance side W E (left W V U E h f q) b
     actual canonical equal_arrow registry compare) as [actual_t canonical_t].
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry actual_t)) as arrow_t.
+  repeat split; assumption.
+Qed.
+
+Theorem chi_left_cone_base_readback_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ V star) ->
+  derivable Σ (j_tm Γ U star) -> derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ h (mapT W V)) -> derivable Σ (j_tm Γ f (mapT V U)) ->
+  derivable Σ (j_tm Γ q (mapT U E)) -> derivable Σ (j_tm Γ z (mapT W U)) ->
+  derivable Σ (j_tm Γ path (eqT (arrv variance side W E (right W V U E h f q) b) raw k)) ->
+  derivable Σ (j_tm Γ chi_left_cone_base_readback
+    (eqm W (gen (Lsg variance side V E (fq V U E f q)) 0)
+      (pullback_chi_left_cone_image variance side U E V f (fq V U E f q) q cmp W h z m)
+      (right_base_cone variance side U E q V f W h z k))).
+Proof.
+  intros registry Wt Vt Ut Et ht ft qt zt path_t.
+  destruct (base_readback_arrows_typed Σ Γ registry Wt Vt Ut Et ht ft qt zt path_t)
+    as (fqt & bt & arrow_t & actual_t & canonical_t & compare).
   exact (chi_left_change_typed Σ Γ variance side E V (fq V U E f q) W h b actual canonical equal_arrow
     registry Et Vt fqt Wt ht bt arrow_t actual_t canonical_t compare).
+Qed.
+
+Definition chi_left_cone_base_readback_coordinate first :=
+  chi_left_change_coordinate variance side E V (fq V U E f q) W h b first actual canonical equal_arrow.
+
+Definition chi_left_cone_base_readback_coordinate_type first :=
+  chi_left_change_coordinate_type variance side E V (fq V U E f q) W h b first actual canonical equal_arrow.
+
+Theorem chi_left_cone_base_readback_coordinate_typed first Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ V star) ->
+  derivable Σ (j_tm Γ U star) -> derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ h (mapT W V)) -> derivable Σ (j_tm Γ f (mapT V U)) ->
+  derivable Σ (j_tm Γ q (mapT U E)) -> derivable Σ (j_tm Γ z (mapT W U)) ->
+  derivable Σ (j_tm Γ path (eqT (arrv variance side W E (right W V U E h f q) b) raw k)) ->
+  derivable Σ (j_tm Γ (chi_left_cone_base_readback_coordinate first)
+    (chi_left_cone_base_readback_coordinate_type first)).
+Proof.
+  intros registry Wt Vt Ut Et ht ft qt zt path_t.
+  destruct (base_readback_arrows_typed Σ Γ registry Wt Vt Ut Et ht ft qt zt path_t)
+    as (fqt & bt & arrow_t & actual_t & canonical_t & compare).
+  exact (chi_left_change_coordinate_typed variance side E V (fq V U E f q) W h b first Σ Γ
+    actual canonical equal_arrow registry Et Vt fqt Wt ht bt arrow_t actual_t canonical_t compare).
 Qed.
 End Base.

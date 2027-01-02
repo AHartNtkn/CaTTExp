@@ -1186,6 +1186,12 @@ Soundness/CertifiedPlanarAssignments.v
 Soundness/CertifiedPlanarAssignmentLaws.v
 Soundness/CertifiedPlanarSite.v
 Soundness/CertifiedUnaryChainObjects.v
+Soundness/CertifiedUnaryChainMaps.v
+Soundness/CertifiedUnaryTargets.v
+Soundness/CertifiedUnaryChainFunctor.v
+Soundness/CertifiedUnarySpineFaces.v
+Soundness/CertifiedUnarySpine.v
+Soundness/CertifiedUnaryComposition.v
 Soundness/UnaryCompositionPlanarHead.v
 Soundness/UnaryRepresentableComposition.v
 Soundness/UnaryRepresentableDiagrams.v
@@ -1403,6 +1409,8 @@ Derived/DirectedPairPostEndpointRebase.v
 Derived/DirectedPairProjectionRebase.v
 Derived/RebasedSquareDirectedPairDistribution.v
 Derived/PullbackChiForwardSquare.v
+Derived/PullbackChiRightProjectedRoundtrip.v
+Derived/PullbackChiLeftProjectedRoundtrip.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v

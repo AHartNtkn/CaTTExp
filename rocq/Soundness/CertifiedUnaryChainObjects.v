@@ -2,7 +2,7 @@
    certified planar site, including all their declaration names. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Lia.
 From CaTTExp.Kernel Require Import Coherence.
-From CaTTExp.Soundness Require Import PlanarUnaryIntervals PlanarUnaryMaps CertifiedPlanarAssignments.
+From CaTTExp.Soundness Require Import SimplicialSets PlanarUnaryIntervals PlanarUnaryMaps CertifiedPlanarAssignments.
 Import ListNotations.
 
 Lemma planar_unary_interval_names a n :
@@ -42,4 +42,15 @@ Proof.
     split; [lia|]. split; [reflexivity|apply planar_unary_lookup_edge].
   - right. exists k. replace c with (2 * k + 1) in * by lia.
     split; [lia|]. split; [reflexivity|apply planar_unary_lookup_arrow].
+Qed.
+
+Lemma certified_unary_chain_edge_index n c :
+  In c (planar_object_names (certified_unary_chain n)) ->
+  planar_unary_lookup c = star -> exists k : SimplexVertex n, c = 2 * proj1_sig k.
+Proof.
+  intros declared edge.
+  destruct (certified_unary_chain_declaration n c declared) as
+    [[k [bound [name _]]] | [k [_ [_ arrow]]]].
+  - exists (exist _ k bound). exact name.
+  - congruence.
 Qed.

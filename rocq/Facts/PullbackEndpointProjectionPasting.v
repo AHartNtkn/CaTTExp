@@ -57,6 +57,9 @@ Proof.
   assert (formed : derivable Sigma (j_ty D C)).
   { change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
     apply (run_sound [] 36 [] _ empty_context). vm_compute. reflexivity. }
+  unfold post_span_comparison.
+  replace (post_span_type W U S p c u v' h l) with (C[^ args])
+    by exact (eq_refl (C[^ args])).
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 25). vm_compute. reflexivity.
@@ -82,6 +85,9 @@ Proof.
   assert (formed : derivable Sigma (j_ty D C)).
   { change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
     apply (run_sound [] 36 [] _ empty_context). vm_compute. reflexivity. }
+  unfold cancel_comparison.
+  replace (cancel_type W S c u v' h l k) with (C[^ args])
+    by exact (eq_refl (C[^ args])).
   change (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))).
   apply reflexivity_apply_coherence; [exact formed| |].
   - apply (coherent_b_sound 25). vm_compute. reflexivity.

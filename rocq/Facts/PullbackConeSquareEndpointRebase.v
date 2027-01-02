@@ -107,7 +107,7 @@ Local Ltac check_rebase Sigma Gamma D C args W_type fuel :=
     (change Sigma with ([] ++ Sigma); apply derivable_registry_extension;
       apply (run_sound [] fuel _ _ context); vm_compute; reflexivity);
   let current := lazymatch goal with |- ?current => current end in
-  replace current with (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) by (lazy; reflexivity);
+  replace current with (derivable Sigma (j_tm Gamma (coh D C args) (C[^ args]))) by exact (eq_refl current);
   apply reflexivity_apply_coherence;
     [exact formed|apply (coherent_b_sound fuel); vm_compute; reflexivity|];
   apply substitution_iff; split; [exact (@type_context _ _ _ formed)|];

@@ -1,6 +1,6 @@
 (* The normalized base arrow and square paths of a chosen pullback lift. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DirectedArrowEquality FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
+From CaTTExp.Facts Require Import DirectedArrowEquality LaxCommaProjectionTransport FamilyPullbackCommaTyping FamilyPullbackLifts FibrationCommaFormation
   FibrationUnaryWhiskering LiftBaseEquation LiftBasePostcomposition LiftEndpointNormalization PullbackSquarePastingLaws
   ProductProjectionTyping PullbackArrowSquareTransport PullbackFormation PullbackLiftBaseEquation
   PullbackLiftTargetPathComparison PullbackLiftTargetProjectionCompatibility PullbackLiftTotalArrow
@@ -87,6 +87,8 @@ Local Lemma square_path_typed Σ Γ k :
   derivable Σ (j_tm Γ (square_path k) (eqm W X (point_E k) (point_S k))).
 Proof. exact (pullback_square_at_typed Σ Γ W B E S X k e q p t (gen P 3)). Qed.
 
+Local Opaque arrv thenm postc pull_sg.
+
 Theorem pullback_lift_base_normalization_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ E star) -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
@@ -125,15 +127,11 @@ Proof.
       W_type S_type X_type g_S_type target_S_type f_type beta_type phi_type t_type) as first.
     pose proof (lift_target_normalization_typed Σ Γ variance side W X (point_S g) (point_S target) f_X
       pullback_lift_base_post_beta source_in W_type X_type g_SX_type target_SX_type f_X_type post_beta_type source_in_type) as second.
-    pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry first)) as first_formed.
-    pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry second)) as second_formed.
-    assert (parts : forall r s, derivable Σ (j_ty Γ (eqT (arrv variance side W X (point_S g) (point_S target)) r s)) ->
-      derivable Σ (j_tm Γ r (arrv variance side W X (point_S g) (point_S target))) /\
-      derivable Σ (j_tm Γ s (arrv variance side W X (point_S g) (point_S target)))).
-    { intros r s formed. generalize formed. destruct variance, side; intro formed'; now apply typed_cell_endpoints in formed'. }
-    destruct (parts _ _ first_formed) as [projected_type normalized_type].
-    destruct (parts _ _ second_formed) as [_ result_type].
-    exact (directed_arrow_equality_chain_typed Σ Γ variance side W X (point_S g) (point_S target) projected normalized result _ _
-      registry W_type X_type g_SX_type target_SX_type projected_type normalized_type result_type first second).
+    destruct (LaxCommaProjectionTransport.directed_equality_endpoints Σ Γ variance side W X (point_S g) (point_S target)
+      _ _ _ registry first) as [projected_type normalized_type].
+    destruct (LaxCommaProjectionTransport.directed_equality_endpoints Σ Γ variance side W X (point_S g) (point_S target)
+      _ _ _ registry second) as [_ result_type].
+    unfold pullback_lift_base_normalization, pullback_lift_base_normalization_type.
+    apply directed_arrow_equality_chain_typed; assumption.
 Qed.
 End BaseNormalization.

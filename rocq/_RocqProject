@@ -957,6 +957,11 @@ Facts/PostedCanonicalCylinderEndpoint.v
 Facts/BinaryPullbackSquarePath.v
 Facts/BinaryPullbackSquareEndpointPasting.v
 Facts/BinaryPullbackSquareEndpoint.v
+Facts/PullbackSquareAtPath.v
+Facts/PostedMixedEndpointLeg.v
+Facts/BinaryMixedEndpointSquare.v
+Facts/BinaryMixedEndpointRectangle.v
+Facts/BinaryPullbackMixedEndpoint.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v
 Facts/CommonStartSquareNaturality.v

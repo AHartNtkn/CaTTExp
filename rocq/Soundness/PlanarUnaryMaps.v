@@ -10,10 +10,10 @@ Import ListNotations.
 Definition planar_unary_lookup (x : nat) : ty :=
   if Nat.even x then star else maps [var (x - 1)] (var (S x)).
 
-Local Lemma even_edge x : planar_unary_lookup (2 * x) = star.
+Lemma planar_unary_lookup_edge x : planar_unary_lookup (2 * x) = star.
 Proof. unfold planar_unary_lookup. now rewrite Nat.even_mul. Qed.
 
-Local Lemma odd_arrow x : planar_unary_lookup (2 * x + 1) = maps [var (2 * x)] (var (2 * S x)).
+Lemma planar_unary_lookup_arrow x : planar_unary_lookup (2 * x + 1) = maps [var (2 * x)] (var (2 * S x)).
 Proof.
   unfold planar_unary_lookup. rewrite Nat.even_add, Nat.even_mul. cbn [Nat.even Bool.eqb andb].
   replace (2 * x + 1 - 1) with (2 * x) by lia.
@@ -23,13 +23,13 @@ Qed.
 Theorem planar_unary_interval_typed a n : planar planar_unary_lookup (planar_unary_interval a n).
 Proof.
   induction n as [|n IH].
-  - constructor. apply even_edge.
+  - constructor. apply planar_unary_lookup_edge.
   - cbn [planar_unary_interval]. constructor.
-    + apply even_edge.
+    + apply planar_unary_lookup_edge.
     + cbn. lia.
     + cbn [map]. rewrite planar_unary_interval_root.
       constructor.
-      * rewrite odd_arrow. replace (S (a + n)) with (a + S n) by lia. reflexivity.
+      * rewrite planar_unary_lookup_arrow. replace (S (a + n)) with (a + S n) by lia. reflexivity.
       * constructor.
     + now constructor.
 Qed.

@@ -1180,6 +1180,12 @@ Soundness/PlanarUnaryIntervals.v
 Soundness/PlanarUnaryMaps.v
 Soundness/PlanarUnaryReadout.v
 Soundness/PlanarUnaryOrdinalComparison.v
+Soundness/SetQuotients.v
+Soundness/PlanarAssignmentCongruence.v
+Soundness/CertifiedPlanarAssignments.v
+Soundness/CertifiedPlanarAssignmentLaws.v
+Soundness/CertifiedPlanarSite.v
+Soundness/CertifiedUnaryChainObjects.v
 Soundness/UnaryCompositionPlanarHead.v
 Soundness/UnaryRepresentableComposition.v
 Soundness/UnaryRepresentableDiagrams.v

@@ -1364,6 +1364,7 @@ Derived/PullbackChiInverseArrowAgreement.v
 Derived/PullbackChiInverse.v
 Derived/PullbackChiInverseLeftProjection.v
 Derived/PullbackChiBaseSquares.v
+Derived/PullbackChiRoundtripCoordinates.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v

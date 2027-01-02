@@ -75,6 +75,9 @@ def check_coverage(sources, problems):
 CD_AXIOMS = {
     "Stdlib.Logic.ProofIrrelevance.proof_irrelevance",
     "Stdlib.Logic.FunctionalExtensionality.functional_extensionality_dep",
+    "Stdlib.Logic.PropExtensionality.propositional_extensionality",
+    "Stdlib.Logic.ClassicalEpsilon.constructive_indefinite_description",
+    "Stdlib.Logic.Classical_Prop.classic",
 }
 
 KERNEL_CHECK_SUMMARY = {

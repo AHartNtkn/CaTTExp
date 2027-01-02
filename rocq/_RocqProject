@@ -1161,7 +1161,18 @@ Soundness/SimplicialPresheafIntervalLaws.v
 Soundness/SimplicialPresheafBoundary.v
 Soundness/SimplicialEndpointFunctors.v
 Soundness/SimplicialPresheafEndpointPushouts.v
+Soundness/SetPushouts.v
+Soundness/MappingPushoutFunctors.v
+Soundness/SimplicialPushouts.v
+Soundness/SimplicialPresheafPushouts.v
+Soundness/SimplicialPresheafTensorPushouts.v
+Soundness/SimplicialPresheafTensorCofibrations.v
+Soundness/SimplicialPresheafStartLifting.v
 Soundness/SimplicialPresheafBoundaryLifting.v
+Soundness/UnaryChainSite.v
+Soundness/UnaryChainSpine.v
+Soundness/UnaryCompositionHead.v
+Soundness/UnaryCompositionSection.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v

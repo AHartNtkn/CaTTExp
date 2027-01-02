@@ -922,6 +922,10 @@ Facts/EqualityTransportDifferenceSubstitution.v
 Facts/PostPathReflexivity.v
 Facts/DiagonalPathSubstitution.v
 Facts/DirectedPrecompositionEquality.v
+Facts/UnaryPostPathIdentity.v
+Facts/UnaryPathHeadIdentity.v
+Facts/DirectedTransportIdentityPasting.v
+Facts/DirectedPrecompositionReadoutNaturality.v
 Facts/CommonStartPostedChange.v
 Facts/RelativeZeroFieldTransport.v
 Facts/RelativeZeroReflexiveFields.v
@@ -1419,6 +1423,8 @@ Derived/PullbackChiInverseTotal.v
 Derived/PullbackChiInverseTotalTriangle.v
 Derived/LeftConeArrowAtMap.v
 Derived/LeftConeArrowPathCongruence.v
+Derived/DirectedPrecompositionPathNaturality.v
+Derived/LeftConeArrowPathNaturality.v
 Derived/ChiRightBaseCoordinate.v
 Derived/ChiRightBaseEndpointNaturality.v
 Derived/ChiBaseTriangleProjection.v
@@ -1500,6 +1506,10 @@ Derived/ProjectedInverseCoordinatePasting.v
 Derived/PullbackChiRightProjectedInverseCoordinate.v
 Derived/PullbackChiRightProjectedRoundtripCoordinates.v
 Derived/PullbackChiRightProjectedRoundtripTotal.v
+Derived/ChiRightTotalCanonicalFrame.v
+Derived/ChiRightCanonicalTotalCoordinate.v
+Derived/PullbackChiRightTotalArrowEndpoints.v
+Derived/PullbackChiRightTotalArrowReturn.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v

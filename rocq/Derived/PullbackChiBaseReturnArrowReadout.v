@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import CylinderEvaluationPostcomposition LiftCarrierFormation Presupposition
   ProductProjectionTyping ResidualFormation ResultTypeFormation SelfPullSupportingCoherences TermFormation UnaryPathAlgebra SignatureProjectionTyping SubstitutionJudgment UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiForwardNaturality ChiRightBaseCoordinate LeftConeArrowPathCongruence
+From CaTTExp.Derived Require Import ChiForwardNaturality ChiRightBaseCoordinate LeftConeArrowPathCongruence LeftConeArrowPathNaturality
   PullbackChiBaseReturnReadout PullbackChiBaseReturnRoute PullbackChiForwardBaseReadout
   PullbackChiForwardBaseReturnTail PullbackChiInverseBaseTriangle PullbackChiRightProjection.
 Import ListNotations.
@@ -42,10 +42,16 @@ Definition pullback_chi_base_return_arrow_readout :=
 Definition pullback_chi_base_return_arrow_readout_type :=
   left_cone_arrow_path_congruence_type v s X V a W h z m f first second.
 
-Theorem pullback_chi_base_return_arrow_readout_typed Σ Γ :
+Definition pullback_chi_base_return_arrow_naturality :=
+  left_cone_arrow_path_naturality v s X V a W h z m f first second compare.
+Definition pullback_chi_base_return_arrow_naturality_type :=
+  left_cone_arrow_path_naturality_type v s X V a W h z m f first second compare.
+
+Local Lemma pullback_chi_base_return_arrow_data Σ Γ :
   definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
-  derivable Σ (j_tm Γ pullback_chi_base_return_arrow_readout pullback_chi_base_return_arrow_readout_type).
+  derivable Σ (j_tm Γ pullback_chi_base_return_arrow_readout pullback_chi_base_return_arrow_readout_type) /\
+  derivable Σ (j_tm Γ pullback_chi_base_return_arrow_naturality pullback_chi_base_return_arrow_naturality_type).
 Proof.
   intros registry St Xt tt family.
   pose proof (pullback_chi_base_return_readout_typed v s S X t G Σ Γ registry St Xt tt family) as base_t.
@@ -77,7 +83,28 @@ Proof.
   apply term_derivation_iff in dt as (premises & rule & prems).
   destruct (lift_rule_inputs _ _ _ _ _ _ _ rule prems) as (_ & _ & _ & args).
   destruct (read_left_cone Σ Γ v s X V a W h z m args) as (_ & ht & zt & mt).
-  exact (left_cone_arrow_path_congruence_typed v s X V a W h z m f first second compare Σ Γ
-    registry Xt Vt atype Wt ht zt mt ft first_t second_t higher).
+  split.
+  - exact (left_cone_arrow_path_congruence_typed v s X V a W h z m f first second compare Σ Γ
+      registry Xt Vt atype Wt ht zt mt ft first_t second_t higher).
+  - exact (left_cone_arrow_path_naturality_typed v s X V a W h z m f first second compare Σ Γ
+      registry Xt Vt atype Wt ht zt mt ft first_t second_t higher).
+Qed.
+
+Theorem pullback_chi_base_return_arrow_readout_typed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_base_return_arrow_readout pullback_chi_base_return_arrow_readout_type).
+Proof.
+  intros registry St Xt tt family.
+  exact (Logic.proj1 (pullback_chi_base_return_arrow_data Σ Γ registry St Xt tt family)).
+Qed.
+
+Theorem pullback_chi_base_return_arrow_naturality_typed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_base_return_arrow_naturality pullback_chi_base_return_arrow_naturality_type).
+Proof.
+  intros registry St Xt tt family.
+  exact (Logic.proj2 (pullback_chi_base_return_arrow_data Σ Γ registry St Xt tt family)).
 Qed.
 End Return.

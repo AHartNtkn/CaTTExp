@@ -782,6 +782,7 @@ Facts/CylinderMovePostcomposition.v
 Facts/CylinderEvaluationPostcomposition.v
 Facts/UnaryCanonicalCylinder.v
 Facts/CanonicalCylinderPostcomposition.v
+Facts/CylinderDoublePostcomposition.v
 Facts/DirectedLiftTransportComposition.v
 Facts/DirectedPostcompositionEquality.v
 Facts/DirectedPostcompositionPair.v
@@ -963,6 +964,13 @@ Facts/BinaryMixedEndpointSquare.v
 Facts/BinaryMixedEndpointRectangle.v
 Facts/BinaryPullbackMixedEndpoint.v
 Facts/PostedCanonicalMixedEndpoint.v
+Facts/CylinderEquationEvaluationCongruence.v
+Facts/PureCylinderEquationEvaluationChain.v
+Facts/BinaryEqualitySpanNormalization.v
+Facts/BinaryEqualityChainNormalization.v
+Facts/DirectedEquationTailCongruence.v
+Facts/CylinderEquationEvaluationChainReadout.v
+Facts/BinaryPullbackMixedDirectedReadout.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v
 Facts/CommonStartSquareNaturality.v
@@ -1553,6 +1561,7 @@ Derived/PullbackChiRightOriginalTotalReturn.v
 Derived/PostedLiftReturnBridge.v
 Derived/PullbackChiRightArrowReturnProjections.v
 Derived/PullbackChiRightCylinderSquareEndpoints.v
+Derived/PullbackChiRightCylinderSquarePostReadout.v
 Derived/PullbackChiLeftRoundtripArrowReadback.v
 Derived/PullbackChiLeftTotalReturnCoordinates.v
 Derived/PullbackChiLeftTotalArrowReadback.v
@@ -1566,6 +1575,7 @@ Derived/PullbackChiLeftTotalReturnPaths.v
 Derived/PullbackChiLeftTotalReturn.v
 Derived/PullbackChiLeftCylinderReturnProjections.v
 Derived/PullbackChiLeftMixedEndpoints.v
+Derived/PullbackChiLeftMixedDirectedReadout.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v

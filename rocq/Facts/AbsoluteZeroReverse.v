@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AbsoluteParallelAppend AbsoluteParallelConeEta AbsoluteParallelSyntax AbsoluteParallelTyping
   AbsolutePositiveDelta AbsolutePropositionReassembly AbsoluteTruncationContractibleAppend RecordedSourceActions AbsoluteZeroConeSample AbsoluteZeroForward
-  AbsoluteZeroTopReadback AbsoluteZeroSectionArrow AbsoluteZeroSectionMorphism AbsoluteZeroSectionMorphismApply ProductProjectionTyping UnaryArrowTransport.
+  AbsolutePositiveForward AbsoluteZeroSectionArrow AbsoluteZeroSectionMorphism AbsoluteZeroSectionMorphismApply ProductProjectionTyping UnaryArrowTransport.
 Import ListNotations.
 
 Definition absolute_zero_section g C := absolute_parallel_left g 2 C 0.
@@ -85,7 +85,7 @@ Proof.
   intros checked gap Ct. split.
   - intros (s & e & st & et).
     exists (AbsoluteZeroForward.absolute_zero_first_readback g C s e),
-      (absolute_zero_top_readback g C s e).
+      (absolute_positive_directed_readback g 0 1 C s e).
     exact (absolute_zero_raw_to_fields Sigma Gamma g C s e checked gap Ct st et).
   - intros (p & q & pt & qt).
     destruct g as [|[|g]]; try lia.
@@ -108,7 +108,7 @@ Proof.
   intros checked gap formed carrier model C. split.
   - intros (s & e & st & et).
     exists (AbsoluteZeroForward.absolute_zero_first_readback g C s e),
-      (absolute_zero_top_readback g C s e).
+      (absolute_positive_directed_readback g 0 1 C s e).
     exact (append_absolute_zero_from_raw Sigma Gamma es i g args checked gap formed carrier model s e st et).
   - intros (p & q & ext).
     apply append_absolute_parallel_pair_arguments_iff in ext as [_ [pt qt]].

@@ -1,10 +1,10 @@
 (* The right projection of a cone lift is the lift of its projected coordinates. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution FibrationSubstitution FibrationUnaryWhiskering JudgmentPresentations
+From CaTTExp.Facts Require Import PullbackArrowProjectionSubstitution ConeSubstitution FibrationSubstitution FibrationUnaryWhiskering JudgmentPresentations
   MorphismTelescopeFormation PasteSubstitution Presupposition RecordedSignatureSyntax PullbackFormation RenamingSound ResidualFormation
   ResultTypeFormation RuleWidths SourceSubstitution UnaryWhiskeringEquations Substitution.
 From CaTTExp.Derived Require Import ChiRightRestrictionPoint ChiRightConeTopChange ChiConeStructures ChiForwardNaturality ChiRestrictionTermSubstitution ChiRightProjectionFrame
-  ChiRightProjectionSubstitution ChiPullbackProjectionSubstitution ChiRightRestrictionNaturality
+  ChiRightProjectionSubstitution ChiRightRestrictionNaturality
   ChiSourceChange LastMapNaturality LastRelativeMapNaturality.
 Import ListNotations.
 

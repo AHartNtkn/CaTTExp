@@ -1,6 +1,7 @@
 (* Form the directed components of the native level-zero endomorphism. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments Notions.
+From CaTTExp.Checker Require Import Check.
 From CaTTExp.Facts Require Import AbsoluteParallelPlacement AbsoluteParallelSyntax AbsoluteZeroConeDirected
   AbsoluteZeroSectionArrow AbsoluteZeroGlue CompleteSubstitution ContractionReflexivityTyping SubstitutionJudgment TypedSubstitutionLaws SignatureContractionSubstitution SubstitutionInduction SignatureContextSubstitution MorphismContextSubstitution PlacesAmbientSyntax DirectedEndpointTransportLaws Presupposition ResultTypeFormation TermFormation EqualityTelescopeFormation RunSound UnaryArrowTransport.
 From CaTTExp.Facts Require Import AbsoluteZeroSectionMorphism.
@@ -8,8 +9,15 @@ From CaTTExp.Facts Require Import AbsoluteZeroSectionMorphismFirst AbsoluteZeroS
 Import ListNotations.
 Local Abbreviation v := var.
 
+Local Lemma second_drop_path_before_check :
+  run [] 24 (second_component_frame Before) (fst (fst (fst (second_paths Before)))) = fine.
+Proof. vm_compute. reflexivity. Qed.
+
 Local Lemma second_drop_path_before : derivable [] (fst (fst (fst (second_paths Before)))).
-Proof. apply (run_sound [] 95 (second_component_frame Before) _ second_before_context); vm_compute; reflexivity. Qed.
+Proof.
+  exact (run_sound [] 24 (second_component_frame Before) (fst (fst (fst (second_paths Before))))
+    second_before_context second_drop_path_before_check).
+Qed.
 
 Local Lemma second_alignment_path_before : derivable [] (snd (fst (second_paths Before))).
 Proof.

@@ -2,7 +2,7 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AbsoluteParallelAppend AbsoluteParallelSyntax AbsoluteParallelTyping AbsolutePositiveDelta
-  AbsoluteTruncationContractibleAppend AbsoluteZeroTopReadback RecordedSourceActions
+  AbsoluteTruncationContractibleAppend AbsolutePositiveForward RecordedSourceActions
   AbsolutePropositionReadback CompleteSubstitution ConeSubstitution ContractionReflexivity
   EqualityPathTransport EqualityTelescopeFormation PasteSubstitution Presupposition
   ResultTypeFormation RunSound SubstitutionJudgment TermFormation.
@@ -103,12 +103,12 @@ Theorem absolute_zero_raw_to_fields Sigma Gamma g C s e :
   derivable Sigma (j_tm Gamma e (snd (trunc g 2 C) s)) ->
   derivable Sigma (j_tm Gamma (absolute_zero_first_readback g C s e)
     (absolute_parallel_cmp g 2 C 0)) /\
-  derivable Sigma (j_tm Gamma (absolute_zero_top_readback g C s e)
+  derivable Sigma (j_tm Gamma (absolute_positive_directed_readback g 0 1 C s e)
     (absolute_parallel_cmp g 2 C 1)).
 Proof.
   intros checked gap Ct st et. split.
   - now apply absolute_zero_first_readback_typed.
-  - now apply absolute_zero_top_readback_typed.
+  - apply absolute_positive_directed_readback_typed; auto.
 Qed.
 
 Theorem append_absolute_zero_from_raw Sigma Gamma es i g args :
@@ -120,7 +120,7 @@ Theorem append_absolute_zero_from_raw Sigma Gamma es i g args :
   forall s e, derivable Sigma (j_tm Gamma s (fst (trunc g 2 C))) ->
   derivable Sigma (j_tm Gamma e (snd (trunc g 2 C) s)) ->
   derivable Sigma (j_args Gamma
-    (absolute_zero_top_readback g C s e :: absolute_zero_first_readback g C s e :: args)
+    (absolute_positive_directed_readback g 0 1 C s e :: absolute_zero_first_readback g C s e :: args)
     (sg_ctx (append_absolute_parallel_pair es i g 0))).
 Proof.
   intros checked gap formed carrier model C s e st et.

@@ -121,21 +121,22 @@ Proof.
     PullbackChiPrefixProjection.raw_a PullbackChiPrefixProjection.raw_b PullbackChiPrefixProjection.ha PullbackChiPrefixProjection.hb
     PullbackChiPrefixProjection.first PullbackChiPrefixProjection.left PullbackChiPrefixProjection.right
     PullbackChiPrefixProjection.post PullbackChiPrefixProjection.pre PullbackChiPrefixProjection.old
-    PullbackRebasedArrowProjection.rebased PullbackRebasedArrowProjection.aE PullbackRebasedArrowProjection.bE
+    PullbackRebasedArrowProjection.rebased PullbackRebasedArrowProjection.square_rebased PullbackRebasedArrowProjection.aE PullbackRebasedArrowProjection.bE
     PullbackRebasedArrowProjection.zE PullbackRebasedArrowProjection.U PullbackRebasedArrowProjection.e PullbackRebasedArrowProjection.P
     projected_prefix old_lift new_prefix source_change lift_change_on_cone hu ha_on_cone huE_on_cone haE_on_cone].
   reflexivity.
 Qed.
 
 Local Ltac unfold_rebased_projection :=
-  cbv [pullback_rebased_arrow_projection_type PullbackRebasedArrowProjection.projected
+  cbv [pullback_rebased_arrow_projection_type square_rebased_arrow_projection_type PullbackRebasedArrowProjection.projected
     PullbackRebasedArrowProjection.result PullbackRebasedArrowProjection.move PullbackRebasedArrowProjection.X_arrow_S
     PullbackRebasedArrowProjection.onE PullbackRebasedArrowProjection.onS PullbackRebasedArrowProjection.aS PullbackRebasedArrowProjection.bS
     PullbackRebasedArrowProjection.zS PullbackRebasedArrowProjection.q PullbackRebasedArrowProjection.P PullbackRebasedArrowProjection.U
     moved_prefix start midpoint finish pX mX onU onS onE post_t post_q old_prefix old_m good_m
-    pullback_chi_projected_cone_arrow PullbackRebasedArrowProjection.rebased PullbackRebasedArrowProjection.zE
+    pullback_chi_projected_cone_arrow PullbackRebasedArrowProjection.rebased PullbackRebasedArrowProjection.square_rebased PullbackRebasedArrowProjection.zE
     PullbackRebasedArrowProjection.aE PullbackRebasedArrowProjection.bE PullbackRebasedArrowProjection.e
-    rebased_prefix projected_prefix refl_Z e q U P PullbackRebasedArrowProjection.left PullbackRebasedArrowProjection.right
+    rebased_prefix projected_prefix refl_Z e q U P PullbackRebasedArrowProjection.left PullbackRebasedArrowProjection.right PullbackRebasedArrowProjection.square_left
+    PullbackRebasedArrowProjection.square_right PullbackRebasedArrowProjection.sq
     PullbackRebasedArrowProjection.left_square PullbackRebasedArrowProjection.right_square
     PullbackRebasedArrowProjection.l' PullbackRebasedArrowProjection.r'].
 

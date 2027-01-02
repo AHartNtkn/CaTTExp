@@ -1,9 +1,9 @@
 (* Substitution in the cone projected through a pullback of a fibration. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution DirectedArrowEquality DirectedArrowPrecomposition
+From CaTTExp.Facts Require Import PullbackArrowProjectionSubstitution ConeSubstitution DirectedArrowEquality DirectedArrowPrecomposition
   DirectedPostcompositionPair FibrationSubstitution FibrationUnaryWhiskering LaxCommaProjectionTransport
   NamedTermSubstitution PasteSubstitution PullbackLiftTotalArrow PullbackRebasedArrowProjection UnaryWhiskeringEquations.
-From CaTTExp.Derived Require Import ChiPullbackProjectionSubstitution ChiRestrictionTermSubstitution ChiRightConeRebase ChiRightProjectionFrame.
+From CaTTExp.Derived Require Import ChiRestrictionTermSubstitution ChiRightConeRebase ChiRightProjectionFrame.
 
 Local Opaque thenm postc pre glue pull_sg cone_beta.
 
@@ -53,7 +53,8 @@ Qed.
 Local Lemma right_change_shape W E S X p t b B r :
   PullbackRebasedArrowProjection.right W E S X p t b B r = PullbackRebasedArrowProjection.left W E S X p t b B r.
 Proof.
-  cbv [PullbackRebasedArrowProjection.right PullbackRebasedArrowProjection.left PullbackRebasedArrowProjection.left_square
+  cbv [PullbackRebasedArrowProjection.right PullbackRebasedArrowProjection.left PullbackRebasedArrowProjection.square_right
+    PullbackRebasedArrowProjection.square_left PullbackRebasedArrowProjection.left_square
     PullbackRebasedArrowProjection.right_square PullbackRebasedArrowProjection.aE PullbackRebasedArrowProjection.bE
     PullbackRebasedArrowProjection.aS PullbackRebasedArrowProjection.bS PullbackRebasedArrowProjection.l'
     PullbackRebasedArrowProjection.r'].
@@ -87,6 +88,18 @@ Local Lemma directed_pair_sequence_substitution f v s W X a b c m k :
   DirectedPostcompositionPair.seq_ v s (sub f W) (sub f X) (sub f a) (sub f b) (sub f c) (sub f m) (sub f k).
 Proof. apply ChiRightConeRebase.prefix_compose_substitution. Qed.
 
+Local Lemma rebased_arrow_substitution f v s W E S X p t a b A B l r z :
+  sub f (PullbackRebasedArrowProjection.rebased v s W E S X p t a b A B l r z) =
+  PullbackRebasedArrowProjection.rebased v s (sub f W) (sub f E) (sub f S) (sub f X) (sub f p) (sub f t)
+    (sub f a) (sub f b) (sub f A) (sub f B) (sub f l) (sub f r) (sub f z).
+Proof.
+  cbv [PullbackRebasedArrowProjection.rebased PullbackRebasedArrowProjection.square_rebased PullbackRebasedArrowProjection.aE
+    PullbackRebasedArrowProjection.bE PullbackRebasedArrowProjection.zE PullbackRebasedArrowProjection.U
+    PullbackRebasedArrowProjection.e PullbackRebasedArrowProjection.P].
+  rewrite move_arrow_substitution, UnaryWhiskeringEquations.post_lift_cell_substitution.
+  now rewrite !subst_thenm, !generator_substitution.
+Qed.
+
 Local Lemma projected_equation_substitution f v s E S X p t V u a ell uE aE ellE src dst cmp W h z m k r :
   sub f (pullback_chi_projected_cone_equation v s E S X p t V u a ell uE aE ellE src dst cmp W h z m k r) =
   pullback_chi_projected_cone_equation v s (sub f E) (sub f S) (sub f X) (sub f p) (sub f t) (sub f V)
@@ -99,14 +112,14 @@ Proof.
     ChiRightProjectionFrame.source_change ChiRightProjectionFrame.lift_change_on_cone ChiRightProjectionFrame.refl_Z ChiRightProjectionFrame.hu ChiRightProjectionFrame.ha_on_cone ChiRightProjectionFrame.huE_on_cone ChiRightProjectionFrame.haE_on_cone ChiRightProjectionFrame.zE_on_cone ChiRightProjectionFrame.U ChiRightProjectionFrame.P ChiRightProjectionFrame.e ChiRightProjectionFrame.q ChiRightProjectionFrame.seq].
   rewrite arrow_transport_substitution, arrow_chain_substitution, projection_chain_substitution.
   rewrite !rebased_projection_substitution, !post_equation_substitution, post_pair_substitution, prefix_projection_substitution.
-  cbv [PullbackRebasedArrowProjection.rebased PullbackRebasedArrowProjection.aE PullbackRebasedArrowProjection.bE
-    PullbackRebasedArrowProjection.zE PullbackRebasedArrowProjection.U PullbackRebasedArrowProjection.e PullbackRebasedArrowProjection.P].
+  rewrite !rebased_arrow_substitution.
   rewrite !move_arrow_substitution, !right_square_change_substitution, !source_change_substitution.
   rewrite !directed_pair_sequence_substitution, !UnaryWhiskeringEquations.post_lift_cell_substitution.
   rewrite !UnaryWhiskeringEquations.pre_lift_cell_substitution, !projected_arrow_substitution.
-  rewrite !move_arrow_substitution, !directed_pair_sequence_substitution.
+  rewrite !directed_pair_sequence_substitution.
   rewrite !UnaryWhiskeringEquations.post_lift_cell_substitution, !UnaryWhiskeringEquations.pre_lift_cell_substitution.
-  rewrite !source_change_substitution, !subst_reflT, !map_type_substitution.
+  rewrite !rebased_arrow_substitution, !UnaryWhiskeringEquations.pre_lift_cell_substitution, !source_change_substitution.
+  rewrite !subst_reflT, !map_type_substitution.
   rewrite !subst_thenm, !generator_substitution.
   reflexivity.
 Qed.

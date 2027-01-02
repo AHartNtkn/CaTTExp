@@ -110,6 +110,12 @@ Proof.
   all: cbn [tr_ty tr_tm tr_tel tr_entry tr_value tr_fam tr_motive tr_motive_value
     type_rank term_rank telescope_rank signature_rank entry_rank value_rank
     family_rank motive_rank motive_value_rank] in |- *.
+  (* Keep recursive calls named after reducing the constructor cases. *)
+  all: fold (tr_ty V v up) (tr_tm V v up) (tr_tel V v up) (tr_entry V v up)
+    (tr_value V v up) (tr_fam V v up) (tr_motive V v up) (tr_motive_value V v up).
+  all: fold (type_rank cost) (term_rank cost) (telescope_rank cost) (signature_rank cost)
+    (entry_rank cost) (value_rank cost) (family_rank cost) (motive_rank cost)
+    (motive_value_rank cost).
   all: rewrite ?length_map, ?(checker_telescope_scale_tr V v up).
   all: cbn [sum_sizes fold_right map fst snd] in |- *.
   all: try solve [solve_scale].

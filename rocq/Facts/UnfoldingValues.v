@@ -36,18 +36,27 @@ Proof.
     (forall _ : contraction_motive, True) /\ (forall _ : motive_value, True)).
   { apply syntax_ind; intros; try exact I.
     - destruct H2 as (total & project & sign & data).
-      cbn [val_total val_map value_sign value_families unfold_value].
-      split; [now rewrite unfold_pull, total, project|].
-      split; [now rewrite unfold_pull_part, total, project|auto].
+      split.
+      + change (U (pull (fam_total F) S N (fam_map F) t) =
+          pull (fam_total (F' F)) (U S) (U N) (fam_map (F' F)) (U t)).
+        rewrite <- total, <- project.
+        apply unfold_pull.
+      + split.
+        * change (U (gen (pull_sg (fam_total F) S N (fam_map F) t) 2) =
+            gen (pull_sg (fam_total (F' F)) (U S) (U N) (fam_map (F' F)) (U t)) 2).
+          rewrite <- total, <- project.
+          apply unfold_pull_part.
+        * exact (conj sign (data N)).
     - destruct H0 as (total & project & sign & data).
-      cbn [unfold_value val_total val_map value_sign value_families]. auto.
+      exact (conj total (conj project (conj sign (data N)))).
     - repeat split; reflexivity.
     - cbn [unfold_fam fam_total fam_map family_sign family_data map unfold_fibration].
       repeat split; apply unfold_part_of.
     - destruct H as (total & project & sign & data).
       cbn [unfold_fam fam_total fam_map family_sign family_data].
       exact (conj total (conj project (conj sign (fun _ => data)))). }
-  tauto.
+  destruct induction as (_ & _ & _ & _ & _ & value & family & _).
+  exact (conj value family).
 Qed.
 
 Lemma unfold_val_total w : U (val_total w) = val_total (V w).
@@ -59,7 +68,9 @@ Proof. exact (Logic.proj1 (Logic.proj2 (Logic.proj1 unfold_value_family_data w))
 Lemma unfold_val_source w : U (val_source w) = val_source (V w).
 Proof.
   destruct w as [X t N F|N F|Z [d es]]; try reflexivity.
-  cbn [unfold_value val_source unfold_sg entries]. rewrite <- map_rev, nth_error_map.
+  change (U (val_source (structure Z (Sg d es))) =
+    val_source (structure (U Z) (Sg d (map (unfold_entry h b) es)))).
+  cbn [val_source entries]. rewrite <- map_rev, nth_error_map.
   destruct (nth_error (rev es) 1) as [[|B| |A| | | | | | |]|]; try reflexivity.
   - apply unfold_ren_tm.
   - destruct A; try reflexivity. apply unfold_ren_tm.

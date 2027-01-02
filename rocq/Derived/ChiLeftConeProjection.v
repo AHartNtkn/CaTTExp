@@ -1,7 +1,7 @@
 (* Naturality of the left pullback cone projection on displayed values. *)
 From Stdlib Require Import List.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ConeSubstitution FibrationSubstitution JudgmentPresentations
+From CaTTExp.Facts Require Import PullbackArrowProjectionSubstitution ConeSubstitution FibrationSubstitution JudgmentPresentations
   MorphismTelescopeFormation NamedTermSubstitution PasteSubstitution ProductProjectionTyping PullbackLiftTotalArrow Presupposition PullbackChiPrefixProjection
   RecordedSignatureSyntax RenamingSubstitution RenamingSound ResidualFormation ResultTypeFormation RuleWidths SelfPullDataSubstitution
   SourceSubstitution Substitution TermFormation FibrationUnaryWhiskering UnaryArrowTransport UnaryMapEquations UnaryWhiskeringEquations.
@@ -70,10 +70,8 @@ Proof.
   rewrite lsg_substitution.
   unfold pullback_chi_left_cone_arrow, pullback_chi_left_rebase_arrow.
   rewrite move_arrow_substitution, UnaryWhiskeringEquations.post_lift_cell_substitution.
-  unfold restricted, aE, aU,
-    projected_y, source_change, pullback_chi_source_change, unary_map_span.
-  cbn [sub tr_tm map]. fold sub.
-  rewrite reverse_map_equality_substitution, subst_reflT, subst_wh, subst_assoc3, !subst_thenm.
+  unfold restricted, aE, aU, projected_y, source_change.
+  rewrite source_change_substitution, subst_reflT, !subst_thenm.
   reflexivity.
 Qed.
 

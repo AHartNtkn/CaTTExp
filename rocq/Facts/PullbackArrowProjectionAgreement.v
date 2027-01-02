@@ -9,12 +9,7 @@ Local Strategy 1 [pullback_square_at directed_endpoint_transport_pasting_type
   directed_postcomposition_equality_type directed_postcomposition_associativity_type].
 
 Section Projection.
-Context (v : sign) (s : side) (W E S X p t a b z : tm).
-Local Definition P := pull_sg E S X p t.
-Local Definition U := gen P 0.
-Local Definition e := gen P 1.
-Local Definition q := gen P 2.
-Local Definition sq := gen P 3.
+Context (v : sign) (s : side) (W U E S X e q p t sq a b z : tm).
 Local Definition ep := thenm U E X e p.
 Local Definition qt := thenm U S X q t.
 Local Definition onE x := thenm W U E x e.
@@ -54,8 +49,8 @@ Local Definition eq4 := directed_endpoint_transport_pasting v s W X
   (left a) (mid a) (right a) (left b) (mid b) (right b) S_arrow.
 Local Definition chain := DirectedArrowEquality.directed_arrow_equality_chain v s W X (endE a) (endE b).
 
-Definition pullback_arrow_projection_agreement_type := eqT (arrv v s W X (endE a) (endE b)) E_arrow result.
-Definition pullback_arrow_projection_agreement :=
+Definition square_arrow_projection_agreement_type := eqT (arrv v s W X (endE a) (endE b)) E_arrow result.
+Definition square_arrow_projection_agreement :=
   chain E_arrow step2 result (chain E_arrow step1 step2 eq1 eq2) (chain step2 step3 result eq3 eq4).
 
 Local Lemma pasted_type :
@@ -69,19 +64,19 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem pullback_arrow_projection_agreement_typed Σ Γ :
+Theorem square_arrow_projection_agreement_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) ->
   derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ U star) ->
+  derivable Σ (j_tm Γ e (mapT U E)) -> derivable Σ (j_tm Γ q (mapT U S)) ->
+  derivable Σ (j_tm Γ sq (eqm U X ep qt)) ->
   derivable Σ (j_tm Γ a (mapT W U)) -> derivable Σ (j_tm Γ b (mapT W U)) ->
   derivable Σ (j_tm Γ z (arrv v s W U a b)) ->
-  derivable Σ (j_tm Γ pullback_arrow_projection_agreement pullback_arrow_projection_agreement_type).
+  derivable Σ (j_tm Γ square_arrow_projection_agreement square_arrow_projection_agreement_type).
 Proof.
-  intros reg Wt Et St Xt pt tt atype btype zt.
-  pose proof (pull_typed Σ Γ E S X p t reg Et St Xt pt tt) as Ut.
-  pose proof (pull_first_projection_typed Σ Γ E S X p t reg Et St Xt pt tt) as et.
-  destruct (pull_second_projection_and_cell_typed Σ Γ E S X p t reg Et St Xt pt tt) as [q_type sqt].
+  intros reg Wt Et St Xt pt tt Ut et q_type sqt atype btype zt.
   pose proof (thenm_typed _ _ _ _ _ _ _ Ut Et Xt et pt) as ept.
   pose proof (thenm_typed _ _ _ _ _ _ _ Ut St Xt q_type tt) as qtt.
   assert (endpoint : forall x, derivable Σ (j_tm Γ x (mapT W U)) ->
@@ -136,3 +131,34 @@ Proof.
     _ _ reg Wt Xt aE bE eq12 eq34).
 Qed.
 End Projection.
+
+Section Pullback.
+Context (v : sign) (s : side) (W E S X p t a b z : tm).
+Local Definition P := pull_sg E S X p t.
+Local Definition U := gen P 0.
+Local Definition e := gen P 1.
+Local Definition q := gen P 2.
+Local Definition sq := gen P 3.
+
+Definition pullback_arrow_projection_agreement_type :=
+  square_arrow_projection_agreement_type v s W U E S X e q p t sq a b z.
+Definition pullback_arrow_projection_agreement :=
+  square_arrow_projection_agreement v s W U E S X e q p t sq a b z.
+
+Theorem pullback_arrow_projection_agreement_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ E star) ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ p (mapT E X)) -> derivable Σ (j_tm Γ t (mapT S X)) ->
+  derivable Σ (j_tm Γ a (mapT W U)) -> derivable Σ (j_tm Γ b (mapT W U)) ->
+  derivable Σ (j_tm Γ z (arrv v s W U a b)) ->
+  derivable Σ (j_tm Γ pullback_arrow_projection_agreement pullback_arrow_projection_agreement_type).
+Proof.
+  intros reg Wt Et St Xt pt tt atype btype zt.
+  pose proof (pull_typed Σ Γ E S X p t reg Et St Xt pt tt) as Ut.
+  pose proof (pull_first_projection_typed Σ Γ E S X p t reg Et St Xt pt tt) as et.
+  destruct (pull_second_projection_and_cell_typed Σ Γ E S X p t reg Et St Xt pt tt) as [qt sqt].
+  exact (square_arrow_projection_agreement_typed v s W U E S X e q p t sq a b z Σ Γ
+    reg Wt Et St Xt pt tt Ut et qt sqt atype btype zt).
+Qed.
+End Pullback.

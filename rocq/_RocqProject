@@ -1159,6 +1159,9 @@ Soundness/SimplicialPresheafCotensors.v
 Soundness/SimplicialPresheafIntervalReadout.v
 Soundness/SimplicialPresheafIntervalLaws.v
 Soundness/SimplicialPresheafBoundary.v
+Soundness/SimplicialEndpointFunctors.v
+Soundness/SimplicialPresheafEndpointPushouts.v
+Soundness/SimplicialPresheafBoundaryLifting.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v
@@ -1329,6 +1332,10 @@ Derived/FamilyChiTriangleArrows.v
 Derived/ChiLeftConeProjection.v
 Derived/PullbackChiLeftProjection.v
 Derived/PullbackChiRightFields.v
+Derived/ChiPullbackProjectionSubstitution.v
+Derived/ChiRightProjectionFrame.v
+Derived/ChiRightProjectionSubstitution.v
+Derived/ChiRightProjectionNaturality.v
 Derived/PullbackChiRightProjection.v
 Derived/PullbackChiForwardArrowComparison.v
 Derived/PullbackChiRightReadback.v

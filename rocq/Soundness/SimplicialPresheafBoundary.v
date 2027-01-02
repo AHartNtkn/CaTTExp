@@ -15,7 +15,6 @@ Section Instance.
   Local Abbreviation Ob := (SimplicialPresheaf S).
   Local Abbreviation Hom := (SimplicialPresheafMap S).
   Local Abbreviation Map := (fun P => presheaf_complex P X).
-  Local Abbreviation vertex := (presheaf_vertex X).
   Local Infix "∘" := presheaf_map_comp (at level 40, left associativity).
   Local Infix "●" := simplicial_comp (at level 40, left associativity).
 

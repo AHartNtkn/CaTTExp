@@ -1,11 +1,11 @@
 (* Compare the directed total field of the two forward χ routes. *)
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import DirectedArrowEquality DirectedArrowPrecomposition DirectedPostcompositionPair
+From CaTTExp.Facts Require Import LiftCarrierFormation TermFormation DirectedArrowEquality DirectedArrowPrecomposition DirectedPostcompositionPair
   FamilyPullbackCommaTyping FamilyPullbackDirectedLift FamilyPullbackLifts FibrationPremiseTyping FibrationUnaryWhiskering
   ProductProjectionTyping Presupposition ResultTypeFormation PullbackChiFrame PullbackChiPrefixProjection PullbackRebasedArrowProjection PullbackFormation PullbackLiftTotalArrow
   SelfPullCellCoherences UnaryMapEquations UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiLeftConeProjection ChiSourceChange FibrationCommaTyping PullbackChiLeftProjection PullbackChiRightProjection.
+From CaTTExp.Derived Require Import ChiConeAction ChiForwardNaturality FamilyChiLeftRestriction ChiLeftConeProjection ChiSourceChange FibrationCommaTyping PullbackChiLeftProjection PullbackChiRightProjection.
 Import ListNotations.
 
 Local Opaque thenm postc pre glue reverse_map_equality post_lift_cell pre_lift_cell.
@@ -79,6 +79,7 @@ Proof.
   unfold precompose_directed_transport_type, pullback_chi_forward_total_arrow_comparison_type,
     suffix, PullbackChiLeftProjection.arrow.
   unfold pullback_chi_left_cone_arrow, pullback_chi_left_rebase_arrow.
+  unfold pullback_chi_projected_cone_arrow, ChiRightProjectionFrame.pullback_chi_projected_cone_arrow.
   reflexivity.
 Qed.
 
@@ -99,6 +100,7 @@ Proof.
   unfold pullback_rebased_arrow_projection_type, k_expected, kE, pullback_chi_projected_cone_base.
   unfold suffix, PullbackChiLeftProjection.arrow, kU.
   unfold pullback_chi_left_cone_arrow, pullback_chi_left_rebase_arrow.
+  unfold ChiRightProjectionFrame.pullback_chi_projected_cone_base.
   reflexivity.
 Qed.
 
@@ -187,5 +189,32 @@ Proof.
     exact (LaxCommaProjectionTransport.chain_typed Σ Γ v s W X (thenm W E X old_middle p)
       (thenm W E X zE p) k_expected kE k_expected k_path _
       Wt Xt src_t dst_t old_t new_t old_t projected_base old_id).
+Qed.
+
+Local Definition left_projection := pullback_chi_left_projection v s S X t G.
+Local Definition left_signature := pulled_chi_restricted_left v s S X t G.
+Local Definition right_signature := pulled_chi_restricted_right v s S X t G.
+
+Definition pullback_chi_forward_left_readback :=
+  chi_left_lift_naturality v s E X p V uE aE ellE W h zE suffix.
+
+Theorem pullback_chi_forward_left_readback_typed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) -> Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_forward_left_readback
+    (eqm W (gen right_signature 0)
+      (thenm W (gen left_signature 0) (gen right_signature 0) left_projection (family_restricted_chi v s S X t G))
+      (chi_cone_lift v s E X p V uE aE ellE W h zE suffix))).
+Proof.
+  intros registry St Xt tt family.
+  destruct (PullbackChiRightProjection.right_projection_frame_typed v s S X t G Σ Γ registry St Xt tt family)
+    as (Et & _ & _ & pt & _ & Vt & _ & _ & _ & uEt & aEt & ellEt & _).
+  pose proof (pullback_chi_left_projection_typed v s S X t G Σ Γ registry St Xt tt family) as projection.
+  change (derivable Σ (j_tm Γ (lft left_signature [suffix;zE;h;W] 0)
+    (mapT W (gen left_signature 0)))) in projection.
+  apply term_derivation_iff in projection as (ps & row & premises).
+  destruct (lift_rule_inputs _ _ _ _ _ _ _ row premises) as (_ & _ & _ & args).
+  exact (chi_left_lift_naturality_typed Σ Γ v s E X p V uE aE ellE W h zE suffix
+    registry Et Xt pt Vt uEt aEt ellEt args).
 Qed.
 End ForwardField.

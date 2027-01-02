@@ -129,6 +129,9 @@ For the equality-free unary composition head, `thenm_unary_composition_head` unf
 
 `CertifiedUnaryKernelHead.v` proves that the binary chain and the kernel context are isomorphic in the certified site. It identifies the transported long edge on representable disks and proves that the image of its arrow generator gives the exact free value of the kernel’s unary composition head. This compares the geometric edge used by the composition package with the kernel evaluator on the five generic variables.
 
+`CertifiedCorollaLabels.v` proves that a corolla contributes its globe as the sole tensor factor at the declared gap and has no factors at the other gaps. A certified map gives its vertex a unique connected image cut and positive chain maps into the ordered gap complexes there. Two certified representatives give the same site map exactly when their edge maps agree and their decoded actions at the parent corolla gaps agree by permutation. The comparison between these ordered directed complexes and the morphisms of the paper’s label category remains open.
+
+
 
 `UnaryRepresentableComposition.v` gives an actual lift against the binary spine inclusion for maps between representable chains. The pair of monotone arrows with a shared vertex determines its unique extension to the two-arrow chain. `UnaryRepresentableDiagrams.v` uses that uniqueness to make the composite strictly natural in diagrams valued in representable chains, with no matching lift premise for this case. General diagram models still require the localization and the O2 matching lifts. [Coherence fillers](../notes/theorem-r-proof.md#41-p1-coherence-fillers)
 

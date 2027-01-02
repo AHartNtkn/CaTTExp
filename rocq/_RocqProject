@@ -1193,6 +1193,7 @@ Soundness/CertifiedUnarySpineFaces.v
 Soundness/CertifiedUnarySpine.v
 Soundness/CertifiedUnaryComposition.v
 Soundness/CertifiedUnaryKernelHead.v
+Soundness/CertifiedCorollaLabels.v
 Soundness/UnaryCompositionPlanarHead.v
 Soundness/UnaryRepresentableComposition.v
 Soundness/UnaryRepresentableDiagrams.v

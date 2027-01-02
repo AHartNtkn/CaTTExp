@@ -91,7 +91,9 @@ Local Lemma pullback_chi_right_first_total_readout_data_typed Σ Γ :
   derivable Σ (j_tm Γ t (mapT S X)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
   derivable Σ (j_tm Γ pullback_chi_right_first_total_readout pullback_chi_right_first_total_readout_type) /\
-  derivable Σ (j_tm Γ right_compare pullback_chi_right_first_total_raw_type).
+  derivable Σ (j_tm Γ right_compare pullback_chi_right_first_total_raw_type) /\
+  derivable Σ (j_tm Γ source_path (eqm W E start old)) /\
+  derivable Σ (j_tm Γ total_beta (eqm W E (thenm W B E leg target) z)).
 Proof.
   intros registry St Xt tt family.
   destruct (pullback_chi_right_projection_coordinates_typed v s S X t G Σ Γ registry St Xt tt family)
@@ -156,7 +158,7 @@ Proof.
   pose proof (thenm_typed _ _ _ _ _ _ _ Wt Bt Et f_t target_t) as result_target_t.
   pose proof (directed_arrow_reverse_typed Σ Γ v s W E result_source result_target raw pullback_chi_right_first_total_prefixed
     prefixed_compare registry Wt Et result_source_t result_target_t prefixed_t) as reverse_t.
-  split; [|exact right_t].
+  split; [|exact (conj right_t (conj source_path_t total_t))].
   exact (RestrictedLiftProjection.chain_typed_from_equations v s W Σ Γ E result_source result_target
     pullback_chi_right_first_total_prefixed raw pullback_chi_right_first_total_compared _ right_compare
     registry Wt Et result_source_t result_target_t reverse_t right_t).
@@ -180,6 +182,16 @@ Theorem pullback_chi_right_first_total_raw_typed Σ Γ :
   derivable Σ (j_tm Γ right_compare pullback_chi_right_first_total_raw_type).
 Proof.
   intros registry St Xt tt family.
-  exact (Logic.proj2 (pullback_chi_right_first_total_readout_data_typed Σ Γ registry St Xt tt family)).
+  exact (Logic.proj1 (Logic.proj2 (pullback_chi_right_first_total_readout_data_typed Σ Γ registry St Xt tt family))).
+Qed.
+Theorem pullback_chi_right_first_total_projection_paths_typed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ source_path (eqm W E start old)) /\
+  derivable Σ (j_tm Γ total_beta (eqm W E (thenm W B E leg target) z)).
+Proof.
+  intros registry St Xt tt family.
+  exact (Logic.proj2 (Logic.proj2 (pullback_chi_right_first_total_readout_data_typed Σ Γ registry St Xt tt family))).
 Qed.
 End Readout.

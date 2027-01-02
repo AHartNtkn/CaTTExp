@@ -748,6 +748,7 @@ Facts/PullbackLiftCylinderLegs.v
 Facts/BundledCylinderProjections.v
 Facts/CylinderEndpointProjection.v
 Facts/CylinderEquationEvaluation.v
+Facts/CylinderEquationReconstruction.v
 Facts/PullbackLiftCylinderEndpointProjections.v
 Facts/LiftEndpointNormalization.v
 Facts/PullbackArrowSquareTransport.v
@@ -1424,6 +1425,9 @@ Derived/PullbackChiInverseTotalTriangle.v
 Derived/LeftConeArrowAtMap.v
 Derived/LeftConeArrowPathCongruence.v
 Derived/DirectedPrecompositionPathNaturality.v
+Derived/BinaryEqualitySpanIdentity.v
+Derived/CylinderEquationEta.v
+Derived/CylinderEquationComparison.v
 Derived/LeftConeArrowPathNaturality.v
 Derived/ChiRightBaseCoordinate.v
 Derived/ChiRightBaseEndpointNaturality.v
@@ -1510,6 +1514,10 @@ Derived/ChiRightTotalCanonicalFrame.v
 Derived/ChiRightCanonicalTotalCoordinate.v
 Derived/PullbackChiRightTotalArrowEndpoints.v
 Derived/PullbackChiRightTotalArrowReturn.v
+Derived/RightTotalArrowSourcePasting.v
+Derived/RightTotalArrowEndpointPasting.v
+Derived/PullbackChiRightOriginalTotalPaths.v
+Derived/PullbackChiRightOriginalTotalReturn.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v

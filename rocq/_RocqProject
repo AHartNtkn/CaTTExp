@@ -850,6 +850,7 @@ Facts/PullbackEndpointCommutationPasting.v
 Facts/PullbackProjectionComparison.v
 Facts/DiagonalIdentitySquare.v
 Facts/InverseReadback.v
+Facts/RoundtripReadback.v
 Facts/PostedSpanCancellation.v
 Facts/SolveLeftSquare.v
 Facts/DiagonalSquarePasting.v
@@ -1153,6 +1154,11 @@ Soundness/SimplicialTrivialMappingFibers.v
 Soundness/SimplicialPresheaves.v
 Soundness/SimplicialPresheafComplexes.v
 Soundness/SimplicialPresheafRepresentables.v
+Soundness/SimplicialExponential.v
+Soundness/SimplicialPresheafCotensors.v
+Soundness/SimplicialPresheafIntervalReadout.v
+Soundness/SimplicialPresheafIntervalLaws.v
+Soundness/SimplicialPresheafBoundary.v
 
 # Part E. Fibrations over groupoids.
 Facts/DirectedArrowTransportCancellation.v
@@ -1330,6 +1336,7 @@ Derived/PullbackChiInverseTotal.v
 Derived/PullbackChiInverseTotalTriangle.v
 Derived/LeftConeArrowAtMap.v
 Derived/ChiRightBaseCoordinate.v
+Derived/ChiLeftConeBaseProjection.v
 Derived/ChiRightBaseEndpointNaturality.v
 Derived/ChiBaseTriangleProjection.v
 Derived/ChiRestrictionCoordinates.v
@@ -1349,6 +1356,7 @@ Derived/PullbackChiInverseTargetAlignment.v
 Derived/PullbackChiInverseArrowAgreement.v
 Derived/PullbackChiInverse.v
 Derived/PullbackChiInverseLeftProjection.v
+Derived/PullbackChiBaseSquares.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v

@@ -52,4 +52,5 @@ rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" 
 cp diagnostics.ml main.ml "$out"
 cd "$out"
 ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg kernel.mli kernel.ml diagnostics.ml main.ml -o tests
-exec ./tests "$@"
+# Give the native workers room for short-lived syntax while retaining user GC settings.
+OCAMLRUNPARAM="${OCAMLRUNPARAM-${CAMLRUNPARAM-s=2M,o=110}}" exec ./tests "$@"

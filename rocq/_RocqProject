@@ -869,6 +869,8 @@ Facts/InverseComparisonRouteCoherence.v
 Facts/PrefixedProjectedInverseUnit.v
 Derived/PullbackChiProjectedReturnPasting.v
 Facts/InverseBaseReturnPasting.v
+Facts/WhiskeredPathRebasePasting.v
+Facts/PathTailCancellationReadout.v
 Facts/UnaryPathUnit.v
 Facts/UnaryPostPathChain.v
 Facts/PostedSquareReadback.v
@@ -887,7 +889,11 @@ Derived/RelativeMapVaryingProjectionPaste.v
 Derived/ChiRightCarrierBaseProjection.v
 Derived/PullbackChiForwardCarrierBaseProjection.v
 Derived/PullbackChiForwardBaseReadout.v
+Derived/PullbackChiForwardBaseArrowReadout.v
 Derived/PullbackChiProjectedReturnBase.v
+Derived/PullbackChiBaseReturnRoute.v
+Derived/PullbackChiForwardBaseReturnTail.v
+Derived/PullbackChiBaseReturnReadout.v
 Facts/PostedSpanCancellation.v
 Facts/SolveLeftSquare.v
 Facts/DiagonalSquarePasting.v

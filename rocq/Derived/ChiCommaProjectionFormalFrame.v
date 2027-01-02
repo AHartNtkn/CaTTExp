@@ -10,8 +10,8 @@ Local Definition parameters variance side :=
    arrv variance side (v 3) (v 1) (thenm (v 3) (v 0) (v 1) (v 4) (v 2)) (v 5)].
 Local Definition context variance side := comma_morphism_context variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0) ++
   tel_ctx (parameters variance side).
-Local Definition template variance side :=
-  comma_projection_motive variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
+Local Definition template first variance side :=
+  comma_projection_motive first variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0).
 Local Lemma parameters_formed variance side :
   derivable [] (j_ctx (tel_ctx (parameters variance side))).
 Proof.
@@ -25,35 +25,26 @@ Proof.
   destruct variance, side; vm_compute; reflexivity.
 Qed.
 Local Lemma formed_cart_before :
-  derivable [] (j_ty (context Cart Before) (template Cart Before)).
+  derivable [] (j_ty (context Cart Before) (template true Cart Before)).
 Proof.
   eapply (run_sound [] 120 (context Cart Before)); [apply context_formed|].
   vm_compute. reflexivity.
 Qed.
 Local Lemma formed_cart_after :
-  derivable [] (j_ty (context Cart After) (template Cart After)).
+  derivable [] (j_ty (context Cart After) (template true Cart After)).
 Proof.
   eapply (run_sound [] 120 (context Cart After)); [apply context_formed|].
   vm_compute. reflexivity.
 Qed.
 Local Lemma formed_cocart_before :
-  derivable [] (j_ty (context Cocart Before) (template Cocart Before)).
+  derivable [] (j_ty (context Cocart Before) (template true Cocart Before)).
 Proof.
   eapply (run_sound [] 120 (context Cocart Before)); [apply context_formed|].
   vm_compute. reflexivity.
 Qed.
 Local Lemma formed_cocart_after :
-  derivable [] (j_ty (context Cocart After) (template Cocart After)).
+  derivable [] (j_ty (context Cocart After) (template true Cocart After)).
 Proof.
   eapply (run_sound [] 120 (context Cocart After)); [apply context_formed|].
   vm_compute. reflexivity.
-Qed.
-Theorem comma_projection_frame_formed variance side :
-  derivable [] (j_ty (context variance side) (template variance side)).
-Proof.
-  destruct variance, side.
-  - exact formed_cocart_after.
-  - exact formed_cocart_before.
-  - exact formed_cart_after.
-  - exact formed_cart_before.
 Qed.

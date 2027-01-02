@@ -19,7 +19,7 @@ From CaTTExp.Facts Require Import RunSound CompleteSubstitution FibrationSubstit
   FibrationPremiseTyping FibrationUnaryWhiskering LiftCarrierFormation SelfPullCellCoherences
   SelfPullSupportingCoherences.
 From CaTTExp.Derived Require Import ChiCommaEndomorphism ChiCommaProjectionMotive ChiConeStructures
-  ChiCommaProjectionFormalFrame ChiCommaReturn ChiCommaProjectionTerm ChiTriangleTransportCancellation
+  ChiCommaProjectionFormalFrame ChiCommaProjectionSecondFrame ChiCommaReturn ChiCommaProjectionTerm ChiTriangleTransportCancellation
   ChiCommaMorphismEndpoints ChiForwardNaturality ChiLeftInverse ChiLeftRestriction
   ChiLeftRestrictionNaturality ChiRestrictionEquation ChiRightKNormalization FamilyChiTriangleCoordinates
   FibrationCommaTyping FamilyChiRestrictionCones FamilyChiTriangleArrows.
@@ -90,40 +90,41 @@ Import ChiCommaEndomorphism ChiCommaProjectionMotive.
 Import ChiCommaProjectionTerm.
 Import ChiCommaProjectionPoint ChiCommaProjectionShift.
 Import ListNotations.
-Lemma comma_projection_motive_substitution f variance side V E a W u y g :
-  sub_ty (up_sub 4 f) (comma_projection_motive variance side V E a W u y g) =
-  comma_projection_motive variance side
+Lemma comma_projection_motive_substitution first f variance side V E a W u y g :
+  sub_ty (up_sub 4 f) (comma_projection_motive first variance side V E a W u y g) =
+  comma_projection_motive first variance side
     (sub f V) (sub f E) (sub f a) (sub f W) (sub f u) (sub f y) (sub f g).
 Proof.
   set (F := up_sub 4 f).
   assert (shift : forall t, sub F (wk 4 t) = wk 4 (sub f t)).
   { intro t. unfold F. apply SourceSubstitution.sub_wk_ambient. }
   pose proof (PullConeSubstitution.part_at_carrier_cone_substitution F
-    (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g;y;u;W]) 1
+    (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g;y;u;W]) (if first then 1 else 2)
     (SignatureOverCellPartsSubstitution.comma_signature_carrier_cone variance side (wk 4 V) (wk 4 E) (wk 4 a))) as part.
   rewrite comma_sig_substitution, !shift in part.
   cbn [sub_args map] in part. rewrite !shift in part.
-  specialize (part ltac:(destruct variance, side; cbn; lia) ltac:(destruct variance, side; cbn; lia)).
+  specialize (part ltac:(destruct first, variance, side; cbn; lia) ltac:(destruct first, variance, side; cbn; lia)).
   unfold comma_projection_motive. cbv zeta.
-  fold F.
-  rewrite subst_eqq.
-  unfold cylinder_endpoint_chain, span.
-  rewrite !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite (carried_substitution _ _ _ part), (drop_substitution _ _ _ part).
-  cbn [sub_args map].
-  unfold PullbackEndpointProjectionPasting.post_path.
-  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_thenm.
-  pose proof (comma_comparison_frame_substitution f variance side V E a W u y g) as compared.
-  fold F in compared.
-  rewrite compared.
-  rewrite !shift.
-  rewrite !subst_thenm.
-  cbn [sub tr_tm map].
-  rewrite !comma_sig_substitution.
-  rewrite FibrationCommaFormation.first_beta_substitution by reflexivity.
+  destruct first; cbv iota;
+  fold F;
+  rewrite subst_eqq;
+  unfold cylinder_endpoint_chain, span;
+  rewrite !subst_glue, !subst_mH;
+  cbn [sub_args map];
+  rewrite !subst_glue, !subst_mH;
+  cbn [sub_args map];
+  rewrite (carried_substitution _ _ _ part), (drop_substitution _ _ _ part);
+  cbn [sub_args map];
+  unfold PullbackEndpointProjectionPasting.post_path;
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_thenm;
+  pose proof (comma_comparison_frame_substitution f variance side V E a W u y g) as compared;
+  fold F in compared;
+  rewrite compared;
+  rewrite !shift;
+  rewrite !subst_thenm;
+  cbn [sub tr_tm map];
+  rewrite !comma_sig_substitution;
+  first [rewrite FibrationCommaFormation.first_beta_substitution by reflexivity | rewrite SignatureOverCellPartsSubstitution.comma_cone_beta_substitution by reflexivity];
   reflexivity.
 Qed.
 End ChiCommaProjectionMotiveAmbient.
@@ -198,7 +199,7 @@ Proof.
   now rewrite context_image, type_image in image.
 Qed.
 
-Theorem comma_projection_motive_formed Sigma Gamma variance side V E a W u y g :
+Theorem comma_projection_motive_formed first Sigma Gamma variance side V E a W u y g :
   definitions_ok Sigma ->
   derivable Sigma (j_tm Gamma V star) ->
   derivable Sigma (j_tm Gamma E star) ->
@@ -208,15 +209,15 @@ Theorem comma_projection_motive_formed Sigma Gamma variance side V E a W u y g :
   derivable Sigma (j_tm Gamma y (mapT W E)) ->
   derivable Sigma (j_tm Gamma g (arrv variance side W E (thenm W V E u a) y)) ->
   derivable Sigma (j_ty (comma_morphism_context variance side V E a W u y g ++ Gamma)
-    (comma_projection_motive variance side V E a W u y g)).
+    (comma_projection_motive first variance side V E a W u y g)).
 Proof.
   intros registry V_type E_type a_type W_type u_type y_type g_type.
   set (D := tel_ctx (ChiCommaProjectionFormalFrame.parameters variance side)).
   set (F := comma_morphism_context variance side (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0)).
   set (args := [g;y;u;W;a;E;V]).
-  eapply (transfer_frame_type Sigma D Gamma F _ args (ChiCommaProjectionFormalFrame.template variance side)).
+  eapply (transfer_frame_type Sigma D Gamma F _ args (ChiCommaProjectionFormalFrame.template first variance side)).
   - exact registry.
-  - change Sigma with ([] ++ Sigma). apply derivable_registry_extension. apply comma_projection_frame_formed.
+  - change Sigma with ([] ++ Sigma). apply derivable_registry_extension. apply ChiCommaProjectionSecondFrame.comma_projection_frame_formed.
   - exact (comma_parameters_arguments Sigma Gamma variance side V E a W u y g registry
       V_type E_type a_type W_type u_type y_type g_type).
   - apply context_instance.
@@ -243,9 +244,55 @@ Local Abbreviation second := (ChiCommaReturn.second variance side V E a W u y g 
 Local Abbreviation entry := (ChiCommaReturn.morphism_entry variance side V E a W u y g k beta_first beta_second directed).
 Local Abbreviation fields := [entry;second;first;k].
 Local Definition comparison :=
-  comma_projection_contraction variance side V E a W u y g fields.
+  comma_projection_contraction true variance side V E a W u y g fields.
 Definition chi_comma_first_projection :=
   comma_first_projection_readout variance side V E a W u y g k beta_first beta_second directed comparison.
+
+Local Definition second_comparison :=
+  comma_projection_contraction false variance side V E a W u y g fields.
+Definition chi_comma_second_projection :=
+  comma_second_projection_readout variance side V E a W u y g k beta_first beta_second directed second_comparison.
+
+Theorem chi_comma_projections_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT V E)) -> derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma u (mapT W V)) -> derivable Sigma (j_tm Gamma y (mapT W E)) ->
+  derivable Sigma (j_tm Gamma g (arrv variance side W E (thenm W V E u a) y)) ->
+  derivable Sigma (j_tm Gamma k (mapT W U)) ->
+  derivable Sigma (j_tm Gamma beta_first (eqm W V target u)) ->
+  derivable Sigma (j_tm Gamma beta_second (eqm W E (thenm W U E k (gen J 2)) y)) ->
+  derivable Sigma (j_tm Gamma directed (ChiCommaReturn.directed_cone_type variance side V E a W u y g k beta_first beta_second)) ->
+  derivable Sigma (j_tm Gamma chi_comma_first_projection
+    (comma_first_projection_type variance side V E a W u y g k beta_first beta_second directed)) /\
+  derivable Sigma (j_tm Gamma chi_comma_second_projection
+    (comma_second_projection_type variance side V E a W u y g k beta_first beta_second directed)).
+Proof.
+  intros registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type.
+  destruct (ChiCommaReturn.chi_comma_fields_typed variance side V E a W u y g k beta_first beta_second directed
+    Sigma Gamma registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type)
+    as (first_type & second_type & entry_type).
+  pose proof (chi_comma_morphism_arguments_typed variance side V E a W u y g Sigma Gamma
+    k first second entry registry V_type E_type a_type k_type first_type second_type entry_type) as typed_fields.
+  pose proof (chi_comma_cone_comparison_typed variance side V E a W u y g Sigma Gamma
+    fields registry V_type E_type a_type W_type u_type y_type g_type typed_fields) as compare_type.
+  assert (compat : forall select_first,
+    derivable Sigma (j_tm Gamma (comma_projection_contraction select_first variance side V E a W u y g fields)
+      (comma_raw_projection_type variance side V E a W u y g select_first fields))).
+  { intro select_first.
+    pose proof (comma_projection_motive_formed select_first Sigma Gamma variance side V E a W u y g
+      registry V_type E_type a_type W_type u_type y_type g_type) as motive_type.
+    pose proof (comma_projection_point_typed variance side V E a W u y g select_first Sigma Gamma
+      fields registry V_type E_type a_type W_type u_type y_type g_type typed_fields) as point_type.
+    pose proof (comma_projection_contraction_typed select_first variance side V E a W u y g Sigma Gamma fields
+      compare_type motive_type point_type) as compat_type.
+    exact compat_type. }
+  split.
+  - exact (comma_first_projection_readout_typed variance side V E a W u y g k beta_first beta_second directed
+    Sigma Gamma comparison registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type compare_type (compat true)).
+  - exact (comma_second_projection_readout_typed variance side V E a W u y g k beta_first beta_second directed
+    Sigma Gamma second_comparison registry V_type E_type a_type W_type u_type y_type g_type k_type total_beta_type first_type compare_type (compat false)).
+Qed.
 
 Theorem chi_comma_first_projection_typed Sigma Gamma :
   definitions_ok Sigma ->
@@ -261,21 +308,25 @@ Theorem chi_comma_first_projection_typed Sigma Gamma :
     (comma_first_projection_type variance side V E a W u y g k beta_first beta_second directed)).
 Proof.
   intros registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type.
-  destruct (ChiCommaReturn.chi_comma_fields_typed variance side V E a W u y g k beta_first beta_second directed
-    Sigma Gamma registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type)
-    as (first_type & second_type & entry_type).
-  pose proof (chi_comma_morphism_arguments_typed variance side V E a W u y g Sigma Gamma
-    k first second entry registry V_type E_type a_type k_type first_type second_type entry_type) as typed_fields.
-  pose proof (chi_comma_cone_comparison_typed variance side V E a W u y g Sigma Gamma
-    fields registry V_type E_type a_type W_type u_type y_type g_type typed_fields) as compare_type.
-  pose proof (comma_projection_motive_formed Sigma Gamma variance side V E a W u y g
-    registry V_type E_type a_type W_type u_type y_type g_type) as motive_type.
-  pose proof (comma_projection_point_typed variance side V E a W u y g Sigma Gamma
-    fields registry V_type E_type a_type W_type u_type y_type g_type typed_fields) as point_type.
-  pose proof (comma_projection_contraction_typed variance side V E a W u y g Sigma Gamma fields
-    compare_type motive_type point_type) as compat_type.
-  exact (comma_first_projection_readout_typed variance side V E a W u y g k beta_first beta_second directed
-    Sigma Gamma comparison registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type compare_type compat_type).
+  exact (Logic.proj1 (chi_comma_projections_typed Sigma Gamma registry V_type E_type a_type W_type u_type y_type
+    g_type k_type beta_type total_beta_type directed_type)).
+Qed.
+Theorem chi_comma_second_projection_typed Sigma Gamma :
+  definitions_ok Sigma ->
+  derivable Sigma (j_tm Gamma V star) -> derivable Sigma (j_tm Gamma E star) ->
+  derivable Sigma (j_tm Gamma a (mapT V E)) -> derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma u (mapT W V)) -> derivable Sigma (j_tm Gamma y (mapT W E)) ->
+  derivable Sigma (j_tm Gamma g (arrv variance side W E (thenm W V E u a) y)) ->
+  derivable Sigma (j_tm Gamma k (mapT W U)) ->
+  derivable Sigma (j_tm Gamma beta_first (eqm W V target u)) ->
+  derivable Sigma (j_tm Gamma beta_second (eqm W E (thenm W U E k (gen J 2)) y)) ->
+  derivable Sigma (j_tm Gamma directed (ChiCommaReturn.directed_cone_type variance side V E a W u y g k beta_first beta_second)) ->
+  derivable Sigma (j_tm Gamma chi_comma_second_projection
+    (comma_second_projection_type variance side V E a W u y g k beta_first beta_second directed)).
+Proof.
+  intros registry V_type E_type a_type W_type u_type y_type g_type k_type beta_type total_beta_type directed_type.
+  exact (Logic.proj2 (chi_comma_projections_typed Sigma Gamma registry V_type E_type a_type W_type u_type y_type
+    g_type k_type beta_type total_beta_type directed_type)).
 Qed.
 End Compatibility.
 End ChiCommaProjectionCompatibilityProofs.

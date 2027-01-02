@@ -247,10 +247,19 @@ Proof.
   unfold later'. rewrite <- suffix. symmetry. apply firstn_skipn.
 Qed.
 
-Lemma along_from_carrier_substitution self f d later A Z σ τ h ones x :
+Definition carrier_pre_substitution (allowed : nat -> nat -> Prop) :=
+  forall f W u E Z g fs t, allowed (length fs) g ->
+    sub_cel f (pre W u (Cel (Hom (Some ([E],Z)) g fs) t)) =
+    pre (sub f W) (sub f u) (Cel (sub_hom f (Hom (Some ([E],Z)) g fs)) (sub f t)).
+
+Local Lemma unary_carrier_pre_substitution :
+  carrier_pre_substitution (fun depth gap => depth <= 1 /\ gap <= 1).
+Proof. intros f W u E Z g fs t [depth gap]. now apply subst_pre_unary. Qed.
+
+Lemma along_from_carrier_substitution_with (allowed : nat -> nat -> Prop) self f d later A Z σ τ h ones x :
   base_of (view A) = Some ([var (total entry_size later)], Z) ->
-  length (faces (view A)) <= 1 ->
-  gap_of (view A) <= 1 ->
+  carrier_pre_substitution allowed ->
+  allowed (length (faces (view A))) (gap_of (view A)) ->
   length σ = S (total entry_size later) ->
   length τ = S (total entry_size later) ->
   length h = S (total mor_size later) ->
@@ -260,7 +269,7 @@ Lemma along_from_carrier_substitution self f d later A Z σ τ h ones x :
     (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones) (sub f x) =
   sub_cel f (along self d es (atom_of A [Some 1]) σ τ h ones x).
 Proof.
-  intros base dim_A gap_A σlen τlen hlen es A'.
+  intros base natural depth σlen τlen hlen es A'.
   destruct (substituted_carrier_cone f d later) as (suffix & sizes & mor_sizes).
   assert (split_n : base_of (view A') = Some ([var (total entry_size later)], sub (up_sub (S (total entry_size later)) f) Z)).
   { unfold A'. rewrite view_substitution. unfold sub_hom. cbn [base_of].
@@ -286,15 +295,37 @@ Proof.
   specialize (view_sub (at_ τ)).
   change (base_of (view (A[^ τ])) = Some ([(var (total entry_size later))[! τ]], Z[! τ])) in view_sub.
   destruct (view (A[^ τ])) as [domain gap fs] eqn:hom. cbn [base_of] in view_sub. subst domain.
-  symmetry. apply subst_pre_unary.
-  2: { pose proof (view_substitution (at_ τ) A) as same.
-       change (view (A[^ τ]) = sub_hom (at_ τ) (view A)) in same.
-       rewrite hom in same. change (gap_of (sub_hom (at_ τ) (view A)) <= 1) in gap_A.
-       rewrite <- same in gap_A. exact gap_A. }
-  assert (size_f : length (faces (view (sub_ty (at_ τ) A))) = length (faces (view A))).
-  { rewrite view_substitution. unfold sub_hom. cbn [faces]. apply length_map. }
-  change (length (faces (view (A[^ τ]))) = length (faces (view A))) in size_f.
-  rewrite hom in size_f. cbn [faces] in size_f. now rewrite size_f.
+  symmetry. apply natural.
+  pose proof (view_substitution (at_ τ) A) as same.
+  rewrite hom in same.
+  change (Hom (Some ([(var (total entry_size later))[!τ]], Z[!τ])) gap fs =
+    sub_hom (at_ τ) (view A)) in same.
+  assert (len : length fs = length (faces (view A))).
+  { change (length (faces (Hom (Some ([(var (total entry_size later))[!τ]], Z[!τ])) gap fs)) =
+      length (faces (view A))).
+    rewrite same. unfold sub_hom. cbn [faces]. apply length_map. }
+  assert (kind_gap : gap = gap_of (view A)).
+  { change (gap_of (Hom (Some ([(var (total entry_size later))[!τ]], Z[!τ])) gap fs) = gap_of (view A)).
+    now rewrite same. }
+  now rewrite len,kind_gap.
+Qed.
+
+Lemma along_from_carrier_substitution self f d later A Z σ τ h ones x :
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  length (faces (view A)) <= 1 ->
+  gap_of (view A) <= 1 ->
+  length σ = S (total entry_size later) ->
+  length τ = S (total entry_size later) ->
+  length h = S (total mor_size later) ->
+  let es := later ++ [carrier] in
+  let A' := sub_ty (up_sub (S (total entry_size later)) f) A in
+  along self d (entries (sub_sg f (Sg d es))) (atom_of A' [Some 1])
+    (sub_args f σ) (sub_args f τ) (sub_args f h) (sub_args f ones) (sub f x) =
+  sub_cel f (along self d es (atom_of A [Some 1]) σ τ h ones x).
+Proof.
+  intros base depth gap.
+  exact (along_from_carrier_substitution_with (fun n g => n <= 1 /\ g <= 1) self f d later A Z σ τ h ones x
+    base unary_carrier_pre_substitution (conj depth gap)).
 Qed.
 
 Lemma carrier_signature_width last_fields measure :
@@ -334,10 +365,10 @@ Qed.
 Local Lemma wk_sg_as_sub k P : wk_sg k P = sub_sg (fun i => var (k + i)) P.
 Proof. pose proof (ren_as_sub (Nat.add k) (gen P 0)) as same. now injection same. Qed.
 
-Lemma gen_C_from_carrier_substitution self f d later A Z σ ones :
+Lemma gen_C_from_carrier_substitution_with (allowed : nat -> nat -> Prop) self f d later A Z σ ones :
   base_of (view A) = Some ([var (total entry_size later)], Z) ->
-  length (faces (view A)) <= 1 ->
-  gap_of (view A) <= 1 ->
+  carrier_pre_substitution allowed ->
+  allowed (length (faces (view A))) (gap_of (view A)) ->
   length σ = S (total entry_size later) ->
   let es := later ++ [carrier] in
   let n := total entry_size es in
@@ -347,7 +378,7 @@ Lemma gen_C_from_carrier_substitution self f d later A Z σ ones :
   gen_C self d (entries (sub_sg f (Sg d es))) (atom_of (sub_ty (up_sub n f) A) [Some 1])
     (sub_args f σ) (sub_args f ones).
 Proof.
-  intros base dim_A gap_A σlen es n m K.
+  intros base natural depth σlen es n m K.
   assert (width_n : n = S (total entry_size later)).
   { unfold n, es. rewrite carrier_signature_width. cbn [entry_size]. lia. }
   assert (width_m : m = S (total mor_size later)).
@@ -368,11 +399,9 @@ Proof.
     unfold sub_args. cbn [option_map map sub tr_tm]. fold ren.
     unfold wk_in at 1. unfold up_ren at 1.
     now rewrite (Corelib.Init.Logic.proj2 (Nat.ltb_lt _ _) inside_n), (ren_as_sub (wk_in n K) Z). }
-  assert (weakened_dim : length (faces (view weakened)) <= 1).
+  assert (weakened_depth : allowed (length (faces (view weakened))) (gap_of (view weakened))).
   { unfold weakened. rewrite ren_ty_as_sub, view_substitution. unfold sub_hom.
-    cbn [faces]. now rewrite length_map. }
-  assert (weakened_gap : gap_of (view weakened) <= 1).
-  { unfold weakened. now rewrite ren_ty_as_sub, view_substitution. }
+    cbn [faces gap_of]. now rewrite length_map. }
   destruct (substituted_carrier_cone (fun i => var (K + i)) d later)
     as (weakened_carrier & weakened_n & weakened_m).
   rewrite <- wk_sg_as_sub in weakened_carrier, weakened_n, weakened_m.
@@ -407,9 +436,9 @@ Proof.
   { unfold vs. now rewrite length_map, length_seq, width_m, weakened_m. }
   assert (weakened_base' : base_of (view weakened) =
     Some ([var (total entry_size later_w)], ren (wk_in n K) Z)) by now rewrite weakened_n.
-  pose proof (along_from_carrier_substitution self (up_sub K f) d later_w weakened
+  pose proof (along_from_carrier_substitution_with allowed self (up_sub K f) d later_w weakened
     (ren (wk_in n K) Z) (map (wk K) σ) (vs m n) (vs 0 m) (map (wk K) ones) (var 0)
-    weakened_base' weakened_dim weakened_gap σwlen τwlen hwlen) as along_sub.
+    weakened_base' natural weakened_depth σwlen τwlen hwlen) as along_sub.
   cbn zeta in along_sub.
   rewrite <- weakened_carrier in along_sub.
   assert (weakened_rebuilt : Sg d (entries (wk_sg K P)) = wk_sg K P) by reflexivity.
@@ -431,6 +460,44 @@ Proof.
   symmetry. exact aligned.
 Qed.
 
+Lemma gen_C_from_carrier_substitution self f d later A Z σ ones :
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  length (faces (view A)) <= 1 ->
+  gap_of (view A) <= 1 ->
+  length σ = S (total entry_size later) ->
+  let es := later ++ [carrier] in
+  let n := total entry_size es in
+  let m := total mor_size es in
+  let K := n + m in
+  sub_ty (up_sub K f) (gen_C self d es (atom_of A [Some 1]) σ ones) =
+  gen_C self d (entries (sub_sg f (Sg d es))) (atom_of (sub_ty (up_sub n f) A) [Some 1])
+    (sub_args f σ) (sub_args f ones).
+Proof.
+  intros base depth gap.
+  exact (gen_C_from_carrier_substitution_with (fun n g => n <= 1 /\ g <= 1) self f d later A Z σ ones
+    base unary_carrier_pre_substitution (conj depth gap)).
+Qed.
+
+Lemma point_of_from_carrier_substitution_with (allowed : nat -> nat -> Prop) self f d later A Z σ ones x :
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  carrier_pre_substitution allowed ->
+  allowed (length (faces (view A))) (gap_of (view A)) ->
+  length σ = S (total entry_size later) ->
+  length ones = S (total mor_size later) ->
+  let es := later ++ [carrier] in
+  let n := total entry_size es in
+  sub f (point_of self d es (atom_of A [Some 1]) σ ones x) =
+  point_of self d (entries (sub_sg f (Sg d es))) (atom_of (sub_ty (up_sub n f) A) [Some 1])
+    (sub_args f σ) (sub_args f ones) (sub f x).
+Proof.
+  intros base natural depth σlen oneslen es n.
+  pose proof (along_from_carrier_substitution_with allowed self f d later A Z σ σ ones ones x
+    base natural depth σlen σlen oneslen) as along_sub.
+  unfold point_of. symmetry. unfold n, es.
+  rewrite carrier_signature_width. cbn [entry_size]. rewrite Nat.add_1_r.
+  exact (f_equal term along_sub).
+Qed.
+
 Lemma point_of_from_carrier_substitution self f d later A Z σ ones x :
   base_of (view A) = Some ([var (total entry_size later)], Z) ->
   length (faces (view A)) <= 1 ->
@@ -443,12 +510,30 @@ Lemma point_of_from_carrier_substitution self f d later A Z σ ones x :
   point_of self d (entries (sub_sg f (Sg d es))) (atom_of (sub_ty (up_sub n f) A) [Some 1])
     (sub_args f σ) (sub_args f ones) (sub f x).
 Proof.
-  intros base faces_ gap_ σlen oneslen es n.
-  pose proof (along_from_carrier_substitution self f d later A Z σ σ ones ones x
-    base faces_ gap_ σlen σlen oneslen) as along_sub.
-  unfold point_of. symmetry. unfold n, es.
-  rewrite carrier_signature_width. cbn [entry_size]. rewrite Nat.add_1_r.
-  exact (f_equal term along_sub).
+  intros base depth gap.
+  exact (point_of_from_carrier_substitution_with (fun n g => n <= 1 /\ g <= 1) self f d later A Z σ ones x
+    base unary_carrier_pre_substitution (conj depth gap)).
+Qed.
+
+Lemma one_at_from_carrier_substitution_with (allowed : nat -> nat -> Prop) self f d later A Z σ ones x :
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  carrier_pre_substitution allowed ->
+  allowed (length (faces (view A))) (gap_of (view A)) ->
+  length σ = S (total entry_size later) ->
+  length ones = S (total mor_size later) ->
+  let es := later ++ [carrier] in
+  let n := total entry_size es in
+  sub f (one_at self d es (atom_of A [Some 1]) σ ones x) =
+  one_at self d (entries (sub_sg f (Sg d es))) (atom_of (sub_ty (up_sub n f) A) [Some 1])
+    (sub_args f σ) (sub_args f ones) (sub f x).
+Proof.
+  intros base natural depth σlen oneslen es n.
+  pose proof (gen_C_from_carrier_substitution_with allowed self f d later A Z σ ones base natural depth σlen) as type_sub.
+  pose proof (point_of_from_carrier_substitution_with allowed self f d later A Z σ ones x base natural depth σlen oneslen) as point_sub.
+  cbn zeta in type_sub, point_sub.
+  unfold one_at. unfold n, es. set (a := atom_of A [Some 1]).
+  rewrite <- type_sub, <- point_sub.
+  reflexivity.
 Qed.
 
 Lemma one_at_from_carrier_substitution self f d later A Z σ ones x :
@@ -463,13 +548,9 @@ Lemma one_at_from_carrier_substitution self f d later A Z σ ones x :
   one_at self d (entries (sub_sg f (Sg d es))) (atom_of (sub_ty (up_sub n f) A) [Some 1])
     (sub_args f σ) (sub_args f ones) (sub f x).
 Proof.
-  intros base faces_ gap_ σlen oneslen es n.
-  pose proof (gen_C_from_carrier_substitution self f d later A Z σ ones base faces_ gap_ σlen) as type_sub.
-  pose proof (point_of_from_carrier_substitution self f d later A Z σ ones x base faces_ gap_ σlen oneslen) as point_sub.
-  cbn zeta in type_sub, point_sub.
-  unfold one_at. unfold n, es. set (a := atom_of A [Some 1]).
-  rewrite <- type_sub, <- point_sub.
-  reflexivity.
+  intros base depth gap.
+  exact (one_at_from_carrier_substitution_with (fun n g => n <= 1 /\ g <= 1) self f d later A Z σ ones x
+    base unary_carrier_pre_substitution (conj depth gap)).
 Qed.
 
 (* The cones used by self-pull have one carrier. Every field is a multimap

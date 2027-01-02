@@ -1,7 +1,7 @@
 (* The canonical lift component at a field over a carrier cone. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import CarrierSourceFormation ConeSubstitution FieldMorphismComputation JudgmentPresentations LiftRenaming
+From CaTTExp.Facts Require Import CarrierSourceFormation ConePartsSubstitution ConeSubstitution FieldMorphismComputation JudgmentPresentations LiftRenaming
   MorphismPrefixFormation PullbackMorphismFormation TermFormation.
 Import ListNotations.
 
@@ -29,10 +29,42 @@ Proof.
   now rewrite !skipn_skipn, Nat.add_1_r.
 Qed.
 
-Lemma carrier_cone_lift_component_shape newer A later Z arguments x sigma incoming y tau i :
+Local Lemma carrier_field_morphism_comparison newer arguments later A Z x σ y τ h :
+  length arguments = length newer ->
+  cone_ones (later ++ [carrier]) σ = one_mor Last (later ++ [carrier]) σ ->
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  length σ = S (total entry_size later) ->
+  length h = S (total mor_size later) ->
+  let es := later ++ [carrier] in
+  let P := Sg Last (newer ++ field A [Some 1] :: es) in
+  let H := pre (last σ (var 0)) (last h (var 0)) (Cel (view (A[^ τ])) y) in
+  comp_at self_pull Last es (atom_of A [Some 1]) σ τ h (one_mor Last es σ) x y =
+  eqT (ty_of (hom_of H)) (carried_ (part_at P (arguments ++ x :: σ) (length es)) (h ++ τ)) (term H).
+Proof.
+  intros arguments_size shape base σ_size h_size es P H.
+  unfold comp_at. unfold P.
+  rewrite part_at_from_suffix by exact arguments_size.
+  assert (along_eq : along self_pull Last es (atom_of A [Some 1]) σ τ h (one_mor Last es σ) y = H).
+  { now apply along_from_carrier with (Z := Z). }
+  rewrite along_eq. f_equal.
+  assert (σ_width : length σ = total entry_size es).
+  { unfold es. rewrite carrier_signature_width. cbn [entry_size]. lia. }
+  unfold part_at.
+  change (length (entries (Sg Last (field A [Some 1] :: es)))) with (S (length es)).
+  replace (S (length es) - length es) with 1 by lia.
+  cbn [entries Nat.sub nth skipn carried_].
+  fold es in shape.
+  rewrite shape.
+  assert (atom : atom_of A [Some 1] = Atom A [of_ty (var (total entry_size later)) (Some 1)]).
+  { unfold atom_of, inputs. now rewrite base. }
+  rewrite atom.
+  exact (PullbackMorphismFormation.unary_carried_self self_pull no_self es A (var (total entry_size later)) (Some 1) σ τ h x).
+Qed.
+
+Lemma carrier_field_lift_component_shape newer A later Z arguments x sigma incoming y tau i :
   length arguments = length newer ->
   length incoming = length newer ->
-  carrier_cone (later ++ [carrier]) ->
+  cone_ones (later ++ [carrier]) sigma = one_mor Last (later ++ [carrier]) sigma ->
   base_of (view A) = Some ([var (total entry_size later)], Z) ->
   length sigma = S (total entry_size later) ->
   let tail := later ++ [carrier] in
@@ -61,10 +93,32 @@ Proof.
     (skipn (mor_size (field A [Some 1])) (one_mor Last (field A [Some 1] :: tail) (x :: sigma))) x y =
     eqT (ty_of (hom_of precomposed)) (carried_ (part_at P source (length tail)) (h ++ tau)) (term precomposed)).
   rewrite (skipn_one_mor_entry Last tail (field A [Some 1]) (x :: sigma)).
-  apply (carrier_cone_morphism_comparison (fields newer) arguments later A Z x sigma y tau h);
+  apply (carrier_field_morphism_comparison (fields newer) arguments later A Z x sigma y tau h);
     try assumption.
   - unfold fields. now rewrite length_map.
   - unfold h, tail in *. rewrite LiftRenaming.lifts_length, index, CarrierSourceFormation.total_app. cbn. lia.
+Qed.
+
+Lemma carrier_cone_lift_component_shape newer A later Z arguments x sigma incoming y tau i :
+  length arguments = length newer ->
+  length incoming = length newer ->
+  carrier_cone (later ++ [carrier]) ->
+  base_of (view A) = Some ([var (total entry_size later)], Z) ->
+  length sigma = S (total entry_size later) ->
+  let tail := later ++ [carrier] in
+  let P := Sg Last (fields newer ++ field A [Some 1] :: tail) in
+  let source := arguments ++ x :: sigma in
+  let h := lifts P source i in
+  i = total mor_size tail ->
+  gens P = incoming ++ y :: tau ->
+  let precomposed := pre (last sigma (var 0)) (last h (var 0)) (Cel (view (A[^tau])) y) in
+  lift_result_type P source i =
+    eqT (ty_of (hom_of precomposed)) (carried_ (part_at P source (length tail)) (h ++ tau)) (term precomposed).
+Proof.
+  intros args_width incoming_width cone maps sigma_width.
+  apply (carrier_field_lift_component_shape newer A later Z); try assumption.
+  apply cone_ones_is_identity; [exact cone|].
+  rewrite carrier_signature_width. cbn [entry_size]. lia.
 Qed.
 
 Lemma lift_component_from_carrier_typed Sigma Gamma P source A i :

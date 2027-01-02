@@ -5,6 +5,7 @@ From CaTTExp.Facts Require Import DirectedEndpointSpanReturn PullbackChiPrefixPr
   FibrationUnaryWhiskering Presupposition ProductProjectionTyping ResidualFormation ResultTypeFormation
   PullbackLiftTotalArrow SelfPullSupportingCoherences SphereBridgeTyping UnaryArrowTransport UnaryMapEquations.
 From CaTTExp.Derived Require Import ChiCommaReturn FibrationCommaTyping PullbackChiInverseTotal PullbackChiInverseTriangleCoordinates PullbackChiRightProjection.
+From CaTTExp.Derived Require Import ChiCommaProjectionTerm FamilyChiReverseSecondProjection.
 Import ListNotations.
 
 Local Opaque thenm postc pre glue reverse_map_equality.
@@ -45,11 +46,29 @@ Definition pullback_chi_inverse_E_arrow :=
 Definition pullback_chi_inverse_total_rebased_arrow :=
   PullbackLiftTotalArrow.move_lift_leg v s W E haE zE expected zE actual_change (reflT (mapT W E) zE)
     pullback_chi_inverse_E_arrow.
+Local Definition directed_readback :=
+  directed_endpoint_span_return v s W E expected haE flat_start old_start zE old_target
+    actual_change (reverse_map_equality W E flat_start expected posted_comma)
+    (assoc3 W J V E inv (gen J_sig 1) alpha) target_path prearrow.
 Definition pullback_chi_inverse_total_readback :=
   chi_comma_cone_to_map v s V E alpha W h zE pullback_chi_inverse_total_rebased_arrow inv comma_path total_path
-    (directed_endpoint_span_return v s W E expected haE flat_start old_start zE old_target
-      actual_change (reverse_map_equality W E flat_start expected posted_comma)
-      (assoc3 W J V E inv (gen J_sig 1) alpha) target_path prearrow).
+    directed_readback.
+
+Definition pullback_chi_inverse_total_readback_first :=
+  chi_comma_first_projection v s V E alpha W h zE pullback_chi_inverse_total_rebased_arrow inv comma_path total_path
+    directed_readback.
+
+Definition pullback_chi_inverse_total_readback_first_type :=
+  ChiCommaProjectionReadout.comma_first_projection_type v s V E alpha W h zE
+    pullback_chi_inverse_total_rebased_arrow inv comma_path total_path directed_readback.
+
+Definition pullback_chi_inverse_total_readback_second :=
+  chi_comma_second_projection v s V E alpha W h zE pullback_chi_inverse_total_rebased_arrow inv comma_path total_path
+    directed_readback.
+
+Definition pullback_chi_inverse_total_readback_second_type :=
+  ChiCommaProjectionReadout.comma_second_projection_type v s V E alpha W h zE
+    pullback_chi_inverse_total_rebased_arrow inv comma_path total_path directed_readback.
 
 Local Theorem inverse_arrow_and_readback_typed Σ Γ :
   definitions_ok Σ ->
@@ -58,7 +77,9 @@ Local Theorem inverse_arrow_and_readback_typed Σ Γ :
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
   derivable Σ (j_tm Γ pullback_chi_inverse_E_arrow (arrv v s W E haE zE)) /\
   derivable Σ (j_tm Γ pullback_chi_inverse_total_readback
-    (eqm W J (lft J_sig [pullback_chi_inverse_total_rebased_arrow; zE; h; W] 0) inv)).
+    (eqm W J (lft J_sig [pullback_chi_inverse_total_rebased_arrow; zE; h; W] 0) inv)) /\
+  (derivable Σ (j_tm Γ pullback_chi_inverse_total_readback_first pullback_chi_inverse_total_readback_first_type) /\
+   derivable Σ (j_tm Γ pullback_chi_inverse_total_readback_second pullback_chi_inverse_total_readback_second_type)).
 Proof.
   intros checked St Xt tt family.
   pose proof (pullback_chi_inverse_total_typed v s S X t G Σ Γ checked St Xt tt family) as ivt.
@@ -116,8 +137,11 @@ Proof.
   pose proof (directed_endpoint_span_return_typed Σ Γ v s W E expected haE flat_start old_start zE old_target
     actual_change _ _ target_path prearrow Wt Et expected_type haE_type flat_start_type old_start_type zEt old_target_type
     change_type posted_back nested_path_type target_type zt) as reading.
-  exact (chi_comma_cone_to_map_typed v s V E alpha W h zE pullback_chi_inverse_total_rebased_arrow inv comma_path total_path
+  split.
+  - exact (chi_comma_cone_to_map_typed v s V E alpha W h zE pullback_chi_inverse_total_rebased_arrow inv comma_path total_path
     _ Σ Γ checked Vt Et alpha_type Wt ht zEt rebased_t ivt comma_t total_t reading).
+  - exact (FamilyChiReverseSecondProjection.chi_comma_projections_typed v s V E alpha W h zE pullback_chi_inverse_total_rebased_arrow inv comma_path total_path
+      directed_readback Σ Γ checked Vt Et alpha_type Wt ht zEt rebased_t ivt comma_t total_t reading).
 Qed.
 
 Theorem pullback_chi_inverse_E_arrow_typed Σ Γ :
@@ -140,6 +164,24 @@ Theorem pullback_chi_inverse_total_readback_typed Σ Γ :
     (eqm W J (lft J_sig [pullback_chi_inverse_total_rebased_arrow; zE; h; W] 0) inv)).
 Proof.
   intros checked St Xt tt family.
-  exact (Logic.proj2 (inverse_arrow_and_readback_typed Σ Γ checked St Xt tt family)).
+  exact (Logic.proj1 (Logic.proj2 (inverse_arrow_and_readback_typed Σ Γ checked St Xt tt family))).
+Qed.
+Theorem pullback_chi_inverse_total_readback_first_typed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_inverse_total_readback_first pullback_chi_inverse_total_readback_first_type).
+Proof.
+  intros checked St Xt tt family.
+  exact (Logic.proj1 (Logic.proj2 (Logic.proj2 (inverse_arrow_and_readback_typed Σ Γ checked St Xt tt family)))).
+Qed.
+Theorem pullback_chi_inverse_total_readback_second_typed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_inverse_total_readback_second pullback_chi_inverse_total_readback_second_type).
+Proof.
+  intros checked St Xt tt family.
+  exact (Logic.proj2 (Logic.proj2 (Logic.proj2 (inverse_arrow_and_readback_typed Σ Γ checked St Xt tt family)))).
 Qed.
 End Arrow.

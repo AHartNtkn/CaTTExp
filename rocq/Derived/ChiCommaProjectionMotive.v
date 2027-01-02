@@ -1,4 +1,4 @@
-(* Substitution and contraction for the first-coordinate compatibility motive. *)
+(* Substitution and contraction for the coordinate compatibility motive. *)
 From CaTTExp.Kernel Require Import Judgments.
 From Stdlib Require Import Lia.
 From CaTTExp.Facts Require Import JudgmentPresentations SubstitutionJudgment TermFormation ConeSubstitution ConePartsSubstitution CylinderEvaluationPostcomposition FibrationSubstitution MorphismTelescopeFormation
@@ -10,23 +10,28 @@ Import ChiCommaProjectionPoint.
 Import ListNotations.
 Module Point := ChiCommaProjectionPoint.
 Local Abbreviation v := var.
-Definition comma_projection_motive variance side V E a W u y g :=
+Definition comma_projection_motive (first : bool) variance side V E a W u y g :=
   let J := comma_sg variance side V E a in
   let U := gen J 0 in let p := gen J 1 in
   let args := [g;y;u;W] in let center := lft J args 0 in
   let w := wk 4 in let P := comma_sg variance side (w V) (w E) (w a) in
-  let appeared := thenm (w W) (w U) (w V) (v 3) (w p) in
-  let source := w (thenm W U V center p) in
-  let part := part_at P (map w args) 1 in
-  let carried := carried_ part [v 3;w U] in let drop := drop_ part [v 3;w U] in
-  let computed := span (mH (w W) (w V)) carried appeared (w u) (v 2) drop in
+  let index := if first then 1 else 2 in
+  let Y := if first then V else E in
+  let x := if first then u else y in
+  let t := gen J index in
+  let appeared := thenm (w W) (w U) (w Y) (v 3) (w t) in
+  let source := w (thenm W U Y center t) in
+  let part := part_at P (map w args) index in
+  let inputs := if first then [v 3;w U] else [v 2;v 3;w p;w U] in
+  let carried := carried_ part inputs in let drop := drop_ part inputs in
+  let computed := span (mH (w W) (w Y)) carried appeared (w x) (v (if first then 2 else 1)) drop in
   let compare := Point.comma_comparison_in_frame variance side V E a W u y g in
-  let projection := PullbackEndpointProjectionPasting.post_path (w W) (w U) (w V) (w p) (w center) (v 3) compare in
-  eqq (w W) (w V) source (w u)
-    (cylinder_endpoint_chain (w W) (w V) source appeared (w u) projection computed) (w (cone_beta J args 1)).
-Lemma comma_projection_motive_instance variance side V E a W u y g h0 h1 h2 h3 :
-  (comma_projection_motive variance side V E a W u y g)[^ [h0;h1;h2;h3]] =
-  Point.comma_raw_projection_type variance side V E a W u y g [h0;h1;h2;h3].
+  let projection := PullbackEndpointProjectionPasting.post_path (w W) (w U) (w Y) (w t) (w center) (v 3) compare in
+  eqq (w W) (w Y) source (w x)
+    (cylinder_endpoint_chain (w W) (w Y) source appeared (w x) projection computed) (w (cone_beta J args index)).
+Lemma comma_projection_motive_instance first variance side V E a W u y g h0 h1 h2 h3 :
+  (comma_projection_motive first variance side V E a W u y g)[^ [h0;h1;h2;h3]] =
+  Point.comma_raw_projection_type variance side V E a W u y g first [h0;h1;h2;h3].
 Proof.
   set (h := [h0;h1;h2;h3]).
   set (f := at_ h).
@@ -36,30 +41,31 @@ Proof.
   assert (args_eq : sub_args f (map (wk 4) [g;y;u;W]) = [g;y;u;W]).
   { unfold f. cbn [map sub_args]. now rewrite !instantiate_weakened_telescope_term by exact width. }
   pose proof (PullConeSubstitution.part_at_carrier_cone_substitution f
-    (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g;y;u;W]) 1
+    (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g;y;u;W]) (if first then 1 else 2)
     (SignatureOverCellPartsSubstitution.comma_signature_carrier_cone variance side (wk 4 V) (wk 4 E) (wk 4 a)))
     as part.
   assert (part_eq : cone_part_substituted f
-    (part_at (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g; y; u; W]) 1)
-    (part_at (comma_sg variance side V E a) [g;y;u;W] 1)).
-  { rewrite J_eq, args_eq in part. apply part; destruct variance, side; cbn; lia. }
+    (part_at (comma_sg variance side (wk 4 V) (wk 4 E) (wk 4 a)) (map (wk 4) [g; y; u; W]) (if first then 1 else 2))
+    (part_at (comma_sg variance side V E a) [g;y;u;W] (if first then 1 else 2))).
+  { rewrite J_eq, args_eq in part. apply part; destruct first, variance, side; cbn; lia. }
   unfold comma_projection_motive, Point.comma_raw_projection_type, ChiCommaProjectionReadout.change_type. cbv zeta.
-  fold h f.
-  rewrite subst_eqq.
-  unfold cylinder_endpoint_chain, span.
-  rewrite !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite !subst_glue, !subst_mH.
-  cbn [sub_args map].
-  rewrite (carried_substitution _ _ _ part_eq), (drop_substitution _ _ _ part_eq).
-  cbn [sub_args map].
-  unfold PullbackEndpointProjectionPasting.post_path.
-  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_thenm.
+  unfold Point.index, Point.Y, Point.t, Point.coordinate, Point.coordinate_inputs, Point.point_beta.
+  destruct first; cbv iota; fold h f;
+  rewrite subst_eqq;
+  unfold cylinder_endpoint_chain, span;
+  rewrite !subst_glue, !subst_mH;
+  cbn [sub_args map];
+  rewrite !subst_glue, !subst_mH;
+  cbn [sub_args map];
+  rewrite (carried_substitution _ _ _ part_eq), (drop_substitution _ _ _ part_eq);
+  cbn [sub_args map];
+  unfold PullbackEndpointProjectionPasting.post_path;
+  rewrite !PullbackConeBaseNaturality.unary_post_path_substitution, !subst_thenm;
   change (sub f (Point.comma_comparison_in_frame variance side V E a W u y g))
-    with ((Point.comma_comparison_in_frame variance side V E a W u y g)[! h]).
-  rewrite Point.comma_comparison_in_frame_instance by exact width.
-  unfold f. rewrite !instantiate_weakened_telescope_term by exact width.
-  unfold h. reflexivity.
+    with ((Point.comma_comparison_in_frame variance side V E a W u y g)[! h]);
+  rewrite Point.comma_comparison_in_frame_instance by exact width;
+  unfold f; rewrite !instantiate_weakened_telescope_term by exact width;
+  unfold h; reflexivity.
 Qed.
 
 Local Lemma comma_morphism_width variance side V E a :
@@ -67,15 +73,15 @@ Local Lemma comma_morphism_width variance side V E a :
 Proof. now destruct variance, side. Qed.
 
 Section Apply.
-Context (variance : sign) (side : side) (V E a W u y g : tm).
+Context (first : bool) (variance : sign) (side : side) (V E a W u y g : tm).
 Local Abbreviation J := (comma_sg variance side V E a).
 Local Abbreviation args := [g;y;u;W].
 Local Abbreviation M := (ordinary_motive (eLift J args)).
-Local Abbreviation C := (comma_projection_motive variance side V E a W u y g).
+Local Abbreviation C := (comma_projection_motive first variance side V E a W u y g).
 Local Abbreviation F := (comma_morphism_context variance side V E a W u y g).
 Local Abbreviation U := (gen J 0).
 Local Abbreviation center := (lft J args 0).
-Local Definition point := Point.comma_projection_point variance side V E a W u y g.
+Local Definition point := Point.comma_projection_point variance side V E a W u y g first.
 
 Definition comma_projection_contraction h := con M C point h.
 
@@ -84,9 +90,9 @@ Theorem comma_projection_contraction_typed Sigma Gamma h :
     (eqm W U center (nth 3 h (v 0)))) ->
   derivable Sigma (j_ty (F ++ Gamma) C) ->
   derivable Sigma (j_tm Gamma point
-    (Point.comma_raw_projection_type variance side V E a W u y g (lifts J args 4))) ->
+    (Point.comma_raw_projection_type variance side V E a W u y g first (lifts J args 4))) ->
   derivable Sigma (j_tm Gamma (comma_projection_contraction h)
-    (Point.comma_raw_projection_type variance side V E a W u y g h)).
+    (Point.comma_raw_projection_type variance side V E a W u y g first h)).
 Proof.
   intros comparison formed typed_point.
   change (derivable Sigma (j_tm Gamma
@@ -109,7 +115,7 @@ Proof.
     now rewrite comma_morphism_width. }
   destruct computed_shape as (context & lifted & maps).
   assert (instance : forall hs, length hs = 4 ->
-    C[^ hs] = Point.comma_raw_projection_type variance side V E a W u y g hs).
+    C[^ hs] = Point.comma_raw_projection_type variance side V E a W u y g first hs).
   { intros [|h0 [|h1 [|h2 [|h3 [|extra tail]]]]] width; try discriminate.
     apply comma_projection_motive_instance. }
   assert (actual_width : length h = 4).

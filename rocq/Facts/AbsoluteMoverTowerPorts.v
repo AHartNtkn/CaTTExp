@@ -3,7 +3,7 @@ From Stdlib Require Import Lia List.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AbsoluteMoverFaces DirectedIdentityMoverRoundtrip ReflexivityEquality ResultTypeFormation RenamingSound EqualitySubstitutionPath CompleteSubstitution RenamingSyntax SignatureContextSubstitution AbsoluteNativeMoverField AbsoluteNativeMoverTypes AbsoluteParallelCarriedPrefix
   AbsoluteParallelConeReadout AbsoluteParallelSyntax AbsoluteParallelTyping AbsolutePositiveDiagonalComparison
-  AbsolutePositiveRepeat AbsolutePositiveSectionComparison CarrierSourceFormation ConeSubstitution DirectedIdentityMover
+  AbsolutePositiveRepeat AbsolutePositiveSectionComparison CarrierConeLiftReadout CarrierSourceFormation ConeSubstitution DirectedIdentityMover
   DirectedMoverSyntax MorphismPrefixFormation MorphismTelescopeFormation OperationFramePlugs
   OrdinaryMorphismFormation OrdinaryMoverTower RecordedSignatureFormation RecordedSignatureSyntax
   RuleWidths SourceSubstitution SubstitutionJudgment.
@@ -80,21 +80,21 @@ Local Lemma absolute_mover_prefix_models Sigma Gamma g k i C s tau h :
 Proof.
   intros bound P Q source target morph lo lt lh.
   destruct (AbsoluteParallelConeReadout.parallel_fields_suffix g k i C bound) as (newer & len & shape).
-  change (entries P = AbsoluteParallelConeReadout.fields newer ++ entries Q) in shape. rewrite shape in source,target,morph.
-  assert (psg : P = Sg Last (AbsoluteParallelConeReadout.fields newer ++ entries Q)).
+  change (entries P = CarrierConeLiftReadout.fields newer ++ entries Q) in shape. rewrite shape in source,target,morph.
+  assert (psg : P = Sg Last (CarrierConeLiftReadout.fields newer ++ entries Q)).
   { exact (f_equal (Sg Last) shape). }
   assert (morph0 : derivable Sigma (j_args Gamma h (mor_ctx
-    (Sg Last (AbsoluteParallelConeReadout.fields newer ++ entries Q)) s tau
-    (one_mor Last (AbsoluteParallelConeReadout.fields newer ++ entries Q) s))))
+    (Sg Last (CarrierConeLiftReadout.fields newer ++ entries Q)) s tau
+    (one_mor Last (CarrierConeLiftReadout.fields newer ++ entries Q) s))))
     by (rewrite psg in morph; exact morph).
   pose proof (typed_signature_arguments_at_prefix Sigma Gamma Last _ _ s tau h source target morph0) as prefix.
   cbv zeta in prefix. fold Q in prefix.
-  assert (entry_width : total entry_size (AbsoluteParallelConeReadout.fields newer) = length newer).
+  assert (entry_width : total entry_size (CarrierConeLiftReadout.fields newer) = length newer).
   { clear - newer; induction newer as [|A rest IH]; [reflexivity|].
-    change (S (total entry_size (AbsoluteParallelConeReadout.fields rest)) = S (length rest)). now rewrite IH. }
-  assert (mor_width : total mor_size (AbsoluteParallelConeReadout.fields newer) = length newer).
+    change (S (total entry_size (CarrierConeLiftReadout.fields rest)) = S (length rest)). now rewrite IH. }
+  assert (mor_width : total mor_size (CarrierConeLiftReadout.fields newer) = length newer).
   { clear - newer; induction newer as [|A rest IH]; [reflexivity|].
-    change (S (total mor_size (AbsoluteParallelConeReadout.fields rest)) = S (length rest)). now rewrite IH. }
+    change (S (total mor_size (CarrierConeLiftReadout.fields rest)) = S (length rest)). now rewrite IH. }
   rewrite entry_width,mor_width,len in prefix. exact prefix.
 Qed.
 

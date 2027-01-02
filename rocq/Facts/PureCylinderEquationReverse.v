@@ -42,6 +42,20 @@ Local Definition endpoint_parameters s :=
    eqT (T s (v 0) (v 1) (v 2)) (v 3) (v 4);maps [] (v 1)].
 Definition endpoint_reverse s W J X m n p k :=
   gencoh (endpoint_parameters s) (endpoint_reverse_type s (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) [W;J;X;m;n;p;k].
+Definition adjustment s W J X m n p i j arrow :=
+  let a := e s W J X m i in let b := e s W J X m j in
+  let c := e s W J X n i in let d := e s W J X n j in
+  let x := z s W J X i j arrow m in let y := z s W J X i j arrow n in
+cylinder_move_congruence s W X c d a b
+    (L s W J X m n p i) (R s W J X m n p j)
+    (back_l s W J X m n p i) (back_r s W J X m n p j) y y
+    (endpoint_reverse s W J X m n p i) (endpoint_reverse s W J X m n p j) (reflT (cellT s W X c d) y).
+Definition inverse_comparison s W J X m n p i j arrow :=
+  let a := e s W J X m i in let b := e s W J X m j in
+  let c := e s W J X n i in let d := e s W J X n j in
+  let x := z s W J X i j arrow m in let y := z s W J X i j arrow n in
+  cylinder_move_inverse s W X a b c d (l s W J X m n p i) (r s W J X m n p j) x y
+    (cylinder_equation_evaluation s W J X m n p i j arrow).
 Definition pure_cylinder_equation_reverse_type s W J X m n p i j arrow :=
   let a := e s W J X m i in let b := e s W J X m j in
   let c := e s W J X n i in let d := e s W J X n j in
@@ -49,11 +63,8 @@ Definition pure_cylinder_equation_reverse_type s W J X m n p i j arrow :=
   let original := original s W J X m n p i j arrow in
   let corrected := corrected s W J X m n p i j arrow in
   let forward := cylinder_equation_evaluation s W J X m n p i j arrow in
-  let adjust := cylinder_move_congruence s W X c d a b
-    (L s W J X m n p i) (R s W J X m n p j)
-    (back_l s W J X m n p i) (back_r s W J X m n p j) y y
-    (endpoint_reverse s W J X m n p i) (endpoint_reverse s W J X m n p j) (reflT (cellT s W X c d) y) in
-  let inverse := cylinder_move_inverse s W X a b c d (l s W J X m n p i) (r s W J X m n p j) x y forward in
+  let adjust := adjustment s W J X m n p i j arrow in
+  let inverse := inverse_comparison s W J X m n p i j arrow in
   eqT (eqT (cellT s W X a b) original x)
     (cylinder_equation_evaluation s W J X n m (reverse s W J X m n p) i j arrow)
     (directed_arrow_equality_chain Cocart s W X a b original corrected x adjust inverse).
@@ -91,3 +102,7 @@ Proof.
   destruct s; repeat (apply arguments_ext_iff; split; [|assumption]);
     apply arguments_empty_iff; exact (term_context _ _ _ _ Wt).
 Qed.
+Lemma pure_cylinder_equation_reverse_instance_shape s W J X m n p i j arrow :
+  pure_cylinder_equation_reverse_instance s W J X m n p i j arrow =
+    pure_cylinder_equation_reverse_type s W J X m n p i j arrow.
+Proof. destruct s; reflexivity. Qed.

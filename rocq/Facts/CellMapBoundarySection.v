@@ -1,11 +1,11 @@
 (* The map boundaries of a unary cell model in its generic lift frame. *)
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
-From CaTTExp.Facts Require Import AbsoluteParallelSyntax AbsolutePositiveSectionComparison
-  ConeSubstitution LiftRenaming AbsoluteParallelTyping AbsolutePositiveDiagonalComparison ContractionReflexivityTyping DiagonalIdentitySquare MorphismTelescopeFormation
-  OrdinaryMorphismFormation OrdinaryOpenMorphism PasteSubstitution
-  PlanarPostcompositionTyping Presupposition RecordedSignatureSyntax RenamingSound
-  ResultTypeFormation RuleWidths SourceSubstitution TypedRenaming VerticalDegeneracyPair.
+From CaTTExp.Facts Require Import AbsoluteParallelSyntax AbsolutePositiveSectionComparison ConeSubstitution
+  LiftRenaming AbsoluteParallelTyping AbsolutePositiveDiagonalComparison ContractionReflexivityTyping
+  DiagonalIdentitySquare MorphismTelescopeFormation OrdinaryMorphismFormation OrdinaryOpenMorphism
+  PasteSubstitution PlanarPostcompositionTyping Presupposition RecordedSignatureSyntax RenamingSound
+  ResultTypeFormation RuleWidths SourceSubstitution TypedRenaming VerticalDegeneracyFrame.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -107,7 +107,7 @@ Proof.
   assert (maps : of_maps M) by exact I.
   assert (base : base_type M = ([wk 8 U],wk 8 C)) by reflexivity.
   assert (Mnat : displayed_natural P M no_families)
-    by now apply (VerticalDegeneracyPair.degenerate_fixed_source_motive_natural g C U).
+    by now apply (VerticalDegeneracyFrame.fixed_source_degeneracy_natural g 0 C U).
   assert (point_M : M[^point] = eqm U C (thenm U U C (id_ob U) x) x).
   { unfold M. rewrite cell_map_boundary_motive_instance by reflexivity.
     assert (apex : at_ point 3 = id_ob U).
@@ -128,7 +128,7 @@ Proof.
   - unfold o,cell_open_map_boundary. fold P s M e x.
     apply (ordinary_open_morphism_section_typed Sigma Gamma Last (entries P) s M e); try assumption.
     change (Sg Last (entries P)) with P. fold F. change (length F) with 8.
-    now apply (VerticalDegeneracyPair.degenerate_open_motive_natural g C U).
+    now apply (VerticalDegeneracyFrame.open_source_degeneracy_natural g 0 C U).
   - split.
     + fold point m in beta. now rewrite point_M in beta.
     + set (h := lifts P s (sg_mor P)).

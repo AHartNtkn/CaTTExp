@@ -992,7 +992,9 @@ Facts/DirectedEquationTailCongruence.v
 Facts/CylinderEvaluationSpan.v
 Facts/PureCylinderEquationEvaluationSpan.v
 Facts/CylinderEquationNormalizedReadout.v
+Facts/CylinderEquationEvaluationReverseReadout.v
 Facts/CylinderEquationEvaluationChainReadout.v
+Facts/BinaryPullbackSquareDirectedComponents.v
 Facts/CylinderEquationEvaluationSpanReadout.v
 Facts/BinaryPullbackMixedDirectedReadout.v
 Facts/CommonStartSquareInjectivity.v
@@ -1882,13 +1884,14 @@ Facts/UnaryMapEqualityRegap.v
 Facts/UnaryPostedBoundaryPaths.v
 Facts/VerticalCellPlacement.v
 Facts/UnaryPostedInverseArrow.v
-Facts/UnaryPreIdentity.v
 Facts/RestrictedGroupoidObservation.v
 Facts/MovedUnaryInverse.v
 Facts/UnaryPostedTopCenter.v
-Facts/PrefixedMapIdentityInverse.v
 Facts/RestrictedGroupoidPairTransport.v
 Facts/UnaryPostedTopCenterTransport.v
+Facts/PrefixedDirectedIdentity.v
+Facts/VerticalDegeneracyFrame.v
+Facts/VerticalDegeneracySeed.v
 Facts/VerticalDegeneracyPair.v
 Facts/VerticalRestrictedPair.v
 Facts/CellMapBoundarySection.v

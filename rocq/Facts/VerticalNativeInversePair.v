@@ -2,9 +2,10 @@
 From Stdlib Require Import List Lia.
 From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import CellMapBoundarySection CellPostedTopReadout DirectedCellModel
-  DirectedLevelPost FibrationUnaryWhiskering GroupoidEvaluation MovedUnaryInverse Presupposition RestrictedGroupoidObservation
-  RestrictedGroupoidTransport ResultTypeFormation UnaryArrowTransport UnaryPostedBoundaryPaths
-  UnaryPostedTopCenter UnaryPostWhiskSyntax UnaryPostWhiskTemplate VerticalCellPullback VerticalGroupoidDatum VerticalRestrictedPair.
+  DirectedLevelPost FibrationUnaryWhiskering GroupoidEvaluation MovedUnaryInverse Presupposition
+  RestrictedGroupoidObservation RestrictedGroupoidTransport ResultTypeFormation UnaryArrowTransport
+  UnaryPostedBoundaryPaths UnaryPostedTopCenter UnaryPostWhiskSyntax UnaryPostWhiskTemplate
+  VerticalCellPullback VerticalGroupoidDatum VerticalRestrictedPair.
 Import ListNotations.
 
 Local Lemma restricted_rank0_inverse_type g X W q :
@@ -55,7 +56,7 @@ Definition vertical_native_inverse_pair g X B p :=
   let z_target := term (restricted_evaluation g 0 B W (vertical_target_post g 0 X B p)) in
   let moved := unary_move_back_comparison g W B A D A' D' l r z_native z_target
     (cell_post_top_readout g W U X B q a b z p) in
-  let '(ei,cmp) := vertical_restricted_pair g X B p in
+  let '(ei,cmp) := vertical_restricted_pair g 0 X B p in
   (moved_unary_inverse_path g W B A D A' D' l r ei,
    moved_unary_inverse_comparison g W B A D A' D' z_native z_target l r ei moved cmp).
 
@@ -243,8 +244,8 @@ Proof.
   assert (posted_q : thenm W U V q h = k) by reflexivity.
   rewrite apex,posted_q,source_term,target_term in move_path.
   fold la lb A D A' D' in move_path.
-  destruct (vertical_restricted_pair g X B p) as [e r] eqn:pair.
-  pose proof (vertical_restricted_pair_typed Sigma Gamma g X B p checked gap Xt Bt pt) as pair_t.
+  destruct (vertical_restricted_pair g 0 X B p) as [e r] eqn:pair.
+  pose proof (vertical_restricted_pair_typed Sigma Gamma g 0 X B p checked gap Xt Bt pt) as pair_t.
   rewrite pair in pair_t. cbv zeta in pair_t. fold W k in pair_t.
   destruct pair_t as [et rt].
   assert (raw_target : restricted_evaluation g 0 B W k = Cel (view (unary_arrow g W B A' D')) z_target).

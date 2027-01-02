@@ -5,8 +5,9 @@ From CaTTExp.Facts Require Import AbsoluteParallelSyntax AbsoluteParallelTyping 
   AbsolutePositiveDiagonalComparison AbsolutePositiveSectionComparison CellMapBoundarySection
   PasteSubstitution ConeSubstitution ContractionReflexivityTyping DirectedCellModel FibrationUnaryWhiskering
   LiftRenaming MorphismTelescopeFormation OrdinaryMorphismFormation OrdinaryOpenMorphism
-  PlanarPostcompositionTyping Presupposition ResultTypeFormation RenamingSound RuleWidths SubstitutionJudgment SourceSubstitution TypedRenaming
-  UnaryArrowTransport UnaryPostedTopCenter UnaryPostedTopCenterTransport VerticalDegeneracyPair.
+  PlanarPostcompositionTyping Presupposition ResultTypeFormation RenamingSound RuleWidths SubstitutionJudgment
+  SourceSubstitution TypedRenaming UnaryArrowTransport UnaryPostedTopCenter UnaryPostedTopCenterTransport
+  VerticalDegeneracyFrame.
 Import ListNotations.
 Local Abbreviation v := var.
 
@@ -215,7 +216,7 @@ Proof.
     exact (unary_posted_top_comparison_formed Sigma D g _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       checked gap W' U' Vt X' B' q' ht p_w a_w b_w al ar z_weak tz left_open right_open). }
   assert (natural : displayed_natural P M no_families).
-  { apply (VerticalDegeneracyPair.degenerate_fixed_source_motive_natural g B W); reflexivity || exact I. }
+  { apply (VerticalDegeneracyFrame.fixed_source_degeneracy_natural g 0 B W); reflexivity || exact I. }
   assert (point_M : M[^point] =
     posted_top_at_identity_type g W U X B q a b z p
       (con E la (unit_l U B a') point) (con E ra (unit_l U B b') point)).

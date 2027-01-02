@@ -84,3 +84,29 @@ Proof.
   exact (PullbackConeComparison.square_chain_typed Σ Γ W X a d _ _ _ _ _
     Wt Xt atype dt ot loop_t target_t insert_t change_t).
 Qed.
+
+Definition unary_path_compare_suffix W X n a d first p q comparison :=
+  let route := unary_path_unrebase_route W X n a a d first first q in
+  PullbackConeComparison.square_chain W X a d p route q
+    (unary_path_unrebase W X n a a d first p first q comparison)
+    (cancel_inverse_prefix W X n a d first q).
+
+Theorem unary_path_compare_suffix_typed Σ Γ W X n a d first p q comparison :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ n (mapT W X)) -> derivable Σ (j_tm Γ a (mapT W X)) ->
+  derivable Σ (j_tm Γ d (mapT W X)) ->
+  derivable Σ (j_tm Γ first (eqm W X n a)) ->
+  derivable Σ (j_tm Γ p (eqm W X a d)) -> derivable Σ (j_tm Γ q (eqm W X a d)) ->
+  derivable Σ (j_tm Γ comparison (eqq W X n d (chain W X n a d first p) (chain W X n a d first q))) ->
+  derivable Σ (j_tm Γ (unary_path_compare_suffix W X n a d first p q comparison) (eqq W X a d p q)).
+Proof.
+  intros Wt Xt nt atype dt ft pt qt same_t.
+  pose proof (unary_path_unrebase_typed Σ Γ W X n a a d first p first q comparison
+    Wt Xt nt atype atype dt ft pt ft qt same_t) as remove_t.
+  pose proof (cancel_inverse_prefix_typed Σ Γ W X n a d first q Wt Xt nt atype dt ft qt) as cancel_t.
+  pose proof (reverse_map_equality_typed Σ Γ W X n a first Wt Xt nt atype ft) as reverse_t.
+  pose proof (cylinder_endpoint_chain_typed _ _ _ _ _ _ _ _ _ Wt Xt nt atype dt ft qt) as fq_t.
+  pose proof (cylinder_endpoint_chain_typed _ _ _ _ _ _ _ _ _ Wt Xt atype nt dt reverse_t fq_t) as route_t.
+  exact (PullbackConeComparison.square_chain_typed _ _ _ _ _ _ _ _ _ _ _
+    Wt Xt atype dt pt route_t qt remove_t cancel_t).
+Qed.

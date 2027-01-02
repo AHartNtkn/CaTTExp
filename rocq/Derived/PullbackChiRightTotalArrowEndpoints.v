@@ -5,9 +5,9 @@ From CaTTExp.Facts Require Import ContractionReflexivityTyping CylinderEvaluatio
 From CaTTExp.Derived Require Import BaseRoundtripCoordinatePasting BaseSourceCoordinatePosting
   ChiRightCanonicalCoordinate ChiRightCanonicalTotalCoordinate ChiRightCoordinatePostcomposition DirectedArrowAtEqualMap PullbackChiInverseTriangleCoordinates
   PullbackChiRightFirstTotalReadout PullbackChiRightProjectedRoundtrip
-  PullbackChiRightProjectedRoundtripCoordinates PullbackChiRightProjectedRoundtripTotal PullbackChiRightProjection.
+  PullbackChiProjectedRoundtripCoordinates PullbackChiRightProjectedRoundtripTotal PullbackChiRightProjection.
 Module Read := PullbackChiRightFirstTotalReadout.
-Module Coord := PullbackChiRightProjectedRoundtripCoordinates.
+Module Coord := PullbackChiProjectedRoundtripCoordinates.
 Module AtMap := DirectedArrowAtEqualMap.
 Local Opaque thenm glue postc pre.
 Section Endpoints.
@@ -42,7 +42,7 @@ Definition pullback_chi_right_total_arrow_source_endpoint_type :=
   eqq W E (Read.result_source v s S X t G) old raw_source pullback_chi_right_total_arrow_source_path.
 Definition pullback_chi_right_total_arrow_target_endpoint_type :=
   eqq W E (Read.result_target v s S X t G) z raw_target pullback_chi_right_total_arrow_target_path.
-Local Definition right_coordinate := pullback_chi_right_projected_roundtrip_coordinate v s S X t G true.
+Local Definition right_coordinate := pullback_chi_projected_roundtrip_coordinate v s S X t G true false.
 Local Definition source_coord := thenm W B V f p.
 Local Definition target_coord := thenm W B V r p.
 Local Definition prefix := PullbackEndpointProjectionPasting.post_path W B V p f r beta.
@@ -76,7 +76,7 @@ Proof.
   pose proof (pullback_chi_right_projected_roundtrip_typed v s S X t G Σ Γ registry St Xt tt family) as betat.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry betat)) as beta_ty.
   apply typed_cell_endpoints in beta_ty as [ft _].
-  pose proof (pullback_chi_right_projected_roundtrip_coordinate_typed v s S X t G true Σ Γ registry St Xt tt family) as compare.
+  pose proof (pullback_chi_projected_roundtrip_coordinate_typed v s S X t G true Σ Γ false registry St Xt tt family) as compare.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry compare)) as compare_ty.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ compare_ty) as (route_form & natural_path_t & route_t & _).
   apply typed_cell_endpoints in route_form as [src_t _].

@@ -3,9 +3,9 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ContractionReflexivityTyping Presupposition ProductProjectionTyping
   PullbackConeComparison ResidualFormation ResultTypeFormation.
 From CaTTExp.Derived Require Import BaseRoundtripCoordinatePasting ChiCoordinateRouteCongruence ChiRightCoordinatePostcomposition
-  PullbackChiBaseSquares PullbackChiLeftProjection PullbackChiRightProjection PullbackChiRightProjectedRoundtripCoordinates PullbackChiRoundtripCoordinates
+  PullbackChiBaseSquares PullbackChiLeftProjection PullbackChiRightProjection PullbackChiProjectedRoundtripCoordinates PullbackChiRoundtripCoordinates
   RoundtripCoordinatePosting.
-Module Proj := PullbackChiRightProjectedRoundtripCoordinates.
+Module Proj := PullbackChiProjectedRoundtripCoordinates.
 Module Raw := PullbackChiRoundtripCoordinates.
 Local Opaque thenm pre postc glue.
 Section Posting.
@@ -53,7 +53,7 @@ Local Definition transported :=
     (BaseRoundtripCoordinatePasting.coord_return W J W E i f z y z bi bf) posted_roundtrip posting.
 Definition pullback_chi_right_projected_roundtrip_total :=
   PullbackConeComparison.square_chain W E start z lhs middle pullback_chi_right_projected_roundtrip_total_route
-    (pullback_chi_right_projected_roundtrip_coordinate v s S X t G false) transported.
+    (pullback_chi_projected_roundtrip_coordinate v s S X t G false false) transported.
 Definition pullback_chi_right_projected_roundtrip_total_type :=
   eqq W E start z lhs pullback_chi_right_projected_roundtrip_total_route.
 
@@ -88,7 +88,7 @@ Proof.
     (Raw.inverse_coordinate v s S X t G false) (Raw.forward_coordinate v s S X t G false)
     Wt Jt Wt Ut Et it ft coord_rt coord_lt coord_rt et ict fct) as posted_t.
   rewrite posting_shape in posted_t.
-  pose proof (pullback_chi_right_projected_roundtrip_coordinate_typed v s S X t G false Σ Γ registry St Xt tt family) as cmp.
+  pose proof (pullback_chi_projected_roundtrip_coordinate_typed v s S X t G false Σ Γ false registry St Xt tt family) as cmp.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry cmp)) as cmp_t.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ cmp_t) as (route_type & lhs_t & middle_t & _).
   apply typed_cell_endpoints in route_type as [start_t zt].
@@ -100,7 +100,7 @@ Proof.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry adjusted)) as adjust_t.
   destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ adjust_t) as (_ & _ & adjusted_t & _).
   exact (PullbackConeComparison.square_chain_typed Σ Γ W E start z lhs middle pullback_chi_right_projected_roundtrip_total_route
-    (pullback_chi_right_projected_roundtrip_coordinate v s S X t G false) transported
+    (pullback_chi_projected_roundtrip_coordinate v s S X t G false false) transported
     Wt Et start_t zt lhs_t middle_t adjusted_t cmp adjusted).
 Qed.
 End Posting.

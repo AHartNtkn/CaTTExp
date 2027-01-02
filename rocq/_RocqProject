@@ -1487,6 +1487,9 @@ Facts/UnaryLiftPathAlgebra.v
 Facts/UnaryPathUnrebase.v
 Facts/UnaryPathCancellation.v
 Facts/UnaryPostNormalization.v
+Facts/ProjectedReturnReassociation.v
+Facts/ProjectedCoordinatePrefixReassociation.v
+Facts/ProjectedCoordinateTailReassociation.v
 Facts/UnaryPostAssociation.v
 Facts/UnaryPostCoherentLift.v
 Facts/UnaryAdjointTriangle.v
@@ -1526,7 +1529,7 @@ Derived/PullbackChiInverseProjectedCoordinates.v
 Derived/ProjectedInverseCoordinateCancellation.v
 Derived/ProjectedInverseCoordinatePasting.v
 Derived/PullbackChiRightProjectedInverseCoordinate.v
-Derived/PullbackChiRightProjectedRoundtripCoordinates.v
+Derived/PullbackChiProjectedRoundtripCoordinates.v
 Derived/PullbackChiRightProjectedRoundtripTotal.v
 Derived/ChiRightTotalCanonicalFrame.v
 Derived/ChiRightCanonicalTotalCoordinate.v
@@ -1545,7 +1548,12 @@ Derived/PullbackChiLeftTotalArrowReadback.v
 Derived/PullbackChiLeftBaseArrowEndpoints.v
 Derived/PullbackChiLeftBaseReturnPaths.v
 Derived/PullbackChiLeftBaseReturn.v
-Derived/PullbackChiLeftCylinderBaseReturn.v
+Derived/PullbackChiLeftPostedReturnReassociation.v
+Derived/PullbackChiLeftTotalCoordinateNormalization.v
+Derived/PullbackChiLeftTotalArrowEndpoints.v
+Derived/PullbackChiLeftTotalReturnPaths.v
+Derived/PullbackChiLeftTotalReturn.v
+Derived/PullbackChiLeftCylinderReturnProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v

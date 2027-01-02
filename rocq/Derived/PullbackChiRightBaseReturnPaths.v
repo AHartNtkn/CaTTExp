@@ -68,7 +68,7 @@ Definition pullback_chi_right_base_source_return :=
     (base_arrow_source_pasting W W B V U S composite leg pc a q h h comma_beta comma_return).
 Definition pullback_chi_right_base_target_return :=
   Pasting.Replace.replace_endpoint_prefix W S flat_target zS zS under_target_route raw_target
-    target_normalized target_shift (PullbackChiBaseRoundtripTotal.pullback_chi_base_roundtrip_total v s S X t G)
+    target_normalized target_shift (PullbackChiBaseRoundtripTotal.pullback_chi_base_roundtrip_total v s S X t G false)
     (Pasting.Target.base_arrow_target_pasting W W B S composite leg pt zS zS total_beta pullback_chi_right_base_target_return_path).
 
 Definition pullback_chi_right_base_source_return_type := eqq W S flat_source old_source under_source_route full_source.

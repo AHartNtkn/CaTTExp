@@ -749,6 +749,7 @@ Facts/BundledCylinderProjections.v
 Facts/CylinderEndpointProjection.v
 Facts/CylinderEquationEvaluation.v
 Facts/CylinderEquationReconstruction.v
+Facts/CylinderEquationAnchoredReconstruction.v
 Facts/PullbackLiftCylinderEndpointProjections.v
 Facts/LiftEndpointNormalization.v
 Facts/PullbackArrowSquareTransport.v
@@ -1429,7 +1430,9 @@ Derived/LeftConeArrowAtMap.v
 Derived/LeftConeArrowPathCongruence.v
 Derived/DirectedPrecompositionPathNaturality.v
 Derived/BinaryEqualitySpanIdentity.v
+Derived/CylinderEquationPathFrame.v
 Derived/CylinderEquationEta.v
+Derived/CylinderEquationAnchoredEta.v
 Derived/CylinderEquationComparison.v
 Derived/FixedTypePathCongruence.v
 Derived/CylinderArrowWitnessCongruence.v
@@ -1460,6 +1463,7 @@ Derived/PullbackChiInverseLeftProjection.v
 Derived/PullbackChiBaseSquares.v
 Derived/PullbackChiRoundtripCoordinates.v
 Derived/DirectedPairTransportFusion.v
+Derived/DirectedFactoringPrecompositionNaturality.v
 Derived/DirectedPairTransportCongruence.v
 Derived/DirectedPairTransportCoefficients.v
 Derived/DirectedPairDoublePosting.v
@@ -1504,6 +1508,7 @@ Derived/RightBaseFactorReturn.v
 Derived/PullbackChiRightFirstBaseReturn.v
 Derived/DirectedArrowAtEqualMap.v
 Derived/PullbackChiRightFirstTotalReadout.v
+Derived/PullbackChiRightProjectedEquationReturn.v
 Derived/ChiRightProjectionCoordinateNaturality.v
 Derived/ChiForwardTotalNaturality.v
 Derived/RelativeCoordinateSquare.v
@@ -1526,6 +1531,11 @@ Derived/PullbackChiRightOriginalTotalPaths.v
 Derived/PullbackChiRightOriginalTotalReturn.v
 Derived/PostedLiftReturnBridge.v
 Derived/PullbackChiRightArrowReturnProjections.v
+Derived/PullbackChiLeftRoundtripArrowReadback.v
+Derived/PullbackChiLeftBaseArrowEndpoints.v
+Derived/PullbackChiLeftBaseReturnPaths.v
+Derived/PullbackChiLeftBaseReturn.v
+Derived/PullbackChiLeftCylinderBaseReturn.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v

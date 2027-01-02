@@ -1412,6 +1412,14 @@ Derived/DirectedPairProjectionRebase.v
 Derived/RebasedSquareDirectedPairDistribution.v
 Derived/PullbackChiForwardSquare.v
 Derived/PullbackChiRightProjectedRoundtrip.v
+Facts/UnaryPathAlgebra.v
+Facts/UnaryPathPasting.v
+Facts/UnaryLiftPathAlgebra.v
+Facts/UnaryPathCancellation.v
+Facts/UnaryPostNormalization.v
+Facts/UnaryPostCoherentLift.v
+Facts/UnaryAdjointTriangle.v
+Derived/PullbackChiRestrictedAdjoint.v
 Derived/PullbackChiLeftProjectedRoundtrip.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v

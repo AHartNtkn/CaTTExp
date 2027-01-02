@@ -4,7 +4,7 @@ From CaTTExp.Facts Require Import CanonicalCylinderPostcomposition CylinderEvalu
   Presupposition ProductProjectionTyping PullbackChiFrame ResultTypeFormation RoundtripReadback.
 From CaTTExp.Facts Require DisplaySignatureFields.
 From CaTTExp.Derived Require Import FamilyChiLeftRestriction FamilyChiRestrictionCones PullbackChiForwardSquare
-  PullbackChiInverse PullbackChiInverseLeftProjection PullbackChiInverseTotal PullbackChiInverseTotalTriangle
+  PullbackChiInverse PullbackChiInverseLeftProjection PullbackChiInverseTotal PullbackChiRestrictedAdjoint
   PullbackChiLeftProjection PullbackChiRightProjection.
 Import ListNotations.
 
@@ -32,7 +32,7 @@ Local Definition inverse_square := cylinder_endpoint_chain B C projected_inverse
 
 Definition pullback_chi_left_projected_roundtrip :=
   projection_roundtrip A B C D fwd inv pi_L pi_R fwd_E inv_E
-    (pullback_chi_forward_square v s S X t G) inverse_square (restricted_chi_first_inverse_triangle v s S X t G).
+    (pullback_chi_forward_square v s S X t G) inverse_square (pullback_chi_restricted_left_return v s S X t G).
 Definition pullback_chi_left_projected_roundtrip_type :=
   eqm A C (thenm A A C (thenm A B A fwd inv) pi_L) pi_L.
 
@@ -46,7 +46,7 @@ Proof.
   pose proof (pullback_chi_forward_square_typed v s S X t G Σ Γ registry St Xt tt family) as forward_square.
   pose proof (pullback_chi_inverse_left_square_typed v s S X t G Σ Γ registry St Xt tt family) as inverse_left.
   pose proof (pullback_chi_inverse_total_associate_typed v s S X t G Σ Γ registry St Xt tt family) as associate.
-  pose proof (restricted_chi_first_inverse_triangle_typed v s S X t G Σ Γ registry St Xt tt family) as triangle.
+  destruct (pullback_chi_restricted_left_return_typed v s S X t G Σ Γ registry St Xt tt family) as [triangle _].
   pose proof (pullback_chi_inverse_typed v s S X t G Σ Γ registry St Xt tt family) as inv_t.
   pose proof (pulled_chi_forward_typed Σ Γ v s S X t G registry St Xt tt family) as fwd_t.
   pose proof (pullback_chi_left_projection_typed v s S X t G Σ Γ registry St Xt tt family) as pi_L_t.

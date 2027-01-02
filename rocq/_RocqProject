@@ -952,6 +952,8 @@ Facts/SquareResultCongruence.v
 Facts/CanonicalCylinderArrowPath.v
 Facts/PostedCanonicalCylinderPath.v
 Facts/BinaryPullbackSquarePath.v
+Facts/BinaryPullbackSquareEndpointPasting.v
+Facts/BinaryPullbackSquareEndpoint.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v
 Facts/CommonStartSquareNaturality.v
@@ -1479,8 +1481,10 @@ Derived/PullbackChiRightProjectedRoundtrip.v
 Facts/UnaryPathAlgebra.v
 Facts/UnaryPathPasting.v
 Facts/UnaryLiftPathAlgebra.v
+Facts/UnaryPathUnrebase.v
 Facts/UnaryPathCancellation.v
 Facts/UnaryPostNormalization.v
+Facts/UnaryPostAssociation.v
 Facts/UnaryPostCoherentLift.v
 Facts/UnaryAdjointTriangle.v
 Derived/PullbackChiRestrictedAdjoint.v
@@ -1531,7 +1535,10 @@ Derived/PullbackChiRightOriginalTotalPaths.v
 Derived/PullbackChiRightOriginalTotalReturn.v
 Derived/PostedLiftReturnBridge.v
 Derived/PullbackChiRightArrowReturnProjections.v
+Derived/PullbackChiRightCylinderSquareEndpoints.v
 Derived/PullbackChiLeftRoundtripArrowReadback.v
+Derived/PullbackChiLeftTotalReturnCoordinates.v
+Derived/PullbackChiLeftTotalArrowReadback.v
 Derived/PullbackChiLeftBaseArrowEndpoints.v
 Derived/PullbackChiLeftBaseReturnPaths.v
 Derived/PullbackChiLeftBaseReturn.v

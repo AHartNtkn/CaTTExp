@@ -3,6 +3,7 @@ From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ArrowIntervalFormation CanonicalCylinderPostcomposition BinaryPullbackMixedEndpoint BinaryPullbackSquarePath CylinderEndpointProjection DirectedPullbackCylinder
   EqualityTelescopeFormation FibrationUnaryWhiskering ProductProjectionTyping Presupposition PullbackFormation
   CanonicalCylinderContractionEndpoints PullbackLiftTotalArrow PostedCanonicalCylinderEndpoint PostedCanonicalCylinderPath ResidualFormation ResultTypeFormation TensorUnit UnaryCanonicalCylinder.
+From CaTTExp.Facts Require Import PostedCanonicalMixedEndpoint.
 From CaTTExp.Derived Require Import ChiRightCoordinatePostcomposition PostedLiftReturnBridge PullbackChiBaseSquares
   PullbackChiRightFirstBaseReturn PullbackChiRightOriginalTotalReturn PullbackChiRightFields
   PullbackChiLeftProjection PullbackChiInverse PullbackChiRightProjection PullbackChiRoundtripCoordinates RightBaseFactorReturn.
@@ -253,47 +254,14 @@ Definition pullback_chi_right_cylinder_mixed_endpoint which :=
     (pullback_chi_right_cylinder_return_projection true) (pullback_chi_right_cylinder_return_projection false) (Iend which)
     (pullback_chi_right_cylinder_return_endpoint true which) (pullback_chi_right_cylinder_return_endpoint false which).
 
-Local Lemma evaluate_end Y x which :
-  pullback_cylinder_end s W Y x which = CylinderEndpointProjection.evaluate s W I_ Y x (Iend which).
-Proof. now destruct s, which. Qed.
-
-Local Lemma post_binary_shape Y f x :
-  CylinderEndpointProjection.binary_post s W U Y x f = CylinderPostcomposition.post s W I_ U Y x f.
-Proof. now destruct s. Qed.
-
 Local Lemma leg_endpoint_shape total which :
   pullback_chi_right_cylinder_return_endpoint_type total which =
   BinaryPullbackMixedEndpoint.edge_type s W I_ U before_cylinder after_cylinder (common_end which)
     (before_beta which) (after_beta which) (Iend which) (X' total) (p' total)
     (pullback_chi_right_cylinder_return_projection total).
 Proof.
-  unfold pullback_chi_right_cylinder_return_endpoint_type,
-    posted_canonical_cylinder_endpoint_type, PostedCanonicalCylinderEndpointPasting.conclusion,
-    BinaryPullbackMixedEndpoint.edge_type, BinaryPullbackMixedEndpoint.edge_end,
-    BinaryPullbackMixedEndpoint.local_beta,
-    BinaryPullbackMixedEndpoint.common, BinaryPullbackMixedEndpoint.local_end,
-    BinaryPullbackMixedEndpoint.post_eq, common_end, before_beta, after_beta, before_cylinder, after_cylinder,
-    PostedCanonicalCylinderPath.post_cylinder, PostedCanonicalCylinderPath.cylinder,
-    CanonicalCylinderContractionEndpoints.supplied, CanonicalCylinderContractionEndpoints.select,
-    start, finish, PostedCanonicalCylinderPath.start, PostedCanonicalCylinderPath.finish,
-    PostedCanonicalCylinderPath.start', PostedCanonicalCylinderPath.finish'.
-  unfold PostedCanonicalCylinderPath.start, PostedCanonicalCylinderPath.finish,
-    CanonicalCylinderContractionEndpoints.first, CanonicalCylinderContractionEndpoints.second,
-    CanonicalCylinderPostcomposition.first, CanonicalCylinderPostcomposition.second,
-    CanonicalCylinderPostcomposition.L, CanonicalCylinderPostcomposition.R,
-    CanonicalCylinderPostcomposition.lp, CanonicalCylinderPostcomposition.rp,
-    CanonicalCylinderPostcomposition.a0, CanonicalCylinderPostcomposition.b0,
-    CanonicalCylinderPostcomposition.l, CanonicalCylinderPostcomposition.r,
-    CanonicalCylinderPostcomposition.m, CanonicalCylinderPostcomposition.post,
-    CanonicalCylinderPostcomposition.A, CanonicalCylinderPostcomposition.B,
-    CanonicalCylinderPostcomposition.pa0, CanonicalCylinderPostcomposition.pb0,
-    CanonicalCylinderPostcomposition.a1, CanonicalCylinderPostcomposition.b1.
-  unfold CanonicalCylinderPostcomposition.a0, CanonicalCylinderPostcomposition.b0,
-    CanonicalCylinderPostcomposition.post, CanonicalCylinderPostcomposition.m.
-  rewrite !evaluate_end, !post_binary_shape.
-  unfold pullback_chi_right_cylinder_return_projection,
-    PostedCanonicalCylinderEndpointPasting.chain, PostedCanonicalCylinderEndpointPasting.reverse.
-  destruct v, s, which; reflexivity.
+  exact (posted_canonical_mixed_endpoint_type v s W U (X' total) a' b' before after (p' total)
+    (pullback_chi_right_arrow_return_projection total) which).
 Qed.
 
 Theorem pullback_chi_right_cylinder_mixed_endpoint_typed Σ Γ which :

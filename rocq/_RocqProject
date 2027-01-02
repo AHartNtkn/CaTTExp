@@ -962,6 +962,7 @@ Facts/PostedMixedEndpointLeg.v
 Facts/BinaryMixedEndpointSquare.v
 Facts/BinaryMixedEndpointRectangle.v
 Facts/BinaryPullbackMixedEndpoint.v
+Facts/PostedCanonicalMixedEndpoint.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v
 Facts/CommonStartSquareNaturality.v

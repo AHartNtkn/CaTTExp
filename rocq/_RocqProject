@@ -951,6 +951,9 @@ Facts/CommonStartPostedRecovery.v
 Facts/SquareResultCongruence.v
 Facts/CanonicalCylinderArrowPath.v
 Facts/PostedCanonicalCylinderPath.v
+Facts/CanonicalCylinderArrowPathEndpoint.v
+Facts/PostedCanonicalCylinderEndpointPasting.v
+Facts/PostedCanonicalCylinderEndpoint.v
 Facts/BinaryPullbackSquarePath.v
 Facts/BinaryPullbackSquareEndpointPasting.v
 Facts/BinaryPullbackSquareEndpoint.v

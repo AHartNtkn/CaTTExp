@@ -2,7 +2,7 @@
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import ArrowIntervalFormation BinaryPullbackSquarePath CylinderEndpointProjection DirectedPullbackCylinder
   EqualityTelescopeFormation FibrationUnaryWhiskering ProductProjectionTyping Presupposition PullbackFormation
-  PullbackLiftTotalArrow PostedCanonicalCylinderPath ResidualFormation ResultTypeFormation TensorUnit UnaryCanonicalCylinder.
+  PullbackLiftTotalArrow PostedCanonicalCylinderEndpoint PostedCanonicalCylinderPath ResidualFormation ResultTypeFormation TensorUnit UnaryCanonicalCylinder.
 From CaTTExp.Derived Require Import ChiRightCoordinatePostcomposition PostedLiftReturnBridge PullbackChiBaseSquares
   PullbackChiRightFirstBaseReturn PullbackChiRightOriginalTotalReturn PullbackChiRightFields
   PullbackChiLeftProjection PullbackChiInverse PullbackChiRightProjection PullbackChiRoundtripCoordinates RightBaseFactorReturn.
@@ -90,14 +90,23 @@ Proof.
   now rewrite !post_shape.
 Qed.
 
-Local Lemma right_return_projections_typed total Σ Γ :
+Definition pullback_chi_right_cylinder_return_endpoint total which :=
+  posted_canonical_cylinder_endpoint v s W U (X' total) a' b' before after (p' total)
+    (pullback_chi_right_arrow_return_projection total) which.
+Definition pullback_chi_right_cylinder_return_endpoint_type total which :=
+  posted_canonical_cylinder_endpoint_type v s W U (X' total) a' b' before after (p' total)
+    (pullback_chi_right_arrow_return_projection total) which.
+
+Local Lemma right_return_projection_data_typed total Σ Γ :
   definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
-  derivable Σ (j_tm Γ (pullback_chi_right_arrow_return_projection total) (pullback_chi_right_arrow_return_projection_type total)) /\
+  (forall which, derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_endpoint total which)
+    (pullback_chi_right_cylinder_return_endpoint_type total which))) /\
+  (derivable Σ (j_tm Γ (pullback_chi_right_arrow_return_projection total) (pullback_chi_right_arrow_return_projection_type total)) /\
   derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_projection total) (pullback_chi_right_cylinder_return_projection_type total)) /\
   derivable Σ (j_tm Γ before_cylinder (maps (cylinder_inputs s W) U)) /\
-  derivable Σ (j_tm Γ after_cylinder (maps (cylinder_inputs s W) U)).
+  derivable Σ (j_tm Γ after_cylinder (maps (cylinder_inputs s W) U))).
 Proof.
   intros registry St Xt tt family.
   destruct (pullback_chi_right_fields_typed v s S X t G Σ Γ registry St Xt tt family) as (Wt & ht & bt & mt & _).
@@ -129,11 +138,15 @@ Proof.
     - exact (pullback_chi_right_first_base_return_typed v s S X t G Σ Γ registry St Xt tt family). }
   pose proof (posted_lift_return_bridge_typed v s W W U (X' total) f (p' total) a b a b l r m m (compare total) Σ Γ
     registry Wt Wt Ut env composite_t leg atype bt atype bt l_t r_t mt mt cmp_t) as directed.
-  split; [exact directed|].
   pose proof (thenm_typed _ _ _ _ _ _ _ Wt Wt Ut composite_t atype) as a't.
   pose proof (thenm_typed _ _ _ _ _ _ _ Wt Wt Ut composite_t bt) as b't.
   pose proof (pre_lift_cell_typed Σ Γ v s W W U f a b m registry Wt Wt Ut composite_t atype bt mt) as before_t.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Σ Γ v s W U a b a' b' l r m Wt Ut atype bt a't b't l_t r_t mt) as after_t.
+  split.
+  { intro which.
+    exact (posted_canonical_cylinder_endpoint_typed v s W U (X' total) a' b' before after (p' total)
+      (pullback_chi_right_arrow_return_projection total) which Σ Γ registry Wt Ut env a't b't before_t after_t leg directed). }
+  split; [exact directed|].
   split.
   - exact (posted_canonical_cylinder_path_typed v s W U (X' total) a' b' before after (p' total)
     (pullback_chi_right_arrow_return_projection total) Σ Γ registry Wt Ut env a't b't before_t after_t leg directed).
@@ -146,6 +159,30 @@ Proof.
     + exact (Logic.proj1 (unary_canonical_cylinder_typed Σ Γ s W U start finish before registry Wt Ut start_t finish_t before_t)).
     + exact (Logic.proj1 (unary_canonical_cylinder_typed Σ Γ s W U start finish after registry Wt Ut start_t finish_t after_t)).
 
+Qed.
+
+Local Lemma right_return_projections_typed total Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ (pullback_chi_right_arrow_return_projection total) (pullback_chi_right_arrow_return_projection_type total)) /\
+  derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_projection total) (pullback_chi_right_cylinder_return_projection_type total)) /\
+  derivable Σ (j_tm Γ before_cylinder (maps (cylinder_inputs s W) U)) /\
+  derivable Σ (j_tm Γ after_cylinder (maps (cylinder_inputs s W) U)).
+Proof.
+  intros registry St Xt tt family.
+  exact (Logic.proj2 (right_return_projection_data_typed total Σ Γ registry St Xt tt family)).
+Qed.
+
+Theorem pullback_chi_right_cylinder_return_endpoint_typed total which Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_endpoint total which)
+    (pullback_chi_right_cylinder_return_endpoint_type total which)).
+Proof.
+  intros registry St Xt tt family.
+  exact (Logic.proj1 (right_return_projection_data_typed total Σ Γ registry St Xt tt family) which).
 Qed.
 
 Theorem pullback_chi_right_arrow_return_projection_typed total Σ Γ :

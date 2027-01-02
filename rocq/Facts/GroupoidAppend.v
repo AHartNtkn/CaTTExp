@@ -57,11 +57,11 @@ Proof.
 Qed.
 
 Definition append_groupoid_inverse es i g k :=
-  field (fst (grpd g (S k) (var i))) [Some (length es)] :: es.
+  groupoid_inverse_entry g (S k) i (length es) :: es.
 
 Definition append_groupoid es i g k :=
   let prior := append_groupoid_inverse es i g k in
-  field (snd (grpd g (S k) (var (S i))) (var 0)) [Some (length prior)] :: prior.
+  groupoid_comparison_entry g (S k) (S i) (length prior) :: prior.
 
 Local Lemma append_unbased_groupoid_field_formed Sigma Gamma es i W A :
   first_signature_over Sigma Gamma es ->

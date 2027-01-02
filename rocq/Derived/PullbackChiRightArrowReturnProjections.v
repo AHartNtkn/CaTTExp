@@ -1,13 +1,26 @@
 (* Both projections of the first directed-arrow return along the actual coordinate βs. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import FibrationUnaryWhiskering ProductProjectionTyping Presupposition
-  PullbackLiftTotalArrow PostedCanonicalCylinderPath ResidualFormation ResultTypeFormation.
+From CaTTExp.Facts Require Import ArrowIntervalFormation BinaryPullbackSquarePath CylinderEndpointProjection DirectedPullbackCylinder
+  EqualityTelescopeFormation FibrationUnaryWhiskering ProductProjectionTyping Presupposition PullbackFormation
+  PullbackLiftTotalArrow PostedCanonicalCylinderPath ResidualFormation ResultTypeFormation TensorUnit UnaryCanonicalCylinder.
 From CaTTExp.Derived Require Import ChiRightCoordinatePostcomposition PostedLiftReturnBridge PullbackChiBaseSquares
   PullbackChiRightFirstBaseReturn PullbackChiRightOriginalTotalReturn PullbackChiRightFields
   PullbackChiLeftProjection PullbackChiInverse PullbackChiRightProjection PullbackChiRoundtripCoordinates RightBaseFactorReturn.
 Module Raw := PullbackChiRoundtripCoordinates.
 Module Project := PullbackChiRightProjection.
 Local Opaque thenm postc glue pre.
+Local Lemma endpoints_in_order Σ Γ v W U a b :
+  derivable Σ (j_tm Γ a (mapT W U)) -> derivable Σ (j_tm Γ b (mapT W U)) ->
+  derivable Σ (j_tm Γ (match v with Cocart => a | Cart => b end) (mapT W U)) /\
+  derivable Σ (j_tm Γ (match v with Cocart => b | Cart => a end) (mapT W U)).
+Proof. destruct v; auto. Qed.
+
+Local Lemma inputs_in_order Σ Γ s W :
+  derivable Σ (j_tm Γ W star) -> derivable Σ (j_tm Γ I_ star) ->
+  derivable Σ (j_tm Γ (match s with After => W | Before => I_ end) star) /\
+  derivable Σ (j_tm Γ (match s with After => I_ | Before => W end) star).
+Proof. destruct s; auto. Qed.
+
 Section Projections.
 Context (v : sign) (s : side) (S X t : tm) (G : list tm).
 Local Definition W := Project.W v s S X t G.
@@ -42,12 +55,49 @@ Definition pullback_chi_right_cylinder_return_projection total :=
 Definition pullback_chi_right_cylinder_return_projection_type total :=
   posted_canonical_cylinder_path_type v s W U (X' total) a' b' before after (p' total).
 
+Local Definition first_input := match s with After => W | Before => I_ end.
+Local Definition second_input := match s with After => I_ | Before => W end.
+Local Definition start := match v with Cocart => a' | Cart => b' end.
+Local Definition finish := match v with Cocart => b' | Cart => a' end.
+Local Definition before_cylinder := unary_cylinder_part s W U start finish before 0.
+Local Definition after_cylinder := unary_cylinder_part s W U start finish after 0.
+Local Definition p := part_of G 1.
+Local Definition sq := gen (pull_sg E S X p t) 3.
+Local Definition mixed_route :=
+  binary_pullback_square_path_route first_input second_input U E S X (p' true) (p' false) p t sq
+    before_cylinder after_cylinder (pullback_chi_right_cylinder_return_projection true)
+    (pullback_chi_right_cylinder_return_projection false).
+Local Definition mixed_route_type :=
+  binary_pullback_square_path_route_type first_input second_input U E S X (p' true) (p' false) p t
+    before_cylinder after_cylinder.
+
+Definition pullback_chi_right_cylinder_mixed_type := eqT mixed_route_type (mixed_route true) (mixed_route false).
+
+Local Lemma input_shape : cylinder_inputs s W = (first_input :: second_input :: nil)%list.
+Proof. unfold first_input, second_input; now destruct s. Qed.
+Local Lemma projection_shape total :
+  pullback_chi_right_cylinder_return_projection_type total =
+    eqT (maps (first_input :: second_input :: nil) (X' total))
+      (binary_comp first_input second_input U (X' total) before_cylinder (p' total))
+      (binary_comp first_input second_input U (X' total) after_cylinder (p' total)).
+Proof.
+  unfold pullback_chi_right_cylinder_return_projection_type, posted_canonical_cylinder_path_type.
+  rewrite input_shape.
+  unfold PostedCanonicalCylinderPath.post_cylinder, PostedCanonicalCylinderPath.cylinder.
+  assert (post_shape : forall Z y proj,
+    CylinderEndpointProjection.binary_post s W U Z y proj = binary_comp first_input second_input U Z y proj).
+  { unfold first_input, second_input. now destruct s. }
+  now rewrite !post_shape.
+Qed.
+
 Local Lemma right_return_projections_typed total Σ Γ :
   definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
   derivable Σ (j_tm Γ (pullback_chi_right_arrow_return_projection total) (pullback_chi_right_arrow_return_projection_type total)) /\
-  derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_projection total) (pullback_chi_right_cylinder_return_projection_type total)).
+  derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_projection total) (pullback_chi_right_cylinder_return_projection_type total)) /\
+  derivable Σ (j_tm Γ before_cylinder (maps (cylinder_inputs s W) U)) /\
+  derivable Σ (j_tm Γ after_cylinder (maps (cylinder_inputs s W) U)).
 Proof.
   intros registry St Xt tt family.
   destruct (pullback_chi_right_fields_typed v s S X t G Σ Γ registry St Xt tt family) as (Wt & ht & bt & mt & _).
@@ -84,8 +134,18 @@ Proof.
   pose proof (thenm_typed _ _ _ _ _ _ _ Wt Wt Ut composite_t bt) as b't.
   pose proof (pre_lift_cell_typed Σ Γ v s W W U f a b m registry Wt Wt Ut composite_t atype bt mt) as before_t.
   pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Σ Γ v s W U a b a' b' l r m Wt Ut atype bt a't b't l_t r_t mt) as after_t.
-  exact (posted_canonical_cylinder_path_typed v s W U (X' total) a' b' before after (p' total)
+  split.
+  - exact (posted_canonical_cylinder_path_typed v s W U (X' total) a' b' before after (p' total)
     (pullback_chi_right_arrow_return_projection total) Σ Γ registry Wt Ut env a't b't before_t after_t leg directed).
+  - destruct (endpoints_in_order Σ Γ v W U a' b' a't b't) as [start_t finish_t].
+    assert (arrow_type : arrv v s W U a' b' = cellT s W U start finish) by (unfold start, finish; now destruct v).
+    change (derivable Σ (j_tm Γ before (arrv v s W U a' b'))) in before_t.
+    change (derivable Σ (j_tm Γ after (arrv v s W U a' b'))) in after_t.
+    rewrite arrow_type in before_t, after_t.
+    split.
+    + exact (Logic.proj1 (unary_canonical_cylinder_typed Σ Γ s W U start finish before registry Wt Ut start_t finish_t before_t)).
+    + exact (Logic.proj1 (unary_canonical_cylinder_typed Σ Γ s W U start finish after registry Wt Ut start_t finish_t after_t)).
+
 Qed.
 
 Theorem pullback_chi_right_arrow_return_projection_typed total Σ Γ :
@@ -105,6 +165,30 @@ Theorem pullback_chi_right_cylinder_return_projection_typed total Σ Γ :
   derivable Σ (j_tm Γ (pullback_chi_right_cylinder_return_projection total) (pullback_chi_right_cylinder_return_projection_type total)).
 Proof.
   intros registry St Xt tt family.
-  exact (Logic.proj2 (right_return_projections_typed total Σ Γ registry St Xt tt family)).
+  exact (Logic.proj1 (Logic.proj2 (right_return_projections_typed total Σ Γ registry St Xt tt family))).
+Qed.
+Theorem pullback_chi_right_cylinder_mixed_type_formed Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_ty Γ pullback_chi_right_cylinder_mixed_type).
+Proof.
+  intros registry St Xt tt family.
+  destruct (right_return_projections_typed true Σ Γ registry St Xt tt family) as (_ & ep & before_t & after_t).
+  pose proof (pullback_chi_right_cylinder_return_projection_typed false Σ Γ registry St Xt tt family) as qp.
+  rewrite projection_shape in ep, qp. rewrite input_shape in before_t, after_t.
+  destruct (pullback_chi_right_fields_typed v s S X t G Σ Γ registry St Xt tt family) as (Wt & _).
+  destruct (Project.right_projection_frame_typed v s S X t G Σ Γ registry St Xt tt family) as (Et & _ & _ & pt & _).
+  destruct (PullbackChiLeftProjection.pullback_chi_left_projection_frame_typed v s S X t G Σ Γ registry St Xt tt family)
+    as (Ut & _ & _ & _ & _ & et & _).
+  destruct (pull_second_projection_and_cell_typed Σ Γ E S X p t registry Et St Xt pt tt) as [qt sqt].
+  destruct (free_arrow_typed Σ Γ (term_context _ _ _ _ Wt)) as (It & _).
+  destruct (inputs_in_order Σ Γ s W Wt It) as [At Bt].
+  pose proof (fun first => binary_pullback_square_path_route_typed first_input second_input U E S X
+    (p' true) (p' false) p t sq before_cylinder after_cylinder
+    (pullback_chi_right_cylinder_return_projection true) (pullback_chi_right_cylinder_return_projection false)
+    Σ Γ first registry At Bt Ut Et St Xt et qt pt tt sqt before_t after_t ep qp) as route.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry (route true))) as form.
+  exact (equality_type_formation_at_last_gap _ _ _ _ _ form (route true) (route false)).
 Qed.
 End Projections.

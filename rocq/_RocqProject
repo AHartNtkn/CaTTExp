@@ -950,6 +950,7 @@ Facts/CommonStartPostedRecovery.v
 Facts/SquareResultCongruence.v
 Facts/CanonicalCylinderArrowPath.v
 Facts/PostedCanonicalCylinderPath.v
+Facts/BinaryPullbackSquarePath.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v
 Facts/CommonStartSquareNaturality.v
@@ -1430,7 +1431,6 @@ Derived/DirectedPrecompositionPathNaturality.v
 Derived/BinaryEqualitySpanIdentity.v
 Derived/CylinderEquationEta.v
 Derived/CylinderEquationComparison.v
-Derived/CylinderEquationForwardEta.v
 Derived/FixedTypePathCongruence.v
 Derived/CylinderArrowWitnessCongruence.v
 Derived/CylinderEquationWitnessComparison.v

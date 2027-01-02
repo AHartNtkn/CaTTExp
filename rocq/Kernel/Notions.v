@@ -38,7 +38,10 @@ Definition inverse2 (g : nat) (c : cel) (e : tm) : ty := let H := hom_of c in le
   eq_ H (arrow_of (set_gap g (upto k H)) (src H k) (tgt H k) e) (term c).
 Definition grpd (g k : nat) (C : tm) : ty * (tm -> ty) := (inverse1 g (ev g k C), inverse2 g (ev g k C)).
 (* the entries of grpd_k at an unbased carrier with the index x of a first signature *)
-Definition grpd_entries (g k x : nat) : list entry := [field (fst (grpd g k (v x))) [Some 1]; field (snd (grpd g k (v (S x))) (v 0)) [Some 1]].
+Definition groupoid_inverse_entry g k i cutoff :=
+  field (fst (grpd g k (var i))) [Some cutoff].
+Definition groupoid_comparison_entry g k i cutoff :=
+  field (snd (grpd g k (var i)) (var 0)) [Some cutoff].
 
 (* ** Truncation (§9). [trunc g m C] has the datum of `trunc n` for m = n + 2: the type of s, and the type of ε over s *)
 Definition delta (g m : nat) (C : tm) : tm :=                                                                    (* δ_n : C_mC → P_{n+2}(C) *)
@@ -64,7 +67,8 @@ Definition trunc_over (m : nat) (X Y f : tm) : ty * (tm -> list ty) :=
 
 (* ** The free groupoid |W|: μ(X; η : W → X; c : src ≡ tgt, |c| ≡ ev) *)
 Definition free_groupoid_sg (W : tm) : sg :=
-  let es := [field (maps [wk 1 W] (v 0)) [None]; carrier] in match grpd_entries 1 1 1 with [a; b] => Sg First (b :: a :: es) | _ => Sg First es end.
+  Sg First [groupoid_comparison_entry 1 1 2 1; groupoid_inverse_entry 1 1 1 1;
+    field (maps [wk 1 W] (v 0)) [None]; carrier].
 
 (* ** Mixed cells. mix(A|B) for m : (A, B ▸ X) is Inv of [square A B X m] (Operations.v), as in [mix_sg]. A cell t between maps B → C in the first gap
    is pseudo if its Gray cell with the universal arrow (I, I\B ▸ B) is invertible *)

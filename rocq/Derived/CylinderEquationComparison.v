@@ -11,8 +11,8 @@ Local Definition T := maps (cylinder_inputs s W) X.
 Local Definition A := eqT T m n.
 Local Definition rp := cylinder_equation_reconstruction s W X m n p.
 Local Definition rq := cylinder_equation_reconstruction s W X m n q.
-Local Definition first := cylinder_equation_eta s W X m n p.
-Local Definition last := cylinder_equation_eta s W X m n q.
+Local Definition first := cylinder_equation_eta true s W X m n p.
+Local Definition last := cylinder_equation_eta true s W X m n q.
 Local Definition start := equality_point_transport true 2 A rp p first (eq_point_type false 2 A rq) h.
 Definition cylinder_equation_comparison :=
   equality_path_rebase true 2 A p rq q start last.
@@ -27,8 +27,8 @@ Proof.
   intros registry Wt Xt mt nt pt qt ht.
   pose proof (cylinder_equation_reconstruction_typed s W X m Σ Γ n p registry Wt Xt mt nt pt) as rpt.
   pose proof (cylinder_equation_reconstruction_typed s W X m Σ Γ n q registry Wt Xt mt nt qt) as rqt.
-  pose proof (cylinder_equation_eta_typed s W X m Σ Γ n p registry Wt Xt mt nt pt) as first_t.
-  pose proof (cylinder_equation_eta_typed s W X m Σ Γ n q registry Wt Xt mt nt qt) as last_t.
+  pose proof (cylinder_equation_eta_typed true s W X m Σ Γ n p registry Wt Xt mt nt pt) as first_t.
+  pose proof (cylinder_equation_eta_typed true s W X m Σ Γ n q registry Wt Xt mt nt qt) as last_t.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry pt)) as A_t.
   assert (shape : forall x y, eqT A x y = cell Eq 2 A x y).
   { unfold A, T. destruct s; reflexivity. }

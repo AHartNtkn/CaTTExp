@@ -989,7 +989,11 @@ Facts/CylinderMoveInverse.v
 Facts/PureCylinderEquationReverse.v
 Facts/BinaryEqualityChainNormalization.v
 Facts/DirectedEquationTailCongruence.v
+Facts/CylinderEvaluationSpan.v
+Facts/PureCylinderEquationEvaluationSpan.v
+Facts/CylinderEquationNormalizedReadout.v
 Facts/CylinderEquationEvaluationChainReadout.v
+Facts/CylinderEquationEvaluationSpanReadout.v
 Facts/BinaryPullbackMixedDirectedReadout.v
 Facts/CommonStartSquareInjectivity.v
 Facts/SquarePastingAlgebra.v

@@ -192,8 +192,8 @@ Proof.
   - apply substitution_iff. split; [exact (type_context _ _ _ formed)|].
     apply arguments_ext_iff. split; [|abstract (destruct s; exact f1t)].
     apply arguments_ext_iff. split; [|abstract (destruct s; exact f0t)].
-    apply arguments_ext_iff. split; [|abstract (destruct s; exact e1t)].
-    apply arguments_ext_iff. split; [|abstract (destruct s; exact e0t)].
+    apply arguments_ext_iff. split; [|first [exact e1t | destruct s; exact e1t]].
+    apply arguments_ext_iff. split; [|first [exact e0t | destruct s; exact e0t]].
     apply arguments_ext_iff. split; [|first [exact ht | destruct s; exact ht]].
     apply arguments_ext_iff. split; [|first [exact rt | destruct s; exact rt]].
     apply arguments_ext_iff. split; [|first [exact lt | destruct s; exact lt]].

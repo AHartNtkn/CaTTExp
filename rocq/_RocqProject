@@ -860,6 +860,14 @@ Facts/InverseProjectedReturnCoherence.v
 Facts/ProjectionRoundtripReturnCoherence.v
 Derived/PullbackChiInverseReturnCoherence.v
 Derived/PullbackChiLeftProjectedReturnCoherence.v
+Facts/ProjectedTriangleHead.v
+Facts/ProjectedTriangleUnitTail.v
+Facts/PrefixedProjectedInverseReturn.v
+Facts/ProjectionRoundtripCoherentComparison.v
+Facts/InverseComparisonRouteCoherence.v
+Facts/PrefixedProjectedInverseUnit.v
+Derived/PullbackChiProjectedReturnPasting.v
+Derived/PullbackChiProjectedReturnBase.v
 Facts/PostedSpanCancellation.v
 Facts/SolveLeftSquare.v
 Facts/DiagonalSquarePasting.v

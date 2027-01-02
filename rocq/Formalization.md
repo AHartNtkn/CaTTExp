@@ -784,6 +784,8 @@ Definition 14 allows a fibre product S ×_N E to use N, E and the map E → N ov
 
 `Derived/PullbackChiInverseReturnCoherence.v` identifies the path used by the inverse agreement with the restricted right return under precomposition. `Derived/PullbackChiLeftProjectedReturnCoherence.v` computes the path of the actual left projected return after postcomposition by restricted χ. Its normalization uses the same restricted right return.
 
+`Derived/PullbackChiProjectedReturnPasting.v` proves that the actual left projected return, posted by restricted χ, agrees with the path through the chosen inverse-left square, inverse-total return and actual forward square. `Derived/PullbackChiProjectedReturnBase.v` compares those same paths after projecting to the right cone of directed base arrows.
+
 For G.2.11, `Facts/FamilyPullbackLiftFields.v` · `family_pullback_lift_fields_and_comparison_typed` derives the first six `fib_ty` fields and the directed lift comparison from a checked family and a typed base change. It covers both variances and both sides.
 
 `Facts/DirectedEndpointTransportLaws.v` proves congruence of directed endpoint transport, identifies successive single-end transports with simultaneous transport and composes four transports into one. `Facts/CylinderMoveLaws.v` proves congruence and composition for the forward endpoint transport of cylinder evaluations. `Facts/CylinderMoveOrientations.v` compares forward transport with unary transport along the reversed paths in both orientations.

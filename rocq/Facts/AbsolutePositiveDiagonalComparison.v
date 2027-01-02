@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments Notions.
 From CaTTExp.Facts Require Import AbsoluteParallelPlacement AbsoluteParallelSyntax AbsoluteParallelTyping
   AbsolutePositiveDelta CarrierSourceFormation CompleteSubstitution ConeSubstitution ContractionReflexivity
   EqualityTelescopeFormation LiftRenaming MorphismSourceWeakening MorphismTelescopeFormation NamedScope
-  OrdinaryLastLiftFormation OrdinaryMorphismFormation PartSourceArity RecordedSignatureFormation
+  OrdinaryLastLiftFormation OrdinaryMorphismFormation PartSourceArity PasteSubstitution ProductProjectionTyping RecordedSignatureFormation
   RecordedSignatureSyntax ReflexivityEquality RenamingSound ResidualFormation ResultTypeFormation
   RuleWidths SimultaneousWhiskArguments SimultaneousWhiskTyping SourceSubstitution StructuredSource
   StructureSourceSubstitution TermFormation TypedRenaming WhiskSubstitution.
@@ -249,22 +249,38 @@ Proof.
   rewrite map_nth, seq_nth by (unfold N; lia). reflexivity.
 Qed.
 
-Local Definition diagonal_comparison_motive g m j C W :=
+Local Definition diagonal_prefix_action (prefix : option (tm * tm)) W U h :=
+  match prefix with
+  | None => (W,h)
+  | Some (Y,s) => (Y,thenm Y W U s h)
+  end.
+
+Local Definition diagonal_prefix_sub rho (prefix : option (tm * tm)) :=
+  option_map (fun p => (sub rho (fst p),sub rho (snd p))) prefix.
+
+Local Definition diagonal_comparison_motive g m j C W prefix :=
   let N := S (2*m) in
   let endpoints i := let p := absolute_parallel_variables m i in (wk N (fst p),wk N (snd p)) in
   diagonal_comparison_observation g j (var (N+2*m)) (wk (N+N) C) endpoints
-    (fst (endpoints j)) (snd (endpoints j)) (wk (N+N) W,var (2*m)).
+    (fst (endpoints j)) (snd (endpoints j))
+    (diagonal_prefix_action (diagonal_prefix_sub (fun i => var ((N+N)+i)) prefix)
+      (wk (N+N) W) (var (N+2*m)) (var (2*m))).
 
-Local Lemma diagonal_comparison_motive_formed Sigma Gamma g m j C σ :
+Local Lemma diagonal_comparison_motive_formed Sigma Gamma g m j C σ prefix :
   definitions_ok Sigma -> g <= 1 -> j < m -> derivable Sigma (j_tm Gamma C star) ->
   derivable Sigma (j_tm Gamma (last σ (var 0)) star) ->
   length σ = S (2*m) ->
+  (match prefix with
+   | None => True
+   | Some (Y,s) => derivable Sigma (j_tm Gamma Y star) /\
+     derivable Sigma (j_tm Gamma s (maps [Y] (last σ (var 0))))
+   end) ->
   let P := parallel_sg g m C in
   let F := morphism_frame P σ ++ Gamma in
   derivable Sigma (j_ctx F) ->
-  derivable Sigma (j_ty F (diagonal_comparison_motive g m j C (last σ (var 0)))).
+  derivable Sigma (j_ty F (diagonal_comparison_motive g m j C (last σ (var 0)) prefix)).
 Proof.
-  intros checked gap inside Ct Wt width P F frame.
+  intros checked gap inside Ct Wt width pre_t P F frame.
   set (N := S (2*m)).
   set (D := morphism_frame P σ).
   assert (mw : sg_mor (wk_sg (sg_size P) P) = N).
@@ -303,7 +319,18 @@ Proof.
   rewrite app_assoc in left',right'.
   unfold absolute_parallel_variables in left',right' |- *.
   unfold diagonal_comparison_motive. fold N. cbn zeta.
-  apply (diagonal_comparison_observation_formed Sigma F); try assumption.
+  destruct prefix as [[Y s]|]; cbn [diagonal_prefix_action diagonal_prefix_sub fst snd option_map].
+  - destruct pre_t as [Yt st].
+    pose proof (weaken_typed_term_aligned Sigma Gamma D _ _ checked frame Yt) as movedY.
+    pose proof (weaken_typed_term_aligned Sigma Gamma D _ _ checked frame st) as moveds.
+    rewrite len in movedY,moveds. unfold wk_ty in moveds.
+    change (derivable Sigma (j_tm F (wk (N+N) s) (maps [wk (N+N) Y] (wk (N+N) (last σ (var 0)))))) in moveds.
+    rewrite <- !wk_as_sub.
+    eapply diagonal_comparison_observation_formed; try eassumption.
+    pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked h)) as Ht.
+    apply maps_formation_iff in Ht as [_ [Ut _]].
+    exact (thenm_typed _ _ _ _ _ _ _ movedY movedW Ut moveds h).
+  - eapply diagonal_comparison_observation_formed; eassumption.
 Qed.
 
 Local Lemma diagonal_comparison_observation_boundary g j U C endpoints a b W h :
@@ -323,26 +350,31 @@ Proof.
   clear base. rename B_base into base.
   assert (based : of_maps B).
   { clearbody B. induction B; cbn [of_maps view base_of] in *; [discriminate|exact I|now apply IHB]. }
-  split; [exact based|]. rewrite map_type_base in base by exact based. now injection base.
+  split; [exact based|]. rewrite map_type_base in base by exact based.
+  exact (f_equal (fun value => match value with Some pair => pair | None => ([],C) end) base).
 Qed.
 
-Local Lemma diagonal_comparison_motive_natural g m j C W :
-  displayed_natural (parallel_sg g m C) (diagonal_comparison_motive g m j C W) no_families.
+Local Lemma diagonal_comparison_motive_natural g m j C W prefix :
+  displayed_natural (parallel_sg g m C) (diagonal_comparison_motive g m j C W prefix) no_families.
 Proof.
-  unfold diagonal_comparison_motive. cbn zeta.
-  lazymatch goal with
-  | |- displayed_natural _ (diagonal_comparison_observation ?g ?j ?U ?C ?ep ?a ?b (?W,?h)) _ =>
-    destruct (diagonal_comparison_observation_boundary g j U C ep a b W h) as [based base]
-  end.
   set (vis := dummies (sg_mor (parallel_sg g m C)) ++ entries (parallel_sg g m C)).
   assert (width : total entry_size vis = S (2*m)+S (2*m)).
   { unfold vis. rewrite CarrierSourceFormation.total_app,morphism_dummies_width,
       absolute_parallel_mor_width.
     change (S (2*m) + sg_size (parallel_sg g m C) = S (2*m)+S (2*m)).
     now rewrite AbsoluteParallelTyping.parallel_size. }
-  apply displayed_maps; [exact based| |]; rewrite base; cbn [fst snd]; fold vis.
+  destruct prefix as [[Y s]|]; unfold diagonal_comparison_motive;
+    cbn [diagonal_prefix_action diagonal_prefix_sub fst snd option_map]; cbv zeta;
+    lazymatch goal with
+    | |- displayed_natural _ (diagonal_comparison_observation ?g ?j ?U ?C ?ep ?a ?b (?W,?h)) _ =>
+      destruct (diagonal_comparison_observation_boundary g j U C ep a b W h) as [based base]
+    end;
+    apply displayed_maps; try exact based;
+    rewrite base; cbn [fst snd]; fold vis.
+  - rewrite width, <- wk_as_sub. constructor; [now exists Y|constructor].
+  - apply cov_fixed,fixed_over. rewrite app_nil_r,width. now exists C.
   - rewrite width. constructor; [now exists W|constructor].
-  - apply cov_fixed, fixed_over. rewrite app_nil_r,width. now exists C.
+  - apply cov_fixed,fixed_over. rewrite app_nil_r,width. now exists C.
 Qed.
 
 Local Lemma at_shifted_suffix h τ i :
@@ -360,38 +392,40 @@ Proof.
   now apply nth_indep.
 Qed.
 
-Local Lemma diagonal_comparison_motive_instance g m j C W h τ :
+Local Lemma diagonal_comparison_motive_instance g m j C W prefix h τ :
   length h = S (2*m) -> length τ = S (2*m) ->
-  (diagonal_comparison_motive g m j C W)[^ (h++τ)] =
+  (diagonal_comparison_motive g m j C W prefix)[^ (h++τ)] =
   let endpoints i := (at_ τ (2*m-1-2*i),at_ τ (2*m-2-2*i)) in
   diagonal_comparison_observation g j (at_ τ (2*m)) C endpoints
-    (fst (endpoints j)) (snd (endpoints j)) (W,last h (var 0)).
+    (fst (endpoints j)) (snd (endpoints j)) (diagonal_prefix_action prefix W (at_ τ (2*m)) (last h (var 0))).
 Proof.
   intros width_h width_τ. cbv zeta.
-  unfold diagonal_comparison_motive. cbv zeta.
-  rewrite diagonal_comparison_observation_substitution.
-  assert (len : length (h++τ) = S (2*m)+S (2*m)) by now rewrite length_app,width_h,width_τ.
-  rewrite <- len, !SourceSubstitution.subst_args_cancel_wk.
-  assert (positions : forall i, sub (at_ (h++τ)) (wk (S (2*m)) (var i)) = at_ τ i).
-  { intro i. change (at_ (h++τ) (S (2*m)+i) = at_ τ i).
+  set (N := S (2*m)).
+  assert (len : length (h++τ) = N+N) by now rewrite length_app,width_h,width_τ.
+  assert (positions : forall i, sub (at_ (h++τ)) (wk N (var i)) = at_ τ i).
+  { intro i. change (at_ (h++τ) (N+i) = at_ τ i).
+    change (length h = N) in width_h.
     rewrite <- width_h. apply at_shifted_suffix. }
-  change (sub (at_ (h++τ)) (var (S (2*m)+2*m))) with
-    (sub (at_ (h++τ)) (wk (S (2*m)) (var (2*m)))).
-  unfold absolute_parallel_variables. cbn [fst snd].
-  rewrite !positions.
-  change (sub (at_ (h++τ)) (var (2*m))) with (at_ (h++τ) (2*m)).
-  rewrite at_prefix_component by lia.
-  rewrite (AbsolutePositiveDelta.nth_parallel_last _ _ width_h).
-  unfold diagonal_comparison_observation.
+  assert (component : sub (at_ (h++τ)) (var (2*m)) = last h (var 0)).
+  { change (at_ (h++τ) (2*m) = last h (var 0)).
+    rewrite at_prefix_component by lia.
+    apply AbsolutePositiveDelta.nth_parallel_last. exact width_h. }
   assert (levels :
     level_ty g j (at_ τ (2*m)) C
-      (fun i => (sub (at_ (h++τ)) (wk (S (2*m)) (var (2*m-1-2*i))),
-                 sub (at_ (h++τ)) (wk (S (2*m)) (var (2*m-2-2*i))))) =
+      (fun i => (sub (at_ (h++τ)) (wk N (var (2*m-1-2*i))),
+                 sub (at_ (h++τ)) (wk N (var (2*m-2-2*i))))) =
     level_ty g j (at_ τ (2*m)) C
       (fun i => (at_ τ (2*m-1-2*i),at_ τ (2*m-2-2*i)))).
   { apply AbsoluteParallelSyntax.absolute_parallel_level_ext. intros i bound.
     now rewrite !positions. }
-  now rewrite levels.
+  unfold diagonal_comparison_motive. cbv zeta. fold N.
+  destruct prefix as [[Y s]|]; cbn [diagonal_prefix_action diagonal_prefix_sub fst snd option_map];
+    rewrite diagonal_comparison_observation_substitution.
+  1: rewrite subst_thenm, <- (wk_as_sub (N+N) Y), <- (wk_as_sub (N+N) s).
+  all: rewrite <- len, !SourceSubstitution.subst_args_cancel_wk.
+  all: change (sub (at_ (h++τ)) (var (N+2*m))) with (sub (at_ (h++τ)) (wk N (var (2*m)))).
+  all: unfold absolute_parallel_variables; cbn [fst snd].
+  all: rewrite !positions,component; unfold diagonal_comparison_observation; now rewrite levels.
 Qed.
 
 Local Lemma raw_diagonal_width g n C :
@@ -415,24 +449,32 @@ Proof.
     destruct n; reflexivity.
 Qed.
 
-Local Definition diagonal_comparison_seed g n j C :=
+Local Definition diagonal_comparison_seed g n j C prefix :=
   let m := S (S n) in let P := parallel_sg g m C in let σ := raw_diagonal_args g n C in
   let W := cell_object g n C in
   let endpoints i := (at_ σ (2*m-1-2*i),at_ σ (2*m-2-2*i)) in
-  let R := pre W (last (one_mor Last (entries P) σ) (var 0))
+  let p := diagonal_prefix_action prefix W (at_ σ (2*m)) (last (one_mor Last (entries P) σ) (var 0)) in
+  let R := pre (fst p) (snd p)
     (Cel (view (level_ty g j (at_ σ (2*m)) C endpoints)) (fst (endpoints j))) in
   reflT (ty_of (hom_of R)) (term R).
 
-Definition absolute_positive_diagonal_comparison g n j C :=
+Definition absolute_positive_diagonal_with_prefix g n j C prefix :=
   let m := S (S n) in let P := parallel_sg g m C in let σ := raw_diagonal_args g n C in
-  con (ordinary_motive (eMor P σ)) (diagonal_comparison_motive g m j C (cell_object g n C))
-    (diagonal_comparison_seed g n j C) (lifts P σ (sg_mor P) ++ gens P).
+  con (ordinary_motive (eMor P σ)) (diagonal_comparison_motive g m j C (cell_object g n C) prefix)
+    (diagonal_comparison_seed g n j C prefix) (lifts P σ (sg_mor P) ++ gens P).
 
-Definition absolute_positive_diagonal_comparison_type g n j C :=
+Definition absolute_positive_diagonal_with_prefix_type g n j C prefix :=
   let m := S (S n) in let W := cell_object g n C in
   diagonal_comparison_observation g j (absolute_parallel_apex g m C) C
     (fun i => (absolute_parallel_left g m C i,absolute_parallel_right g m C i))
-    (absolute_parallel_left g m C j) (absolute_parallel_right g m C j) (W,delta g m C).
+    (absolute_parallel_left g m C j) (absolute_parallel_right g m C j)
+    (diagonal_prefix_action prefix W (absolute_parallel_apex g m C) (delta g m C)).
+
+Definition absolute_positive_diagonal_comparison g n j C :=
+  absolute_positive_diagonal_with_prefix g n j C None.
+
+Definition absolute_positive_diagonal_comparison_type g n j C :=
+  absolute_positive_diagonal_with_prefix_type g n j C None.
 
 Local Lemma diagonal_lifts_apex P σ :
   0 < sg_mor P ->
@@ -459,19 +501,24 @@ Proof.
   exact (refl_at_typed Sigma Gamma (gap_of H) (ty_of H) x x formed).
 Qed.
 
-Theorem absolute_positive_diagonal_comparison_typed Sigma Gamma g n j C :
+Theorem absolute_positive_diagonal_with_prefix_typed Sigma Gamma g n j C prefix :
   definitions_ok Sigma -> g <= 1 -> (j = n \/ j = S n) ->
   derivable Sigma (j_tm Gamma C star) ->
-  derivable Sigma (j_tm Gamma (absolute_positive_diagonal_comparison g n j C)
-    (absolute_positive_diagonal_comparison_type g n j C)).
+  (match prefix with
+   | None => True
+   | Some (Y,s) => derivable Sigma (j_tm Gamma Y star) /\
+     derivable Sigma (j_tm Gamma s (maps [Y] (cell_object g n C)))
+   end) ->
+  derivable Sigma (j_tm Gamma (absolute_positive_diagonal_with_prefix g n j C prefix)
+    (absolute_positive_diagonal_with_prefix_type g n j C prefix)).
 Proof.
-  intros checked gap selected Ct.
+  intros checked gap selected Ct pt.
   set (m := S (S n)).
   set (P := parallel_sg g m C).
   set (σ := raw_diagonal_args g n C).
   set (W := cell_object g n C).
   set (N := S (2*m)).
-  set (B := diagonal_comparison_motive g m j C W).
+  set (B := diagonal_comparison_motive g m j C W prefix).
   assert (width : length σ = N) by apply raw_diagonal_width.
   assert (sgwidth : sg_size P = N) by apply AbsoluteParallelTyping.parallel_size.
   assert (mwidth : sg_mor P = N) by apply absolute_parallel_mor_width.
@@ -483,8 +530,9 @@ Proof.
   pose proof (Forall_inv sources) as Wt.
   pose proof (raw_diagonal_args_last g n C) as source_apex.
   fold σ W in source_apex.
-  pose proof (diagonal_comparison_motive_formed Sigma Gamma g m j C σ
-    checked gap inside Ct ltac:(rewrite source_apex; exact Wt) width frame) as motive.
+  pose proof (diagonal_comparison_motive_formed Sigma Gamma g m j C σ prefix
+    checked gap inside Ct ltac:(rewrite source_apex; exact Wt) width
+    ltac:(rewrite source_apex; exact pt) frame) as motive.
   rewrite source_apex in motive. fold P B in motive.
   pose proof (substitute_relative_type Sigma Gamma _ _ _ checked point motive) as at_point.
   assert (ones_width : length (one_mor Last (entries P) σ) = N).
@@ -492,21 +540,21 @@ Proof.
   assert (point_type : B[^ morphism_point P σ] =
     let ep i := (at_ σ (2*m-1-2*i),at_ σ (2*m-2-2*i)) in
     diagonal_comparison_observation g j (at_ σ (2*m)) C ep (fst (ep j)) (fst (ep j))
-      (W,last (one_mor Last (entries P) σ) (var 0))).
+      (diagonal_prefix_action prefix W (at_ σ (2*m)) (last (one_mor Last (entries P) σ) (var 0)))).
   { unfold B,morphism_point. change (dir_of P) with Last.
     rewrite diagonal_comparison_motive_instance by assumption.
     cbn [fst snd]. pose proof (raw_diagonal_repeat g n j C selected) as same. cbv zeta in same. fold m σ in same. now rewrite <- same. }
   change (derivable Sigma (j_ty Gamma (B[^ morphism_point P σ]))) in at_point.
   rewrite point_type in at_point.
-  assert (seed : derivable Sigma (j_tm Gamma (diagonal_comparison_seed g n j C) (B[^ morphism_point P σ]))).
+  assert (seed : derivable Sigma (j_tm Gamma (diagonal_comparison_seed g n j C prefix) (B[^ morphism_point P σ]))).
   { rewrite point_type. unfold diagonal_comparison_seed, diagonal_comparison_observation in *.
     cbn beta iota zeta in *.
     unfold reflT, eqT in *. now apply reflexive_observation_from_type. }
   destruct (ordinary_morphism_contraction_rules Sigma Gamma P σ B _
-    contract motive (diagonal_comparison_motive_natural g m j C W) seed) as [_ typed].
+    contract motive (diagonal_comparison_motive_natural g m j C W prefix) seed) as [_ typed].
   specialize (typed _ args).
-  unfold absolute_positive_diagonal_comparison. fold m P σ W B.
-  unfold absolute_positive_diagonal_comparison_type. fold m P W.
+  unfold absolute_positive_diagonal_with_prefix. fold m P σ W B.
+  unfold absolute_positive_diagonal_with_prefix_type. fold m P W.
   assert (lifts_width : length (lifts P σ (sg_mor P)) = N).
   { now rewrite LiftRenaming.lifts_length. }
   assert (gens_width : length (gens P) = N).
@@ -532,4 +580,15 @@ Proof.
     (fun i => (absolute_parallel_left g m C i,absolute_parallel_right g m C i))).
   { apply AbsoluteParallelSyntax.absolute_parallel_level_ext. intros i bound. now rewrite left,right by lia. }
   now rewrite levels in typed.
+Qed.
+
+Theorem absolute_positive_diagonal_comparison_typed Sigma Gamma g n j C :
+  definitions_ok Sigma -> g <= 1 -> (j = n \/ j = S n) ->
+  derivable Sigma (j_tm Gamma C star) ->
+  derivable Sigma (j_tm Gamma (absolute_positive_diagonal_comparison g n j C)
+    (absolute_positive_diagonal_comparison_type g n j C)).
+Proof.
+  intros checked gap selected Ct.
+  exact (absolute_positive_diagonal_with_prefix_typed Sigma Gamma g n j C None
+    checked gap selected Ct I).
 Qed.

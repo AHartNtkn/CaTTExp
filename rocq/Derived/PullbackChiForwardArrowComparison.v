@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import DirectedArrowEquality DirectedArrowPrecomposit
   FamilyPullbackCommaTyping FamilyPullbackDirectedLift FamilyPullbackLifts FibrationPremiseTyping FibrationUnaryWhiskering
   ProductProjectionTyping Presupposition ResultTypeFormation PullbackChiFrame PullbackChiPrefixProjection PullbackRebasedArrowProjection PullbackFormation PullbackLiftTotalArrow
   SelfPullCellCoherences UnaryMapEquations UnaryArrowTransport.
-From CaTTExp.Derived Require Import ChiSourceChange FibrationCommaTyping PullbackChiLeftProjection PullbackChiRightProjection.
+From CaTTExp.Derived Require Import ChiLeftConeProjection ChiSourceChange FibrationCommaTyping PullbackChiLeftProjection PullbackChiRightProjection.
 Import ListNotations.
 
 Local Opaque thenm postc pre glue reverse_map_equality post_lift_cell pre_lift_cell.
@@ -78,6 +78,7 @@ Local Lemma field_shape :
 Proof.
   unfold precompose_directed_transport_type, pullback_chi_forward_total_arrow_comparison_type,
     suffix, PullbackChiLeftProjection.arrow.
+  unfold pullback_chi_left_cone_arrow, pullback_chi_left_rebase_arrow.
   reflexivity.
 Qed.
 
@@ -97,6 +98,7 @@ Local Lemma base_shape :
 Proof.
   unfold pullback_rebased_arrow_projection_type, k_expected, kE, pullback_chi_projected_cone_base.
   unfold suffix, PullbackChiLeftProjection.arrow, kU.
+  unfold pullback_chi_left_cone_arrow, pullback_chi_left_rebase_arrow.
   reflexivity.
 Qed.
 

@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import FamilyPullbackCommaTyping FamilyPullbackLifts 
   FibrationUnaryWhiskering PullbackFormation PullbackLiftTotalArrow ProductProjectionTyping
   PullbackChiFrame PullbackChiPrefixProjection FamilyPullbackLiftFields
   SelfPullCellCoherences SelfPullSupportingCoherences UnaryArrowTransport UnaryMapEquations.
-From CaTTExp.Derived Require Import ChiIdentityMaps ChiLeftRestriction ChiSourceChange FibrationCommaTyping.
+From CaTTExp.Derived Require Import ChiLeftConeProjection ChiIdentityMaps ChiLeftRestriction ChiSourceChange FibrationCommaTyping.
 Import ListNotations.
 
 Local Strategy 1 [pre_lift_cell post_lift_cell pullback_chi_source_change].
@@ -29,23 +29,22 @@ Local Definition M := pulled_chi_restricted_left v s S X t G.
 Local Definition W := gen L 0.
 Local Definition u := gen L 1.
 Local Definition y := gen L 2.
-Local Definition yE := thenm W U E y e.
-Local Definition aU := thenm W V U u a'.
-Local Definition aE := thenm W U E aU e.
 Local Definition lifted := thenm V T E h a.
-Local Definition restricted := thenm W V E u lifted.
-Local Definition source_change := pullback_chi_source_change W V U E u a' lifted e comparison.
-Local Definition arrow :=
-  PullbackLiftTotalArrow.move_lift_leg v s W E aE yE restricted yE source_change (reflT (mapT W E) yE)
-    (post_lift_cell v s W U E aU y (gen L 3) e).
-Definition pullback_chi_left_projection := lft M [arrow;yE;u;W] 0.
+Local Definition yE := thenm W U E y e.
+Local Definition arrow := pullback_chi_left_cone_arrow v s U E V a' lifted e comparison W u y (gen L 3).
 
-Theorem pullback_chi_left_projection_typed Σ Γ :
+Definition pullback_chi_left_projection :=
+  pullback_chi_left_cone_image v s U E V a' lifted e comparison W u y (gen L 3).
+
+Lemma pullback_chi_left_projection_frame_typed Σ Γ :
   definitions_ok Σ ->
   derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
-  derivable Σ (j_tm Γ pullback_chi_left_projection (mapT W (gen M 0))).
+  derivable Σ (j_tm Γ U star) /\ derivable Σ (j_tm Γ E star) /\ derivable Σ (j_tm Γ V star) /\
+  derivable Σ (j_tm Γ a' (mapT V U)) /\ derivable Σ (j_tm Γ lifted (mapT V E)) /\
+  derivable Σ (j_tm Γ e (mapT U E)) /\
+  derivable Σ (j_tm Γ comparison (eqm V E (thenm V U E a' e) lifted)).
 Proof.
   intros checked St Xt tt family.
   pose proof (fun i => fibration_part_typed Σ Γ X v s G i family) as fields.
@@ -58,22 +57,24 @@ Proof.
     as (Vt & _ & _ & _ & ht & _).
   destruct (lax_comma_generators_typed Σ Γ v s E X p checked Et Xt pt) as (Tt & _).
   pose proof (pull_first_projection_typed Σ Γ E S X p t checked Et St Xt pt tt) as et.
+  pose proof (thenm_typed Σ Γ V T E h a Vt Tt Et ht atype) as ra.
+  repeat split; assumption.
+Qed.
+
+Theorem pullback_chi_left_projection_typed Σ Γ :
+  definitions_ok Σ ->
+  derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ pullback_chi_left_projection (mapT W (gen M 0))).
+Proof.
+  intros checked St Xt tt family.
+  destruct (pullback_chi_left_projection_frame_typed Σ Γ checked St Xt tt family)
+    as (Ut & Et & Vt & target_type & ra & et & comparison_type).
   destruct (lax_comma_generators_typed Σ Γ v s V U a' checked Vt Ut target_type)
     as (Wt & ut & yt & mt).
-  pose proof (thenm_typed Σ Γ W U E y e Wt Ut Et yt et) as yEt.
-  pose proof (thenm_typed Σ Γ W V U u a' Wt Vt Ut ut target_type) as aUt.
-  pose proof (thenm_typed Σ Γ W U E aU e Wt Ut Et aUt et) as aEt.
-  pose proof (thenm_typed Σ Γ V T E h a Vt Tt Et ht atype) as ra.
-  pose proof (thenm_typed Σ Γ W V E u lifted Wt Vt Et ut ra) as restrictedt.
-  pose proof (pullback_chi_source_change_typed Σ Γ W V U E u a' lifted e comparison
-    checked Wt Vt Ut Et ut target_type ra et comparison_type) as moved_source.
-  pose proof (post_lift_cell_typed Σ Γ v s W U E aU y (gen L 3) e
-    checked Wt Ut Et aUt yt mt et) as posted.
-  pose proof (PullbackLiftTotalArrow.move_lift_leg_typed Σ Γ v s W E aE yE restricted yE source_change (reflT (mapT W E) yE) _
-    Wt Et aEt yEt restrictedt yEt moved_source
-    (unary_map_refl_typed Σ Γ W E yE Wt Et yEt) posted) as moved.
-  exact (chi_into_left_typed Σ Γ v s E V lifted W u yE arrow
-    checked Et Vt ra Wt ut yEt moved).
+  exact (pullback_chi_left_cone_image_typed v s U E V a' lifted e comparison W u y (gen L 3)
+    Σ Γ checked Ut Et Vt target_type ra et comparison_type Wt ut yt mt).
 Qed.
 End LeftProjection.
 

@@ -784,6 +784,7 @@ Facts/DirectedPostcompositionEquality.v
 Facts/DirectedPostcompositionPair.v
 Facts/DirectedEndpointTransportPasting.v
 Facts/DirectedEndpointSpanCancellation.v
+Facts/DirectedEndpointSpanReturn.v
 Facts/MovedArrowPrecomposition.v
 Facts/PullbackArrowProjectionAgreement.v
 Facts/PullbackRebasedArrowProjection.v
@@ -1319,6 +1320,7 @@ Derived/ChiLeftCanonicalCoordinate.v
 Derived/ChiLeftArrowReadout.v
 Derived/ChiTriangleCoordinatePasting.v
 Derived/FamilyChiTriangleArrows.v
+Derived/ChiLeftConeProjection.v
 Derived/PullbackChiLeftProjection.v
 Derived/PullbackChiRightFields.v
 Derived/PullbackChiRightProjection.v
@@ -1346,6 +1348,7 @@ Derived/PullbackChiInverseSourceAlignment.v
 Derived/PullbackChiInverseTargetAlignment.v
 Derived/PullbackChiInverseArrowAgreement.v
 Derived/PullbackChiInverse.v
+Derived/PullbackChiInverseLeftProjection.v
 Derived/ChiRightCarrierProjections.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
@@ -1550,6 +1553,7 @@ Facts/AbsoluteParallelTyping.v
 Facts/DirectedIdentityTyping.v
 Facts/AbsolutePositiveDelta.v
 Facts/AbsolutePositiveDiagonalComparison.v
+Facts/AbsolutePositiveObservationTransport.v
 Facts/AbsoluteParallelAppend.v
 Facts/AbsolutePropositionDelta.v
 Facts/AbsolutePropositionCone.v

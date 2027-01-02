@@ -163,14 +163,16 @@ Lemma unary_post_generic_levels_length W X g fs :
   length (unary_post_generic_levels (Hom (Some ([W],X)) g fs)) = 4 + 2 * length fs.
 Proof. unfold unary_post_generic_levels. now rewrite length_app, numbered_types_length. Qed.
 
-Lemma unary_post_generic_domain_scope Sigma W X g fs :
+Lemma unary_post_generic_domain_scope_with Sigma flavor W X g fs :
   definitions_ok Sigma -> g <= 1 ->
-  Forall (fun face : kind * tm * tm => fst (fst face) = Eq) fs ->
+  Forall (fun face : kind * tm * tm => fst (fst face) = flavor) fs ->
+  (forall F, Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F ->
+    derivable Sigma (j_ctx (unary_post_generic_context (Hom (Some ([W],X)) g F)))) ->
   let H := Hom (Some ([W],X)) g fs in
   scoped_ty (length (unary_post_generic_levels H)) (unary_post_generic_domain H).
 Proof.
   intros checked gap.
-  induction fs as [|[[k x] y] fs IH] using rev_ind; cbn zeta; intro all.
+  induction fs as [|[[k x] y] fs IH] using rev_ind; cbn zeta; intros all context_form.
   - change (scoped_ty 4 (mapT (var 0) (var 2))). cbn. lia.
   - apply Forall_app in all as [inner _].
     set (H := Hom (Some ([W],X)) g fs).
@@ -182,7 +184,7 @@ Proof.
       (unary_post_generic_domain (with_face H k x y))).
     rewrite width, (unary_post_generic_domain_snoc W X g fs).
     fold H n. cbn [scoped_ty]. split.
-    + apply (scoped_ty_weaken_depth n); [apply Nat.le_add_r|exact (IH inner)].
+    + apply (scoped_ty_weaken_depth n); [apply Nat.le_add_r|exact (IH inner context_form)].
     + assert (cases : fs = [] \/ fs <> []) by (destruct fs; [now left|right; discriminate]).
       destruct cases as [->|nonempty].
       * change (scoped_tm 6 (thenm (var 0) (var 1) (var 2) (var 4) (var 3)) /\
@@ -196,10 +198,10 @@ Proof.
             (var (if last then S n else n) :: rev (vs 0 n))) in equation.
           rewrite equation. cbn [scoped_tm]. split.
           - exact (checked_context_scope Sigma checked _
-              (unary_post_generic_context_typed Sigma W X g fs checked gap inner)).
+              (context_form fs inner)).
           - split.
             + unfold unary_post_generic_result.
-              apply (rename_ty_scope _ n); [|exact (IH inner)].
+              apply (rename_ty_scope _ n); [|exact (IH inner context_form)].
               rewrite unary_post_generic_length. fold n. lia.
             + cbn [scoped_all scoped_tm]. split; [destruct last; lia|].
               apply scoped_all_iff_Forall, Forall_rev, scoped_all_iff_Forall, scoped_variable_list. lia. }

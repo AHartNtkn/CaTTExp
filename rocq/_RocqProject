@@ -894,6 +894,7 @@ Derived/PullbackChiProjectedReturnBase.v
 Derived/PullbackChiBaseReturnRoute.v
 Derived/PullbackChiForwardBaseReturnTail.v
 Derived/PullbackChiBaseReturnReadout.v
+Derived/PullbackChiBaseReturnArrowReadout.v
 Facts/PostedSpanCancellation.v
 Facts/SolveLeftSquare.v
 Facts/DiagonalSquarePasting.v
@@ -1417,6 +1418,7 @@ Derived/PullbackChiRightReadback.v
 Derived/PullbackChiInverseTotal.v
 Derived/PullbackChiInverseTotalTriangle.v
 Derived/LeftConeArrowAtMap.v
+Derived/LeftConeArrowPathCongruence.v
 Derived/ChiRightBaseCoordinate.v
 Derived/ChiRightBaseEndpointNaturality.v
 Derived/ChiBaseTriangleProjection.v
@@ -1493,6 +1495,11 @@ Derived/PullbackChiForwardProjectedCoordinateParts.v
 Derived/PullbackChiForwardProjectedCoordinates.v
 Derived/PullbackChiInversePointTotalEndpoint.v
 Derived/PullbackChiInverseProjectedCoordinates.v
+Derived/ProjectedInverseCoordinateCancellation.v
+Derived/ProjectedInverseCoordinatePasting.v
+Derived/PullbackChiRightProjectedInverseCoordinate.v
+Derived/PullbackChiRightProjectedRoundtripCoordinates.v
+Derived/PullbackChiRightProjectedRoundtripTotal.v
 Derived/ChiRightPointwiseComparisons.v
 Derived/GroupoidFibrationStructure.v
 Derived/ChiIdentityCancellation.v
@@ -1742,6 +1749,13 @@ Facts/AbsolutePositiveSectionSamples.v
 Facts/AbsolutePositiveReverse.v
 Facts/GroupoidEvaluation.v
 Facts/GroupoidAppend.v
+Facts/DirectedUnaryPostPasting.v
+Facts/DirectedUnaryPostCoherence.v
+Facts/DirectedUnaryPostTyping.v
+Facts/DirectedLevelPost.v
+Facts/DirectedCellModel.v
+Facts/VerticalCellPullback.v
+Facts/VerticalGroupoidDatum.v
 Facts/AbsolutePropositionDelta.v
 Facts/AbsolutePropositionCone.v
 Facts/AbsolutePropositionReadback.v

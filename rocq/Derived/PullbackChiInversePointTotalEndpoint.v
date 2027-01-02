@@ -1,6 +1,6 @@
 (* Coordinate square for the pointwise base readout of the actual forward map. *)
 From CaTTExp.Kernel Require Import Judgments.
-From CaTTExp.Facts Require Import ResultTypeFormation PullbackChiPrefixProjection DirectedEndpointTransportLaws PullbackFormation LastMapNaturalitySyntax LastRelativeMapEquationSyntax LiftCarrierFormation JudgmentPresentations Presupposition ResidualFormation UnaryMapEquations FibrationUnaryWhiskering DirectedArrowEquality FamilyPullbackLiftFields PullbackChiFrame ProductProjectionTyping.
+From CaTTExp.Facts Require Import ResultTypeFormation ContractionReflexivityTyping PullbackChiPrefixProjection DirectedEndpointTransportLaws PullbackFormation LastMapNaturalitySyntax LastRelativeMapEquationSyntax LiftCarrierFormation JudgmentPresentations Presupposition ResidualFormation UnaryMapEquations FibrationUnaryWhiskering DirectedArrowEquality FamilyPullbackLiftFields PullbackChiFrame ProductProjectionTyping.
 From CaTTExp.Derived Require Import ChiSourceChange ChiLeftChangeCoordinates PullbackChiLeftProjection ChiConeStructures ChiCoordinateRouteCongruence ChiLeftCanonicalCoordinate ChiLeftProjectionCoordinates ChiLeftProjectionPosting ChiRightCoordinatePostcomposition ChiLeftConeBaseProjection FibrationCommaTyping PullbackChiInverse ChiRightBaseEndpointNaturality PullbackChiBaseSquares PullbackChiRightFields PullbackChiRoundtripCoordinates.
 
 Import ListNotations.
@@ -58,12 +58,15 @@ Definition pullback_chi_inverse_point_total_endpoint_type first :=
     (beta first W h z w) (beta first (gen L 0) (gen L 1) (gen L 2) (gen L 3))
     (Inverse.natural v s S X t G) (posted_beta first).
 
-Theorem pullback_chi_inverse_point_total_endpoint_typed first Σ Γ :
+Theorem pullback_chi_inverse_point_total_endpoint_data_typed first Σ Γ :
   definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
   derivable Σ (j_tm Γ t (mapT S X)) ->
   Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
   derivable Σ (j_tm Γ (pullback_chi_inverse_point_total_endpoint first)
-    (pullback_chi_inverse_point_total_endpoint_type first)).
+    (pullback_chi_inverse_point_total_endpoint_type first)) /\
+  derivable Σ (j_tm Γ (posted_beta first)
+    (eqm W (C first) (thenm W (gen L 0) (C first) (Base.inv v s S X t G)
+      (coord first (gen L 0) (gen L 1) (gen L 2))) (coord first W h z))).
 Proof.
   intros registry St Xt tt family.
   destruct (PullbackChiLeftProjection.pullback_chi_left_projection_frame_typed v s S X t G Σ Γ registry St Xt tt family)
@@ -84,12 +87,27 @@ Proof.
     - exact (left_canonical_coordinate_comparison_typed Σ Γ v s U V a W h z w registry Ut Vt atype args).
     - exact (Canonical.chi_left_projection_canonical_posting_typed v s U V a E q W h z w
         Σ Γ registry Ut Vt Et atype qt args). }
+  split.
+  2: { pose proof (Logic.proj2 (term_presupposition _ _ _ _ registry edge)) as formed.
+       destruct (reflexivity_cell_premises _ _ Eq 1 _ _ _ formed) as (_ & _ & typed & _).
+       exact typed. }
   exact (relative_coordinate_change_typed W (gen L 0) B (C first) (Base.inv v s S X t G) (pi first)
     point leg (coord first W h z) (coord first (gen L 0) (gen L 1) (gen L 2))
     (beta first W h z w) (beta first (gen L 0) (gen L 1) (gen L 2) (gen L 3))
     (Inverse.natural v s S X t G) (coordinate_natural first) (posted_beta first)
     (chi_left_projection_coordinate v s U E V a aq q cmp first W h z w)
     (coordinate_comparison first) Σ Γ registry Wt Ct relative edge).
+Qed.
+
+Theorem pullback_chi_inverse_point_total_endpoint_typed first Σ Γ :
+  definitions_ok Σ -> derivable Σ (j_tm Γ S star) -> derivable Σ (j_tm Γ X star) ->
+  derivable Σ (j_tm Γ t (mapT S X)) ->
+  Forall (derivable Σ) (families_ok Γ [Fibration X v s G]) ->
+  derivable Σ (j_tm Γ (pullback_chi_inverse_point_total_endpoint first)
+    (pullback_chi_inverse_point_total_endpoint_type first)).
+Proof.
+  intros registry St Xt tt family.
+  exact (Logic.proj1 (pullback_chi_inverse_point_total_endpoint_data_typed first Σ Γ registry St Xt tt family)).
 Qed.
 End Point.
 

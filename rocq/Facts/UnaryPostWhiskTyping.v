@@ -57,9 +57,14 @@ Proof.
   symmetry. now rewrite unary_post_whisk_hom by exact nonempty.
 Qed.
 
-Theorem unary_equality_postcomposition_typed Sigma Gamma W X B g fs p t :
+Theorem unary_postcomposition_typed_with Sigma Gamma flavor W X B g fs p t :
   definitions_ok Sigma ->
-  Forall (fun face : kind * tm * tm => fst (fst face) = Eq) fs ->
+  Forall (fun face : kind * tm * tm => fst (fst face) = flavor) fs ->
+  (forall F, g <= 1 -> Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F ->
+    derivable Sigma (j_ctx (unary_post_generic_context (Hom (Some ([W],X)) g F)))) ->
+  (forall F, g <= 1 -> Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F -> F <> [] ->
+    coherent (unary_post_generic_context (Hom (Some ([W],X)) g F))
+      (unary_post_generic_result (Hom (Some ([W],X)) g F))) ->
   fs <> [] ->
   derivable Sigma (j_tm Gamma W star) ->
   derivable Sigma (j_tm Gamma X star) ->
@@ -70,7 +75,7 @@ Theorem unary_equality_postcomposition_typed Sigma Gamma W X B g fs p t :
   let c := postc (Cel H t) B p in
   derivable Sigma (j_tm Gamma (term c) (ty_of (hom_of c))).
 Proof.
-  intros checked all nonempty W_type X_type B_type p_type H typed c.
+  intros checked all context_form context_coherent nonempty W_type X_type B_type p_type H typed c.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked typed)) as formed.
   assert (view_H : view (ty_of H) = H).
   { apply positive_view_ty_of. unfold H, dim. cbn [faces]. destruct fs; [contradiction|cbn [length]; lia]. }
@@ -92,12 +97,32 @@ Proof.
     with (length (unary_post_generic_context H)) by (unfold unary_post_generic_context; now rewrite tel_ctx_length).
   fold (unary_post_generic_context H) (unary_post_generic_result H).
   apply reflexivity_apply_coherence.
-  - exact (unary_post_generic_result_typed Sigma W X g fs checked gap all nonempty).
-  - exact (unary_post_generic_coherent W X g fs gap all nonempty).
+  - exact (unary_post_generic_result_typed_with Sigma flavor W X g fs checked gap all
+      (fun F => context_form F gap) (fun F => context_coherent F gap) nonempty).
+  - exact (context_coherent fs gap all nonempty).
   - apply substitution_iff. split.
-    + exact (unary_post_generic_context_typed Sigma W X g fs checked gap all).
+    + exact (context_form fs gap all).
     + unfold unary_post_generic_context. rewrite tel_ctx_app. cbn [tel_ctx_from].
       apply arguments_ext_iff. split; [exact args|].
       change (derivable Sigma (j_tm Gamma t ((unary_post_generic_type H)[^ unary_post_generic_arguments W X B p H]))).
       fold H in input. now rewrite input.
+Qed.
+
+Theorem unary_equality_postcomposition_typed Sigma Gamma W X B g fs p t :
+  definitions_ok Sigma ->
+  Forall (fun face : kind * tm * tm => fst (fst face) = Eq) fs ->
+  fs <> [] ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  let H := Hom (Some ([W],X)) g fs in
+  derivable Sigma (j_tm Gamma t (ty_of H)) ->
+  let c := postc (Cel H t) B p in
+  derivable Sigma (j_tm Gamma (term c) (ty_of (hom_of c))).
+Proof.
+  intros checked all.
+  apply (unary_postcomposition_typed_with Sigma Gamma Eq W X B g fs p t checked all).
+  - intros F gap kinds. now apply unary_post_generic_context_typed.
+  - intros F gap kinds positive. now apply unary_post_generic_coherent.
 Qed.

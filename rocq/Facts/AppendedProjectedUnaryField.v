@@ -2,7 +2,7 @@
 From Stdlib Require Import Lia.
 From CaTTExp.Kernel Require Import Judgments.
 From CaTTExp.Facts Require Import BasedOverFormation ConeSubstitution FirstSignatureFieldAppend OrdinaryProjectedCarrier PartSourceArity
-  PlacesAmbientSyntax ProjectionSubstitution RelativePlaceLookup RenamingSyntax SourceSubstitution.
+  PlacesAmbientSyntax PostcompositionSubstitution ProjectionSubstitution RelativePlaceLookup RenamingSyntax SourceSubstitution Substitution SubstitutionJudgment.
 Import ListNotations.
 
 Definition append_projected_unary_field es A w :=
@@ -20,6 +20,24 @@ Proof.
   rewrite ProjectionSubstitution.projection_at_carrier.
   cbn [total entry_size]. rewrite wk_add.
   replace (1 + total entry_size before + 1 - 1) with (1 + (total entry_size before + 1 - 1)) by lia.
+  reflexivity.
+Qed.
+
+Lemma projection_under_appended_unary_field es A w i B p :
+  proj_of es i = Some (p, B) ->
+  proj_of (append_projected_unary_field es A w) (2 + i) = Some (wk 2 p, wk 2 B).
+Proof.
+  intros found.
+  destruct (ProjectionSubstitution.projection_decomposition _ _ _ _ found)
+    as (before & target & earlier & -> & -> & -> & ->).
+  unfold append_projected_unary_field.
+  change (over (wk 1 w) :: field A [Some (length (before ++ proj target :: carrier :: earlier))] ::
+      before ++ proj target :: carrier :: earlier)
+    with ((over (wk 1 w) :: field A [Some (length (before ++ proj target :: carrier :: earlier))] ::
+      before) ++ proj target :: carrier :: earlier).
+  rewrite ProjectionSubstitution.projection_at_carrier.
+  cbn [total entry_size]. rewrite wk_add.
+  replace (1 + (1 + total entry_size before) + 1 - 1) with (2 + (total entry_size before + 1 - 1)) by lia.
   reflexivity.
 Qed.
 
@@ -74,6 +92,46 @@ Proof.
   reflexivity.
 Qed.
 
+Local Lemma appended_unary_field_placement es A W i B p w :
+  placed FirstOnly [] [] None (Sg First es) ->
+  proj_of es i = Some (p,B) ->
+  cov es [] None W -> of_maps A -> base_type A = ([W], var i) ->
+  entry_ok FirstOnly [] [] None es (field A [Some (length es)]) /\
+  entry_ok FirstOnly [] [] None (field A [Some (length es)] :: es) (over (wk 1 w)) /\
+  closed (append_projected_unary_field es A w).
+Proof.
+  intros placed_prefix projection source maps shape.
+  pose proof (ordinary_projected_carrier_no_el es i p B placed_prefix projection) as no_el.
+  assert (closed_prefix : closed es) by (inversion placed_prefix; subst; assumption).
+  assert (target : target_of A = i) by exact (unary_field_target A W i maps shape).
+  repeat split.
+  - apply ok_field; try assumption.
+    + rewrite shape. cbn [fst]. apply Forall2_cons; [|constructor].
+      split; [apply Nat.le_refl|]. rewrite Nat.sub_diag. eexists. apply wk_zero.
+    + rewrite shape. cbn [fst snd]. apply between_first; [reflexivity| |].
+      * rewrite app_nil_r. now constructor.
+      * exact (projection_targets_carrier es i p B projection).
+    + rewrite target. contradiction.
+  - apply ok_over; [discriminate|now rewrite target, projection|eexists; reflexivity].
+  - unfold append_projected_unary_field. cbn [closed]. now rewrite target.
+Qed.
+
+Lemma append_projected_unary_field_placed es A W i B p w :
+  placed FirstOnly [] [] None (Sg First es) ->
+  proj_of es i = Some (p,B) ->
+  cov es [] None W -> of_maps A -> base_type A = ([W], var i) ->
+  placed FirstOnly [] [] None (Sg First (append_projected_unary_field es A w)).
+Proof.
+  intros prior projection source maps shape.
+  destruct (appended_unary_field_placement es A W i B p w prior projection source maps shape)
+    as [field_place [over_place closed_appended]].
+  inversion prior; subst.
+  apply placed_sg.
+  - apply more_entries; [apply more_entries; assumption | exact over_place].
+  - constructor; [constructor|]. constructor; [constructor|assumption].
+  - exact closed_appended.
+Qed.
+
 Theorem append_projected_unary_field_formed Sigma Gamma es A W i B p w :
   first_signature_over Sigma Gamma es ->
   placed FirstOnly [] [] None (Sg First es) ->
@@ -87,20 +145,47 @@ Theorem append_projected_unary_field_formed Sigma Gamma es A W i B p w :
   first_signature_over Sigma Gamma (append_projected_unary_field es A w).
 Proof.
   intros formed placed_prefix projection source maps shape F posted A_type over_type.
-  pose proof (ordinary_projected_carrier_no_el es i p B placed_prefix projection) as no_el.
-  assert (closed_prefix : closed es) by (inversion placed_prefix; subst; assumption).
-  assert (target : target_of A = i) by exact (unary_field_target A W i maps shape).
+  destruct (appended_unary_field_placement es A W i B p w placed_prefix projection source maps shape)
+    as [field_place [over_place closed_appended]].
   unfold append_projected_unary_field. apply first_signature_append_field_over; try assumption.
-  - apply ok_field; try assumption.
-    + rewrite shape. cbn [fst]. apply Forall2_cons; [|constructor].
-      split; [apply Nat.le_refl|]. rewrite Nat.sub_diag. eexists. apply wk_zero.
-    + rewrite shape. cbn [fst snd]. apply between_first; [reflexivity| |].
-      * rewrite app_nil_r. now constructor.
-      * exact (projection_targets_carrier es i p B projection).
-    + rewrite target. contradiction.
-  - apply ok_over; [discriminate|now rewrite target, projection|eexists; reflexivity].
-  - cbn [closed]. now rewrite target.
-  - change (derivable Sigma (j_ctx (sg_ctx (append_projected_unary_field es A w) ++ Gamma))).
+  change (derivable Sigma (j_ctx (sg_ctx (append_projected_unary_field es A w) ++ Gamma))).
     rewrite (append_projected_unary_field_context es A W i B p w maps shape projection).
     eapply derive; [apply r_ext|constructor; [exact over_type|constructor]].
+Qed.
+
+Theorem append_projected_unary_field_arguments_iff Sigma Gamma es A W i B p w args e r :
+  proj_of es i = Some (p,B) ->
+  of_maps A -> base_type A = ([W],var i) ->
+  let rho := at_ args in
+  let A0 := sub_ty rho A in
+  let c := postc (Cel (view A0) e) (sub rho B) (sub rho p) in
+  derivable Sigma (j_args Gamma (r :: e :: args)
+    (sg_ctx (append_projected_unary_field es A w))) <->
+  derivable Sigma (j_args Gamma args (sg_ctx es)) /\
+  derivable Sigma (j_tm Gamma e A0) /\
+  derivable Sigma (j_tm Gamma r (eqT (ty_of (hom_of c)) (term c) (sub rho w))).
+Proof.
+  intros projection maps shape rho A0 c.
+  rewrite (append_projected_unary_field_context es A W i B p w maps shape projection).
+  cbv zeta. rewrite !arguments_ext_iff, subst_eqT, <- ty_of_substitution.
+  set (delta := at_ (e :: args)).
+  set (posted := followed A B p).
+  assert (drop : forall t, sub delta (wk 1 t) = sub rho t).
+  { intro t. rewrite wk_as_sub. apply sub_tm_comp. intro j; reflexivity. }
+  assert (drop_ty : sub_ty delta (wk_ty 1 A) = A0).
+  { unfold wk_ty,A0. rewrite ren_ty_as_sub. apply sub_ty_comp. intro j; reflexivity. }
+  assert (based : base_of (view (wk_ty 1 A)) <> None).
+  { apply PostcompositionSubstitution.maps_have_base.
+    unfold wk_ty. rewrite ren_ty_as_sub. now apply of_maps_substitution. }
+  assert (comp : sub_cel delta posted = c).
+  { unfold posted,followed,c. rewrite postc_substitution by exact based.
+    rewrite <- view_substitution, drop_ty, !drop. reflexivity. }
+  change ((derivable Sigma (j_args Gamma args (sg_ctx es)) /\
+    derivable Sigma (j_tm Gamma e A0)) /\
+    derivable Sigma (j_tm Gamma r (eqT
+      (ty_of (hom_of (sub_cel delta posted))) (term (sub_cel delta posted)) (sub delta (wk 1 w)))) <->
+    derivable Sigma (j_args Gamma args (sg_ctx es)) /\
+    derivable Sigma (j_tm Gamma e A0) /\
+    derivable Sigma (j_tm Gamma r (eqT (ty_of (hom_of c)) (term c) (sub rho w)))).
+  rewrite comp,drop. tauto.
 Qed.

@@ -40,11 +40,11 @@ Definition cell_degeneracy_args g k X :=
 Definition cell_degeneracy_map g k X :=
   lft (cell_sg g (S k) X) (cell_degeneracy_args g k X) 0.
 
-Theorem cell_degeneracy_map_typed Sigma Gamma g k X :
+Lemma cell_degeneracy_args_typed Sigma Gamma g k X :
   definitions_ok Sigma -> g <= 1 ->
   derivable Sigma (j_tm Gamma X star) ->
-  derivable Sigma (j_tm Gamma (cell_degeneracy_map g k X)
-    (maps [cell_object g k X] (cell_object g (S k) X))).
+  derivable Sigma (j_args Gamma (cell_degeneracy_args g k X)
+    (sg_ctx (entries (cell_sg g (S k) X)))).
 Proof.
   intros checked gap Xt.
   pose proof (AbsolutePositiveDelta.raw_positive_delta_args Sigma Gamma g k X checked gap Xt) as full.
@@ -53,7 +53,12 @@ Proof.
   apply arguments_ext_iff in full as [model _].
   change (derivable Sigma (j_args Gamma (cell_degeneracy_args g k X)
     (sg_ctx (entries (cell_sg g (S k) X))))) in model.
-  pose proof (absolute_cell_lift_carrier_typed Sigma Gamma g (S k) X _ checked gap Xt model) as lift.
+  exact model.
+Qed.
+
+Lemma cell_degeneracy_args_apex g k X :
+  last (cell_degeneracy_args g k X) (var 0) = cell_object g k X.
+Proof.
   assert (apex : last (cell_degeneracy_args g k X) (var 0) = cell_object g k X).
   { unfold cell_degeneracy_args. destruct k as [|k]; [reflexivity|].
     change (last (term (idc (ev g (S k) X)) :: term (ev g (S k) X) ::
@@ -74,7 +79,19 @@ Proof.
       exact slot.
     - intro empty. pose proof (AbsolutePositiveDelta.gen_prefix_length g (S k) X) as width.
       rewrite empty in width. cbn [length] in width. lia. }
-  rewrite apex in lift. exact lift.
+  exact apex.
+Qed.
+
+Theorem cell_degeneracy_map_typed Sigma Gamma g k X :
+  definitions_ok Sigma -> g <= 1 ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma (cell_degeneracy_map g k X)
+    (maps [cell_object g k X] (cell_object g (S k) X))).
+Proof.
+  intros checked gap Xt.
+  pose proof (cell_degeneracy_args_typed Sigma Gamma g k X checked gap Xt) as model.
+  pose proof (absolute_cell_lift_carrier_typed Sigma Gamma g (S k) X _ checked gap Xt model) as lift.
+  now rewrite cell_degeneracy_args_apex in lift.
 Qed.
 
 Definition vertical_cell_pullback g k X B p :=

@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments Renaming Scope.
 From CaTTExp.Facts Require Import ConeSubstitution ContractionReflexivityTyping FiniteSubstitution
   NamedScope Presupposition ReflexivityTemplate RenamingInduction RenamingSound RenamingSyntax ResultTypeFormation RunSound
   Substitution SubstitutionJudgment TermFormation TypedRenaming TypingScope UniqueTypes
-  UnaryPostWhiskCoherence UnaryPostWhiskResult UnaryPostWhiskSyntax UnaryPostWhiskTemplate.
+  UnaryPostWhiskCoherence UnaryPostWhiskResult UnaryPostWhiskSyntax UnaryPostWhiskTemplate UnaryPostTower.
 Import ListNotations.
 
 Local Lemma unary_post_at_endpoint n (last : bool) A :
@@ -87,12 +87,12 @@ Proof.
   rewrite unary_post_generic_domain_snoc. split; [reflexivity|now apply IH].
 Qed.
 
-Lemma unary_post_generic_result_typed_with Sigma flavor W X g fs :
+Lemma unary_post_generic_result_typed_with Sigma W X g fs :
   definitions_ok Sigma -> g <= 1 ->
-  Forall (fun face : kind * tm * tm => fst (fst face) = flavor) fs ->
-  (forall F, Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F ->
+  unary_post_tower fs ->
+  (forall F, unary_post_tower F ->
     derivable Sigma (j_ctx (unary_post_generic_context (Hom (Some ([W],X)) g F)))) ->
-  (forall F, Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F -> F <> [] ->
+  (forall F, unary_post_tower F -> F <> [] ->
     coherent (unary_post_generic_context (Hom (Some ([W],X)) g F))
       (unary_post_generic_result (Hom (Some ([W],X)) g F))) ->
   fs <> [] ->
@@ -103,19 +103,18 @@ Proof.
   induction fs as [|[[k x] y] fs IH] using rev_ind.
   - contradiction.
   - intros all context_form context_coherent nonempty H.
-    pose proof all as every. apply Forall_app in all as [inner single].
-    pose proof (Forall_inv single) as kind. cbn in kind. subst k.
+    pose proof all as every. apply unary_post_tower_snoc in all as [inner all_directed].
     assert (cases : fs = [] \/ fs <> []) by (destruct fs; [now left|right; discriminate]).
     destruct cases as [->|has_faces].
-    + change (derivable Sigma (j_ty (unary_post_generic_context (Hom (Some ([W],X)) g [(flavor,x,y)]))
-        (unary_post_generic_result (Hom (Some ([W],X)) g [(flavor,x,y)])))).
+    + change (derivable Sigma (j_ty (unary_post_generic_context (Hom (Some ([W],X)) g [(k,x,y)]))
+        (unary_post_generic_result (Hom (Some ([W],X)) g [(k,x,y)])))).
       rewrite unary_post_lower_result_single.
       change Sigma with ([] ++ Sigma). apply derivable_registry_extension.
       assert (empty : derivable [] (j_ctx [])) by (eapply derive; [apply r_empty|constructor]).
       assert (cases : g = 0 \/ g = 1) by lia.
-      destruct cases as [zero|one]; subst g; destruct flavor; apply (run_sound [] 30 [] _ empty); vm_compute; reflexivity.
+      destruct cases as [zero|one]; subst g; destruct k; apply (run_sound [] 30 [] _ empty); vm_compute; reflexivity.
     + set (L := Hom (Some ([W],X)) g fs).
-      set (K := with_face L flavor x y).
+      set (K := with_face L k x y).
       set (C := unary_post_generic_context L).
       set (D := unary_post_generic_context K).
       set (R := unary_post_generic_result L).
@@ -126,12 +125,12 @@ Proof.
       assert (ctx : derivable Sigma (j_ctx D))
         by exact (context_form _ every).
       assert (step : unary_post_generic_result K =
-        cell flavor (unary_post_gap L) (lower_ty (3+n) B)
+        cell k (unary_post_gap L) (lower_ty (3+n) B)
           (coh C R (var 2 :: vs 3 n)) (coh C R (var 1 :: vs 3 n)))
-        by exact (unary_post_lower_result_snoc W X g fs flavor x y has_faces).
+        by exact (unary_post_lower_result_snoc W X g fs k x y has_faces).
       rewrite step.
       assert (scope : scoped_ty n B)
-        by exact (unary_post_generic_domain_scope_with Sigma flavor W X g fs checked gap inner context_form).
+        by exact (unary_post_generic_domain_scope_with Sigma W X g fs checked gap inner context_form).
       assert (ends : forall last : bool, derivable Sigma
         (j_tm D (coh C R (var (if last then 1 else 2) :: vs 3 n)) (lower_ty (3+n) B))).
       { intro last.
@@ -142,12 +141,12 @@ Proof.
           (R[^ var (if last then 1 else 2) :: vs 3 n]))).
         apply reflexivity_apply_coherence; [exact formed| |].
         - exact (context_coherent fs inner has_faces).
-        - exact (unary_post_endpoint_substitution Sigma W X g fs flavor x y last checked ctx). }
+        - exact (unary_post_endpoint_substitution Sigma W X g fs k x y last checked ctx). }
       apply reflexivity_cell_formation; [|exact (ends false)|exact (ends true)|].
       * exact (Logic.proj2 (term_presupposition _ _ _ _ checked (ends false))).
       * unfold lower_ty. apply rename_gap. unfold B, L.
         split.
-        { intro is_directed. subst flavor. now apply unary_post_directed_domain. }
+        { intro is_directed. now apply unary_post_directed_domain, all_directed. }
         clear -gap. destruct fs as [|[[kind lhs] rhs] fs] using rev_ind.
         -- change (length (firstn g [W]) <= 1).
            rewrite length_firstn. apply Nat.le_min_r.

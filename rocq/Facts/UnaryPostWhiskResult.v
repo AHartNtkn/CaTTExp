@@ -3,7 +3,7 @@ From Stdlib Require Import List Lia PeanoNat.
 From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import ArrowEndpointFormation ArrowFuel CompositeScope EqualityLadderContraction EqualityLadderFormation PastingRenaming
   NamedScope ReflexivityEquality ReflexivityTemplate ContractionReflexivityTyping Presupposition CoherenceSound RunSound SimultaneousWhiskDisk SimultaneousWhiskDiskSyntax SubstitutionJudgment TermFormation WhiskScope.
-From CaTTExp.Facts Require Import UnaryPostWhiskSyntax UnaryPostWhiskTemplate.
+From CaTTExp.Facts Require Import UnaryPostWhiskSyntax UnaryPostWhiskTemplate UnaryPostTower.
 From CaTTExp.Facts Require Import ScopeTraversal TypingScope.
 Import ListNotations.
 
@@ -163,10 +163,10 @@ Lemma unary_post_generic_levels_length W X g fs :
   length (unary_post_generic_levels (Hom (Some ([W],X)) g fs)) = 4 + 2 * length fs.
 Proof. unfold unary_post_generic_levels. now rewrite length_app, numbered_types_length. Qed.
 
-Lemma unary_post_generic_domain_scope_with Sigma flavor W X g fs :
+Lemma unary_post_generic_domain_scope_with Sigma W X g fs :
   definitions_ok Sigma -> g <= 1 ->
-  Forall (fun face : kind * tm * tm => fst (fst face) = flavor) fs ->
-  (forall F, Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F ->
+  unary_post_tower fs ->
+  (forall F, unary_post_tower F ->
     derivable Sigma (j_ctx (unary_post_generic_context (Hom (Some ([W],X)) g F)))) ->
   let H := Hom (Some ([W],X)) g fs in
   scoped_ty (length (unary_post_generic_levels H)) (unary_post_generic_domain H).
@@ -174,7 +174,7 @@ Proof.
   intros checked gap.
   induction fs as [|[[k x] y] fs IH] using rev_ind; cbn zeta; intros all context_form.
   - change (scoped_ty 4 (mapT (var 0) (var 2))). cbn. lia.
-  - apply Forall_app in all as [inner _].
+  - apply unary_post_tower_snoc in all as [inner _].
     set (H := Hom (Some ([W],X)) g fs).
     set (n := length (unary_post_generic_levels H)).
     assert (width : length (unary_post_generic_levels (with_face H k x y)) = n + 2).

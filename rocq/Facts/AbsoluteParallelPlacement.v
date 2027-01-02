@@ -87,3 +87,23 @@ Proof.
       (field (absolute_parallel_first_ty g k C) [Some 1] :: later)).
     now constructor.
 Qed.
+
+Lemma positive_cell_object_covariant es g k C :
+  cov es [] None C -> cov es [] None (cell_object g (S k) C).
+Proof.
+  intro covariance. cbn [cell_object].
+  pose proof (absolute_cell_placed es g (S k) C covariance) as placement.
+  destruct (absolute_parallel_fields g (S k) C) as [later [shape [width plain]]].
+  apply cov_form with (m := LastOnly) (b := None); try assumption.
+  - unfold sg_size. rewrite absolute_cell_entries,shape.
+    change (carrier_at ((field (absolute_parallel_first_ty g (S k) C) [Some 1] :: later) ++
+      [carrier]) (total entry_size ((field (absolute_parallel_first_ty g (S k) C) [Some 1] :: later) ++
+      [carrier]) - 1 - 0)).
+    rewrite total_entry_size_app. cbn [total entry_size].
+    replace (1 + total entry_size later + (1 + 0) - 1 - 0)
+      with (S (total entry_size later)) by lia.
+    exact (carrier_at_prefix (field (absolute_parallel_first_ty g (S k) C) [Some 1] :: later) []).
+  - unfold sg_size. rewrite absolute_cell_entries. cbn [total entry_size]. lia.
+  - reflexivity.
+  - now left.
+Qed.

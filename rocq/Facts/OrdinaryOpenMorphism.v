@@ -159,17 +159,18 @@ Proof.
     rewrite up_sub_shift. cbn [shift_variables wk ren tr_tm]. f_equal. lia.
 Qed.
 
-Theorem ordinary_open_fixed_cell_return_typed Sigma Gamma d es s g B x M seed :
-  definitions_ok Sigma -> operation_entries es -> of_maps B ->
+Theorem ordinary_open_morphism_section_typed Sigma Gamma d es s C seed :
+  definitions_ok Sigma -> operation_entries es ->
   derivable Sigma (j_ctx (sg_ctx es ++ Gamma)) ->
   derivable Sigma (j_args Gamma s (sg_ctx es)) ->
   let P := Sg d es in let F := morphism_frame P s in
-  let C := ordinary_fixed_cell_return_motive P s g B x M in
   derivable Sigma (j_ty (F++Gamma) C) ->
+  displayed_natural (wk_sg (length F) P)
+    (sub_ty (up_sub (length F) (shift_variables (length F))) C) no_families ->
   derivable Sigma (j_tm Gamma seed (C[^ morphism_point P s])) ->
   derivable Sigma (j_tm (F++Gamma) (ordinary_open_morphism_section P s C seed) C).
 Proof.
-  intros checked fragment based source_ctx model P F C Ct seed_t.
+  intros checked fragment source_ctx model P F Ct natural seed_t.
   set (k := length F).
   set (W := wk_sg k P).
   set (sw := wks k s).
@@ -188,8 +189,6 @@ Proof.
   destruct (operation_morphism_frame_weaken Sigma Gamma d es s k checked fragment source_ctx model)
     as [weakened_F weakened_point].
   cbv zeta in weakened_F,weakened_point. fold P W sw Fw F in weakened_F,weakened_point.
-  assert (wlen : length Fw = k).
-  { rewrite weakened_F, Substitution.sub_ctx_length. reflexivity. }
   pose proof (weaken_relative_context Sigma Gamma F (C::F) checked frame
     (ContractionReflexivityTyping.reflexivity_context_extend _ _ _ Ct)) as open_motive.
   cbn [sub_ctx length] in open_motive. fold k in open_motive.
@@ -209,17 +208,42 @@ Proof.
       change (total mor_size es + length s = k). lia. }
     rewrite psize in action. unfold wks. rewrite <- MorphismTelescopeFormation.shift_arguments_as_weaken.
     rewrite <- action. unfold wk_ty in weak_seed. rewrite ren_ty_as_sub in weak_seed. exact weak_seed. }
-  assert (natural : displayed_natural W Cw no_families).
-  { pose proof (generic_cell_motive P s k g B x M wlen) as shape.
-    cbv zeta in shape. fold W sw C F k in shape. unfold Cw. rewrite shape.
-    apply OrdinaryFixedCellReturn.ordinary_fixed_cell_return_natural.
-    exact (Logic.proj1 (OrdinaryFixedCellReturn.based_renaming (Nat.add k) B based)). }
+  fold k W Cw in natural.
   destruct (ordinary_morphism_contraction_rules Sigma (F++Gamma) W sw Cw (wk k seed)
     contract Cwt natural seed_w) as [_ apply_motive].
   pose proof (variables_of_weakened_telescope Sigma Gamma F [] frame) as variables.
   cbn [app length Nat.add] in variables. fold k in variables. rewrite <- weakened_F in variables.
   specialize (apply_motive _ variables). unfold Cw in apply_motive. rewrite weaken_open_type_generic in apply_motive.
   exact apply_motive.
+Qed.
+
+Theorem ordinary_open_fixed_cell_return_typed Sigma Gamma d es s g B x M seed :
+  definitions_ok Sigma -> operation_entries es -> of_maps B ->
+  derivable Sigma (j_ctx (sg_ctx es ++ Gamma)) ->
+  derivable Sigma (j_args Gamma s (sg_ctx es)) ->
+  let P := Sg d es in let F := morphism_frame P s in
+  let C := ordinary_fixed_cell_return_motive P s g B x M in
+  derivable Sigma (j_ty (F++Gamma) C) ->
+  derivable Sigma (j_tm Gamma seed (C[^ morphism_point P s])) ->
+  derivable Sigma (j_tm (F++Gamma) (ordinary_open_morphism_section P s C seed) C).
+Proof.
+  intros checked fragment based source_ctx model P F C Ct seed_t.
+  apply (ordinary_open_morphism_section_typed Sigma Gamma d es s C seed
+    checked fragment source_ctx model Ct); [|exact seed_t].
+  set (k := length F).
+  set (W := wk_sg k P).
+  set (sw := wks k s).
+  destruct (operation_morphism_frame_weaken Sigma Gamma d es s k checked fragment source_ctx model)
+    as [weakened_F _].
+  cbv zeta in weakened_F. fold P F W sw in weakened_F.
+  assert (wlen : length (morphism_frame W sw) = k).
+  { rewrite weakened_F, Substitution.sub_ctx_length. reflexivity. }
+  pose proof (generic_cell_motive P s k g B x M wlen) as shape.
+  cbv zeta in shape. fold W sw C F k in shape.
+  change (displayed_natural W (sub_ty (up_sub k (shift_variables k)) C) no_families).
+  rewrite shape.
+  apply OrdinaryFixedCellReturn.ordinary_fixed_cell_return_natural.
+  exact (Logic.proj1 (OrdinaryFixedCellReturn.based_renaming (Nat.add k) B based)).
 Qed.
 
 Definition ordinary_open_mover_return P s g d B x args c seed :=

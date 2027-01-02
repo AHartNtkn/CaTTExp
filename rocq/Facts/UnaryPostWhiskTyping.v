@@ -4,7 +4,7 @@ From CaTTExp.Kernel Require Import Judgments Scope.
 From CaTTExp.Facts Require Import ArrowEndpointFormation ConeSubstitution NamedScope ContractionReflexivityTyping
   GenericTemplateInstantiation PostcompositionSubstitution ReflexivityEquality ReflexivityTemplate ResultTypeFormation
   SimultaneousWhiskDisk SimultaneousWhiskTyping SubstitutionJudgment UnaryPostWhiskCoherence UnaryPostWhiskResult UnaryPostWhiskResultTyping
-  UnaryPostWhiskSyntax UnaryPostWhiskTemplate WhiskScope.
+  UnaryPostWhiskSyntax UnaryPostWhiskTemplate UnaryPostTower MixedUnaryPostCoherence MixedUnaryPostContext WhiskScope.
 Import ListNotations.
 
 Local Lemma unary_post_result_instance W X B g fs p t :
@@ -57,12 +57,12 @@ Proof.
   symmetry. now rewrite unary_post_whisk_hom by exact nonempty.
 Qed.
 
-Theorem unary_postcomposition_typed_with Sigma Gamma flavor W X B g fs p t :
+Theorem unary_postcomposition_typed_with Sigma Gamma W X B g fs p t :
   definitions_ok Sigma ->
-  Forall (fun face : kind * tm * tm => fst (fst face) = flavor) fs ->
-  (forall F, g <= 1 -> Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F ->
+  unary_post_tower fs ->
+  (forall F, g <= 1 -> unary_post_tower F ->
     derivable Sigma (j_ctx (unary_post_generic_context (Hom (Some ([W],X)) g F)))) ->
-  (forall F, g <= 1 -> Forall (fun face : kind * tm * tm => fst (fst face) = flavor) F -> F <> [] ->
+  (forall F, g <= 1 -> unary_post_tower F -> F <> [] ->
     coherent (unary_post_generic_context (Hom (Some ([W],X)) g F))
       (unary_post_generic_result (Hom (Some ([W],X)) g F))) ->
   fs <> [] ->
@@ -97,7 +97,7 @@ Proof.
     with (length (unary_post_generic_context H)) by (unfold unary_post_generic_context; now rewrite tel_ctx_length).
   fold (unary_post_generic_context H) (unary_post_generic_result H).
   apply reflexivity_apply_coherence.
-  - exact (unary_post_generic_result_typed_with Sigma flavor W X g fs checked gap all
+  - exact (unary_post_generic_result_typed_with Sigma W X g fs checked gap all
       (fun F => context_form F gap) (fun F => context_coherent F gap) nonempty).
   - exact (context_coherent fs gap all nonempty).
   - apply substitution_iff. split.
@@ -122,7 +122,32 @@ Theorem unary_equality_postcomposition_typed Sigma Gamma W X B g fs p t :
   derivable Sigma (j_tm Gamma (term c) (ty_of (hom_of c))).
 Proof.
   intros checked all.
-  apply (unary_postcomposition_typed_with Sigma Gamma Eq W X B g fs p t checked all).
-  - intros F gap kinds. now apply unary_post_generic_context_typed.
-  - intros F gap kinds positive. now apply unary_post_generic_coherent.
+  apply (unary_postcomposition_typed_with Sigma Gamma W X B g fs p t checked (unary_post_equality_tower fs all)).
+  - intros F gap kinds. now apply unary_post_context_typed_with.
+  - intros F gap kinds positive. now apply unary_post_coherent_with.
+Qed.
+
+Theorem unary_post_typed_cell Sigma Gamma W X B A p e :
+  definitions_ok Sigma ->
+  base_of (view A) = Some ([W],X) ->
+  faces (view A) <> [] ->
+  derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma X star) ->
+  derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (mapT X B)) ->
+  derivable Sigma (j_tm Gamma e A) ->
+  let c := postc (Cel (view A) e) B p in
+  derivable Sigma (j_tm Gamma (term c) (ty_of (hom_of c))).
+Proof.
+  intros checked based positive Wt Xt Bt pt typed c.
+  pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked typed)) as formed.
+  pose proof (SimultaneousWhiskTyping.formed_type_view _ _ _ formed) as ty.
+  destruct (view A) as [base g fs] eqn:shape. cbn [base_of faces] in based,positive. subst base.
+  rewrite <- ty in formed,typed.
+  assert (all : unary_post_tower fs).
+  { exact (SimultaneousWhiskTyping.formed_multimap_faces Sigma Gamma [W] X g fs formed). }
+  apply (unary_postcomposition_typed_with Sigma Gamma W X B g fs p e checked all);
+    try assumption.
+  - intros F gap kinds. now apply unary_post_context_typed_with.
+  - intros F gap kinds nonempty. now apply unary_post_coherent_with.
 Qed.

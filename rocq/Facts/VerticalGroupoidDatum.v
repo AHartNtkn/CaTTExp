@@ -7,13 +7,6 @@ From CaTTExp.Facts Require Import AbsolutePositiveDelta DirectedCellModel Direct
   SimultaneousWhiskDiskResultShape SimultaneousWhiskDiskSyntax VerticalCellPullback WhiskSubstitution.
 Import ListNotations.
 
-Definition vertical_pullback_cell g k X B p :=
-  pre (vertical_cell_pullback g k X B p) (vertical_cell_projection g k X B p)
-    (ev g (S k) X).
-
-Definition vertical_groupoid_datum g k X B p :=
-  let c := vertical_pullback_cell g k X B p in (inverse1 g c,inverse2 g c).
-
 Local Lemma vertical_ev_shape g k X :
   hom_of (ev g (S k) X) =
   directed_level_hom g (S k) (cell_object g (S k) X) X (ends g (S k) X).
@@ -25,22 +18,25 @@ Proof.
   rewrite length_map,length_seq. lia.
 Qed.
 
-Lemma vertical_pullback_cell_typed Sigma Gamma g k X B p :
+Definition restricted_evaluation g k X W q := pre W q (ev g (S k) X).
+
+Definition restricted_groupoid_datum g k X W q :=
+  let c := restricted_evaluation g k X W q in (inverse1 g c,inverse2 g c).
+
+Lemma restricted_evaluation_typed Sigma Gamma g k X W q :
   definitions_ok Sigma -> g <= 1 ->
-  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma B star) ->
-  derivable Sigma (j_tm Gamma p (maps [X] B)) ->
-  let c := vertical_pullback_cell g k X B p in
+  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma q (maps [W] (cell_object g (S k) X))) ->
+  let c := restricted_evaluation g k X W q in
   derivable Sigma (j_ty Gamma (ty_of (hom_of c))) /\
   derivable Sigma (j_tm Gamma (term c) (ty_of (hom_of c))).
 Proof.
-  intros checked gap Xt Bt pt c.
-  set (W := vertical_cell_pullback g k X B p).
-  set (q := vertical_cell_projection g k X B p).
+  intros checked gap Xt Wt qt c.
   set (U := cell_object g (S k) X).
   set (H := directed_level_hom g (S k) U X (ends g (S k) X)).
   set (ps := [Some ([W],q)]).
   assert (c_shape : c = whisk ps None (Cel H (term (ev g (S k) X)))).
-  { unfold c,vertical_pullback_cell,pre. fold W q ps.
+  { unfold c,restricted_evaluation,pre. fold ps.
     destruct (ev g (S k) X) as [h ev'] eqn:readout.
     pose proof (vertical_ev_shape g k X) as shape. rewrite readout in shape.
     change (h = H) in shape. now rewrite shape. }
@@ -48,8 +44,7 @@ Proof.
   rewrite AbsolutePositiveDelta.directed_level_hom in typed. fold U H in typed.
   pose proof (Logic.proj2 (term_presupposition _ _ _ _ checked typed)) as formed.
   assert (typed_plugs : typed_input_plugs Sigma Gamma [U] ps).
-  { pose proof (vertical_cell_pullback_typed Sigma Gamma g k X B p checked gap Xt Bt pt) as Wt.
-    pose proof (vertical_cell_projection_typed Sigma Gamma g k X B p checked gap Xt Bt pt) as qt.
+  {
     exact (typed_plugs_insert Sigma Gamma U [] [W] q []
       (Forall_cons W Wt (Forall_nil _)) qt (typed_plugs_done Sigma Gamma [])). }
   rewrite c_shape.
@@ -57,22 +52,21 @@ Proof.
   now apply Forall_map, Forall_forall.
 Qed.
 
-Local Lemma vertical_pullback_cell_shape g k X B p :
+Local Lemma restricted_evaluation_shape g k X W q :
   g <= 1 ->
-  let c := vertical_pullback_cell g k X B p in
+  let c := restricted_evaluation g k X W q in
   exists A l r, A <> star /\
     hom_of c = view (cell To g A l r) /\ ty_of (hom_of c) = cell To g A l r.
 Proof.
   intros gap c.
-  set (W := vertical_cell_pullback g k X B p).
-  set (ps := [Some ([W],vertical_cell_projection g k X B p)]).
+  set (ps := [Some ([W],q)]).
   set (U := cell_object g (S k) X).
   set (pair := ends g (S k) X).
   set (H := directed_level_hom g k U X pair).
   assert (eval_hom : hom_of (ev g (S k) X) = with_face H To (fst (pair k)) (snd (pair k))).
   { rewrite vertical_ev_shape,DirectedLevelPost.directed_level_hom_snoc. reflexivity. }
   assert (post_hom : hom_of c = whisk_result_hom ps (with_face H To (fst (pair k)) (snd (pair k)))).
-  { unfold c,vertical_pullback_cell,pre. fold W ps.
+  { unfold c,restricted_evaluation,pre. fold ps.
     destruct (ev g (S k) X) as [h ev'] eqn:readout.
     cbn [hom_of] in eval_hom. rewrite eval_hom.
     unfold H,directed_level_hom,with_face. cbn [base_of gap_of faces].
@@ -99,6 +93,86 @@ Proof.
   - split; [|exact ty]. rewrite <- ty. symmetry. now apply positive_view_ty_of.
 Qed.
 
+Theorem restricted_groupoid_inverse_formed Sigma Gamma g k X W q :
+  definitions_ok Sigma -> g <= 1 ->
+  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma q (maps [W] (cell_object g (S k) X))) ->
+  derivable Sigma (j_ty Gamma (fst (restricted_groupoid_datum g k X W q))).
+Proof.
+  intros checked gap Xt Wt qt.
+  destruct (restricted_evaluation_typed Sigma Gamma g k X W q checked gap Xt Wt qt) as [formed _].
+  destruct (restricted_evaluation_shape g k X W q gap) as (A & l & r & nonstar & shape & ty).
+  cbv zeta in formed,shape,ty. rewrite ty in formed.
+  unfold restricted_groupoid_datum. cbn [fst].
+  destruct (restricted_evaluation g k X W q) as [H z]; cbn [hom_of term] in *.
+  rewrite shape. now apply directed_cell_inverse_formed.
+Qed.
+
+Theorem restricted_groupoid_comparison_formed Sigma Gamma g k X W q e :
+  definitions_ok Sigma -> g <= 1 ->
+  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma W star) ->
+  derivable Sigma (j_tm Gamma q (maps [W] (cell_object g (S k) X))) ->
+  derivable Sigma (j_tm Gamma e (fst (restricted_groupoid_datum g k X W q))) ->
+  derivable Sigma (j_ty Gamma (snd (restricted_groupoid_datum g k X W q) e)).
+Proof.
+  intros checked gap Xt Wt qt inverse.
+  destruct (restricted_evaluation_typed Sigma Gamma g k X W q checked gap Xt Wt qt) as [formed typed].
+  destruct (restricted_evaluation_shape g k X W q gap) as (A & l & r & nonstar & shape & ty).
+  cbv zeta in formed,typed,shape,ty. rewrite ty in formed,typed.
+  unfold restricted_groupoid_datum in inverse |- *. cbn [fst snd] in *.
+  destruct (restricted_evaluation g k X W q) as [H z]; cbn [hom_of term] in *.
+  rewrite shape in inverse |- *. now apply directed_cell_inverse_comparison_formed.
+Qed.
+
+Lemma restricted_evaluation_substitution rho g k X W q :
+  sub_cel rho (restricted_evaluation g k X W q) =
+  restricted_evaluation g k (sub rho X) (sub rho W) (sub rho q).
+Proof.
+  unfold restricted_evaluation,pre.
+  pose proof (AbsolutePositiveDelta.absolute_ev_substitution rho g (S k) X) as shifted.
+  pose proof (vertical_ev_shape g k X) as shape.
+  destruct (ev g (S k) X) as [H t].
+  cbn [hom_of] in shape.
+  rewrite whisk_no_post_substitution by now rewrite shape.
+  change (Cel (sub_hom rho H) (sub rho t)) with (sub_cel rho (Cel H t)).
+  now rewrite shifted.
+Qed.
+
+Theorem restricted_groupoid_datum_substitution rho g k X W q e :
+  g <= 1 ->
+  sub_ty rho (fst (restricted_groupoid_datum g k X W q)) =
+    fst (restricted_groupoid_datum g k (sub rho X) (sub rho W) (sub rho q)) /\
+  sub_ty rho (snd (restricted_groupoid_datum g k X W q) e) =
+    snd (restricted_groupoid_datum g k (sub rho X) (sub rho W) (sub rho q)) (sub rho e).
+Proof.
+  intro gap. unfold restricted_groupoid_datum. cbn [fst snd].
+  rewrite <- restricted_evaluation_substitution.
+  destruct (restricted_evaluation_shape g k X W q gap) as (A & l & r & _ & shape & _).
+  destruct (restricted_evaluation g k X W q) as [H z]; cbn [hom_of] in shape. subst H.
+  apply directed_inverse_pair_substitution.
+Qed.
+
+Definition vertical_pullback_cell g k X B p :=
+  restricted_evaluation g k X (vertical_cell_pullback g k X B p) (vertical_cell_projection g k X B p).
+
+Definition vertical_groupoid_datum g k X B p :=
+  restricted_groupoid_datum g k X (vertical_cell_pullback g k X B p)
+    (vertical_cell_projection g k X B p).
+
+Lemma vertical_pullback_cell_typed Sigma Gamma g k X B p :
+  definitions_ok Sigma -> g <= 1 ->
+  derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma B star) ->
+  derivable Sigma (j_tm Gamma p (maps [X] B)) ->
+  let c := vertical_pullback_cell g k X B p in
+  derivable Sigma (j_ty Gamma (ty_of (hom_of c))) /\
+  derivable Sigma (j_tm Gamma (term c) (ty_of (hom_of c))).
+Proof.
+  intros checked gap Xt Bt pt.
+  apply restricted_evaluation_typed; try assumption.
+  - now apply vertical_cell_pullback_typed.
+  - now apply vertical_cell_projection_typed.
+Qed.
+
 Theorem vertical_groupoid_inverse_formed Sigma Gamma g k X B p :
   definitions_ok Sigma -> g <= 1 ->
   derivable Sigma (j_tm Gamma X star) -> derivable Sigma (j_tm Gamma B star) ->
@@ -106,12 +180,9 @@ Theorem vertical_groupoid_inverse_formed Sigma Gamma g k X B p :
   derivable Sigma (j_ty Gamma (fst (vertical_groupoid_datum g k X B p))).
 Proof.
   intros checked gap Xt Bt pt.
-  destruct (vertical_pullback_cell_typed Sigma Gamma g k X B p checked gap Xt Bt pt) as [formed _].
-  destruct (vertical_pullback_cell_shape g k X B p gap) as (A & l & r & nonstar & shape & ty).
-  cbv zeta in formed,shape,ty. rewrite ty in formed.
-  unfold vertical_groupoid_datum. cbn [fst].
-  destruct (vertical_pullback_cell g k X B p) as [H z]; cbn [hom_of term] in *.
-  rewrite shape. now apply directed_cell_inverse_formed.
+  apply restricted_groupoid_inverse_formed; try assumption.
+  - now apply vertical_cell_pullback_typed.
+  - now apply vertical_cell_projection_typed.
 Qed.
 
 Theorem vertical_groupoid_comparison_formed Sigma Gamma g k X B p e :
@@ -122,28 +193,17 @@ Theorem vertical_groupoid_comparison_formed Sigma Gamma g k X B p e :
   derivable Sigma (j_ty Gamma (snd (vertical_groupoid_datum g k X B p) e)).
 Proof.
   intros checked gap Xt Bt pt inverse.
-  destruct (vertical_pullback_cell_typed Sigma Gamma g k X B p checked gap Xt Bt pt) as [formed typed].
-  destruct (vertical_pullback_cell_shape g k X B p gap) as (A & l & r & nonstar & shape & ty).
-  cbv zeta in formed,typed,shape,ty. rewrite ty in formed,typed.
-  unfold vertical_groupoid_datum in inverse |- *. cbn [fst snd] in *.
-  destruct (vertical_pullback_cell g k X B p) as [H z]; cbn [hom_of term] in *.
-  rewrite shape in inverse |- *. now apply directed_cell_inverse_comparison_formed.
+  apply restricted_groupoid_comparison_formed; try assumption.
+  - now apply vertical_cell_pullback_typed.
+  - now apply vertical_cell_projection_typed.
 Qed.
 
 Lemma vertical_pullback_cell_substitution rho g k X B p :
   sub_cel rho (vertical_pullback_cell g k X B p) =
   vertical_pullback_cell g k (sub rho X) (sub rho B) (sub rho p).
 Proof.
-  unfold vertical_pullback_cell,pre.
-  pose proof (AbsolutePositiveDelta.absolute_ev_substitution rho g (S k) X) as shifted.
-  pose proof (vertical_ev_shape g k X) as shape.
-  destruct (ev g (S k) X) as [H t].
-  cbn [hom_of] in shape.
-  rewrite whisk_no_post_substitution by now rewrite shape.
-  change (sub_plugs rho [Some ([vertical_cell_pullback g k X B p],vertical_cell_projection g k X B p)]) with
-    [Some ([sub rho (vertical_cell_pullback g k X B p)],sub rho (vertical_cell_projection g k X B p))].
-  change (Cel (sub_hom rho H) (sub rho t)) with (sub_cel rho (Cel H t)).
-  now rewrite vertical_cell_pullback_substitution,vertical_cell_projection_substitution, shifted.
+  unfold vertical_pullback_cell.
+  now rewrite restricted_evaluation_substitution,vertical_cell_pullback_substitution,vertical_cell_projection_substitution.
 Qed.
 
 Theorem vertical_groupoid_datum_substitution rho g k X B p e :
@@ -153,10 +213,7 @@ Theorem vertical_groupoid_datum_substitution rho g k X B p e :
   sub_ty rho (snd (vertical_groupoid_datum g k X B p) e) =
     snd (vertical_groupoid_datum g k (sub rho X) (sub rho B) (sub rho p)) (sub rho e).
 Proof.
-  intro gap.
-  unfold vertical_groupoid_datum. cbn [fst snd].
-  rewrite <- vertical_pullback_cell_substitution.
-  destruct (vertical_pullback_cell_shape g k X B p gap) as (A & l & r & _ & shape & _).
-  destruct (vertical_pullback_cell g k X B p) as [H z]; cbn [hom_of] in shape. subst H.
-  apply directed_inverse_pair_substitution.
+  intro gap. unfold vertical_groupoid_datum.
+  rewrite <- vertical_cell_pullback_substitution, <- vertical_cell_projection_substitution.
+  now apply restricted_groupoid_datum_substitution.
 Qed.
